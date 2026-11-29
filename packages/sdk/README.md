@@ -274,6 +274,11 @@ a passkey session key; any other refuses with `GrantError` (`SignerMismatch`). T
 ERC-7739 nested digest, bound to the grant's permission id (`keccak256(abi.encode(hash, permissionId))`), as Smart
 Sessions verifies it, so a signature can't be replayed under another session of the same key.
 
+The agent's first operation carries the whole session to enable it (ENABLE mode, uncompressed). ERC-7562's LIM-010
+lets user operations of at most 8,192 bytes into the shared mempool, so a session too large for that (many policies,
+actions or passkeys) is refused before the session key signs, with `GrantError` `EnableTooLarge`: enable it from the
+owner first (`Grant.install` / `installSync`), and the agent's operations then carry only the permission id.
+
 Before the session key signs, every operation and signature is checked against the session's policies, with the
 limits' usage read from the chain: a violation rejects with `PolicyViolationError` (`CallNotAllowed`,
 `ArgumentRejected`, `SpendLimitExceeded` with what is left and when it resets, `RateLimited`, `SignatureNotAllowed`,

@@ -76,7 +76,7 @@ interface ISmartSession {
 
     /// @notice Validates a user operation of the calling account against a session.
     /// @dev `userOp.signature` is `mode ‖ data`. In USE mode `data` is `permissionId ‖ sessionKeySignature`; in the
-    /// enable modes it is the FastLZ-compressed `abi.encode(EnableSession, sessionKeySignature)`.
+    /// enable modes it is `abi.encode(EnableSession, sessionKeySignature)`, uncompressed.
     function validateUserOp(ERC4337.PackedUserOperation memory userOp, bytes32 userOpHash)
         external
         returns (ValidationData vd);

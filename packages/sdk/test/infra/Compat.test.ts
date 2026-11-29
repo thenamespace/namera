@@ -8,6 +8,11 @@ const SEPOLIA = 11155111
 const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 const CIRCLE_BASE = "0x6C973eBe80dCD8660841D4356bf15c32460271C9"
 
+// An agent's check also reports NOT_ON_CHAIN where `@namera-ai/contracts` records no session contracts: between a
+// contract change and its redeploy, Base has none.
+const sessionsOn = (chainId: number): boolean => Compat.matrix().account.sessionChains.includes(chainId)
+const onBase = (problems: ReadonlyArray<string>) => sessionsOn(BASE) ? problems : [...problems, "NOT_ON_CHAIN"]
+
 const codes = (result: Compat.Result) => ({
   problems: result.problems.map((problem) => problem.code),
   warnings: result.warnings.map((warning) => warning.code)
@@ -87,7 +92,7 @@ describe("Compat.check", () => {
           Compat.check({ account: { session: session() }, bundler: "pimlico", paymaster: "etherspot", chainId: BASE })
         )
           .problems,
-        ["PAYMASTER_AGENT_UNSUPPORTED"]
+        onBase(["PAYMASTER_AGENT_UNSUPPORTED"])
       )
       assert.isTrue(Compat.check({ bundler: "pimlico", paymaster: "etherspot", chainId: BASE }).ok)
     })
@@ -129,7 +134,8 @@ describe("Compat.check", () => {
       assert.deepStrictEqual(codes(Compat.check({ account, bundler: "etherspot", chainId: BASE })).problems, [
         "EIP7702_UNSUPPORTED"
       ])
-      assert.isTrue(Compat.check({ account, bundler: "pimlico", chainId: BASE }).ok)
+      const [recorded] = Compat.matrix().account.sessionChains
+      if (recorded !== undefined) assert.isTrue(Compat.check({ account, bundler: "pimlico", chainId: recorded }).ok)
       assert.isTrue(Compat.check({ account: { eip7702: false }, bundler: "etherspot", chainId: BASE }).ok)
     })
 
@@ -147,11 +153,12 @@ describe("Compat.check", () => {
       const check = (agent: Session.Session) =>
         codes(Compat.check({ account: { session: agent }, bundler: "pimlico", paymaster: "circle", chainId: BASE }))
 
-      assert.deepStrictEqual(check(session()).problems, ["SESSION_PERMIT_REQUIRED"])
-      assert.deepStrictEqual(check(session(permit("0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"))).problems, [
-        "SESSION_PERMIT_REQUIRED"
-      ])
-      assert.deepStrictEqual(check(session(permit(CIRCLE_BASE))).problems, [])
+      assert.deepStrictEqual(check(session()).problems, onBase(["SESSION_PERMIT_REQUIRED"]))
+      assert.deepStrictEqual(
+        check(session(permit("0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"))).problems,
+        onBase(["SESSION_PERMIT_REQUIRED"])
+      )
+      assert.deepStrictEqual(check(session(permit(CIRCLE_BASE))).problems, onBase([]))
     })
 
     it("needs the permit on the chain's USDC", () => {
@@ -162,7 +169,10 @@ describe("Compat.check", () => {
         chainId: BASE_SEPOLIA
       })
 
-      assert.deepStrictEqual(codes(result).problems, ["SESSION_PERMIT_REQUIRED"])
+      assert.deepStrictEqual(
+        codes(result).problems,
+        sessionsOn(BASE_SEPOLIA) ? ["SESSION_PERMIT_REQUIRED"] : ["SESSION_PERMIT_REQUIRED", "NOT_ON_CHAIN"]
+      )
     })
 
     it("asks nothing of an owner's account", () => {
@@ -193,7 +203,8 @@ describe("Compat.check", () => {
       assert.deepStrictEqual(codes(Compat.check({ account, bundler: "pimlico", chainId: 1 })).problems, [
         "NOT_ON_CHAIN"
       ])
-      assert.isTrue(Compat.check({ account, bundler: "pimlico", chainId: BASE }).ok)
+      const [recorded] = Compat.matrix().account.sessionChains
+      if (recorded !== undefined) assert.isTrue(Compat.check({ account, bundler: "pimlico", chainId: recorded }).ok)
       assert.isTrue(Compat.check({ account, bundler: "custom", chainId: 31337 }).ok)
     })
   })

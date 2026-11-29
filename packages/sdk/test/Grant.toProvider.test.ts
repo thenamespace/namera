@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { AccountError, Bundler, Grant, NameraError } from "@namera-ai/sdk"
+import { AccountError, Bundler, Compat, Grant, NameraError } from "@namera-ai/sdk"
 import { createPublicClient, http } from "viem"
 import { privateKeyToAccount } from "viem/accounts"
 import { base } from "viem/chains"
@@ -148,10 +148,14 @@ describe("Grant.toProvider", () => {
       assert.strictEqual((await send(request)).code, code, name)
     }
 
-    // An optional capability it doesn't know is ignored: the batch goes on, and fails at the unreachable node.
+    // An optional capability it doesn't know is ignored: the batch goes on, and fails at the unreachable node (or, while
+    // `@namera-ai/contracts` records no session contracts on Base, at the compatibility check before it).
     const optional = await send(batch({ capabilities: { auxiliaryFunds: { optional: true } } }))
     assert.strictEqual(optional.code, -32603)
-    assert.strictEqual(NameraError.fromJSON(optional.data)._tag, "ChainError")
+    assert.strictEqual(
+      NameraError.fromJSON(optional.data)._tag,
+      Compat.matrix().account.sessionChains.includes(8453) ? "ChainError" : "CompatError"
+    )
   })
 
   it("refuses an unknown batch id with 5730", async () => {

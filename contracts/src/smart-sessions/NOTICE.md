@@ -213,6 +213,17 @@ Batches are still decoded into `Execution[] calldata` (typed) so Solidity valida
   `InvalidEnableSignature` instead of bubbling the revert.
 - **Renames.** `EnumerableSet.at` → `valueAt` (`at` becomes a reserved word).
 
+## Encoding and storage changes (gas)
+
+Measured in `test/gas/` (`snapshots/GasPaths.json`); the ABI and events are unchanged.
+
+- **ENABLE without FastLZ.** The ENABLE-mode payload is `abi.encode(EnableSession, sessionKeySignature)`, not its
+  Solady `LibZip.flzCompress` (upstream). Decompressing cost 61–105k gas, more than the L1 calldata it saved, and OP
+  Stack and Arbitrum price the compressed transaction anyway; dropping it saves 56–91k per ENABLE and 2.2 KB of code.
+  ERC-7562's LIM-010 caps a user operation at 8,192 bytes: the SDK refuses a larger ENABLE before signing. The
+  contract doesn't check the size: it is a mempool rule, not a validity rule (a bundler of the owner's own may include
+  a larger operation), and the contract can't see the operation's encoding in the bundle.
+
 ## Simplifications (no ABI change)
 
 - One `_enableSession` routine shared by `enableSessions`/`onInstall` and the ENABLE mode (upstream

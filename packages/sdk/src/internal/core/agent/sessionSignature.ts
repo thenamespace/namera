@@ -34,8 +34,8 @@ export const ecdsaSignature = (
     ...[...signatures].sort((a, b) => (BigInt(a.signer) < BigInt(b.signer) ? -1 : 1)).map((entry) => entry.signature)
   )
 
-// 65 bytes that don't compress (an ENABLE-mode signature is compressed, and a stub that compresses better than a real
-// signature would underestimate the calldata's gas), with a valid-looking `v`.
+// 65 bytes priced like a real signature's (non-zero bytes cost 16 calldata gas, zero bytes 4), with a valid-looking
+// `v`.
 const ecdsaStub = (index: number): Hex.Hex =>
   Hex.concat(
     Hash.keccak256(Hex.fromString(`namera.stub.r.${index}`)),

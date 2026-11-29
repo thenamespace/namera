@@ -286,6 +286,23 @@ describe("Grant.toAccount and Grant.check", { concurrent: false }, () => {
     )
   })
 
+  it("refuses an ENABLE operation over the mempool's 8,192 bytes, and uses the session once the owner enables it", async () => {
+    const tokens = Array.from({ length: 10 }, () => privateKeyToAccount(generatePrivateKey()).address)
+    const { session, sessionKey } = sessionWith(
+      tokens.map((each) => Policy.erc20Transfer({ token: each, to: [recipient], amount: { lte: 100n } }))
+    )
+    const account = await deployedAccount()
+    const call = {
+      to: tokens[0]!,
+      data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [recipient, 1n] })
+    }
+    const agent = await Grant.toAccount(client, { grant: await Grant.create({ account, session }), signer: sessionKey })
+    assert.strictEqual(await reasonOf(send(agent, [call])), "EnableTooLarge")
+
+    const { grant } = await Grant.installSync(devnet.bundlerClient(account, { bundleOnReceipt: true }), { session })
+    assert.isTrue((await send(await Grant.toAccount(client, { grant, signer: sessionKey }), [call])).success)
+  })
+
   it("needs as many signers as the session key's threshold", async () => {
     const [a, b, c] = [0, 1, 2].map(() => privateKeyToAccount(generatePrivateKey()))
     const { session } = sessionWith([transfers], {

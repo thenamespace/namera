@@ -4,7 +4,6 @@ import * as Hash from "ox/Hash"
 import * as Hex from "ox/Hex"
 
 import type { Compiled } from "../session/compile.ts"
-import { compress, decompress } from "./fastLz.ts"
 import { chainId, entries, type Grant } from "./grant.ts"
 
 // Enabling sessions on Smart Sessions: the owner's `enableSessions` call, the agent's ENABLE-mode signature (the
@@ -50,9 +49,9 @@ export const encodeUseSignature = (permissionId: Hex.Hex, sessionKeySignature: H
 
 /**
  * A user operation signature in ENABLE mode, from the grant's entry for `chain`
- * (contracts/src/smart-sessions/lib/EncodeLib.sol): `0x01 ‖ flzCompress(abi.encode(EnableSession,
- * sessionKeySignature))`. Smart Sessions checks the owner's signature over every chain's digest, enables the session,
- * then validates the operation with it.
+ * (contracts/src/smart-sessions/lib/EncodeLib.sol): `0x01 ‖ abi.encode(EnableSession, sessionKeySignature)`,
+ * uncompressed (decompressing on chain cost more gas than the calldata it saved). Smart Sessions checks the owner's
+ * signature over every chain's digest, enables the session, then validates the operation with it.
  *
  * @internal
  */
@@ -64,7 +63,7 @@ export const encodeEnableSignature = (
   const index = grant.chains.findIndex((entry) => chainId(entry.chain) === chain)
   return Hex.concat(
     "0x01",
-    compress(AbiParameters.encode(enableSession, [
+    AbiParameters.encode(enableSession, [
       {
         chainDigestIndex: index,
         hashesAndChainIds: grant.chains.map((entry) => ({
@@ -75,7 +74,7 @@ export const encodeEnableSignature = (
         permissionEnableSig: grant.chains[index]!.signature
       },
       sessionKeySignature
-    ] as never))
+    ] as never)
   )
 }
 
@@ -95,7 +94,7 @@ export const signaturePermissionId = (
   if (mode === "0x00") return { mode: "use", permissionId: Hex.slice(signature, 1, 33) }
   if (mode !== "0x01") return undefined
   try {
-    const [enable] = AbiParameters.decode(enableSession, decompress(Hex.slice(signature, 1))) as unknown as [
+    const [enable] = AbiParameters.decode(enableSession, Hex.slice(signature, 1)) as unknown as [
       { readonly sessionToEnable: Compiled }
     ]
     const { salt, sessionValidator, sessionValidatorInitData } = enable.sessionToEnable

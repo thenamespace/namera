@@ -1228,6 +1228,26 @@ export declare class RemovalWidens extends RemovalWidens_base<{
     /** What to do about it. */
     get hint(): string;
 }
+declare const EnableTooLarge_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+    readonly _tag: "EnableTooLarge";
+} & Readonly<A>;
+/**
+ * The agent's first operation, which enables the session (ENABLE mode), would be larger than the 8,192 bytes
+ * ERC-7562's LIM-010 lets into the shared mempool, so bundlers would refuse it. It carries the whole session: many
+ * policies, actions or passkeys make it large. Refused before the session key signs.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export declare class EnableTooLarge extends EnableTooLarge_base<{
+    readonly size: number;
+    readonly max: number;
+}> {
+    get message(): string;
+    /** What to do about it. */
+    get hint(): string;
+}
 /**
  * The specific failure behind a `GrantError`.
  *
@@ -1235,7 +1255,7 @@ export declare class RemovalWidens extends RemovalWidens_base<{
  * @category models
  * @since 2.0.0
  */
-export type GrantErrorReason = Malformed | VersionUnsupported | InvalidSignature | ChainNotCovered | DigestMismatch | SignerMismatch | PolicyNotFound | RemovalWidens;
+export type GrantErrorReason = Malformed | VersionUnsupported | InvalidSignature | ChainNotCovered | DigestMismatch | SignerMismatch | PolicyNotFound | RemovalWidens | EnableTooLarge;
 declare const GrantError_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
     readonly _tag: "GrantError";
 } & Readonly<A>;

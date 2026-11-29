@@ -68,6 +68,7 @@ const samples: ReadonlyArray<NameraError.NameraError> = [
   GrantError.make(new GrantError.SignerMismatch({ detail: "fewer signers than the threshold" })),
   GrantError.make(new GrantError.PolicyNotFound({ index: 2 })),
   GrantError.make(new GrantError.RemovalWidens({ index: 0 })),
+  GrantError.make(new GrantError.EnableTooLarge({ size: 9000, max: 8192 })),
   KeystoreError.notFound({ ...store, id: "key-1" }),
   KeystoreError.locked({ ...store, cause }),
   KeystoreError.curveUnsupported({ store: { type: "webCrypto" }, curve: "ed25519", supported: ["p256"] }),

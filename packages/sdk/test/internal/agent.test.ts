@@ -5,7 +5,6 @@ import { type AccountDomain, encodeSignature, nest } from "@namera-ai/sdk/intern
 import { isLane, nonceKey } from "@namera-ai/sdk/internal/core/agent/nonce"
 import { ecdsaSignature, stubSignature } from "@namera-ai/sdk/internal/core/agent/sessionSignature"
 import { encodeEnableSignature } from "@namera-ai/sdk/internal/core/grant/enable"
-import * as FastLz from "@namera-ai/sdk/internal/core/grant/fastLz"
 import { contracts } from "@namera-ai/sdk/internal/session/contracts"
 import * as AbiParameters from "ox/AbiParameters"
 import * as Hex from "ox/Hex"
@@ -82,12 +81,9 @@ describe("session signatures", () => {
 
     const sessionKey = SessionKey.ecdsaThreshold({ threshold: 2, signers: [account, recipient, token] })
     assert.strictEqual(Hex.size(stubSignature(sessionKey, { precompile: false })), 130)
-    // A stub doesn't compress better than a real signature would.
-    const stub = stubSignature(sessionKey, { precompile: false })
-    assert.isAtLeast(Hex.size(FastLz.compress(stub)), Hex.size(stub))
   })
 
-  it("encodes ENABLE mode, compressed, with the agent's chain picked from the grant's", () => {
+  it("encodes ENABLE mode uncompressed, with the agent's chain picked from the grant's", () => {
     const session = Session.from({
       signer: SessionKey.ecdsa(recipient),
       validUntil: 2_000_000_000,
@@ -112,7 +108,7 @@ describe("session signatures", () => {
         "(uint8 chainDigestIndex, (uint64 chainId, bytes32 sessionDigest)[] hashesAndChainIds)",
         "bytes"
       ]),
-      FastLz.decompress(Hex.slice(encoded, 1))
+      Hex.slice(encoded, 1)
     )
     assert.strictEqual(enable.chainDigestIndex, 1)
     assert.deepStrictEqual(enable.hashesAndChainIds.map((entry) => entry.chainId), [BigInt(10), BigInt(8453)])

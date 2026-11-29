@@ -11,6 +11,7 @@ import * as WebAuthn from "../core/account/webauthn.ts"
 import { decodeCalls, type DecodedCall, encodeCalls, statedTime } from "../core/agent/calls.ts"
 import * as Erc7739 from "../core/agent/erc7739.ts"
 import { isLane, LANES, nonceKey } from "../core/agent/nonce.ts"
+import { MAX_OPERATION_SIZE, packedSize } from "../core/agent/operationSize.ts"
 import { boundHash, ecdsaSignature, stubSignature } from "../core/agent/sessionSignature.ts"
 import { evaluateOperation, gasCost } from "../core/evaluate/evaluate.ts"
 import { evaluateSignature } from "../core/evaluate/signature.ts"
@@ -185,12 +186,17 @@ export const toAccount = Effect.fnUntraced(function*(
       })
     ))
   )
-  const encode = (sessionKeySignature: Hex.Hex) =>
-    isEnabledNow.pipe(Effect.map((now) =>
-      now
-        ? encodeUseSignature(grant.id, sessionKeySignature)
-        : encodeEnableSignature(grant, chainId, sessionKeySignature)
-    ))
+  // An ENABLE operation carries the whole session, so it may pass the mempool's size limit; it is refused here, with
+  // the stub before estimation and again before the session key signs, rather than by every bundler.
+  const encode = (operation: UserOperationToSign, sessionKeySignature: Hex.Hex) =>
+    isEnabledNow.pipe(Effect.flatMap((now) => {
+      if (now) return Effect.succeed(encodeUseSignature(grant.id, sessionKeySignature))
+      const signature = encodeEnableSignature(grant, chainId, sessionKeySignature)
+      const size = packedSize({ ...operation, signature })
+      return size > MAX_OPERATION_SIZE
+        ? Effect.fail(GrantError.make(new GrantError.EnableTooLarge({ size, max: MAX_OPERATION_SIZE })))
+        : Effect.succeed(signature)
+    }))
 
   const checkOperation = Effect.fnUntraced(function*(
     operation: UserOperationToSign
@@ -274,7 +280,7 @@ export const toAccount = Effect.fnUntraced(function*(
     getStubSignature: (operation: UserOperationToSign) =>
       run(Effect.gen(function*() {
         if (check) yield* checkOperation(operation)
-        return yield* encode(stub)
+        return yield* encode(operation, stub)
       })),
     signMessage: () =>
       Promise.reject(
@@ -287,8 +293,9 @@ export const toAccount = Effect.fnUntraced(function*(
     signUserOperation: (operation: UserOperationToSign) =>
       run(Effect.gen(function*() {
         if (check) yield* checkOperation(operation)
+        yield* encode(operation, stub)
         const hash = userOperationHash({ userOperation: operation, sender: address, chainId })
-        return yield* encode(yield* sign(hash))
+        return yield* encode(operation, yield* sign(hash))
       }))
   } as unknown as SmartAccountImplementation
   return yield* Effect.tryPromise({

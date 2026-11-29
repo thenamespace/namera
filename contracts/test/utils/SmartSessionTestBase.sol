@@ -5,7 +5,6 @@ import {Test} from "forge-std/Test.sol";
 import {ERC4337} from "solady/accounts/ERC4337.sol";
 import {LibERC7579} from "solady/accounts/LibERC7579.sol";
 import {ECDSA} from "solady/utils/ECDSA.sol";
-import {LibZip} from "solady/utils/LibZip.sol";
 
 import {
     ChainDigest,
@@ -224,7 +223,7 @@ abstract contract SmartSessionTestBase is Test {
         EnableSession memory data,
         bytes memory sessionKeySignature
     ) internal pure returns (bytes memory) {
-        return abi.encodePacked(mode, LibZip.flzCompress(abi.encode(data, sessionKeySignature)));
+        return abi.encodePacked(mode, abi.encode(data, sessionKeySignature));
     }
 
     function sessionDigest(address smartAccount, Session memory session, SmartSessionMode mode)

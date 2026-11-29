@@ -1,7 +1,8 @@
 /**
  * Failures reading or checking a grant: input that isn't a grant, a version this SDK doesn't read, an owner signature
  * that doesn't verify, a chain the grant doesn't cover, digests that don't match its session, an agent signer that
- * isn't its session key, or a policy to remove that the session doesn't have (or whose removal would widen it).
+ * isn't its session key, a policy to remove that the session doesn't have (or whose removal would widen it), or a
+ * session too large to enable in the agent's first operation.
  *
  * @stability experimental
  * @since 2.0.0
@@ -162,6 +163,29 @@ export class RemovalWidens extends Data.TaggedError("RemovalWidens")<{ readonly 
 }
 
 /**
+ * The agent's first operation, which enables the session (ENABLE mode), would be larger than the 8,192 bytes
+ * ERC-7562's LIM-010 lets into the shared mempool, so bundlers would refuse it. It carries the whole session: many
+ * policies, actions or passkeys make it large. Refused before the session key signs.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export class EnableTooLarge extends Data.TaggedError("EnableTooLarge")<{
+  readonly size: number
+  readonly max: number
+}> {
+  override get message(): string {
+    return `The operation that enables the session is ${this.size} bytes, over the ${this.max} bundlers accept`
+  }
+
+  /** What to do about it. */
+  get hint(): string {
+    return "Enable the session from the owner's account first (`Grant.install`, which calls `enableSessions`), so the agent's operations carry only the permission id; or split the session into smaller ones."
+  }
+}
+
+/**
  * The specific failure behind a `GrantError`.
  *
  * @stability experimental
@@ -177,6 +201,7 @@ export type GrantErrorReason =
   | SignerMismatch
   | PolicyNotFound
   | RemovalWidens
+  | EnableTooLarge
 
 /**
  * A grant that can't be read or doesn't check out. `reason` says what is wrong.
