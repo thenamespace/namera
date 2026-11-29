@@ -144,7 +144,7 @@ contract KernelSessionHookTest is KernelTest, SessionHookFlows {
         return KernelTest.wrapCallData(callData);
     }
 
-    function setUp() public override(RealAccountTestBase, SessionHookFlows) {
+    function setUp() public virtual override(RealAccountTestBase, SessionHookFlows) {
         SessionHookFlows.setUp();
     }
 

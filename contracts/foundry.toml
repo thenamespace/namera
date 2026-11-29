@@ -22,6 +22,8 @@ cbor_metadata = false
 auto_detect_remappings = false
 ignored_warnings_from = ["dependencies"]
 gas_reports = ["*"]
+# `vm.snapshot*` sections write `snapshots/` only from `pnpm snapshot` (isolated), never from a plain `forge test`.
+gas_snapshot_emit = false
 additional_compiler_profiles = [{ name = "webauthn", via_ir = true, optimizer_runs = 10_000 }]
 compilation_restrictions = [
   { paths = "src/validators/WebAuthnValidator.sol", min_optimizer_runs = 10_000 },

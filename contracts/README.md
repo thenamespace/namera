@@ -19,18 +19,19 @@ cp .env.example .env  # deployer keystore name, Etherscan key, optional RPC over
 
 ## Commands
 
-| Command                  | What it does                                                      |
-| ------------------------ | ----------------------------------------------------------------- |
-| `pnpm build`             | `forge build`                                                     |
-| `pnpm test`              | `forge test` (`FOUNDRY_PROFILE=ci` or `deep` for longer fuzzing)  |
-| `pnpm lint`              | `forge fmt --check` and `forge lint`                              |
-| `pnpm analyze`           | Slither                                                           |
-| `pnpm symbolic`          | Halmos proofs (`check_*` in `*Symbolic*` contracts)               |
-| `pnpm coverage`          | Coverage of `src/` (summary and `lcov.info`)                      |
-| `pnpm coverage:html`     | Coverage report in `coverage/` (needs `lcov`)                     |
-| `pnpm mutation`          | Forge mutation testing over `src/` (slow; `mutation-report.json`) |
-| `pnpm snapshot`          | Gas snapshot                                                      |
-| `pnpm fixtures:accounts` | Refresh deployed account bytecode in `test/fixtures/accounts/`    |
+| Command                  | What it does                                                          |
+| ------------------------ | --------------------------------------------------------------------- |
+| `pnpm build`             | `forge build`                                                         |
+| `pnpm test`              | `forge test` (`FOUNDRY_PROFILE=ci` or `deep`), then `snapshot:check`  |
+| `pnpm lint`              | `forge fmt --check` and `forge lint`                                  |
+| `pnpm analyze`           | Slither                                                               |
+| `pnpm symbolic`          | Halmos proofs (`check_*` in `*Symbolic*` contracts)                   |
+| `pnpm coverage`          | Coverage of `src/` (summary and `lcov.info`)                          |
+| `pnpm coverage:html`     | Coverage report in `coverage/` (needs `lcov`)                         |
+| `pnpm mutation`          | Forge mutation testing over `src/` (slow; `mutation-report.json`)     |
+| `pnpm snapshot`          | Rewrite the gas snapshot (`.gas-snapshot`, `snapshots/GasPaths.json`) |
+| `pnpm snapshot:check`    | Fail when a gas path's test moves more than 1% from `.gas-snapshot`   |
+| `pnpm fixtures:accounts` | Refresh deployed account bytecode in `test/fixtures/accounts/`        |
 
 Deployment runs from the repository root through `node scripts/bin.ts contracts` (the repository's Effect CLI in `scripts/`):
 
@@ -72,6 +73,7 @@ test/integration/       SmartSession behaviour through a mock ERC-7579 account a
 test/accounts/          the session flows on real Kernel 3.3 bytecode, with and without SessionHook
 test/invariant/         stateful fuzzing (handlers in invariant/handlers)
 test/symbolic/          Halmos proofs
+test/gas/               gas of every end-user path on Kernel 3.3, isolated (`pnpm snapshot`)
 test/unit/policies/, test/integration/policies/   policy tests, directly and through SmartSession and the EntryPoint
 test/fixtures/          deployed bytecode of the account contracts, one `<name>@<address>.hex` per contract
 ```
@@ -84,6 +86,13 @@ account contracts (Kernel 3.3's factory, implementation, staker and ECDSA valida
 deployed bytecode in `test/fixtures/accounts/` at their canonical addresses, so account tests
 exercise exactly what is deployed on chain. `test/accounts/RealAccountTestBase.sol` holds the session flows and
 `SessionHookFlows.sol` the execution-policy flows; `Kernel.t.sol` runs both.
+
+**Gas.** `test/gas/GasPaths.t.sol` measures every end-user path (ENABLE and USE for each session shape, the first
+operation, ERC-1271, the owner's calls) on Kernel 3.3 with SessionHook bound, each top-level call its own transaction
+(`--isolate`). `pnpm snapshot` writes each path's validation, execution, bundle and charged gas to
+`snapshots/GasPaths.json` (review its diff) and each test's total to `.gas-snapshot`, which `pnpm snapshot:check`
+(part of `pnpm test`) holds within 1%. A plain `forge test` runs the paths without writing either file. Rewrite both
+after any change that moves gas, and say why in the commit.
 
 ## Policies
 
