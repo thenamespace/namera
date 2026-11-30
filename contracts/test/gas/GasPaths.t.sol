@@ -26,6 +26,7 @@ import {ISessionValidator} from "src/smart-sessions/interfaces/ISessionValidator
 
 import {KernelSessionHookTest} from "../accounts/Kernel.t.sol";
 import {ERC7739Signer} from "../utils/ERC7739Signer.sol";
+import {PointerPolicy} from "../utils/PointerPolicy.sol";
 import {PolicyCalls} from "../utils/PolicyCalls.sol";
 import {SessionBuilder} from "../utils/SessionBuilder.sol";
 import {WebAuthnTestBase} from "../utils/WebAuthnTestBase.sol";
@@ -95,6 +96,8 @@ contract GasPathsTest is KernelSessionHookTest, WebAuthnTestBase {
     SignaturePolicy internal signaturePolicy;
     WordsPolicy internal wordsPolicyA;
     WordsPolicy internal wordsPolicyB;
+    PointerPolicy internal pointerPolicyA;
+    PointerPolicy internal pointerPolicyB;
     MockERC20 internal usdc;
     MockERC20 internal weth;
     MockRouter internal router;
@@ -126,6 +129,8 @@ contract GasPathsTest is KernelSessionHookTest, WebAuthnTestBase {
         signaturePolicy = new SignaturePolicy();
         wordsPolicyA = new WordsPolicy();
         wordsPolicyB = new WordsPolicy();
+        pointerPolicyA = new PointerPolicy();
+        pointerPolicyB = new PointerPolicy();
         usdc = new MockERC20();
         weth = new MockERC20();
         router = new MockRouter();
@@ -294,6 +299,28 @@ contract GasPathsTest is KernelSessionHookTest, WebAuthnTestBase {
                 .withUserOpPolicy(address(gasPolicy), _daily(1 ether)),
             true
         );
+    }
+
+    /// `_integrator` with its two own policies keeping 40-word configs in SSTORE2 data contracts (`PointerPolicy`,
+    /// the content-addressed shape `PolicyBase` allows), under `salt`: a renewal is the same configs under another salt.
+    function _integratorSstore2(bytes32 salt) internal view returns (Session memory) {
+        return _withPermit(
+            _base(salt)
+                .withAction(address(usdc), TRANSFER, address(allowPolicy), "")
+                .withUserOpPolicy(address(pointerPolicyA), _words40(1))
+                .withUserOpPolicy(address(pointerPolicyB), _words40(2))
+                .withUserOpPolicy(address(rateLimitPolicy), _daily(100))
+                .withUserOpPolicy(address(gasPolicy), _daily(1 ether)),
+            true
+        );
+    }
+
+    function _words40(uint256 seed) internal pure returns (bytes memory) {
+        uint256[40] memory words;
+        for (uint256 i; i < 40; ++i) {
+            words[i] = uint256(keccak256(abi.encode(seed, i)));
+        }
+        return abi.encode(words);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -847,6 +874,71 @@ contract GasPathsTest is KernelSessionHookTest, WebAuthnTestBase {
             "owner_enable_sessions_transfer3",
             address(smartSession),
             abi.encodeCall(smartSession.enableSessions, (sessions))
+        );
+    }
+
+    function _ownerEnable(string memory name, Session memory session) internal {
+        Session[] memory sessions = new Session[](1);
+        sessions[0] = session;
+        _owner(name, address(smartSession), abi.encodeCall(smartSession.enableSessions, (sessions)));
+    }
+
+    /// The owner enables `session` beforehand, unmeasured.
+    function _enabledByOwner(Session memory session) internal {
+        Session[] memory sessions = new Session[](1);
+        sessions[0] = session;
+        vm.prank(smartAccount);
+        smartSession.enableSessions(sessions);
+    }
+
+    // Owner-direct ENABLE (`enableSessions` in the account's call) next to the in-op ENABLE paths: no enable signature
+    // to check, no ERC-1271 of the owner, no ENABLE payload in calldata, no USE in the same operation.
+
+    function test_gas_owner_enableSessionsTransfer1() public {
+        _ownerEnable("owner_enable_sessions_transfer1", _transfer1());
+    }
+
+    function test_gas_owner_enableSessionsSwap5() public {
+        _ownerEnable("owner_enable_sessions_swap5", _swap5());
+    }
+
+    function test_gas_owner_enableSessionsIntegrator() public {
+        _ownerEnable("owner_enable_sessions_integrator", _integrator());
+    }
+
+    /// The first ENABLE of a content-addressed config writes its data contracts.
+    function test_gas_owner_enableSessionsIntegratorSstore2First() public {
+        _ownerEnable(
+            "owner_enable_sessions_integrator_sstore2_first", _integratorSstore2("agent v1")
+        );
+    }
+
+    /// A renewal with the same configs finds the data contracts and stores only their pointers.
+    function test_gas_owner_enableSessionsIntegratorSstore2Second() public {
+        _enabledByOwner(_integratorSstore2("agent v1"));
+        _ownerEnable(
+            "owner_enable_sessions_integrator_sstore2_second", _integratorSstore2("agent v2")
+        );
+    }
+
+    /// The renewal enabled in its first operation (ERC-7562 allows it once the data contracts exist).
+    function test_gas_enable_integratorSstore2Second() public {
+        _enabledByOwner(_integratorSstore2("agent v1"));
+        _measure(
+            "enable_integrator_sstore2_second",
+            SmartSessionMode.ENABLE,
+            _integratorSstore2("agent v2"),
+            _transferCall(1e6)
+        );
+    }
+
+    function test_gas_use_integratorSstore2() public {
+        _enabledByOwner(_integratorSstore2("agent v1"));
+        _measure(
+            "use_integrator_sstore2",
+            SmartSessionMode.USE,
+            _integratorSstore2("agent v1"),
+            _transferCall(2e6)
         );
     }
 

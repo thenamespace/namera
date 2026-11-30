@@ -148,7 +148,9 @@ and checks both rules on these contracts.
 **Writing a policy.** Build on `PackedPolicyBase` (whole words, bit 255 of word 0 left clear, `_wordCount` reading
 the length back) or `PolicyBase` (any bytes, after a length word). Both hooks are overridable: `_pack` may read and
 write state, and `initializeWithMultiplexer` and `_config` are virtual, so a policy can keep a large configuration in
-an SSTORE2 data contract and store only its pointer (`test/unit/policies/PolicyExtension.t.sol`). ERC-7562 forbids
+an SSTORE2 data contract and store only its pointer (`test/utils/PointerPolicy.sol`; sessions with the same
+configuration share the data contract, `@namera-ai/devnet`'s ERC-7562 test traces its validation, and the gas
+snapshot's `*_integrator_sstore2_*` paths measure a first ENABLE against a renewal's). ERC-7562 forbids
 CREATE2 during validation except for the sender, so the data contract must exist before an ENABLE-mode user operation
 configures the policy (an owner call, or a session enabled directly, writes it first); reading its code (EXTCODECOPY)
 is then allowed.

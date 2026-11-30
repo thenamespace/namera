@@ -16,6 +16,8 @@ import {
   ValuePolicy
 } from "@namera-ai/contracts"
 import { Devnet } from "@namera-ai/devnet"
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { toKernelSmartAccount } from "permissionless/accounts"
 import {
   concat,
@@ -39,6 +41,8 @@ import {
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 
 const devnet = await Devnet.from(inject(Devnet.contextKey))
+// anvil's first funded, unlocked account.
+const ANVIL_ACCOUNT = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 const { client } = devnet
 
 const DAY = 86_400n
@@ -169,8 +173,9 @@ const banned = new Set([
 ])
 
 // Records, per step in a policy contract, banned opcodes and storage slots, and every keccak preimage with its hash.
-const tracer = `{
-  steps: [], hashes: [], pending: null, policies: ${JSON.stringify(policies)}, banned: ${JSON.stringify([...banned])},
+const tracerOf = (traced: ReadonlyArray<string>) =>
+  `{
+  steps: [], hashes: [], pending: null, policies: ${JSON.stringify(traced)}, banned: ${JSON.stringify([...banned])},
   step: function(log) {
     if (this.pending !== null) {
       this.hashes.push({ input: this.pending, output: log.stack.peek(0).toString(16) });
@@ -190,6 +195,7 @@ const tracer = `{
   fault: function() {},
   result: function() { return { steps: this.steps, hashes: this.hashes }; }
 }`
+const tracer = tracerOf(policies)
 
 type Trace = {
   readonly steps: ReadonlyArray<{ readonly address: string; readonly op: string; readonly slot?: string }>
@@ -211,7 +217,7 @@ const associated = (trace: Trace, account: Hex) => {
 describe("Namera's policies under ERC-7562", { concurrent: false }, () => {
   devnet.isolate({ beforeEach, afterEach })
 
-  const setUp = async () => {
+  const setUp = async (sessions: ReadonlyArray<typeof session> = [session]) => {
     const owner = privateKeyToAccount(generatePrivateKey())
     const kernel = await toKernelSmartAccount({
       client,
@@ -231,14 +237,14 @@ describe("Namera's policies under ERC-7562", { concurrent: false }, () => {
       args: [1n, SmartSession.v1.address, installData]
     })
     assert.isTrue((await devnet.sendUserOperation(kernel, [{ to: kernel.address, data: install }])).success)
-    const enable = encodeFunctionData({ abi: smartSessionAbi, functionName: "enableSessions", args: [[session]] })
+    const enable = encodeFunctionData({ abi: smartSessionAbi, functionName: "enableSessions", args: [[...sessions]] })
     assert.isTrue((await devnet.sendUserOperation(kernel, [{ to: SmartSession.v1.address, data: enable }])).success)
 
     const permissionId = await client.readContract({
       address: SmartSession.v1.address,
       abi: smartSessionAbi,
       functionName: "getPermissionId",
-      args: [session]
+      args: [sessions[0]!]
     })
     return { kernel, permissionId }
   }
@@ -301,17 +307,15 @@ describe("Namera's policies under ERC-7562", { concurrent: false }, () => {
 
   const now = async () => (await client.getBlock()).timestamp
 
-  it("validate a session operation without banned opcodes or unassociated storage, and enforce its budget", async () => {
-    const { kernel, permissionId } = await setUp()
-    const agent = await sessionAccount(kernel.address, permissionId, now)
-    const calls = [
-      { to: token, data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [recipient, 60n] }) },
-      { to: token, data: encodeFunctionData({ abi: erc20, functionName: "approve", args: [spender, 50n] }) },
-      { to: recipient, value: 1n }
-    ]
-
+  // Traces the account's `validateUserOp` of the agent's signed operation for `calls`, as a bundler would.
+  const traceValidation = async (
+    agent: Awaited<ReturnType<typeof sessionAccount>>,
+    account: Hex,
+    calls: ReadonlyArray<{ readonly to: Hex; readonly data?: Hex; readonly value?: bigint }>,
+    traceWith: string
+  ) => {
     const bundler = devnet.bundlerClient(agent)
-    const prepared = (await bundler.prepareUserOperation({ calls })) as UserOperation<"0.7">
+    const prepared = (await bundler.prepareUserOperation({ calls: [...calls] })) as UserOperation<"0.7">
     const operation = { ...prepared, signature: await agent.signUserOperation(prepared) }
     const hash = getUserOperationHash({
       userOperation: operation,
@@ -326,10 +330,22 @@ describe("Namera's policies under ERC-7562", { concurrent: false }, () => {
       ]),
       args: [toPackedUserOperation(operation), hash, 0n]
     })
-    const trace = await client.request({
+    return await client.request({
       method: "debug_traceCall" as "eth_chainId",
-      params: [{ from: entryPoint07Address, to: kernel.address, data: validate }, "latest", { tracer }] as never
+      params: [{ from: entryPoint07Address, to: account, data: validate }, "latest", { tracer: traceWith }] as never
     }) as unknown as Trace
+  }
+
+  it("validate a session operation without banned opcodes or unassociated storage, and enforce its budget", async () => {
+    const { kernel, permissionId } = await setUp()
+    const agent = await sessionAccount(kernel.address, permissionId, now)
+    const calls = [
+      { to: token, data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [recipient, 60n] }) },
+      { to: token, data: encodeFunctionData({ abi: erc20, functionName: "approve", args: [spender, 50n] }) },
+      { to: recipient, value: 1n }
+    ]
+
+    const trace = await traceValidation(agent, kernel.address, calls, tracer)
 
     const isAssociated = associated(trace, kernel.address)
     const storage = trace.steps.filter(({ op }) => op === "SLOAD" || op === "SSTORE")
@@ -368,5 +384,61 @@ describe("Namera's policies under ERC-7562", { concurrent: false }, () => {
       (cause: unknown) => cause
     )
     assert.match(String(error), /AA22|not due|validAfter/i)
+  })
+
+  // A downstream policy on `PolicyBase`'s hooks (contracts/test/utils/PointerPolicy.sol): its config lives in an
+  // SSTORE2 data contract written when the owner enables the session, and validation reads its code (EXTCODECOPY)
+  // through a pointer in account-associated storage. Two sessions with the same config share the data contract.
+  it("read a content-addressed config from its data contract within ERC-7562", async () => {
+    const initcode = readFileSync(
+      fileURLToPath(new URL("../../../contracts/test/fixtures/pointer-policy.initcode.hex", import.meta.url)),
+      "utf8"
+    ).trim() as Hex
+    const deployment = await client.request({
+      method: "eth_sendTransaction" as "eth_chainId",
+      params: [{ from: ANVIL_ACCOUNT, data: initcode }] as never
+    }) as unknown as Hex
+    const { contractAddress: pointerPolicy } = await client.waitForTransactionReceipt({ hash: deployment })
+    const config = encodeAbiParameters([{ type: "uint256[]" }], [Array.from({ length: 40 }, (_, i) => BigInt(i + 1))])
+    const withPointer = (salt: Hex) => ({
+      ...session,
+      salt,
+      userOpPolicies: [...session.userOpPolicies, policy(pointerPolicy!, config)]
+    })
+
+    const { kernel, permissionId } = await setUp([withPointer(pad("0x02")), withPointer(pad("0x03"))] as never)
+    const pointerOf = async (salt: Hex) => {
+      const id = await client.readContract({
+        address: SmartSession.v1.address,
+        abi: smartSessionAbi,
+        functionName: "getPermissionId",
+        args: [withPointer(salt) as never]
+      })
+      // The policy keys configs by the multiplexer that set them, its caller.
+      return client.readContract({
+        account: SmartSession.v1.address,
+        address: pointerPolicy!,
+        abi: parseAbi(["function pointerOf(bytes32 id, address account) view returns (address)"]),
+        functionName: "pointerOf",
+        args: [keccak256(concat([kernel.address, id])), kernel.address]
+      })
+    }
+    assert.strictEqual(await pointerOf(pad("0x02")), await pointerOf(pad("0x03")))
+
+    const agent = await sessionAccount(kernel.address, permissionId, now)
+    const calls = [{ to: recipient, value: 1n }]
+    const trace = await traceValidation(
+      agent,
+      kernel.address,
+      calls,
+      tracerOf([...policies, pointerPolicy!.toLowerCase()])
+    )
+
+    const isAssociated = associated(trace, kernel.address)
+    const pointerSteps = trace.steps.filter(({ address }) => address === pointerPolicy!.toLowerCase())
+    assert.isAbove(pointerSteps.length, 0)
+    assert.deepStrictEqual(trace.steps.filter(({ op }) => banned.has(op)), [])
+    assert.deepStrictEqual(trace.steps.filter(({ slot }) => slot !== undefined && !isAssociated(slot)), [])
+    assert.isTrue((await devnet.sendUserOperation(agent, calls)).success)
   })
 })
