@@ -59,8 +59,8 @@ const BATCH = pad("0x01", { dir: "right", size: 32 })
 const policy = (address: Hex, initData: Hex) => ({ policy: address, initData })
 
 // The session: transfers of at most 100 (ArgPolicy) within 100 per day (SpendPolicy), approvals of the one spender
-// (ApprovalPolicy), native transfers (AllowPolicy) within 1 ether per day (ValuePolicy), 10 operations per hour and a
-// gas budget.
+// (ApprovalPolicy), native transfers (AllowPolicy) within 1 ether per day (ValuePolicy), 10 operations per hour (counted
+// under a usage key) and a gas budget.
 const session = {
   sessionValidator: ECDSASessionValidator.v1.address,
   // ECDSASessionValidator's packed config: `uint8 threshold ‖ signer`.
@@ -81,7 +81,15 @@ const session = {
       ValuePolicy.v1.address,
       encodeAbiParameters([{ type: "uint256" }, { type: "uint256" }], [parseEther("1"), DAY])
     ),
-    policy(RateLimitPolicy.v1.address, encodeAbiParameters([{ type: "uint256" }, { type: "uint256" }], [10n, 3600n])),
+    // With a usage key, so the trace covers the counter it shares across sessions too.
+    policy(
+      RateLimitPolicy.v1.address,
+      encodeAbiParameters([{ type: "uint256" }, { type: "uint256" }, { type: "bytes32" }], [
+        10n,
+        3600n,
+        keccak256(toHex("agent"))
+      ])
+    ),
     policy(
       GasPolicy.v1.address,
       encodeAbiParameters([{ type: "uint256" }, { type: "uint256" }], [parseEther("1"), DAY])

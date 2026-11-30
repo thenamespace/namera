@@ -183,7 +183,25 @@ contract PackedConfigsTest is Test {
 
         gas.initializeWithMultiplexer(account, ID, abi.encode(amount, period));
 
-        uint256 capped = amount > (1 << 208) - 1 ? (1 << 208) - 1 : amount;
+        // Bit 207 marks a usage key, so the keyed-capable policies' budgets clamp below it.
+        uint256 capped = amount > (1 << 207) - 1 ? (1 << 207) - 1 : amount;
+        assertEq(gas.stored(ID, account), abi.encode((period << 208) | capped));
+    }
+
+    /// @dev A usage key adds one word after the budget, and a later configuration without one reads as one word.
+    function testFuzz_keyedBudgetRoundTrips(uint256 amount, uint256 period, bytes32 usageKey)
+        public
+    {
+        GasHarness gas = new GasHarness();
+        period = bound(period, 0, (1 << 47) - 1);
+
+        gas.initializeWithMultiplexer(account, ID, abi.encode(amount, period, usageKey));
+
+        uint256 capped = amount > (1 << 207) - 1 ? (1 << 207) - 1 : amount;
+        assertEq(
+            gas.stored(ID, account), abi.encode((period << 208) | (1 << 207) | capped, usageKey)
+        );
+        gas.initializeWithMultiplexer(account, ID, abi.encode(amount, period));
         assertEq(gas.stored(ID, account), abi.encode((period << 208) | capped));
     }
 

@@ -159,6 +159,10 @@ describe("Session.from", () => {
   const malformed: ReadonlyArray<readonly [string, () => unknown]> = [
     ["INVALID_ADDRESS", () => build({ policies: [Policy.nativeTransfer({ to: ["0xnope"] })] })],
     ["INVALID_AMOUNT", () => build({ policies: [transfer, Policy.rateLimit({ count: 0, period: "day" })] })],
+    [
+      "INVALID_DATA",
+      () => build({ policies: [transfer, Policy.rateLimit({ count: 1, period: "day", usageKey: "0x1234" })] })
+    ],
     ["INVALID_PERIOD", () => build({ policies: [transfer, Policy.value({ amount: 1n, period: { seconds: 0 } })] })],
     // A period's bounds must leave bit 47 clear (EntryPoint v0.9 reads it as a block-number range).
     [

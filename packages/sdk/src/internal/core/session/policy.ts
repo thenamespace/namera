@@ -86,12 +86,16 @@ export interface RateLimitPolicy {
   readonly type: "rateLimit"
   readonly count: number
   readonly period: Period
+  /** Counts with every session of the account configured with the same key (32 bytes of hex). */
+  readonly usageKey?: Hex.Hex | undefined
 }
 
 export interface GasPolicy {
   readonly type: "gas"
   readonly maxCost: bigint
   readonly period: Period
+  /** Counts with every session of the account configured with the same key (32 bytes of hex). */
+  readonly usageKey?: Hex.Hex | undefined
 }
 
 export interface ApprovalsPolicy {

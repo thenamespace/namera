@@ -4,13 +4,14 @@ pragma solidity 0.8.38;
 import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {IUserOpPolicy} from "./interfaces/IPolicy.sol";
-import {LimitPolicy} from "./lib/LimitPolicy.sol";
+import {KeyedLimitPolicy} from "./lib/KeyedLimitPolicy.sol";
 
 /// @title RateLimitPolicy
-/// @notice At most `count` user operations per period.
-/// @dev `initData` is `abi.encode(uint256 count, uint256 period)`.
+/// @notice At most `count` user operations per period, per session or shared by the sessions with one usage key.
+/// @dev `initData` is `abi.encode(uint256 count, uint256 period)`, or `abi.encode(uint256 count, uint256 period,
+/// bytes32 usageKey)` to count with every session of the account under that key (`KeyedLimitPolicy`).
 // slither-disable-next-line missing-inheritance
-contract RateLimitPolicy is LimitPolicy {
+contract RateLimitPolicy is KeyedLimitPolicy {
     bytes32 internal constant TAG = keccak256("namera.rate-limit");
 
     /// @inheritdoc IUserOpPolicy
@@ -18,9 +19,9 @@ contract RateLimitPolicy is LimitPolicy {
         external
         returns (uint256)
     {
-        (uint256 count, uint256 period) = _budget(id, userOp.sender);
+        (uint256 count, uint256 period, bytes32 scope) = _keyedBudget(id, userOp.sender);
         Charge memory c = _begin(userOp);
-        _charge(c, id, userOp.sender, TAG, count, period, 1);
+        _charge(c, scope, userOp.sender, TAG, count, period, 1);
         return _end(c);
     }
 }

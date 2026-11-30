@@ -1976,6 +1976,14 @@ export declare namespace value {
 /**
  * Limits how many user operations the session may send per period.
  *
+ * **Details**
+ *
+ * With `usageKey` (32 bytes the owner chooses, such as `keccak256` of the agent's name), the count is shared by every
+ * session of the account configured with the same key and period: a renewed agent (a new session and key, the same
+ * policies) keeps the day's count instead of starting over. Each session still checks the shared count against its
+ * own `count`. Only the owner sets a session's policies, so a session can't join a key, and the count is per account:
+ * the same key on another account counts apart. Without a key, each session counts its own.
+ *
  * @stability experimental
  * @category constructors
  * @since 2.0.0
@@ -1989,7 +1997,7 @@ export declare const rateLimit: (options: rateLimit.Options) => internal.RateLim
  */
 export declare namespace rateLimit {
     /**
-     * How many operations, and per which period.
+     * How many operations, per which period, and the usage key to share the count under (32 bytes of hex).
      *
      * @stability experimental
      * @category utility types
@@ -1998,12 +2006,18 @@ export declare namespace rateLimit {
     interface Options {
         readonly count: number;
         readonly period: Period;
+        readonly usageKey?: `0x${string}` | undefined;
     }
 }
 /**
  * Limits the gas the session may spend per period, counted at its worst case (`maxFeePerGas` × every gas limit),
  * sponsored operations included. Every session needs one (`Session.validate` reports `GAS_LIMIT_REQUIRED`): the agent
  * sets each operation's fees, and without a paymaster the account pays them.
+ *
+ * **Details**
+ *
+ * With `usageKey`, the gas is shared by every session of the account configured with the same key and period, as for
+ * `Policy.rateLimit`: a renewal keeps the period's gas. Budgets with or without a key cap at 2^207 − 1 wei.
  *
  * @stability experimental
  * @category constructors
@@ -2018,7 +2032,7 @@ export declare const gas: (options: gas.Options) => internal.GasPolicy;
  */
 export declare namespace gas {
     /**
-     * The most it may cost, in wei, and per which period.
+     * The most it may cost, in wei, per which period, and the usage key to share the budget under (32 bytes of hex).
      *
      * @stability experimental
      * @category utility types
@@ -2027,6 +2041,7 @@ export declare namespace gas {
     interface Options {
         readonly maxCost: bigint;
         readonly period: Period;
+        readonly usageKey?: `0x${string}` | undefined;
     }
 }
 /**

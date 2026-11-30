@@ -31,6 +31,10 @@ const amount = (value: bigint, token: string | undefined, tokens: Tokens | undef
     : `${Value.format(value, metadata.decimals)} ${metadata.symbol}`
 }
 
+// A limit with a usage key counts with the account's other sessions under it (a renewed agent keeps its usage).
+const shared = (usageKey: string | undefined): string =>
+  usageKey === undefined ? "" : `, shared with the account's other sessions under usage key ${usageKey.toLowerCase()}`
+
 const period = (seconds: number): string => {
   switch (seconds) {
     case 0:
@@ -168,11 +172,11 @@ const policyLine = (policy: Policy, index: number, resolved: Resolved, tokens: T
     case "rateLimit":
       return `May send at most ${policy.count} operation${policy.count === 1 ? "" : "s"} ${
         period(resolved.rateLimits.find((entry) => entry.source === index)!.period)
-      }.`
+      }${shared(policy.usageKey)}.`
     case "gas":
       return `May use at most ${amount(policy.maxCost, undefined, tokens)} of gas ${
         period(resolved.gas.find((entry) => entry.source === index)!.period)
-      }, sponsored operations included.`
+      }, sponsored operations included${shared(policy.usageKey)}.`
     case "approvals": {
       const approval = resolved.approvals.find((entry) => entry.source === index)!
       return `Approvals (\`approve\`, or through Permit2) only to ${

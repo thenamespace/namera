@@ -268,3 +268,98 @@ contract GasPolicyTest is LimitPolicyTest {
         assertEq(policy.checkUserOpPolicy(ID, op), 1);
     }
 }
+
+/// @notice Usage keys: sessions configured with one share their count and gas per account; others count apart.
+contract UsageKeyTest is LimitPolicyTest {
+    RateLimitPolicy internal rate = new RateLimitPolicy();
+    GasPolicy internal gas = new GasPolicy();
+    bytes32 internal constant RENEWED = keccak256("renewed config");
+    bytes32 internal constant AGENT = keccak256("agent 1");
+    bytes32 internal constant RATE_TAG = keccak256("namera.rate-limit");
+
+    function _opAt(uint256 t) internal view returns (ERC4337.PackedUserOperation memory) {
+        return _op(PolicyCalls.withTime(PolicyCalls.single(recipient, 0, ""), t));
+    }
+
+    function _rate(bytes32 id, bytes memory key) internal {
+        rate.initializeWithMultiplexer(
+            account,
+            id,
+            key.length == 0
+                ? abi.encode(uint256(2), DAY)
+                : abi.encode(uint256(2), DAY, abi.decode(key, (bytes32)))
+        );
+    }
+
+    function test_sessionsWithOneUsageKeyShareADaysCountAndGas() public {
+        _rate(ID, abi.encode(AGENT));
+        _rate(RENEWED, abi.encode(AGENT));
+        assertEq(rate.checkUserOpPolicy(ID, _opAt(T)), _bounds(DAY, T));
+        assertEq(rate.checkUserOpPolicy(RENEWED, _opAt(T)), _bounds(DAY, T));
+        assertEq(rate.checkUserOpPolicy(RENEWED, _opAt(T)), 1);
+        assertEq(rate.checkUserOpPolicy(ID, _opAt(T)), 1);
+        assertEq(rate.usage(RENEWED, address(this), account, RATE_TAG, DAY, T), 2);
+        assertEq(rate.usageOfKey(AGENT, address(this), account, RATE_TAG, DAY, T), 2);
+        // The next day starts fresh for both.
+        assertEq(rate.checkUserOpPolicy(RENEWED, _opAt(T + DAY)), _bounds(DAY, T + DAY));
+
+        ERC4337.PackedUserOperation memory op = _opAt(T);
+        uint256 cost = gas.cost(op);
+        gas.initializeWithMultiplexer(account, ID, abi.encode(2 * cost, DAY, AGENT));
+        gas.initializeWithMultiplexer(account, RENEWED, abi.encode(2 * cost, DAY, AGENT));
+        assertEq(gas.checkUserOpPolicy(ID, op), _bounds(DAY, T));
+        assertEq(gas.checkUserOpPolicy(RENEWED, op), _bounds(DAY, T));
+        assertEq(gas.checkUserOpPolicy(ID, op), 1);
+        assertEq(
+            gas.usageOfKey(AGENT, address(this), account, keccak256("namera.gas"), DAY, T), 2 * cost
+        );
+    }
+
+    function test_sessionsWithAnotherKeyOrNoneCountApart() public {
+        _rate(ID, abi.encode(AGENT));
+        _rate(RENEWED, abi.encode(keccak256("agent 2")));
+        _rate("unkeyed", "");
+        for (uint256 i; i < 2; ++i) {
+            rate.checkUserOpPolicy(ID, _opAt(T));
+        }
+
+        assertEq(rate.checkUserOpPolicy(ID, _opAt(T)), 1);
+        assertEq(rate.checkUserOpPolicy(RENEWED, _opAt(T)), _bounds(DAY, T));
+        assertEq(rate.checkUserOpPolicy("unkeyed", _opAt(T)), _bounds(DAY, T));
+        assertEq(rate.usage("unkeyed", address(this), account, RATE_TAG, DAY, T), 1);
+    }
+
+    /// @dev A usage key is the owner's per account: the counter is still under the account and the multiplexer.
+    function test_aUsageKeyNeverReachesAnotherAccountOrMultiplexer() public {
+        _rate(ID, abi.encode(AGENT));
+        rate.checkUserOpPolicy(ID, _opAt(T));
+        rate.checkUserOpPolicy(ID, _opAt(T));
+
+        address other = makeAddr("other account");
+        rate.initializeWithMultiplexer(other, ID, abi.encode(uint256(2), DAY, AGENT));
+        assertEq(
+            rate.checkUserOpPolicy(
+                ID,
+                PolicyCalls.op(other, PolicyCalls.withTime(PolicyCalls.single(recipient, 0, ""), T))
+            ),
+            _bounds(DAY, T)
+        );
+        address multiplexer = makeAddr("other multiplexer");
+        vm.startPrank(multiplexer);
+        _rate(ID, abi.encode(AGENT));
+        assertEq(rate.checkUserOpPolicy(ID, _opAt(T)), _bounds(DAY, T));
+        vm.stopPrank();
+        assertEq(rate.usageOfKey(AGENT, multiplexer, account, RATE_TAG, DAY, T), 1);
+        assertEq(rate.usageOfKey(AGENT, address(this), account, RATE_TAG, DAY, T), 2);
+    }
+
+    function test_reconfiguringWithoutTheKeyReturnsToTheSessionsOwnCount() public {
+        _rate(ID, abi.encode(AGENT));
+        rate.checkUserOpPolicy(ID, _opAt(T));
+        _rate(ID, "");
+
+        assertEq(rate.usage(ID, address(this), account, RATE_TAG, DAY, T), 0);
+        assertEq(rate.checkUserOpPolicy(ID, _opAt(T)), _bounds(DAY, T));
+        assertEq(rate.usageOfKey(AGENT, address(this), account, RATE_TAG, DAY, T), 1);
+    }
+}

@@ -5,6 +5,7 @@ import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {IUserOpPolicy} from "./interfaces/IPolicy.sol";
 import {LimitPolicy} from "./lib/LimitPolicy.sol";
+import {PolicyStorage} from "./lib/PolicyStorage.sol";
 import {UserOpCalls} from "./lib/UserOpCalls.sol";
 
 /// @title ValuePolicy
@@ -28,7 +29,9 @@ contract ValuePolicy is LimitPolicy {
         for (uint256 i; i < length; ++i) {
             value += calls[i].value;
         }
-        _charge(c, id, userOp.sender, TAG, amount, period, value);
+        _charge(
+            c, PolicyStorage.configKey(id, msg.sender), userOp.sender, TAG, amount, period, value
+        );
         return _end(c);
     }
 }

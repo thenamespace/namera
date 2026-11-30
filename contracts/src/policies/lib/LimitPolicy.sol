@@ -11,8 +11,8 @@ import {PolicyStorage} from "./PolicyStorage.sol";
 import {UserOpCalls} from "./UserOpCalls.sol";
 
 /// @notice A user operation policy that counts usage against budgets per period.
-/// @dev Counters are keyed by the configuration, what is counted (`tag`, e.g. a token) and the period length, never
-/// by the budget: re-enabling a session, or changing only its budget, keeps the usage; a new schedule starts a new
+/// @dev Counters are keyed by a scope (the configuration's key, or a usage key's for `KeyedLimitPolicy`), what is
+/// counted (`tag`, e.g. a token) and the period length, never by the budget: re-enabling a session, or changing only its budget, keeps the usage; a new schedule starts a new
 /// counter. A counter holds only its latest period, packed as `index ‖ used` (48 and 208 bits), so a new period
 /// rewrites the slot instead of filling a fresh one (~17k gas less). Budgets are capped at 2^208 - 1. Usage in a
 /// period needs the agent's stated time (`UserOpCalls.timestamp`); an operation that uses nothing needs none and gets
@@ -42,8 +42,26 @@ abstract contract LimitPolicy is PackedPolicyBase, IUserOpPolicy {
         uint256 period,
         uint256 time
     ) external view returns (uint256) {
-        bytes32 counter = _counter(PolicyStorage.configKey(configId, multiplexer), tag, period);
-        (uint256 latest, uint256 used) = _unpack(_counterOf(counter, account));
+        return _usage(_usageScope(configId, multiplexer, account), account, tag, period, time);
+    }
+
+    /// @dev The scope `configId`'s counters are in: the configuration's own.
+    function _usageScope(bytes32 configId, address multiplexer, address)
+        internal
+        view
+        virtual
+        returns (bytes32)
+    {
+        return PolicyStorage.configKey(configId, multiplexer);
+    }
+
+    /// @dev `account`'s usage of `tag` in `scope` in the period of `period` seconds containing `time`.
+    function _usage(bytes32 scope, address account, bytes32 tag, uint256 period, uint256 time)
+        internal
+        view
+        returns (uint256)
+    {
+        (uint256 latest, uint256 used) = _unpack(_counterOf(_counter(scope, tag, period), account));
         return latest == Period.index(period, time) ? used : 0;
     }
 
@@ -56,11 +74,12 @@ abstract contract LimitPolicy is PackedPolicyBase, IUserOpPolicy {
         (c.hasTime, c.time) = UserOpCalls.timestamp(userOp.callData);
     }
 
-    /// @dev Adds `amount` of `tag` to `account`'s usage in its period, failing the charge if that would exceed
-    /// `budget` or if a periodic usage lacks the agent's time.
+    /// @dev Adds `amount` of `tag` to `account`'s usage in `scope` (`PolicyStorage.configKey(configId, msg.sender)` for
+    /// the configuration's own) in its period, failing the charge if that would exceed `budget` or if a periodic usage
+    /// lacks the agent's time.
     function _charge(
         Charge memory c,
-        bytes32 configId,
+        bytes32 scope,
         address account,
         bytes32 tag,
         uint256 budget,
@@ -72,7 +91,7 @@ abstract contract LimitPolicy is PackedPolicyBase, IUserOpPolicy {
             c.exceeded = true;
             return;
         }
-        bytes32 counter = _counter(PolicyStorage.configKey(configId, msg.sender), tag, period);
+        bytes32 counter = _counter(scope, tag, period);
         uint256 index = Period.index(period, c.time);
         (uint256 latest, uint256 used) = _unpack(_counterOf(counter, account));
         // A later period already charged can't be the EntryPoint's present; it would reject the operation's bounds.
@@ -144,13 +163,9 @@ abstract contract LimitPolicy is PackedPolicyBase, IUserOpPolicy {
         return interfaceId == type(IUserOpPolicy).interfaceId;
     }
 
-    /// @dev The counter of `tag` over periods of `period` seconds.
-    function _counter(bytes32 configKey, bytes32 tag, uint256 period)
-        private
-        pure
-        returns (bytes32)
-    {
-        return keccak256(abi.encode(configKey, tag, period));
+    /// @dev The counter of `tag` over periods of `period` seconds in `scope`.
+    function _counter(bytes32 scope, bytes32 tag, uint256 period) private pure returns (bytes32) {
+        return keccak256(abi.encode(scope, tag, period));
     }
 
     /// @dev A counter's latest period index and the usage in it.

@@ -208,6 +208,11 @@ What the policies enforce, and where they stop:
 - **Gas.** The agent sets each operation's fees, and without a paymaster the account pays them, up to its whole
   balance, to whoever bundles the operation. A sponsored session's agent can simply leave the paymaster out, so every
   session needs `Policy.gas` (`GAS_LIMIT_REQUIRED`).
+- **Renewals keep their usage with `usageKey`.** `Policy.rateLimit({ …, usageKey })` and `Policy.gas({ …, usageKey })`
+  count with every session of the account configured with the same key (32 bytes, the owner's choice) and period, so
+  a renewed agent doesn't start a fresh day. Each session checks the shared usage against its own budget; only the
+  owner sets keys, and usage stays per account. `Grant.getStatus` reports a shared limit's `usageKey` and its shared
+  `used`, already before the new session is enabled.
 - **`Policy.anyCall`** reaches any contract but the account's own infrastructure: the account itself, Smart Sessions,
   the EntryPoint (its deposit), and the validators, executors and hooks the account has installed (they take the
   account's calls as configuration, so a call there could replace its owner). Those need an explicit policy.

@@ -1025,6 +1025,40 @@ export declare const abiV1: readonly [{
     }];
     readonly stateMutability: "view";
 }, {
+    readonly type: "function";
+    readonly name: "usageOfKey";
+    readonly inputs: readonly [{
+        readonly name: "usageKey";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "multiplexer";
+        readonly type: "address";
+        readonly internalType: "address";
+    }, {
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }, {
+        readonly name: "tag";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "period";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }, {
+        readonly name: "time";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }];
+    readonly stateMutability: "view";
+}, {
     readonly type: "event";
     readonly name: "PolicySet";
     readonly inputs: readonly [{
@@ -1118,7 +1152,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x2CD1F03E5D0a3Dd28b06dDF1274A588C9000f16F";
+export declare const addressV1: "0xced3e905dc0fdE66589591Fe92387b4965A8f43c";
 /**
  * The record of every chain version 1 of Namera's `GasPolicy` contract (`namera.gas-policy.v1`) is
  * deployed on, keyed by chain id: `v1.deployments`.
@@ -1279,6 +1313,40 @@ export declare const abiV1: readonly [{
     }];
     readonly stateMutability: "view";
 }, {
+    readonly type: "function";
+    readonly name: "usageOfKey";
+    readonly inputs: readonly [{
+        readonly name: "usageKey";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "multiplexer";
+        readonly type: "address";
+        readonly internalType: "address";
+    }, {
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }, {
+        readonly name: "tag";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "period";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }, {
+        readonly name: "time";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }];
+    readonly stateMutability: "view";
+}, {
     readonly type: "event";
     readonly name: "PolicySet";
     readonly inputs: readonly [{
@@ -1372,7 +1440,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x87FA5c73acAf898de02E0077c7dFAc95d5FDfC6A";
+export declare const addressV1: "0x2389801ECCFa2958771A55127665788Be041740f";
 /**
  * The record of every chain version 1 of Namera's `RateLimitPolicy` contract
  * (`namera.rate-limit-policy.v1`) is deployed on, keyed by chain id: `v1.deployments`.
@@ -4282,7 +4350,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x41a87454f274e4E1Ee7A18393A5f1C7E9851e75a";
+export declare const addressV1: "0x48006DeC200ef0daB423Fd3e4d29C7FE29f5CF80";
 /**
  * The record of every chain version 1 of Namera's `SpendPolicy` contract (`namera.spend-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.
@@ -4552,7 +4620,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xD5F621a7F8427093c1A071ef316643680a2A4286";
+export declare const addressV1: "0x2bb21D9f8cA7BEd01DFf6efB8762a77AafB519Bc";
 /**
  * The record of every chain version 1 of Namera's `ValuePolicy` contract (`namera.value-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.

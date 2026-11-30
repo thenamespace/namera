@@ -34,6 +34,8 @@ export interface LimitStatus {
   readonly kind: "spend" | "value" | "rateLimit" | "gas"
   readonly token?: Hex.Hex | undefined
   readonly budget: bigint
+  /** The usage key the limit counts under, shared with the account's other sessions under it. */
+  readonly usageKey?: Hex.Hex | undefined
   readonly used: bigint
   readonly remaining: bigint
   readonly period: number
@@ -105,6 +107,7 @@ const limitStatuses = (
       kind: limit.kind,
       ...(limit.token === undefined ? {} : { token: limit.token }),
       budget: limit.budget,
+      ...(limit.usageKey === undefined ? {} : { usageKey: limit.usageKey }),
       used,
       remaining: used > limit.budget ? BigInt(0) : limit.budget - used,
       period: Number(limit.period),

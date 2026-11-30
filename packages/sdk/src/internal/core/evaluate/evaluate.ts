@@ -4,7 +4,7 @@ import * as Hex from "ox/Hex"
 import type { DecodedCall } from "../agent/calls.ts"
 import { type Compiled, type Contracts, FALLBACK, type PolicyData } from "../session/compile.ts"
 import { PERMIT2, VALUE_OFFSET, VALUE_SELECTOR } from "../session/resolve.ts"
-import { amountAndPeriod, counterKey, limits, resetsAt, tags, tokenTag } from "./usage.ts"
+import { counterKey, decodeBudget, limits, resetsAt, tags, tokenTag } from "./usage.ts"
 import type { Violation } from "./violation.ts"
 
 // The policy evaluator: what Smart Sessions and Namera's policies would decide about a session operation, from the
@@ -267,7 +267,7 @@ const limitViolations = (
       ? "gas" as const
       : undefined
     if (kind === undefined) return []
-    const [budget, period] = AbiParameters.decode(amountAndPeriod, initData)
+    const { budget, period, usageKey } = decodeBudget(initData)
     const amount = kind === "value"
       ? operation.calls.reduce((sum, call) => sum + call.value, BigInt(0))
       : kind === "rateLimit"
@@ -275,7 +275,13 @@ const limitViolations = (
       : operation.gasCost
     // An operation whose gas isn't known yet (a dry run) isn't charged.
     if (amount === undefined) return []
-    const result = charge({ key: counterKey({ policy, tag: tags[kind], period }), budget, period, amount, state })
+    const result = charge({
+      key: counterKey({ policy, tag: tags[kind], period, usageKey }),
+      budget,
+      period,
+      amount,
+      state
+    })
     if (!result.exceeded) return []
     switch (kind) {
       case "value":

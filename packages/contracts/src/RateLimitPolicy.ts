@@ -64,6 +64,20 @@ export const abiV1 = [
     "stateMutability": "view"
   },
   {
+    "type": "function",
+    "name": "usageOfKey",
+    "inputs": [
+      { "name": "usageKey", "type": "bytes32", "internalType": "bytes32" },
+      { "name": "multiplexer", "type": "address", "internalType": "address" },
+      { "name": "account", "type": "address", "internalType": "address" },
+      { "name": "tag", "type": "bytes32", "internalType": "bytes32" },
+      { "name": "period", "type": "uint256", "internalType": "uint256" },
+      { "name": "time", "type": "uint256", "internalType": "uint256" }
+    ],
+    "outputs": [{ "name": "", "type": "uint256", "internalType": "uint256" }],
+    "stateMutability": "view"
+  },
+  {
     "type": "event",
     "name": "PolicySet",
     "inputs": [{ "name": "id", "type": "bytes32", "indexed": false, "internalType": "bytes32" }, {
@@ -125,7 +139,7 @@ export const errorsV1 = [
  * @category contracts
  * @since 2.0.0
  */
-export const addressV1 = "0x87FA5c73acAf898de02E0077c7dFAc95d5FDfC6A" as const
+export const addressV1 = "0x2389801ECCFa2958771A55127665788Be041740f" as const
 
 /**
  * The record of every chain version 1 of Namera's `RateLimitPolicy` contract
@@ -156,7 +170,7 @@ export const v1: Contract.Version<typeof abiV1> = {
   "address": addressV1,
   "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
   "salt": "0xdbd0569b0e7e44b8c6b608bf1feed56dfd06157b869d84a31f4c4a93a30fffa4",
-  "initcodeHash": "0xb859d0f89baa79b542c62d0a13b6f7aaef1098d5b4377320573cebe183a4573a",
+  "initcodeHash": "0x02b4e0e1915e950d3016fb771c14b7ae6c065126891ece28360b05f61eeb3994",
   "compiler": { "compiler": "0.8.38+commit.1835d247", "evmVersion": "cancun", "optimizerRuns": 200, "viaIR": true },
   "abi": abiV1,
   "deployments": deploymentsV1

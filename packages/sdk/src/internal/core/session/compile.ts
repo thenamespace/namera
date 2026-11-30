@@ -72,6 +72,13 @@ export const FALLBACK = { target: "0x0000000000000000000000000000000000000001", 
 const rules = AbiParameters.from(["(uint8 condition, uint256 offset, bytes32[] refs)[]"])
 const limits = AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"])
 const amountAndPeriod = AbiParameters.from(["uint256", "uint256"])
+const amountPeriodAndKey = AbiParameters.from(["uint256", "uint256", "bytes32"])
+
+/** A budget's `initData`: `(amount, period)`, with the usage key after them when there is one (`KeyedLimitPolicy`). */
+const budgetData = (amount: bigint, period: number, usageKey: Hex.Hex | undefined): Hex.Hex =>
+  usageKey === undefined
+    ? AbiParameters.encode(amountAndPeriod, [amount, BigInt(period)])
+    : AbiParameters.encode(amountPeriodAndKey, [amount, BigInt(period), usageKey])
 const approvals = AbiParameters.from(["address[] spenders", "(address token, uint256 maxAmount)[] caps"])
 const signatureConfig = AbiParameters.from(["(address[] verifiers, bytes[] types)"])
 const typedData = AbiParameters.from([
@@ -222,14 +229,14 @@ const userOpPoliciesOf = (resolved: Resolved, contracts: Contracts): ReadonlyArr
   if (rateLimit !== undefined) {
     policies.push({
       policy: contracts.rateLimitPolicy,
-      initData: AbiParameters.encode(amountAndPeriod, [BigInt(rateLimit.count), BigInt(rateLimit.period)])
+      initData: budgetData(BigInt(rateLimit.count), rateLimit.period, rateLimit.usageKey)
     })
   }
   const gas = resolved.gas[0]
   if (gas !== undefined) {
     policies.push({
       policy: contracts.gasPolicy,
-      initData: AbiParameters.encode(amountAndPeriod, [gas.maxCost, BigInt(gas.period)])
+      initData: budgetData(gas.maxCost, gas.period, gas.usageKey)
     })
   }
   if (resolved.executions.length > 0) {

@@ -106,8 +106,8 @@ admin-free, and serves every account and session from one deployment:
 | `ApprovalPolicy`  | action          | allowed spenders and a cap per token for ERC-20 `approve` and Permit2 `approve` (`increaseAllowance` refused) |
 | `SpendPolicy`     | user op         | ERC-20 budgets per token and period across every call (transfers and approvals)                               |
 | `ValuePolicy`     | user op         | a native-currency budget per period                                                                           |
-| `RateLimitPolicy` | user op         | operations per period                                                                                         |
-| `GasPolicy`       | user op         | worst-case gas cost per period                                                                                |
+| `RateLimitPolicy` | user op         | operations per period, per session or shared under a usage key                                                |
+| `GasPolicy`       | user op         | worst-case gas cost per period, per session or shared under a usage key                                       |
 | `SignaturePolicy` | ERC-1271        | which contracts may verify the session's signatures, and conditions on the signed typed data's fields         |
 
 **Periods without TIMESTAMP.** ERC-7562 bans `TIMESTAMP` during validation. The agent appends the time it sends at
@@ -119,6 +119,17 @@ re-enabling a session never resets them. Changing a budget's period (daily to we
 session gets a full budget in the new schedule. A counter keeps only its latest period (`usage` reads 0 for an earlier one),
 so a new period rewrites its slot instead of filling a fresh one; budgets are capped at 2^208 − 1 and periods at
 ERC-4337's 48-bit time.
+
+**Usage keys.** `RateLimitPolicy` and `GasPolicy` take an optional third word, `abi.encode(budget, period, bytes32
+usageKey)` (`lib/KeyedLimitPolicy.sol`). With one, a session counts under `(usageKey, Smart Sessions)` for its account
+instead of under its own configuration, so a renewed agent (a new session and key, the same usage key) keeps the
+period's count and gas. Every session of the account with the same key and period draws on one counter, each checking
+it against its own budget. Only the owner configures a session's policies (the ENABLE signature or the owner's call
+covers them), so a session can't join a key; counters stay keyed by the account (the innermost mapping key, so
+ERC-7562 associates them) and by the multiplexer, so a key never reaches another account or another caller of the
+policy. `usage` reads the shared counter of a keyed configuration and `usageOfKey` reads it by key, before any session
+under it is enabled. A keyed configuration is two words (bit 207 of the budget word marks it), so its USE reads one
+slot more.
 
 **Storage.** Every slot is `keccak256(account ‖ x) + n` (`lib/PolicyStorage.sol`), ERC-7562 associated storage;
 configurations are stored as words, so no dynamic storage arrays are needed. Each policy takes its ABI configuration
@@ -148,7 +159,7 @@ is then allowed.
 | `ArgPolicy` configuration                                           | 65,535 words (a word per rule and per reference)              |
 | `ArgPolicy` references per rule                                     | 65,535                                                        |
 | `SpendPolicy` limits                                                | 32,767                                                        |
-| Budgets / periods                                                   | 2^208 − 1 / 2^47 − 1 seconds                                  |
+| Budgets / periods                                                   | 2^208 − 1 (2^207 − 1 for rate and gas) / 2^47 − 1 seconds     |
 | ENABLE-mode user operation (ERC-7562 LIM-010, the SDK refuses more) | 8,192 bytes, uncompressed                                     |
 
 **What the limits can't see.** `SpendPolicy` counts the amount of `transfer`, `transferFrom` and approvals (Permit2's

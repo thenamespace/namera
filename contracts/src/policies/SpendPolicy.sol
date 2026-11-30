@@ -5,6 +5,7 @@ import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {IUserOpPolicy} from "./interfaces/IPolicy.sol";
 import {LimitPolicy} from "./lib/LimitPolicy.sol";
+import {PolicyStorage} from "./lib/PolicyStorage.sol";
 import {UserOpCalls} from "./lib/UserOpCalls.sol";
 
 /// @title SpendPolicy
@@ -46,6 +47,7 @@ contract SpendPolicy is LimitPolicy {
         UserOpCalls.Call[] memory calls = UserOpCalls.decode(userOp.callData, userOp.sender);
         Charge memory c = _begin(userOp);
 
+        bytes32 scope = PolicyStorage.configKey(id, msg.sender);
         uint256 limitCount = packed.length / 64;
         uint256 callCount = calls.length;
         for (uint256 i; i < limitCount; ++i) {
@@ -56,7 +58,7 @@ contract SpendPolicy is LimitPolicy {
             }
             _charge(
                 c,
-                id,
+                scope,
                 userOp.sender,
                 bytes32(uint256(uint160(limit.token))),
                 limit.amount,

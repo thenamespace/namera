@@ -135,7 +135,7 @@ export const errorsV1 = [
  * @category contracts
  * @since 2.0.0
  */
-export const addressV1 = "0xD5F621a7F8427093c1A071ef316643680a2A4286" as const
+export const addressV1 = "0x2bb21D9f8cA7BEd01DFf6efB8762a77AafB519Bc" as const
 
 /**
  * The record of every chain version 1 of Namera's `ValuePolicy` contract (`namera.value-policy.v1`)
@@ -166,7 +166,7 @@ export const v1: Contract.Version<typeof abiV1> = {
   "address": addressV1,
   "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
   "salt": "0x9bad4ebaeb715215ff6a7c2a57fde4acfe56bac9f9e8b6b227eeab6130ca3f40",
-  "initcodeHash": "0xc8670d0a60c626cb3e536f9d9ba705c773c0247c4c559cb2e310582bbd6dedfb",
+  "initcodeHash": "0x40263cbeb9488d55f2b4f539e13d0f5695aa211a39760f6752ede9636719e46d",
   "compiler": { "compiler": "0.8.38+commit.1835d247", "evmVersion": "cancun", "optimizerRuns": 200, "viaIR": true },
   "abi": abiV1,
   "deployments": deploymentsV1

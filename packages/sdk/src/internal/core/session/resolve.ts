@@ -93,8 +93,22 @@ export interface Resolved {
     { readonly token: Address.Address; readonly amount: bigint; readonly period: number; readonly source: number }
   >
   readonly values: ReadonlyArray<{ readonly amount: bigint; readonly period: number; readonly source: number }>
-  readonly rateLimits: ReadonlyArray<{ readonly count: number; readonly period: number; readonly source: number }>
-  readonly gas: ReadonlyArray<{ readonly maxCost: bigint; readonly period: number; readonly source: number }>
+  readonly rateLimits: ReadonlyArray<
+    {
+      readonly count: number
+      readonly period: number
+      readonly usageKey?: Hex.Hex | undefined
+      readonly source: number
+    }
+  >
+  readonly gas: ReadonlyArray<
+    {
+      readonly maxCost: bigint
+      readonly period: number
+      readonly usageKey?: Hex.Hex | undefined
+      readonly source: number
+    }
+  >
   readonly approvals: ReadonlyArray<{
     readonly tokens: ReadonlyArray<Address.Address>
     readonly spenders: ReadonlyArray<Address.Address>
@@ -145,6 +159,14 @@ interface Builder {
 
 const checksum = (value: unknown): Address.Address | undefined =>
   typeof value === "string" && Address.validate(value, { strict: false }) ? Address.checksum(value) : undefined
+
+/** A usage key, lowercased: `undefined` without one, `null` for one that isn't 32 bytes of hex. */
+const usageKeyOf = (value: unknown): Hex.Hex | undefined | null =>
+  value === undefined
+    ? undefined
+    : typeof value === "string" && Hex.validate(value) && Hex.size(value as Hex.Hex) === 32
+    ? value.toLowerCase() as Hex.Hex
+    : null
 
 const isAmount = (value: unknown): value is bigint =>
   typeof value === "bigint" && value >= BigInt(0) && value <= MAX_UINT256
@@ -267,6 +289,7 @@ const resolveSignature = (
 
 const resolveOne = (policy: Policy, index: number, builder: Builder, out: Array<Problem>): void => {
   const invalidAddress = (what: string) => out.push(problem("INVALID_ADDRESS", `${what} is not an address`, index))
+  const invalidUsageKey = () => out.push(problem("INVALID_DATA", "usageKey must be 32 bytes of hex", index))
   const invalidAmount = (what: string) =>
     out.push(problem("INVALID_AMOUNT", `${what} must be a bigint from 0 to 2^256 - 1`, index))
   const invalidPeriod = () =>
@@ -374,14 +397,28 @@ const resolveOne = (policy: Policy, index: number, builder: Builder, out: Array<
       }
       const period = seconds(policy.period)
       if (period === undefined) return void invalidPeriod()
-      builder.rateLimits.push({ count: policy.count, period, source: index })
+      const usageKey = usageKeyOf(policy.usageKey)
+      if (usageKey === null) return void invalidUsageKey()
+      builder.rateLimits.push({
+        count: policy.count,
+        period,
+        ...(usageKey === undefined ? {} : { usageKey }),
+        source: index
+      })
       return
     }
     case "gas": {
       if (!isAmount(policy.maxCost)) return void invalidAmount("maxCost")
       const period = seconds(policy.period)
       if (period === undefined) return void invalidPeriod()
-      builder.gas.push({ maxCost: policy.maxCost, period, source: index })
+      const usageKey = usageKeyOf(policy.usageKey)
+      if (usageKey === null) return void invalidUsageKey()
+      builder.gas.push({
+        maxCost: policy.maxCost,
+        period,
+        ...(usageKey === undefined ? {} : { usageKey }),
+        source: index
+      })
       return
     }
     case "approvals": {
