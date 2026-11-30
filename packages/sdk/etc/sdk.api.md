@@ -1979,7 +1979,7 @@ export declare namespace value {
  *
  * **Details**
  *
- * With `usageKey` (32 bytes the owner chooses, such as `keccak256` of the agent's name), the count is shared by every
+ * With `usageKey` (32 non-zero bytes the owner chooses, such as `keccak256` of the agent's name), the count is shared by every
  * session of the account configured with the same key and period: a renewed agent (a new session and key, the same
  * policies) keeps the day's count instead of starting over. Each session still checks the shared count against its
  * own `count`. Only the owner sets a session's policies, so a session can't join a key, and the count is per account:
@@ -1998,7 +1998,7 @@ export declare const rateLimit: (options: rateLimit.Options) => internal.RateLim
  */
 export declare namespace rateLimit {
     /**
-     * How many operations, per which period, and the usage key to share the count under (32 bytes of hex).
+     * How many operations, per which period, and the usage key to share the count under (32 bytes of hex, not zero).
      *
      * @stability experimental
      * @category utility types
@@ -2033,7 +2033,7 @@ export declare const gas: (options: gas.Options) => internal.GasPolicy;
  */
 export declare namespace gas {
     /**
-     * The most it may cost, in wei, per which period, and the usage key to share the budget under (32 bytes of hex).
+     * The most it may cost, in wei, per which period, and the usage key to share the budget under (32 bytes of hex, not zero).
      *
      * @stability experimental
      * @category utility types

@@ -8,7 +8,7 @@ import {PolicyStorage} from "./PolicyStorage.sol";
 /// counts under `(usage key, multiplexer)` for its account instead of under its own configuration, so a renewal (a
 /// new session, a new key, the same usage key) keeps the period's usage.
 /// @dev `initData` is `abi.encode(uint256 amount, uint256 period)`, or `abi.encode(uint256 amount, uint256 period,
-/// bytes32 usageKey)`. A keyed configuration is two words: the budget with `KEYED` set, then the usage key. Budgets
+/// bytes32 usageKey)` with a non-zero key; any other length is refused. A keyed configuration is two words: the budget with `KEYED` set, then the usage key. Budgets
 /// clamp at 2^207 - 1, below `KEYED`.
 ///
 /// Sharing: every session of one account whose owner configured the same usage key (and the same period) draws on one
@@ -64,13 +64,17 @@ abstract contract KeyedLimitPolicy is LimitPolicy {
         return _keyScope($.words[bytes32(uint256(key) + 1)][account], multiplexer);
     }
 
+    /// @dev Exactly two or three words: any other length would let trailing bytes read as a usage key. The zero key is
+    /// refused, so a zero third word never puts sessions on one shared counter by mistake.
     function _pack(bytes calldata initData) internal pure override returns (bytes memory) {
-        if (initData.length < 96) {
+        if (initData.length == 64) {
             (uint256 amount, uint256 period) = abi.decode(initData, (uint256, uint256));
             return abi.encode(_packBudget(_clamp(amount), period, 0));
         }
+        if (initData.length != 96) revert InvalidLimit(0);
         (uint256 keyedAmount, uint256 keyedPeriod, bytes32 usageKey) =
             abi.decode(initData, (uint256, uint256, bytes32));
+        if (usageKey == bytes32(0)) revert InvalidLimit(0);
         return abi.encode(_packBudget(_clamp(keyedAmount), keyedPeriod, 0) | KEYED, usageKey);
     }
 

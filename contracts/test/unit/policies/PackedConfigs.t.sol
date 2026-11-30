@@ -194,6 +194,7 @@ contract PackedConfigsTest is Test {
     {
         GasHarness gas = new GasHarness();
         period = bound(period, 0, (1 << 47) - 1);
+        vm.assume(usageKey != bytes32(0));
 
         gas.initializeWithMultiplexer(account, ID, abi.encode(amount, period, usageKey));
 
@@ -203,6 +204,30 @@ contract PackedConfigsTest is Test {
         );
         gas.initializeWithMultiplexer(account, ID, abi.encode(amount, period));
         assertEq(gas.stored(ID, account), abi.encode((period << 208) | capped));
+    }
+
+    /// @dev Only `(amount, period)` and `(amount, period, usageKey)` configure a budget: trailing bytes would otherwise
+    /// read as a usage key, and the zero key would put every such session on one shared counter.
+    function testFuzz_RevertWhen_aBudgetIsNotTwoOrThreeWords(uint256 length) public {
+        GasHarness gas = new GasHarness();
+        length = bound(length, 64, 320);
+        vm.assume(length != 64 && length != 96);
+        bytes memory initData = new bytes(length);
+        // A valid budget and a non-zero third word, so only the length is wrong.
+        assembly {
+            mstore(add(initData, 0x20), 1)
+            mstore(add(initData, 0x60), 1)
+        }
+
+        vm.expectRevert(abi.encodeWithSelector(LimitPolicy.InvalidLimit.selector, 0));
+        gas.initializeWithMultiplexer(account, ID, initData);
+    }
+
+    function test_RevertWhen_theUsageKeyIsZero() public {
+        GasHarness gas = new GasHarness();
+
+        vm.expectRevert(abi.encodeWithSelector(LimitPolicy.InvalidLimit.selector, 0));
+        gas.initializeWithMultiplexer(account, ID, abi.encode(1, 86_400, bytes32(0)));
     }
 
     // -----------------------------------------------------------------------------------------------------------------

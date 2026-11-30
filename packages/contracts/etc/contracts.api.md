@@ -1152,7 +1152,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xced3e905dc0fdE66589591Fe92387b4965A8f43c";
+export declare const addressV1: "0xBB050f04E21f5110ACF3C432Ae6101A2102982FB";
 /**
  * The record of every chain version 1 of Namera's `GasPolicy` contract (`namera.gas-policy.v1`) is
  * deployed on, keyed by chain id: `v1.deployments`.
@@ -1440,7 +1440,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x2389801ECCFa2958771A55127665788Be041740f";
+export declare const addressV1: "0x6CAce0C6112f6f8b37b7473eAA06536FEb3Cd3Ef";
 /**
  * The record of every chain version 1 of Namera's `RateLimitPolicy` contract
  * (`namera.rate-limit-policy.v1`) is deployed on, keyed by chain id: `v1.deployments`.

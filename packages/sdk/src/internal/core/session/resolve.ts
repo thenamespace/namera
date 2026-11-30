@@ -160,11 +160,15 @@ interface Builder {
 const checksum = (value: unknown): Address.Address | undefined =>
   typeof value === "string" && Address.validate(value, { strict: false }) ? Address.checksum(value) : undefined
 
-/** A usage key, lowercased: `undefined` without one, `null` for one that isn't 32 bytes of hex. */
+/**
+ * A usage key, lowercased: `undefined` without one, `null` for one that isn't 32 bytes of hex or is zero
+ * (`KeyedLimitPolicy` refuses the zero key, so a zero word never shares a counter by mistake).
+ */
 const usageKeyOf = (value: unknown): Hex.Hex | undefined | null =>
   value === undefined
     ? undefined
-    : typeof value === "string" && Hex.validate(value) && Hex.size(value as Hex.Hex) === 32
+    : typeof value === "string" && Hex.validate(value) && Hex.size(value as Hex.Hex) === 32 &&
+        BigInt(value) !== BigInt(0)
     ? value.toLowerCase() as Hex.Hex
     : null
 
@@ -289,7 +293,7 @@ const resolveSignature = (
 
 const resolveOne = (policy: Policy, index: number, builder: Builder, out: Array<Problem>): void => {
   const invalidAddress = (what: string) => out.push(problem("INVALID_ADDRESS", `${what} is not an address`, index))
-  const invalidUsageKey = () => out.push(problem("INVALID_DATA", "usageKey must be 32 bytes of hex", index))
+  const invalidUsageKey = () => out.push(problem("INVALID_DATA", "usageKey must be 32 bytes of hex, not zero", index))
   const invalidAmount = (what: string) =>
     out.push(problem("INVALID_AMOUNT", `${what} must be a bigint from 0 to 2^256 - 1`, index))
   const invalidPeriod = () =>
