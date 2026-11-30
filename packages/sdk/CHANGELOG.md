@@ -1,5 +1,90 @@
 # @namera-ai/sdk
 
+## 2.0.0-rc.1
+
+### Patch Changes
+
+- **Upgrading from 2.0.0-rc.0.** The session contracts were redeployed at new addresses (see `@namera-ai/contracts`), so
+  nothing made for the rc.0 contracts carries over. Upgrade `@namera-ai/sdk` and `@namera-ai/contracts` together, then:
+  
+  - **Re-create every grant** with `Grant.create`. `Grant.parse` and `Grant.toAccount` recognise an rc.0 grant with an
+    ECDSA session key by its id and refuse it, before any request, with `GrantError` `Malformed`, the new
+    `recreate: true` and a hint to create a new grant. An rc.0 grant with a **passkey** session key can't be told apart
+    (that encoding didn't change): it still names the rc.0 contracts and won't work with this SDK, so re-create it by hand.
+  - **Grants stay `version: 1`** through the release candidates; `isGrant`, `Grant.parse` and `Grant.toAccount` read and
+    write version 1.
+  - **New counterfactual addresses.** Kernel's `initData` installs Smart Sessions, so `KernelAccount.from` computes a
+    different address for the same owner and `index` than rc.0 did. An account that rc.0 deployed keeps its address:
+    pass it as `address`.
+  - **Accounts that rc.0 deployed have rc.0's Smart Sessions installed**, and SessionHook refuses to bind a second Smart
+    Sessions module (`InvalidInstall`), so `SmartAccount.installSessions` fails on them. The owner first uninstalls
+    rc.0's modules in the same operation, which also ends every rc.0 session on the account:
+  
+    ```ts
+    import { SessionHook } from "@namera-ai/contracts"
+    import { SmartAccount } from "@namera-ai/sdk"
+    import { encodeFunctionData, parseAbi } from "viem"
+  
+    const kernel = parseAbi(["function uninstallModule(uint256 moduleType, address module, bytes deInitData)"])
+    const uninstall = (moduleType: bigint, module: `0x${string}`) => ({
+      to: account.address,
+      data: encodeFunctionData({ abi: kernel, functionName: "uninstallModule", args: [moduleType, module, "0x"] })
+    })
+  
+    await bundler.sendUserOperation({
+      calls: [
+        uninstall(1n, "0x26e62071c25F003BA503898e0d716Cd98CEF6e80"), // rc.0's SmartSession (validator)
+        uninstall(4n, SessionHook.v1.address), // SessionHook (hook), unchanged address
+        ...SmartAccount.installSessionsCalls(account)
+      ]
+    })
+    ```
+  
+  - **New limits:** up to 115 ECDSA session signers (69 before); an agent's first operation over ERC-7562's 8,192 bytes
+    is refused with `GrantError` `EnableTooLarge` (enable it from the owner first, `Grant.install`); `Session.validate`
+    reports `CONFIG_TOO_LARGE` past the new `ArgPolicy` and `SpendPolicy` limits; a `Policy.rateLimit` or `Policy.gas`
+    budget above 2^207 − 1 counts as 2^207 − 1.
+  - **New options:** `usageKey` on `Policy.rateLimit` and `Policy.gas`, `verificationGasLimit` on `Paymaster.circle`
+    (now 300,000 by default), and `Grant.lanes`, `Grant.laneNonceKey` and `Grant.laneOf`.
+
+- Follows the cheaper session contracts (see `@namera-ai/contracts`): sessions enable for about 30% less gas and are used
+  for 7–9% less.
+  
+  - **ECDSA session keys are packed** (`SessionKey.toValidatorData`: `threshold ‖ signers`, 21 bytes for 1-of-1) and take
+    up to 115 signers.
+  - **ENABLE operations are uncompressed.** The agent's first operation carries the whole session, so one over
+    ERC-7562's 8,192-byte limit is refused before the session key signs, with the new `GrantError` reason
+    `EnableTooLarge` (`size`, `max`): enable such a session from the owner first (`Grant.install`).
+  - `Session.validate` reports `CONFIG_TOO_LARGE` for more than 32,767 `Policy.spend` limits, and for call conditions an
+    `ArgPolicy` can't hold (offsets from 2^216 − 1, more than 65,535 words).
+
+- `Policy.rateLimit` and `Policy.gas` take `usageKey` (32 non-zero bytes of hex): the limit is then counted with every
+  session of the account configured with the same key and period, so renewing an agent (a new session and key, the same
+  policies) no longer resets its daily count and gas. Each session checks the shared usage against its own budget; only
+  the owner chooses keys, and usage stays per account. The pre-sign check, `Grant.getStatus` (each limit's new
+  `usageKey`) and `Grant.check` read the shared counter, before the new session is enabled too. `Session.validate`
+  refuses a malformed or zero key (`INVALID_DATA`).
+
+- `Paymaster.circle` asks for 300,000 paymaster verification gas instead of 200,000, and takes `verificationGasLimit` to
+  change it. Circle's check of an agent's permit (an ERC-1271 check through the session) measured 181,000 to 218,000 gas,
+  so agents' operations could fail with AA33. Unused verification gas isn't charged (EntryPoint 0.7 penalises only
+  unused call and postOp gas); it raises the operation's prefund, the permitted USDC (refunded) and `Policy.gas`'s
+  worst-case count by 100,000 × `maxFeePerGas`. Overrides of the paymaster's gas after building it can go.
+
+- New `Grant.laneNonceKey(lane)`, `Grant.laneOf(nonceKey)` and `Grant.lanes` (in both the Promise and the Effect entries):
+  how a `Grant.toAccount` lane maps to Kernel's EntryPoint nonce key for Smart Sessions (`0x00 ‖ 0x01 ‖ SmartSession ‖
+  lane`), so integrators no longer reimplement Kernel's nonce-key layout.
+
+- A session made without `sponsored: true` refuses every paymaster, and the SDK now says so:
+  
+  - the bundler helpers refuse an agent's account with a paymaster when its session isn't sponsored, before signing
+    (`CompatError`, new code `SESSION_NOT_SPONSORED`, also in `Compat.check` and `Compat.matrix()`, version 2026-11-30);
+  - `Session.validate(session, { paymaster })` warns `SESSION_NOT_SPONSORED`;
+  - Smart Sessions' `PaymasterValidationNotEnabled` still decodes to `PolicyViolationError` `PaymasterNotAllowed`, whose
+    message and hint now name the `sponsored: true` flag.
+- Updated dependencies [`0507663`, `0507663`, `0507663`]:
+  - @namera-ai/contracts@2.0.0-rc.1
+
 ## 2.0.0-rc.0
 
 ### Major Changes
