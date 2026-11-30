@@ -1129,9 +1129,9 @@ export declare const serialize: (grant: Grant, options?: {
  *
  * **Gotchas**
  *
- * Throws `GrantError`: `VersionUnsupported` for another version than 2 (version 1 grants, made for the session
- * contracts before their redeploy, don't carry over), `Malformed` for anything else wrong, including
- * unknown fields and a session that doesn't match the grant's id.
+ * Throws `GrantError`: `VersionUnsupported` for another version than 1, `Malformed` for anything else wrong, including
+ * unknown fields, a session that doesn't match the grant's id, and a 2.0.0-rc.0 ECDSA grant (made for the earlier
+ * session contracts; `recreate: true`, create a new one).
  *
  * @stability experimental
  * @category constructors
@@ -1167,6 +1167,8 @@ declare const Malformed_base: new <A extends Record<string, any> = {}>(args: imp
  */
 export declare class Malformed extends Malformed_base<{
     readonly detail: string;
+    /** Whether the grant was made for earlier session contracts (2.0.0-rc.0), so only a new grant helps. */
+    readonly recreate?: boolean | undefined;
 }> {
     get message(): string;
     /** What to do about it. */
@@ -1176,8 +1178,7 @@ declare const VersionUnsupported_base: new <A extends Record<string, any> = {}>(
     readonly _tag: "VersionUnsupported";
 } & Readonly<A>;
 /**
- * The grant is of a version this SDK doesn't read: an earlier one (version 1 grants were made for the session contracts
- * before their redeploy after 2.0.0-rc.0, with another ECDSA session key encoding, and don't carry over), or a later one.
+ * The grant is of a version this SDK doesn't read.
  *
  * @stability experimental
  * @category errors

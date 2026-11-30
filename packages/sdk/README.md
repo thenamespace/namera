@@ -254,8 +254,8 @@ WebAuthnValidator's for passkey owners.
 A grant is plain data and never holds a secret: the session (with the agent's public keys), the account's type and
 deployment, and per chain the contracts, the enable nonce, the session digest and the owner's signature. JSON is
 canonical; the token is the JSON compressed with FastLZ in base64url. `Grant.parse` refuses unknown fields and
-versions (`GrantError`: `Malformed`, `VersionUnsupported`; grants are version 2, and version 1 grants, made for the
-session contracts before their redeploy after 2.0.0-rc.0, don't carry over: create new ones); `Grant.verify` refuses altered sessions (`DigestMismatch`)
+versions (`GrantError`: `Malformed`, `VersionUnsupported`; grants made with 2.0.0-rc.0 don't carry over to the
+redeployed session contracts, and `Grant.parse` refuses their ECDSA sessions as `Malformed`: create new ones); `Grant.verify` refuses altered sessions (`DigestMismatch`)
 and signatures the account doesn't accept (`InvalidSignature`, checked with ERC-6492 while undeployed).
 
 ## The agent

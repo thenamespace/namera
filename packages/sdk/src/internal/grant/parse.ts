@@ -1,4 +1,6 @@
 import * as Result from "effect/Result"
+import * as AbiParameters from "ox/AbiParameters"
+import * as Hash from "ox/Hash"
 
 import * as GrantError from "../../GrantError.ts"
 import * as core from "../core/grant/grant.ts"
@@ -131,6 +133,31 @@ const signerProblem = (signer: core.Grant["session"]["signer"]): string | undefi
 
 const malformed = (detail: string) => Result.fail(GrantError.make(new GrantError.Malformed({ detail })))
 
+/** @internal */
+export const RC0_DETAIL =
+  "it was made with 2.0.0-rc.0 for the earlier session contracts (its ECDSA session key as abi.encode(threshold, signers))"
+const rc0EcdsaConfig = AbiParameters.from(["uint256 threshold", "address[] signers"])
+const permissionIdParameters = AbiParameters.from(["address", "bytes", "bytes32"])
+
+/**
+ * Whether a grant was made by 2.0.0-rc.0, whose `ECDSASessionValidator` read `abi.encode(threshold, signers)`: its id
+ * is exactly the permission id of that config on the validator its first chain names. Grants keep the version 1
+ * through the release candidates, so the id tells them apart; a passkey session's config didn't change, so its grant
+ * can't be told apart (it still works with the contracts it names).
+ *
+ * @internal
+ */
+export const isRc0Grant = (grant: core.Grant): boolean => {
+  const { signer } = grant.session
+  const chain = grant.chains[0]
+  if (signer.type !== "ecdsa" || chain === undefined) return false
+  const config = AbiParameters.encode(rc0EcdsaConfig, [BigInt(signer.threshold), signer.signers])
+  const id = Hash.keccak256(
+    AbiParameters.encode(permissionIdParameters, [chain.contracts.ecdsaSessionValidator, config, grant.session.salt])
+  )
+  return id === grant.id.toLowerCase()
+}
+
 /**
  * Reads a grant from its JSON, its token, or the value itself, checking everything but the signatures and digests
  * (`Grant.verify` checks those).
@@ -168,7 +195,9 @@ export const parse = (input: unknown): Result.Result<core.Grant, GrantError.Gran
     }
     for (const chain of grant.chains) {
       if (permissionId(rebuilt.session, chain.contracts) !== grant.id.toLowerCase()) {
-        return malformed(`its id is not its session's permission id on ${chain.chain}`)
+        return isRc0Grant(grant)
+          ? Result.fail(GrantError.make(new GrantError.Malformed({ detail: RC0_DETAIL, recreate: true })))
+          : malformed(`its id is not its session's permission id on ${chain.chain}`)
       }
     }
     return Result.succeed({ ...grant, session: rebuilt.session })

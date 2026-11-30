@@ -35,6 +35,7 @@ import {
   userOperationHash,
   type UserOperationToSign
 } from "../viem/smartAccount.ts"
+import { isRc0Grant, RC0_DETAIL } from "./parse.ts"
 import { isEnabled, readState } from "./state.ts"
 
 // The agent's account: a viem smart account at the owner's address that sends and signs through Smart Sessions under
@@ -144,10 +145,13 @@ export const toAccount = Effect.fnUntraced(function*(
 ): Effect.fn.Return<SmartAccount, AccountError.AccountError | ChainError.ChainError | GrantError.GrantError> {
   yield* annotate({ chainId: chainIdsOf(client), ...ofGrant(options.grant) })
   const { grant } = options
-  // A grant object can skip `Grant.parse`: an earlier version's session (another ECDSA key encoding, other contracts)
-  // would only fail on chain.
+  // A grant object can skip `Grant.parse`: another version's, or 2.0.0-rc.0's session (another ECDSA key encoding,
+  // other contracts), would only fail on chain.
   if ((grant.version as unknown) !== core.VERSION) {
     return yield* GrantError.make(new GrantError.VersionUnsupported({ version: grant.version }))
+  }
+  if (isRc0Grant(grant)) {
+    return yield* GrantError.make(new GrantError.Malformed({ detail: RC0_DETAIL, recreate: true }))
   }
   const account = ref(grant)
   if (client.chain === undefined) {

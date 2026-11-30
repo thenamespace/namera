@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest"
 import { Grant, GrantError, Policy, Session, SessionKey } from "@namera-ai/sdk"
 import { toTypedData } from "@namera-ai/sdk/internal/core/grant/typedData"
 import * as SignatureErc6492 from "ox/erc6492/SignatureErc6492"
-import { createPublicClient, http } from "viem"
+import { createPublicClient, encodeAbiParameters, http, keccak256, parseAbiParameters } from "viem"
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 import { base } from "viem/chains"
 
@@ -34,31 +34,45 @@ describe("Grant.serialize and Grant.parse", () => {
     })
   }
 
-  // Version 1 grants predate the contracts' redeploy: their ECDSA session keys were `abi.encode(threshold, signers)`,
-  // so their ids are no session's permission id now, and their contracts are gone. Refused clearly, never on chain.
-  it("refuses a version 1 grant, as text or as an object passed to Grant.toAccount, asking for a new grant", async () => {
+  // Grants stay version 1 through the release candidates, but 2.0.0-rc.0's ECDSA session keys were
+  // `abi.encode(threshold, signers)`: such a grant's id is that config's permission id, which no session has now.
+  it("refuses a 2.0.0-rc.0 grant, as text or as an object passed to Grant.toAccount, asking for a new grant", async () => {
     const current = grantOf(sessions[0]!)
-    const old = { ...JSON.parse(Grant.serialize(current)), version: 1 }
+    const signer = current.session.signer as Extract<Grant.Grant["session"]["signer"], { readonly type: "ecdsa" }>
+    const rc0Config = encodeAbiParameters(parseAbiParameters("uint256, address[]"), [
+      BigInt(signer.threshold),
+      signer.signers
+    ])
+    const rc0 = {
+      ...current,
+      id: keccak256(encodeAbiParameters(parseAbiParameters("address, bytes, bytes32"), [
+        current.chains[0]!.contracts.ecdsaSessionValidator,
+        rc0Config,
+        current.session.salt
+      ]))
+    }
 
-    const reason = reasonOf(() => Grant.parse(JSON.stringify(old)))
-    assert.deepInclude(reason, { _tag: "VersionUnsupported", version: 1 })
-    assert.match((reason as GrantError.VersionUnsupported).hint, /new grant/)
+    const reason = reasonOf(() => Grant.parse(Grant.serialize(rc0)))
+    assert.deepInclude(reason, { _tag: "Malformed", recreate: true })
+    assert.match((reason as GrantError.Malformed).hint, /new grant/)
+    // Any other mismatched id stays a plain Malformed.
+    assert.notDeepInclude(reasonOf(() => Grant.parse({ ...current, id: keccak256("0x01") })), { recreate: true })
 
-    // No request reaches the client: the version is checked first.
+    // No request reaches the client: the grant is checked first.
     const client = createPublicClient({ chain: base, transport: http("http://127.0.0.1:1") })
     const refused = await Grant.toAccount(client, {
-      grant: { ...current, version: 1 } as unknown as Grant.Grant,
+      grant: rc0,
       signer: privateKeyToAccount(generatePrivateKey())
     }).then(() => assert.fail("expected a GrantError"), (error: unknown) => error as GrantError.GrantError)
-    assert.deepInclude(refused.reason, { _tag: "VersionUnsupported", version: 1 })
+    assert.deepInclude(refused.reason, { _tag: "Malformed", recreate: true })
   })
 
   it("refuses other versions, unknown fields, and a session that isn't the grant's", () => {
     const grant = JSON.parse(Grant.serialize(grantOf(sessions[0]!))) as Record<string, unknown>
 
-    assert.deepInclude(reasonOf(() => Grant.parse({ ...grant, version: 3 })), {
+    assert.deepInclude(reasonOf(() => Grant.parse({ ...grant, version: 2 })), {
       _tag: "VersionUnsupported",
-      version: 3
+      version: 2
     })
     assert.strictEqual(reasonOf(() => Grant.parse(JSON.stringify({ ...grant, privateKey: "0x01" })))._tag, "Malformed")
     assert.strictEqual(

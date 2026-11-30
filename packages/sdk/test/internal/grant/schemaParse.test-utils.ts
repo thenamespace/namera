@@ -45,7 +45,7 @@ const Signer = Schema.Union([
 ])
 
 const GrantSchema = Schema.Struct({
-  version: Schema.Literal(2),
+  version: Schema.Literal(1),
   namespace: Schema.Literal("eip155"),
   id: Bytes32,
   account: Schema.String.check(Schema.isPattern(/^eip155:[1-9]\d*:0x[0-9a-fA-F]{40}$/)),
@@ -100,7 +100,7 @@ export const parse = (input: unknown): Result.Result<core.Grant, GrantError.Gran
   }
 
   const version = (value as { readonly version?: unknown } | null)?.version
-  if (typeof value === "object" && value !== null && version !== 2) {
+  if (typeof value === "object" && value !== null && version !== 1) {
     return Result.fail(GrantError.make(new GrantError.VersionUnsupported({ version })))
   }
   const decoded = decode(value)

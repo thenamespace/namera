@@ -23,20 +23,25 @@ const TypeId = "~@namera-ai/sdk/GrantError" as const
  * @category errors
  * @since 2.0.0
  */
-export class Malformed extends Data.TaggedError("Malformed")<{ readonly detail: string }> {
+export class Malformed extends Data.TaggedError("Malformed")<{
+  readonly detail: string
+  /** Whether the grant was made for earlier session contracts (2.0.0-rc.0), so only a new grant helps. */
+  readonly recreate?: boolean | undefined
+}> {
   override get message(): string {
     return `The input is not a grant: ${this.detail}`
   }
 
   /** What to do about it. */
   get hint(): string {
-    return "Pass the grant as `Grant.serialize` wrote it: its JSON or its `nmr1_` token."
+    return this.recreate === true
+      ? "Create a new grant for the session (Grant.create): grants made for 2.0.0-rc.0's session contracts don't carry over."
+      : "Pass the grant as `Grant.serialize` wrote it: its JSON or its `nmr1_` token."
   }
 }
 
 /**
- * The grant is of a version this SDK doesn't read: an earlier one (version 1 grants were made for the session contracts
- * before their redeploy after 2.0.0-rc.0, with another ECDSA session key encoding, and don't carry over), or a later one.
+ * The grant is of a version this SDK doesn't read.
  *
  * @stability experimental
  * @category errors
@@ -49,9 +54,7 @@ export class VersionUnsupported extends Data.TaggedError("VersionUnsupported")<{
 
   /** What to do about it. */
   get hint(): string {
-    return typeof this.version === "number" && this.version < 2
-      ? "Create a new grant for the session (Grant.create): grants of version 1 were made for the earlier session contracts and don't carry over."
-      : "Upgrade @namera-ai/sdk; this version reads grants of version 2."
+    return "Upgrade @namera-ai/sdk; this version reads grants of version 1."
   }
 }
 
