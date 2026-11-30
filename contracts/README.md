@@ -133,7 +133,15 @@ covers them), so a session can't join a key; counters stay keyed by the account 
 ERC-7562 associates them) and by the multiplexer, so a key never reaches another account or another caller of the
 policy. `usage` reads the shared counter of a keyed configuration and `usageOfKey` reads it by key, before any session
 under it is enabled. A keyed configuration is two words (bit 207 of the budget word marks it), so its USE reads one
-slot more.
+slot more; its `initData` is exactly three words and the zero key is refused. Sharing has three consequences. Each
+session checks the shared counter against its own budget, so the largest budget under a key is the real limit and a
+session with a smaller one is refused once the counter passes it. A counter keeps only its latest period, so once one
+session charges the next period, another session's operation stated in the earlier one fails validation: its agent
+restates the time and resends. And a failed execution keeps its charge (below), so one agent's reverting operations
+use up the budget of every session under its key. The charge stays in validation on purpose: a failed operation is
+still included and paid for, so counting it is what bounds what failed operations cost (gas above all). ERC-7562
+doesn't forbid charging in execution instead, but that would need `SessionHook` on every session and a write in
+execution (~5–20k gas per policy), and an over-budget operation would only fail after it was included and paid.
 
 **Storage.** Every slot is `keccak256(account ‖ x) + n` (`lib/PolicyStorage.sol`), ERC-7562 associated storage;
 configurations are stored as words, so no dynamic storage arrays are needed. Each policy takes its ABI configuration
@@ -179,7 +187,11 @@ range rule to a lower bound on a narrow integer, against contracts that ignore t
 reset at fixed, epoch-aligned periods, so a session can spend a full budget at the end of one period and again at the
 start of the next; an approval is charged in the period that grants it, so approvals staged over several periods can
 be pulled in one. Changing a budget's period starts a new counter. A failed execution keeps its charge: budgets are
-charged during validation. Signed approvals (ERC-2612 `permit`, Permit2 permits, EIP-3009) aren't calls, so
+charged during validation (under a usage key, for every session sharing it). Budgets cap at 2^208 − 1, so a
+`SpendPolicy` limit that counts approvals refuses an unlimited approval (`type(uint256).max`): it fails closed;
+approve a finite amount. `GasPolicy` counts `maxFeePerGas` × the gas limits, so an operation with `maxFeePerGas = 0`
+(a bundler that charges the account nothing, such as UltraRelay or Alchemy's BSO) counts nothing; the account pays
+nothing for it either, and `RateLimitPolicy` still counts it. Signed approvals (ERC-2612 `permit`, Permit2 permits, EIP-3009) aren't calls, so
 `SpendPolicy` doesn't count them, including a permit to a router the session then calls. A `SignaturePolicy` rule
 with verifiers but no typed-data types accepts any struct those verifiers check (USDC checks ERC-2612 permits and
 EIP-3009 transfers alike); the SDK always sets the types; `SignaturePolicy` caps each

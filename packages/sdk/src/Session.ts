@@ -69,6 +69,10 @@ export const isSession = (u: unknown): u is Session =>
  * function or argument, or a condition on a dynamic argument. A well-formed session can still be refused by
  * `Session.validate`.
  *
+ * The session's id commits to its signer and `salt`, not its policies: two grants made with one signer and one
+ * `salt` before either is used are interchangeable on chain, and whoever relays the agent's first operation can send
+ * either. Leave `salt` random, or revoke the first grant (`Grant.revoke`) before granting the second.
+ *
  * **Example** (A checkout agent for seven days)
  *
  * ```ts import.meta.vitest

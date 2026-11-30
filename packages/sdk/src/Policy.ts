@@ -354,7 +354,8 @@ export const anyCall = (options: { readonly unsafe: true }): internal.AnyCallPol
  * **Details**
  *
  * The amount requested counts, so fee-on-transfer and rebasing tokens count what was asked. A token may have one
- * limit per period, such as a daily budget and a lifetime one.
+ * limit per period, such as a daily budget and a lifetime one. Budgets cap at 2^208 − 1, so an unlimited approval
+ * (`maxUint256`) never fits one and is refused: approve a finite amount.
  *
  * @stability experimental
  * @category constructors
@@ -421,7 +422,8 @@ export declare namespace value {
  * session of the account configured with the same key and period: a renewed agent (a new session and key, the same
  * policies) keeps the day's count instead of starting over. Each session still checks the shared count against its
  * own `count`. Only the owner sets a session's policies, so a session can't join a key, and the count is per account:
- * the same key on another account counts apart. Without a key, each session counts its own.
+ * the same key on another account counts apart. Without a key, each session counts its own. An operation counts when
+ * it is validated, so one whose execution fails still counts, under a key for every session sharing it.
  *
  * @stability experimental
  * @category constructors
@@ -458,7 +460,8 @@ export declare namespace rateLimit {
  * **Details**
  *
  * With `usageKey`, the gas is shared by every session of the account configured with the same key and period, as for
- * `Policy.rateLimit`: a renewal keeps the period's gas. Budgets with or without a key cap at 2^207 − 1 wei.
+ * `Policy.rateLimit`: a renewal keeps the period's gas. Budgets with or without a key cap at 2^207 − 1 wei. An
+ * operation with `maxFeePerGas` 0 (a bundler that charges the account nothing) counts nothing.
  *
  * @stability experimental
  * @category constructors

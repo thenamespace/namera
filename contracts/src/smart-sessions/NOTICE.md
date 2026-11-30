@@ -190,7 +190,12 @@ Batches are still decoded into `Execution[] calldata` (typed) so Solidity valida
   policies and content names to the old ones; remove the session first to replace it.
 - **The ENABLE payload isn't in the session-key signature.** A relayer can resend an ENABLE operation of
   an already enabled session as USE mode, dropping the owner's new configuration; the operation then
-  runs under the old one, which the owner already approved.
+  runs under the old one, which the owner already approved. Nor does it tell two owner-signed drafts of
+  one session apart: drafts with the same permission id (session validator, its config and salt; not the
+  policies) and the same enable nonce are interchangeable, so a relayer can send the other one. The SDK
+  draws a random salt for every session, so each grant has its own permission id; a grant re-created with
+  a reused salt doesn't cancel the first (its own agent holds both anyway): revoke the first
+  (`revokeEnableSignature`, the SDK's `Grant.revoke`) before signing the second.
 - **Kernel's replayable ERC-1271 signatures fail.** Kernel wraps a replayable hash in a domain with chain
   id 0; Smart Sessions rebuilds it with `block.chainid`, so such signatures are refused (fails closed).
 - **EntryPoint v0.9 time bounds.** Validation data without an upper bound intersects to a `validUntil`
@@ -237,7 +242,8 @@ Measured in `test/gas/` (`snapshots/GasPaths.json`); the ABI and events are unch
   hashed into the permission id, so every ECDSA permission id differs from the earlier format's. Up to 115 signers.
 - **Policy lists without positions.** `EnumerableSet.AddressSet` (the user operation, action and ERC-1271 policy
   lists) keeps no `value => account => position` map: element 0 shares the array's first slot with the length (bits
-  160..167), element `i` sits at `slot + i`, and membership is a scan of at most 127 values. The 127 cap,
+  160..167), element `i` sits at `slot + i`, and membership is a scan of at most 127 values (a full list costs up to
+  127 cold reads, about 270k gas, per check; only the owner sets its length). The 127 cap,
   `AssociatedArray_OutOfBounds`, "`add` returns false for a value already held" (re-enabling adds; a policy listed
   twice is refused) and every slot within `slot + 126` are kept; `enabledSessions` and the other `Bytes32Set`s keep
   their positions. ENABLE −44k gas per list (−110k for 3 policies, −198k for 6), USE −2k to −5.5k, `removeSession`
