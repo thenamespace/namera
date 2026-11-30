@@ -4,8 +4,9 @@ pragma solidity 0.8.38;
 import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {IUserOpPolicy} from "../interfaces/IPolicy.sol";
+import {PackedPolicyBase} from "./PackedPolicyBase.sol";
 import {Period} from "./Period.sol";
-import {PolicyBase, VALIDATION_FAILED} from "./PolicyBase.sol";
+import {VALIDATION_FAILED} from "./PolicyBase.sol";
 import {PolicyStorage} from "./PolicyStorage.sol";
 import {UserOpCalls} from "./UserOpCalls.sol";
 
@@ -16,7 +17,7 @@ import {UserOpCalls} from "./UserOpCalls.sol";
 /// rewrites the slot instead of filling a fresh one (~17k gas less). Budgets are capped at 2^208 - 1. Usage in a
 /// period needs the agent's stated time (`UserOpCalls.timestamp`); an operation that uses nothing needs none and gets
 /// no time bounds.
-abstract contract LimitPolicy is PolicyBase, IUserOpPolicy {
+abstract contract LimitPolicy is PackedPolicyBase, IUserOpPolicy {
     struct Charge {
         bool hasTime;
         uint256 time;
@@ -127,10 +128,16 @@ abstract contract LimitPolicy is PolicyBase, IUserOpPolicy {
         return (word & MAX_AMOUNT, word >> AMOUNT_BITS);
     }
 
-    /// @dev A policy with one budget: `initData` is `abi.encode(uint256 amount, uint256 period)`.
+    /// @dev A policy with one budget: `initData` is `abi.encode(uint256 amount, uint256 period)`. The budget word
+    /// leaves bit 255 clear (periods stay below 2^47).
     function _pack(bytes calldata initData) internal pure virtual override returns (bytes memory) {
         (uint256 amount, uint256 period) = abi.decode(initData, (uint256, uint256));
         return abi.encode(_packBudget(amount, period, 0));
+    }
+
+    /// @dev One budget word.
+    function _wordCount(uint256) internal pure virtual override returns (uint256) {
+        return 1;
     }
 
     function _supportsKind(bytes4 interfaceId) internal pure override returns (bool) {

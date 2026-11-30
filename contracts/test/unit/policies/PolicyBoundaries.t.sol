@@ -171,10 +171,15 @@ contract ConditionsBoundaryTest is Test {
         return abi.encodeWithSelector(0x12345678, x);
     }
 
-    /// @dev Stored rules hold the offset in 232 bits, the largest standing for `VALUE`.
-    function test_rejectsAnOffsetPast232BitsOtherThanTheValue() public {
+    /// @dev Stored rules hold the offset in 216 bits (the first rule's word also holds the configuration's word count),
+    /// the largest standing for `VALUE`.
+    function test_rejectsAnOffsetPast216BitsOtherThanTheValue() public {
         bytes32[] memory refs = new bytes32[](1);
-        uint256 largest = (1 << 232) - 1;
+        uint256 largest = (1 << 216) - 1;
+        vm.expectRevert(abi.encodeWithSelector(ArgPolicy.InvalidRule.selector, 0));
+        policy.initializeWithMultiplexer(
+            account, "id", abi.encode(_rule(Conditions.Condition.Eq, (1 << 232) - 2, refs))
+        );
         vm.expectRevert(abi.encodeWithSelector(ArgPolicy.InvalidRule.selector, 0));
         policy.initializeWithMultiplexer(
             account, "id", abi.encode(_rule(Conditions.Condition.Eq, largest, refs))

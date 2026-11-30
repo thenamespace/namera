@@ -1,10 +1,12 @@
+import * as AbiParameters from "ox/AbiParameters"
+import * as Address from "ox/Address"
 import * as Hex from "ox/Hex"
 
 import { allowsCirclePermit } from "../circle.ts"
 import { validatorData } from "../sessionKey.ts"
 import { compile, type Contracts, FALLBACK } from "./compile.ts"
 import { type Problem, problem } from "./problem.ts"
-import { resolve } from "./resolve.ts"
+import { resolve, VALUE_OFFSET } from "./resolve.ts"
 import type { Session } from "./session.ts"
 
 /**
@@ -53,6 +55,29 @@ export const MAX_SET_ENTRIES = 127
  * @internal
  */
 export const MAX_EXECUTION_POLICIES = 8
+
+/**
+ * `ArgPolicy`'s largest offset, which stands for the call's value: argument offsets are below it (216 bits stored).
+ *
+ * @internal
+ */
+export const MAX_ARG_OFFSET = BigInt(2) ** BigInt(216) - BigInt(1)
+
+/**
+ * The words one `ArgPolicy` configuration holds: a word per rule and per reference.
+ *
+ * @internal
+ */
+export const MAX_ARG_WORDS = 65_535
+
+/**
+ * The limits one `SpendPolicy` configuration holds.
+ *
+ * @internal
+ */
+export const MAX_SPEND_LIMITS = 32_767
+
+const argRules = AbiParameters.from(["(uint8 condition, uint256 offset, bytes32[] refs)[]"])
 
 const LONG_SESSION = 90 * 86400
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000"
@@ -223,6 +248,24 @@ export const validate = (session: Session, options: ValidateOptions): Validation
         `the session key's config is over ${MAX_VALIDATOR_DATA} bytes: use fewer signers (115 keys or 16 passkeys at most)`
       )
     )
+  }
+  // What the policies' packed layouts hold (contracts/src/policies): read from the compiled configurations.
+  for (const action of compiled.actions) {
+    for (const entry of action.actionPolicies) {
+      if (!Address.isEqual(entry.policy, options.contracts.argPolicy)) continue
+      const [entries] = AbiParameters.decode(argRules, entry.initData)
+      if (entries.some((rule) => rule.offset !== VALUE_OFFSET && rule.offset >= MAX_ARG_OFFSET)) {
+        problems.push(problem("CONFIG_TOO_LARGE", `ArgPolicy reads arguments at offsets below 2^216 - 1`))
+      }
+      if (entries.reduce((words, rule) => words + 1 + rule.refs.length, 0) > MAX_ARG_WORDS) {
+        problems.push(
+          problem("CONFIG_TOO_LARGE", `a call's conditions take at most ${MAX_ARG_WORDS} words (a rule and each value)`)
+        )
+      }
+    }
+  }
+  if (resolved.spends.length > MAX_SPEND_LIMITS) {
+    problems.push(problem("CONFIG_TOO_LARGE", `a session holds at most ${MAX_SPEND_LIMITS} spend limits`))
   }
   if (compiled.actions.length > MAX_SET_ENTRIES) {
     problems.push(problem("CONFIG_TOO_LARGE", `a session holds at most ${MAX_SET_ENTRIES} actions`))

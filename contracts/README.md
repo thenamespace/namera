@@ -122,10 +122,34 @@ ERC-4337's 48-bit time.
 
 **Storage.** Every slot is `keccak256(account ‖ x) + n` (`lib/PolicyStorage.sol`), ERC-7562 associated storage;
 configurations are stored as words, so no dynamic storage arrays are needed. Each policy takes its ABI configuration
-and stores a packed form (`_pack`), which its checks read back with fewer storage reads. On Kernel with `SessionHook`, every
-session operation is `executeUserOp(execute(…))`: the policies read the wrapped `execute`, and the time before
-`SessionHook`'s tag. `@namera-ai/devnet`'s ERC-7562 test traces
-a real session operation's validation and checks both rules on these contracts.
+and stores a packed form (`_pack`), which its checks read back with fewer storage reads. Every policy but
+`SignaturePolicy` builds on `lib/PackedPolicyBase.sol`: no length word, since word 0 carries a set bit (bit 255) and,
+for a configuration that varies in length, its word count, so a check reads one slot less and an ENABLE writes one
+less. A shorter re-initialisation leaves the earlier words past its end, which no check reads. On Kernel with
+`SessionHook`, every session operation is `executeUserOp(execute(…))`: the policies read the wrapped `execute`, and
+the time before `SessionHook`'s tag. `@namera-ai/devnet`'s ERC-7562 test traces a real session operation's validation
+and checks both rules on these contracts.
+
+**Writing a policy.** Build on `PackedPolicyBase` (whole words, bit 255 of word 0 left clear, `_wordCount` reading
+the length back) or `PolicyBase` (any bytes, after a length word). Both hooks are overridable: `_pack` may read and
+write state, and `initializeWithMultiplexer` and `_config` are virtual, so a policy can keep a large configuration in
+an SSTORE2 data contract and store only its pointer (`test/unit/policies/PolicyExtension.t.sol`). ERC-7562 forbids
+CREATE2 during validation except for the sender, so the data contract must exist before an ENABLE-mode user operation
+configures the policy (an owner call, or a session enabled directly, writes it first); reading its code (EXTCODECOPY)
+is then allowed.
+
+**Limits.**
+
+| Limit                                                               | Value                                                         |
+| ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Values per set (sessions, actions, each policy list)                | 127 (ERC-7562 associates 128 slots past an account-keyed one) |
+| Session validator config                                            | 2,304 bytes: 115 ECDSA signers (1 + 20 × n) or 16 passkeys    |
+| `ArgPolicy` offset                                                  | below 2^216 − 1 (the largest stands for the call's value)     |
+| `ArgPolicy` configuration                                           | 65,535 words (a word per rule and per reference)              |
+| `ArgPolicy` references per rule                                     | 65,535                                                        |
+| `SpendPolicy` limits                                                | 32,767                                                        |
+| Budgets / periods                                                   | 2^208 − 1 / 2^47 − 1 seconds                                  |
+| ENABLE-mode user operation (ERC-7562 LIM-010, the SDK refuses more) | 8,192 bytes, uncompressed                                     |
 
 **What the limits can't see.** `SpendPolicy` counts the amount of `transfer`, `transferFrom` and approvals (Permit2's
 `approve` of the token included), and refuses any other function of a limited token: it can't tell what

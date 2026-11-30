@@ -2,7 +2,8 @@
 pragma solidity 0.8.38;
 
 import {IActionPolicy} from "./interfaces/IPolicy.sol";
-import {PolicyBase, VALIDATION_FAILED, VALIDATION_SUCCESS} from "./lib/PolicyBase.sol";
+import {PackedPolicyBase} from "./lib/PackedPolicyBase.sol";
+import {VALIDATION_FAILED, VALIDATION_SUCCESS} from "./lib/PolicyBase.sol";
 
 /// @title ApprovalPolicy
 /// @notice Which spenders a session may approve, and for how much of each token: ERC-20 `approve` on a listed token,
@@ -13,7 +14,7 @@ import {PolicyBase, VALIDATION_FAILED, VALIDATION_SUCCESS} from "./lib/PolicyBas
 /// the allowance) can't. Listed tokens must be ERC-20: an ERC-721's `approve(spender, tokenId)` has the same selector,
 /// and token id 0 would read as a revocation. Any other function fails.
 // slither-disable-next-line missing-inheritance
-contract ApprovalPolicy is PolicyBase, IActionPolicy {
+contract ApprovalPolicy is PackedPolicyBase, IActionPolicy {
     struct Cap {
         address token;
         uint256 maxAmount;
@@ -24,6 +25,9 @@ contract ApprovalPolicy is PolicyBase, IActionPolicy {
     bytes4 internal constant PERMIT2_APPROVE = 0x87517c45;
     /// @dev Uniswap's Permit2, the same address on every chain.
     address internal constant PERMIT2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
+
+    /// @dev Word 0 is `word count (bits 128..254) ‖ number of spenders (low 128 bits)` (`PackedPolicyBase`).
+    uint256 private constant COUNT_SHIFT = 128;
 
     /// @notice A cap names no token, or a token already capped (only the first cap of a token would hold).
     error InvalidCap(uint256 index);
@@ -69,8 +73,9 @@ contract ApprovalPolicy is PolicyBase, IActionPolicy {
 
     function _pack(bytes calldata initData) internal pure override returns (bytes memory packed) {
         (address[] memory spenders, Cap[] memory caps) = abi.decode(initData, (address[], Cap[]));
-        packed = new bytes(32 * (1 + spenders.length + 2 * caps.length));
-        _setWordAt(packed, 0, spenders.length);
+        uint256 words = 1 + spenders.length + 2 * caps.length;
+        packed = new bytes(32 * words);
+        _setWordAt(packed, 0, (words << COUNT_SHIFT) | spenders.length);
         uint256 spenderCount = spenders.length;
         for (uint256 i; i < spenderCount; ++i) {
             _setWordAt(packed, 1 + i, uint256(uint160(spenders[i])));
@@ -88,11 +93,15 @@ contract ApprovalPolicy is PolicyBase, IActionPolicy {
         }
     }
 
+    function _wordCount(uint256 head) internal pure override returns (uint256) {
+        return head >> COUNT_SHIFT;
+    }
+
     /// @dev The cap on `token` in a packed configuration: the number of spenders, the spenders, then a
     /// `(token, maxAmount)` pair of words per cap.
     function _cap(bytes memory packed, address token) private pure returns (bool, uint256) {
         uint256 words = packed.length / 32;
-        for (uint256 i = 1 + _wordAt(packed, 0); i < words; i += 2) {
+        for (uint256 i = 1 + _spenderCount(packed); i < words; i += 2) {
             // The word holds an address (`_pack`).
             // forge-lint: disable-next-line(unsafe-typecast)
             if (address(uint160(_wordAt(packed, i))) == token) {
@@ -104,12 +113,16 @@ contract ApprovalPolicy is PolicyBase, IActionPolicy {
 
     /// @dev Whether `spender` is among the packed configuration's spenders.
     function _isSpender(bytes memory packed, address spender) private pure returns (bool) {
-        uint256 count = _wordAt(packed, 0);
+        uint256 count = _spenderCount(packed);
         for (uint256 i = 1; i <= count; ++i) {
             // The word holds an address (`_pack`).
             // forge-lint: disable-next-line(unsafe-typecast)
             if (address(uint160(_wordAt(packed, i))) == spender) return true;
         }
         return false;
+    }
+
+    function _spenderCount(bytes memory packed) private pure returns (uint256) {
+        return _wordAt(packed, 0) & type(uint128).max;
     }
 }

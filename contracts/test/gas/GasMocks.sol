@@ -4,7 +4,8 @@ pragma solidity 0.8.38;
 import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {IUserOpPolicy} from "src/policies/interfaces/IPolicy.sol";
-import {PolicyBase, VALIDATION_FAILED, VALIDATION_SUCCESS} from "src/policies/lib/PolicyBase.sol";
+import {PackedPolicyBase} from "src/policies/lib/PackedPolicyBase.sol";
+import {VALIDATION_FAILED, VALIDATION_SUCCESS} from "src/policies/lib/PolicyBase.sol";
 
 import {MockERC20} from "../utils/mocks/MockERC20.sol";
 
@@ -52,9 +53,10 @@ contract P256AlwaysValid {
     }
 }
 
-/// A downstream user operation policy on PolicyBase with a fixed ten-word configuration (`abi.encode(uint256[10])`),
-/// which every check reads: the shape of an integrator's own policy, for the gas of a session that carries two.
-contract WordsPolicy is PolicyBase, IUserOpPolicy {
+/// A downstream user operation policy on PackedPolicyBase with a fixed ten-word configuration
+/// (`abi.encode(uint256[10])`, word 0 below 2^255), which every check reads: the shape of an integrator's own policy,
+/// for the gas of a session that carries two.
+contract WordsPolicy is PackedPolicyBase, IUserOpPolicy {
     function checkUserOpPolicy(bytes32 id, ERC4337.PackedUserOperation calldata userOp)
         external
         view
@@ -70,5 +72,9 @@ contract WordsPolicy is PolicyBase, IUserOpPolicy {
 
     function _pack(bytes calldata initData) internal pure override returns (bytes memory) {
         return abi.encode(abi.decode(initData, (uint256[10])));
+    }
+
+    function _wordCount(uint256) internal pure override returns (uint256) {
+        return 10;
     }
 }

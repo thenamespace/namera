@@ -192,7 +192,10 @@ arguments and static struct fields. `Session.from` throws `SessionError` (`Inval
 part; `Session.validate` reports errors such as `GAS_LIMIT_REQUIRED`, `NO_CALL_POLICY`, `OVERLAPPING_CALLS`,
 `CONFLICTING_LIMITS`, `DUPLICATE_POLICY`, `EXECUTION_WITHOUT_LIMITS` (execution policies need `Policy.rateLimit` and
 `Policy.gas`) and `SIGNS_FOR_ACCOUNT`, and warnings such as `UNRESTRICTED_AMOUNT_ARG`, `ANY_CALL` and `LONG_SESSION`.
-`Policy.signMessage` is refused: Smart Sessions can't check personal messages.
+`Policy.signMessage` is refused: Smart Sessions can't check personal messages. `CONFIG_TOO_LARGE` reports a session
+past what the contracts store: 127 actions or policies per list, a session key config over 2,304 bytes (115 ECDSA
+signers or 16 passkeys), more than 32,767 `Policy.spend` limits, or call conditions an `ArgPolicy` can't hold (offsets
+from 2^216 − 1, or more than 65,535 words of rules and values).
 
 What the policies enforce, and where they stop:
 

@@ -276,7 +276,7 @@ contract GasPathsTest is KernelSessionHookTest, WebAuthnTestBase {
     function _words(uint256 seed) internal pure returns (bytes memory) {
         uint256[10] memory words;
         for (uint256 i; i < 10; ++i) {
-            words[i] = uint256(keccak256(abi.encode(seed, i)));
+            words[i] = uint256(keccak256(abi.encode(seed, i))) >> 1;
         }
         return abi.encode(words);
     }

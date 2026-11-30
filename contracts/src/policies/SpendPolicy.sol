@@ -16,7 +16,7 @@ import {UserOpCalls} from "./lib/UserOpCalls.sol";
 /// tell what it moves (`transferAndCall`, `push`, share transfers). The requested amount counts, so fee-on-transfer
 /// and rebasing tokens count what was asked, not what moved. Tokens a spender pulls with an allowance given before
 /// the session are not seen; an execution policy measuring balances covers them. A token may have several limits
-/// (a daily budget and a lifetime one); each is checked and charged.
+/// (a daily budget and a lifetime one); each is checked and charged. At most 32,767 limits.
 // slither-disable-next-line missing-inheritance
 contract SpendPolicy is LimitPolicy {
     struct Limit {
@@ -33,6 +33,9 @@ contract SpendPolicy is LimitPolicy {
     /// @dev Uniswap's Permit2 (the same address on every chain) and its `approve(address,address,uint160,uint48)`.
     address internal constant PERMIT2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
     bytes4 internal constant PERMIT2_APPROVE = 0x87517c45;
+    /// @dev The first limit's head word keeps the number of limits in bits 240..254 (`PackedPolicyBase`).
+    uint256 internal constant COUNT_SHIFT = 240;
+    uint256 internal constant MAX_LIMITS = (1 << 15) - 1;
 
     /// @inheritdoc IUserOpPolicy
     function checkUserOpPolicy(bytes32 id, ERC4337.PackedUserOperation calldata userOp)
@@ -67,6 +70,7 @@ contract SpendPolicy is LimitPolicy {
     function _pack(bytes calldata initData) internal pure override returns (bytes memory packed) {
         Limit[] memory limits = abi.decode(initData, (Limit[]));
         uint256 length = limits.length;
+        if (length > MAX_LIMITS) revert InvalidLimit(MAX_LIMITS);
         packed = new bytes(64 * length);
         for (uint256 i; i < length; ++i) {
             Limit memory limit = limits[i];
@@ -78,12 +82,19 @@ contract SpendPolicy is LimitPolicy {
                 }
             }
             uint256 head = uint256(uint160(limit.token)) | (limit.countApprovals ? 1 << 160 : 0);
+            if (i == 0) head |= length << COUNT_SHIFT;
             _setWordAt(packed, 2 * i, head);
             _setWordAt(packed, 2 * i + 1, _packBudget(limit.amount, limit.period, i));
         }
     }
 
-    /// @dev The `index`th limit of a packed configuration: two words, `countApprovals ‖ token` and the budget.
+    /// @dev Two words per limit.
+    function _wordCount(uint256 head) internal pure override returns (uint256) {
+        return 2 * (head >> COUNT_SHIFT);
+    }
+
+    /// @dev The `index`th limit of a packed configuration: two words, `countApprovals ‖ token` (the first also the
+    /// number of limits) and the budget.
     function _limitAt(bytes memory packed, uint256 index)
         private
         pure
@@ -93,7 +104,7 @@ contract SpendPolicy is LimitPolicy {
         // The low 160 bits are the token.
         // forge-lint: disable-next-line(unsafe-typecast)
         limit.token = address(uint160(head));
-        limit.countApprovals = head >> 160 != 0;
+        limit.countApprovals = (head >> 160) & 1 != 0;
         (limit.amount, limit.period) = _unpackBudget(_wordAt(packed, 2 * index + 1));
     }
 

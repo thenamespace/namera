@@ -10,7 +10,16 @@ uint256 constant VALIDATION_FAILED = 1;
 
 /// @notice What every Namera policy shares: its configuration storage, ERC-165 and the validation results.
 /// @dev State is keyed by the multiplexer (`msg.sender`, Smart Sessions), the configuration id and the account,
-/// so one deployment serves every account and session.
+/// so one deployment serves every account and session. By default a configuration is `_pack`'s bytes after a length
+/// word (`PolicyStorage.write`); `PackedPolicyBase` drops the length word for configurations of whole words.
+///
+/// A policy built on this base may keep its configuration elsewhere by overriding the hooks: `_pack` may read and
+/// write state (`initializeWithMultiplexer` runs it during ENABLE's validation or in an owner's call), and
+/// `initializeWithMultiplexer` and `_config` are virtual. A configuration kept in a data contract (SSTORE2) works
+/// within ERC-7562 only if that contract already exists when an ENABLE-mode user operation configures the policy:
+/// validation may not CREATE2 (only the sender's factory does, OP-031), while reading a deployed contract's code
+/// (EXTCODECOPY) is allowed (OP-041 refuses only addresses without code). Its pointer belongs in this base's
+/// account-associated storage.
 abstract contract PolicyBase is IPolicy {
     using PolicyStorage for PolicyStorage.Layout;
 
@@ -25,6 +34,7 @@ abstract contract PolicyBase is IPolicy {
     /// @inheritdoc IPolicy
     function initializeWithMultiplexer(address account, bytes32 configId, bytes calldata initData)
         external
+        virtual
     {
         $.write(PolicyStorage.configKey(configId, msg.sender), account, _pack(initData));
         emit PolicySet(configId, msg.sender, account);
@@ -35,12 +45,14 @@ abstract contract PolicyBase is IPolicy {
 
     /// @dev What the policy stores of `initData`, its ABI configuration: a packed form its checks read back with
     /// fewer storage reads (each word read costs 2,100 gas cold). Reverts if `initData` cannot configure the policy.
-    function _pack(bytes calldata initData) internal pure virtual returns (bytes memory);
+    /// Not `pure`, so an override may read or write state; Namera's own are `pure`.
+    function _pack(bytes calldata initData) internal virtual returns (bytes memory);
 
     /// @dev The packed configuration `msg.sender` set for `account` and `configId`; reverts if there is none.
     function _config(bytes32 configId, address account)
         internal
         view
+        virtual
         returns (bytes memory packed)
     {
         bool exists;

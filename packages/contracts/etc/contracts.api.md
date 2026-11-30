@@ -153,6 +153,10 @@ export declare const abiV1: readonly [{
     readonly anonymous: false;
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -178,6 +182,10 @@ export declare const abiV1: readonly [{
  */
 export declare const errorsV1: readonly [{
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -201,7 +209,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xD7FFA7B9537E8E566E0BD261A6E55F36e09D51B4";
+export declare const addressV1: "0x8Cd7621C3E9996caB908067109c59d80f037CE95";
 /**
  * The record of every chain version 1 of Namera's `AllowPolicy` contract (`namera.allow-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.
@@ -332,6 +340,10 @@ export declare const abiV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -365,6 +377,10 @@ export declare const errorsV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -388,7 +404,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x010f61564Ebf3622d7790793853e39a3BE60816b";
+export declare const addressV1: "0xC53EC2E1Cb1B3E727DF0cDeeC0fbb6d1751Ce434";
 /**
  * The record of every chain version 1 of Namera's `ApprovalPolicy` contract
  * (`namera.approval-policy.v1`) is deployed on, keyed by chain id: `v1.deployments`.
@@ -521,6 +537,10 @@ export declare const abiV1: readonly [{
     readonly anonymous: false;
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "InvalidRule";
     readonly inputs: readonly [{
         readonly name: "index";
@@ -554,6 +574,10 @@ export declare const abiV1: readonly [{
  */
 export declare const errorsV1: readonly [{
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "InvalidRule";
     readonly inputs: readonly [{
         readonly name: "index";
@@ -585,7 +609,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x8E3607918B495D93727196a6B2ab9517656169f3";
+export declare const addressV1: "0xCE88F599940c0883d26a6e9908bbc353A07238E6";
 /**
  * The record of every chain version 1 of Namera's `ArgPolicy` contract (`namera.arg-policy.v1`) is
  * deployed on, keyed by chain id: `v1.deployments`.
@@ -1030,6 +1054,10 @@ export declare const abiV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -1063,6 +1091,10 @@ export declare const errorsV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -1086,7 +1118,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xd6eF0526A1Ad1Eb404C442D6355314A5587E78f6";
+export declare const addressV1: "0x2CD1F03E5D0a3Dd28b06dDF1274A588C9000f16F";
 /**
  * The record of every chain version 1 of Namera's `GasPolicy` contract (`namera.gas-policy.v1`) is
  * deployed on, keyed by chain id: `v1.deployments`.
@@ -1276,6 +1308,10 @@ export declare const abiV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -1309,6 +1345,10 @@ export declare const errorsV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -1332,7 +1372,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xb0DCFE056023Cc5b4B7f9fCe2BCC5EAffA8110dC";
+export declare const addressV1: "0x87FA5c73acAf898de02E0077c7dFAc95d5FDfC6A";
 /**
  * The record of every chain version 1 of Namera's `RateLimitPolicy` contract
  * (`namera.rate-limit-policy.v1`) is deployed on, keyed by chain id: `v1.deployments`.
@@ -4162,6 +4202,10 @@ export declare const abiV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -4203,6 +4247,10 @@ export declare const errorsV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -4234,7 +4282,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x0D522cc69D8c6bFE5187FC804adD7CD9238A94E7";
+export declare const addressV1: "0x41a87454f274e4E1Ee7A18393A5f1C7E9851e75a";
 /**
  * The record of every chain version 1 of Namera's `SpendPolicy` contract (`namera.spend-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.
@@ -4424,6 +4472,10 @@ export declare const abiV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -4465,6 +4517,10 @@ export declare const errorsV1: readonly [{
     }];
 }, {
     readonly type: "error";
+    readonly name: "InvalidPackedConfig";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
     readonly name: "PolicyNotInitialized";
     readonly inputs: readonly [{
         readonly name: "id";
@@ -4496,7 +4552,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xAa695DFe4370EEa38bf1c0a0b39aF1E885a5bEa3";
+export declare const addressV1: "0xD5F621a7F8427093c1A071ef316643680a2A4286";
 /**
  * The record of every chain version 1 of Namera's `ValuePolicy` contract (`namera.value-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.

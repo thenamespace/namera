@@ -3,7 +3,8 @@ pragma solidity 0.8.38;
 
 import {IActionPolicy} from "./interfaces/IPolicy.sol";
 import {Conditions} from "./lib/Conditions.sol";
-import {PolicyBase, VALIDATION_FAILED, VALIDATION_SUCCESS} from "./lib/PolicyBase.sol";
+import {PackedPolicyBase} from "./lib/PackedPolicyBase.sol";
+import {VALIDATION_FAILED, VALIDATION_SUCCESS} from "./lib/PolicyBase.sol";
 
 /// @title ArgPolicy
 /// @notice Conditions on a call's arguments and value: every rule must hold.
@@ -11,10 +12,10 @@ import {PolicyBase, VALIDATION_FAILED, VALIDATION_SUCCESS} from "./lib/PolicyBas
 /// selector (a static argument or a field of a static tuple), or the call's value when `offset` is `VALUE`, as an
 /// unsigned integer: `Eq`, `Neq`, `Lt`, `Lte`, `Gt`, `Gte` against `refs[0]`, `Between` with
 /// `refs[0] <= x <= refs[1]`, `OneOf` with `x` in `refs` (at most 65,535). Calldata too short for a rule fails it.
-/// Offsets are below 2^232 - 1, besides `VALUE`. Dynamic arguments (arrays, `bytes`, strings) and signed comparisons
+/// Offsets are below 2^216 - 1, besides `VALUE`; a configuration holds at most 65,535 words (a rule and its refs). Dynamic arguments (arrays, `bytes`, strings) and signed comparisons
 /// are not supported.
 // slither-disable-next-line missing-inheritance
-contract ArgPolicy is PolicyBase, IActionPolicy {
+contract ArgPolicy is PackedPolicyBase, IActionPolicy {
     struct Rule {
         Conditions.Condition condition;
         uint256 offset;
@@ -24,10 +25,13 @@ contract ArgPolicy is PolicyBase, IActionPolicy {
     /// @notice The `offset` that compares the call's value instead of an argument.
     uint256 public constant VALUE = type(uint256).max;
 
-    /// @dev A stored rule is a word `condition (8) ‖ number of refs (16) ‖ offset (232)`, then its refs; the largest
-    /// offset stands for `VALUE`.
-    uint256 private constant OFFSET_BITS = 232;
-    uint256 private constant MAX_OFFSET = (1 << OFFSET_BITS) - 1;
+    /// @dev A stored rule is a word `condition (8) ‖ number of refs (16) ‖ word count (16) ‖ offset (216)`, then its
+    /// refs: the word count, in the first rule only, is the configuration's (`PackedPolicyBase`). The largest offset
+    /// stands for `VALUE`.
+    uint256 private constant REFS_SHIFT = 232;
+    uint256 private constant COUNT_SHIFT = 216;
+    uint256 private constant MAX_OFFSET = (1 << COUNT_SHIFT) - 1;
+    uint256 private constant MAX_WORDS = type(uint16).max;
 
     error InvalidRule(uint256 index);
 
@@ -41,7 +45,7 @@ contract ArgPolicy is PolicyBase, IActionPolicy {
         uint256 words = packed.length / 32;
         for (uint256 i = 0; i < words;) {
             uint256 head = _wordAt(packed, i);
-            bytes32[] memory refs = new bytes32[]((head >> OFFSET_BITS) & type(uint16).max);
+            bytes32[] memory refs = new bytes32[]((head >> REFS_SHIFT) & type(uint16).max);
             for (uint256 j; j < refs.length; ++j) {
                 refs[j] = bytes32(_wordAt(packed, i + 1 + j));
             }
@@ -63,6 +67,10 @@ contract ArgPolicy is PolicyBase, IActionPolicy {
         return VALIDATION_SUCCESS;
     }
 
+    function _wordCount(uint256 head) internal pure override returns (uint256) {
+        return (head >> COUNT_SHIFT) & MAX_WORDS;
+    }
+
     function _supportsKind(bytes4 interfaceId) internal pure override returns (bool) {
         return interfaceId == type(IActionPolicy).interfaceId;
     }
@@ -73,6 +81,7 @@ contract ArgPolicy is PolicyBase, IActionPolicy {
         uint256 words = 0;
         for (uint256 i; i < length; ++i) {
             words += 1 + rules[i].refs.length;
+            if (words > MAX_WORDS) revert InvalidRule(i);
         }
         packed = new bytes(32 * words);
         uint256 w = 0;
@@ -84,9 +93,9 @@ contract ArgPolicy is PolicyBase, IActionPolicy {
                     || (rule.offset >= MAX_OFFSET && rule.offset != VALUE)
             ) revert InvalidRule(i);
             uint256 offset = rule.offset == VALUE ? MAX_OFFSET : rule.offset;
-            _setWordAt(
-                packed, w++, (uint256(rule.condition) << 248) | (count << OFFSET_BITS) | offset
-            );
+            uint256 head = (uint256(rule.condition) << 248) | (count << REFS_SHIFT) | offset;
+            if (i == 0) head |= words << COUNT_SHIFT;
+            _setWordAt(packed, w++, head);
             for (uint256 j; j < count; ++j) {
                 _setWordAt(packed, w++, uint256(rule.refs[j]));
             }

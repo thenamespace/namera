@@ -1,8 +1,11 @@
 import { assert, describe, it } from "@effect/vitest"
+import { ArgPolicy } from "@namera-ai/contracts"
 import { Paymaster, Policy, Session, SessionError, SessionKey } from "@namera-ai/sdk"
 import { Session as EffectSession } from "@namera-ai/sdk/effect"
 import { Effect } from "effect"
 import { TestClock } from "effect/testing"
+import * as AbiParameters from "ox/AbiParameters"
+import * as Hex from "ox/Hex"
 
 const agent = SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
@@ -66,6 +69,22 @@ const routerAbi = [
 
 const addresses = (count: number) =>
   Array.from({ length: count }, (_, i) => `0x${(i + 0x100).toString(16).padStart(40, "0")}` as const)
+// An ArgPolicy configuration written by hand (`Policy.custom`), past what its packed layout holds.
+const argRules = (rules: ReadonlyArray<{ readonly offset: bigint; readonly refs: number }>) =>
+  Policy.custom({
+    kind: "call",
+    address: ArgPolicy.v1.address,
+    to: router,
+    selector: "0x12345678",
+    initData: AbiParameters.encode(AbiParameters.from(["(uint8 condition, uint256 offset, bytes32[] refs)[]"]), [
+      rules.map(({ offset, refs }) => ({
+        condition: 7,
+        offset,
+        refs: Array.from({ length: refs }, (_, i) => Hex.fromNumber(i, { size: 32 }))
+      }))
+    ])
+  })
+
 const transfer = Policy.erc20Transfer({ token: USDC, to: [merchant], amount: { lte: 50_000000n } })
 
 const build = (overrides: Partial<Session.from.Options> = {}) =>
@@ -293,6 +312,18 @@ describe("Session.validate", () => {
       }
     ],
     ["CONFIG_TOO_LARGE", { policies: [transfer, Policy.nativeTransfer({ to: addresses(127) })] }],
+    // ArgPolicy stores offsets in 216 bits (the largest is the value) and at most 65,535 words.
+    ["CONFIG_TOO_LARGE", { policies: [transfer, argRules([{ offset: 2n ** 216n - 1n, refs: 1 }])] }],
+    ["CONFIG_TOO_LARGE", { policies: [transfer, argRules([{ offset: 0n, refs: 65_535 }])] }],
+    [
+      "CONFIG_TOO_LARGE",
+      {
+        policies: [
+          transfer,
+          ...addresses(32_768).map((token) => Policy.spend({ token, amount: 1n, period: "day" }))
+        ]
+      }
+    ],
     [
       "CONFIG_TOO_LARGE",
       {
