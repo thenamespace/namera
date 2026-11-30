@@ -9,5 +9,3 @@ A session made without `sponsored: true` refuses every paymaster, and the SDK no
 - `Session.validate(session, { paymaster })` warns `SESSION_NOT_SPONSORED`;
 - Smart Sessions' `PaymasterValidationNotEnabled` still decodes to `PolicyViolationError` `PaymasterNotAllowed`, whose
   message and hint now name the `sponsored: true` flag.
-
-`Session.from` and the README document the flag.

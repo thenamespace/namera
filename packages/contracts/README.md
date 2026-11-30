@@ -39,7 +39,7 @@ const removeSessionCall = encodeFunctionData({
   args: [pad("0x01", { size: 32 })]
 })
 
-SmartSession.v1.address // "0x26e62071c25F003BA503898e0d716Cd98CEF6e80"
+SmartSession.v1.address // "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
 SmartSession.v1.deployments[8453]?.blockNumber // its creation block on Base
 ```
 
@@ -50,7 +50,7 @@ keeps a whole object, or a whole namespace re-exported from the package root, on
 ```ts
 import * as SmartSession from "@namera-ai/contracts/SmartSession"
 
-SmartSession.addressV1 // "0x26e62071c25F003BA503898e0d716Cd98CEF6e80", without the ABI
+SmartSession.addressV1 // "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4", without the ABI
 ```
 
 `Contract.Version`, `Contract.Deployment` and `Contract.Compiler` type the generated values.
