@@ -105,7 +105,7 @@ export const errorsV1 = [{ "type": "error", "name": "InvalidPackedConfig", "inpu
  * @category contracts
  * @since 2.0.0
  */
-export const addressV1 = "0xCE88F599940c0883d26a6e9908bbc353A07238E6" as const
+export const addressV1 = "0x5c12812bE8997f12572f6703Ddd9DE99823e6E6c" as const
 
 /**
  * The record of every chain version 1 of Namera's `ArgPolicy` contract (`namera.arg-policy.v1`) is
@@ -136,7 +136,7 @@ export const v1: Contract.Version<typeof abiV1> = {
   "address": addressV1,
   "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
   "salt": "0x86cb2fca3452e08063e76eb7505a593ec49ba9782e895c8844f3628349e4fbf4",
-  "initcodeHash": "0x42ce648f925031b5b73c81954757e3867c5e8f5533d45ff519f890715b2cfd78",
+  "initcodeHash": "0x2cc5256752e234c6a8a1d35e891afd94b0d11c07d61ca2ae412c1d38ebb4177f",
   "compiler": { "compiler": "0.8.38+commit.1835d247", "evmVersion": "cancun", "optimizerRuns": 200, "viaIR": true },
   "abi": abiV1,
   "deployments": deploymentsV1

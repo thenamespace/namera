@@ -75,6 +75,40 @@ contract MarkedPolicy is PackedPolicyBase, IActionPolicy {
     }
 }
 
+/// @dev A packed form `_wordCount` doesn't read back whole: `words` words (plus `extra` bytes), counted as `counted`.
+contract MiscountedPolicy is PackedPolicyBase, IActionPolicy {
+    uint256 internal immutable words;
+    uint256 internal immutable extra;
+    uint256 internal immutable counted;
+
+    constructor(uint256 words_, uint256 extra_, uint256 counted_) {
+        words = words_;
+        extra = extra_;
+        counted = counted_;
+    }
+
+    function checkAction(bytes32, address, address, uint256, bytes calldata)
+        external
+        pure
+        returns (uint256)
+    {
+        return 0;
+    }
+
+    function _supportsKind(bytes4 interfaceId) internal pure override returns (bool) {
+        return interfaceId == type(IActionPolicy).interfaceId;
+    }
+
+    function _pack(bytes calldata) internal view override returns (bytes memory packed) {
+        packed = new bytes(32 * words + extra);
+        if (packed.length != 0) packed[packed.length - 1] = 0x01;
+    }
+
+    function _wordCount(uint256) internal view override returns (uint256) {
+        return counted;
+    }
+}
+
 /// @notice Policy configurations without a length word (`PackedPolicyBase`): what a policy packs is what its checks
 /// read back, for any configuration and after a longer one, and the limits of the layout hold.
 contract PackedConfigsTest is Test {
@@ -298,6 +332,21 @@ contract PackedConfigsTest is Test {
 
         vm.expectRevert(PackedPolicyBase.InvalidPackedConfig.selector);
         marked.initializeWithMultiplexer(account, ID, "");
+    }
+
+    /// @dev A stored configuration has no length word, so `_wordCount` alone says how much a check reads: a packed form
+    /// it doesn't read back whole (more words, fewer words, or a partial word) would read an earlier configuration's
+    /// words or drop bytes.
+    function test_RevertWhen_thePackedFormDisagreesWithItsWordCount() public {
+        uint256[3][4] memory cases =
+            [[uint256(2), 0, 1], [uint256(2), 0, 3], [uint256(1), 1, 1], [uint256(0), 0, 1]];
+        for (uint256 i; i < cases.length; ++i) {
+            MiscountedPolicy policy = new MiscountedPolicy(cases[i][0], cases[i][1], cases[i][2]);
+            vm.expectRevert(PackedPolicyBase.InvalidPackedConfig.selector);
+            policy.initializeWithMultiplexer(account, ID, "");
+        }
+        // A packed form its word count reads back whole is stored.
+        new MiscountedPolicy(2, 0, 2).initializeWithMultiplexer(account, ID, "");
     }
 
     function _slice(ArgPolicy.Rule[] memory rules, uint256 length)

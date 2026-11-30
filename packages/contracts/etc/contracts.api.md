@@ -209,7 +209,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x8Cd7621C3E9996caB908067109c59d80f037CE95";
+export declare const addressV1: "0xd2d2fb17d1893f632cBE0a41c2478029F7Cb1a5c";
 /**
  * The record of every chain version 1 of Namera's `AllowPolicy` contract (`namera.allow-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.
@@ -404,7 +404,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xC53EC2E1Cb1B3E727DF0cDeeC0fbb6d1751Ce434";
+export declare const addressV1: "0xCD61C853bA1CC646BE4081b1C2BaA4e52361275E";
 /**
  * The record of every chain version 1 of Namera's `ApprovalPolicy` contract
  * (`namera.approval-policy.v1`) is deployed on, keyed by chain id: `v1.deployments`.
@@ -609,7 +609,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xCE88F599940c0883d26a6e9908bbc353A07238E6";
+export declare const addressV1: "0x5c12812bE8997f12572f6703Ddd9DE99823e6E6c";
 /**
  * The record of every chain version 1 of Namera's `ArgPolicy` contract (`namera.arg-policy.v1`) is
  * deployed on, keyed by chain id: `v1.deployments`.
@@ -1152,7 +1152,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xBB050f04E21f5110ACF3C432Ae6101A2102982FB";
+export declare const addressV1: "0x58FA6Ddd566d0BE633d7e1e9Cc716e96ffa3AD7d";
 /**
  * The record of every chain version 1 of Namera's `GasPolicy` contract (`namera.gas-policy.v1`) is
  * deployed on, keyed by chain id: `v1.deployments`.
@@ -1440,7 +1440,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x6CAce0C6112f6f8b37b7473eAA06536FEb3Cd3Ef";
+export declare const addressV1: "0x0d7D46FE986c05b19f541b3F1F633a2236aD261e";
 /**
  * The record of every chain version 1 of Namera's `RateLimitPolicy` contract
  * (`namera.rate-limit-policy.v1`) is deployed on, keyed by chain id: `v1.deployments`.
@@ -4350,7 +4350,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x48006DeC200ef0daB423Fd3e4d29C7FE29f5CF80";
+export declare const addressV1: "0xCfdEA9DE48Bb0dF04558e96fCbBB04d4682f4CD5";
 /**
  * The record of every chain version 1 of Namera's `SpendPolicy` contract (`namera.spend-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.
@@ -4620,7 +4620,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x2bb21D9f8cA7BEd01DFf6efB8762a77AafB519Bc";
+export declare const addressV1: "0x51A4B5AC72126f99e184C66d0FBF61c0f15738CF";
 /**
  * The record of every chain version 1 of Namera's `ValuePolicy` contract (`namera.value-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.

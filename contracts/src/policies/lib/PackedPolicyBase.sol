@@ -17,7 +17,8 @@ abstract contract PackedPolicyBase is PolicyBase {
     /// @dev Set in word 0 of every stored configuration.
     uint256 internal constant CONFIGURED = 1 << 255;
 
-    /// @notice `_pack` set bit 255 of word 0, which the stored form needs for `CONFIGURED`.
+    /// @notice `_pack` set bit 255 of word 0, which the stored form needs for `CONFIGURED`, or returned a form that isn't
+    /// whole words or that `_wordCount` doesn't read back exactly.
     error InvalidPackedConfig();
 
     /// @inheritdoc PolicyBase
@@ -27,7 +28,11 @@ abstract contract PackedPolicyBase is PolicyBase {
         override
     {
         bytes memory packed = _pack(initData);
-        if (packed.length != 0 && _wordAt(packed, 0) & CONFIGURED != 0) {
+        // Without a length word, `_wordCount` alone says what `_config` reads: it must read back exactly these words,
+        // or a check would read an earlier, longer configuration's words or drop bytes.
+        uint256 words = packed.length / 32;
+        uint256 head = words == 0 ? 0 : _wordAt(packed, 0);
+        if (packed.length % 32 != 0 || head & CONFIGURED != 0 || _wordCount(head) != words) {
             revert InvalidPackedConfig();
         }
         $.writeWords(PolicyStorage.configKey(configId, msg.sender), account, packed, CONFIGURED);
