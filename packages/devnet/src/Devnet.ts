@@ -1,7 +1,8 @@
 /**
  * A local devnet for tests: anvil and the alto bundler, one pair per Vitest worker, with EntryPoint 0.7, Kernel 3.3
  * (factory, implementation, staked FactoryStaker and ECDSA validator) and Namera's contracts at their production
- * addresses, and the controls tests need.
+ * addresses, and the controls tests need. The EntryPoint and Kernel code is Base Sepolia's (84532) as deployed:
+ * Kernel's implementation caches that chain's EIP-712 domain and recomputes it on the devnet's chain ids.
  *
  * alto runs in safe mode only: it traces every user operation's validation and rejects what breaks ERC-7562, as the
  * shared mempool does, so a test that passes here does not rely on a lenient bundler. EntryPoint stakes match

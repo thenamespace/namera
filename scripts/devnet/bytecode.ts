@@ -17,6 +17,13 @@ export interface DeployedContract {
   readonly initcode: string
 }
 
+/**
+ * The chain whose account fixtures the devnet installs (`contracts/test/fixtures/accounts/<chainId>`): Base Sepolia.
+ * Only Kernel 3.3's implementation differs by chain (its cached EIP-712 domain), and on the devnet's own chain id it
+ * recomputes the domain, so any launch chain's fixtures behave the same there.
+ */
+export const FIXTURE_CHAIN_ID = 84532
+
 /** Parses a fixture file name, `<name>@<address>.hex`. */
 export const parseFixtureName = (file: string): { readonly name: string; readonly address: string } | undefined => {
   const match = /^(?<name>[a-z0-9.-]+)@(?<address>0x[0-9a-fA-F]{40})\.hex$/.exec(file)
@@ -29,7 +36,8 @@ export const parseFixtureName = (file: string): { readonly name: string; readonl
  */
 export const renderDevnetBytecode = (
   fixtures: ReadonlyArray<CodeFixture>,
-  contracts: ReadonlyArray<DeployedContract>
+  contracts: ReadonlyArray<DeployedContract>,
+  fixtureChainId: number
 ): string => {
   const sorted = Arr.sort(fixtures, Order.mapInput(Order.String, (fixture: CodeFixture) => fixture.name))
   const entry = (fields: Record<string, string>) =>
@@ -39,7 +47,7 @@ export const renderDevnetBytecode = (
 
   return Arr.join(
     [
-      "// Written by `node scripts/bin.ts devnet bytecode` from contracts/test/fixtures/accounts and the Foundry build; do not edit.",
+      `// Written by \`node scripts/bin.ts devnet bytecode\` from contracts/test/fixtures/accounts/${fixtureChainId} and the Foundry build; do not edit.`,
       "",
       "/** @internal */",
       "export const fixtures: ReadonlyArray<{ readonly name: string; readonly address: `0x${string}`; readonly code: `0x${string}` }> = [",

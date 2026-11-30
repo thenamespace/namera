@@ -41,9 +41,14 @@ abstract contract RealAccountTestBase is SmartSessionTestBase {
         return false;
     }
 
+    /// @dev The chain whose deployed bytecode the account runs (`test/fixtures/accounts/<chainId>`).
+    function fixtureChain() internal pure virtual returns (uint256) {
+        return AccountFixtures.BASE_SEPOLIA;
+    }
+
     function setUp() public virtual override {
         super.setUp();
-        AccountFixtures.install();
+        AccountFixtures.install(fixtureChain());
         sessionHook = new SessionHook();
         vm.label(address(sessionHook), "SessionHook");
         smartAccount = deployAccount();

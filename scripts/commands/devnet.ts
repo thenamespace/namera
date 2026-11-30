@@ -7,7 +7,7 @@ import * as Str from "effect/String"
 
 import { writeFormatted } from "../codegen/formatted.ts"
 import { builtContracts, contractsDir } from "../contracts/workspace.ts"
-import { type CodeFixture, parseFixtureName, renderDevnetBytecode } from "../devnet/bytecode.ts"
+import { type CodeFixture, FIXTURE_CHAIN_ID, parseFixtureName, renderDevnetBytecode } from "../devnet/bytecode.ts"
 import { SetupError } from "../errors.ts"
 import { Tools } from "../services/Tools.ts"
 
@@ -23,7 +23,7 @@ export const bytecode = Effect.fn("devnet.bytecode")(
     const path = yield* Path.Path
     const tools = yield* Tools
 
-    const fixturesDir = path.join(contractsDir, "test", "fixtures", "accounts")
+    const fixturesDir = path.join(contractsDir, "test", "fixtures", "accounts", String(FIXTURE_CHAIN_ID))
     const fixtures: Array<CodeFixture> = []
     for (const file of yield* fs.readDirectory(fixturesDir)) {
       const parsed = parseFixtureName(file)
@@ -34,7 +34,10 @@ export const bytecode = Effect.fn("devnet.bytecode")(
 
     return yield* writeFormatted({
       name: "devnet bytecode",
-      outputs: new Map([[path.resolve(bytecodeFile), renderDevnetBytecode(fixtures, yield* builtContracts())]]),
+      outputs: new Map([[
+        path.resolve(bytecodeFile),
+        renderDevnetBytecode(fixtures, yield* builtContracts(), FIXTURE_CHAIN_ID)
+      ]]),
       check,
       fix: "run `pnpm codegen` and commit the result"
     })

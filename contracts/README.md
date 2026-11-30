@@ -31,7 +31,7 @@ cp .env.example .env  # deployer keystore name, Etherscan key, optional RPC over
 | `pnpm mutation`          | Forge mutation testing over `src/` (slow; `mutation-report.json`)     |
 | `pnpm snapshot`          | Rewrite the gas snapshot (`.gas-snapshot`, `snapshots/GasPaths.json`) |
 | `pnpm snapshot:check`    | Fail when a gas path's test moves more than 1% from `.gas-snapshot`   |
-| `pnpm fixtures:accounts` | Refresh deployed account bytecode in `test/fixtures/accounts/`        |
+| `pnpm fixtures:accounts` | Refresh deployed account bytecode in `test/fixtures/accounts/<chain>` |
 
 Deployment runs from the repository root through `node scripts/bin.ts contracts` (the repository's Effect CLI in `scripts/`):
 
@@ -75,7 +75,7 @@ test/invariant/         stateful fuzzing (handlers in invariant/handlers)
 test/symbolic/          Halmos proofs
 test/gas/               gas of every end-user path on Kernel 3.3, isolated (`pnpm snapshot`)
 test/unit/policies/, test/integration/policies/   policy tests, directly and through SmartSession and the EntryPoint
-test/fixtures/          deployed bytecode of the account contracts, one `<name>@<address>.hex` per contract
+test/fixtures/          deployed bytecode of the account contracts, `accounts/<chainId>/<name>@<address>.hex`
 ```
 
 ## Tests
@@ -83,8 +83,12 @@ test/fixtures/          deployed bytecode of the account contracts, one `<name>@
 All tests run locally without an RPC. EntryPoint v0.7 is compiled from eth-infinitism/account-abstraction
 v0.7.0 (test-only dependency, with OpenZeppelin 5.6.1) and deployed at its canonical address. The real
 account contracts (Kernel 3.3's factory, implementation, staker and ECDSA validator) are loaded from
-deployed bytecode in `test/fixtures/accounts/` at their canonical addresses, so account tests
-exercise exactly what is deployed on chain. `test/accounts/RealAccountTestBase.sol` holds the session flows and
+deployed bytecode in `test/fixtures/accounts/<chainId>/` at their canonical addresses, so account tests
+exercise exactly what is deployed on chain. There is one folder per chain, fetched with `eth_getCode`: Base Sepolia
+(84532) and Base (8453). Only Kernel 3.3's implementation differs between them, because it caches its chain's EIP-712
+domain separator and chain id at deployment. Account tests and the gas snapshot run Base Sepolia's
+(`RealAccountTestBase.fixtureChain()`), `KernelOnBaseTest` runs the hooked flows on Base's at chain id 8453, and the
+devnet installs Base Sepolia's (`scripts/devnet/bytecode.ts`). `test/accounts/RealAccountTestBase.sol` holds the session flows and
 `SessionHookFlows.sol` the execution-policy flows; `Kernel.t.sol` runs both.
 
 **Gas.** `test/gas/GasPaths.t.sol` measures every end-user path (ENABLE and USE for each session shape, the first

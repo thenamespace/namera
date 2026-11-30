@@ -5,6 +5,7 @@ import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {PermissionId, Session} from "src/smart-sessions/DataTypes.sol";
 
+import {AccountFixtures} from "../utils/AccountFixtures.sol";
 import {IEntryPoint} from "../utils/EntryPoint.sol";
 import {SmartSessionTestBase} from "../utils/SmartSessionTestBase.sol";
 import {MockExecutionPolicy} from "../utils/mocks/MockExecutionPolicy.sol";
@@ -184,5 +185,18 @@ contract KernelSessionHookTest is KernelTest, SessionHookFlows {
         vm.expectPartialRevert(IEntryPoint.FailedOpWithRevert.selector);
         handleOp(op);
         assertEq(target.value(), 0);
+    }
+}
+
+/// @notice The same flows, with SessionHook, on Base's Kernel 3.3 bytecode at Base's chain id: its implementation
+/// caches Base's EIP-712 domain, the rest is the same code as on Base Sepolia.
+contract KernelOnBaseTest is KernelSessionHookTest {
+    function fixtureChain() internal pure override returns (uint256) {
+        return AccountFixtures.BASE;
+    }
+
+    function setUp() public override {
+        vm.chainId(AccountFixtures.BASE);
+        super.setUp();
     }
 }

@@ -26,10 +26,12 @@ describe("renderDevnetBytecode", () => {
       [
         { label: "namera.b.v1", salt: "0xb", address: "0x4", initcode: "0x0b" },
         { label: "namera.a.v1", salt: "0xa", address: "0x3", initcode: "0x0a" }
-      ]
+      ],
+      84532
     )
 
     assert.isBelow(source.indexOf("\"alpha\""), source.indexOf("\"zeta\""))
     assert.isBelow(source.indexOf("\"namera.b.v1\""), source.indexOf("\"namera.a.v1\""))
+    assert.include(source, "contracts/test/fixtures/accounts/84532")
   })
 })
