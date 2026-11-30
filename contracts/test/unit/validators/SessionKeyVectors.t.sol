@@ -6,6 +6,8 @@ import {ECDSA} from "solady/utils/ECDSA.sol";
 
 import {ECDSASessionValidator} from "src/validators/ECDSASessionValidator.sol";
 
+import {SessionBuilder} from "../../utils/SessionBuilder.sol";
+
 /// @notice The session key configs the SDK encodes (`test/fixtures/session-keys.json`, shared with the SDK's tests)
 /// are what `ECDSASessionValidator` decodes, and `threshold` signatures by the first signers, in ascending order,
 /// validate under them.
@@ -32,7 +34,7 @@ contract SessionKeyVectorsTest is Test {
             address[] memory signers = vm.parseJsonAddressArray(json, string.concat(at, ".signers"));
             bytes memory config = vm.parseJsonBytes(json, string.concat(at, ".config"));
 
-            assertEq(abi.encode(threshold, signers), config);
+            assertEq(SessionBuilder.ecdsaConfig(threshold, signers), config);
 
             bytes memory signature;
             for (uint256 j; j < threshold; ++j) {

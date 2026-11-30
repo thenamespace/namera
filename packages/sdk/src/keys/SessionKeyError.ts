@@ -69,7 +69,7 @@ export class NoSigners extends Data.TaggedError("NoSigners") {
 }
 
 /**
- * More signers than Smart Sessions keeps in a session validator's config (2,304 bytes): 69 ECDSA signers or 16
+ * More signers than Smart Sessions keeps in a session validator's config (2,304 bytes): 115 ECDSA signers or 16
  * passkeys.
  *
  * @stability experimental

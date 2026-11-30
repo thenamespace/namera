@@ -26,19 +26,21 @@ library SessionBuilder {
         session.salt = salt;
     }
 
-    /// @dev Config for `ECDSASessionValidator`; `signers` must be sorted ascending.
+    /// @dev Config for `ECDSASessionValidator`, `uint8 threshold ‖ signer × n`; `signers` must be sorted ascending.
     function ecdsaConfig(uint256 threshold, address[] memory signers)
         internal
         pure
-        returns (bytes memory)
+        returns (bytes memory config)
     {
-        return abi.encode(threshold, signers);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        config = abi.encodePacked(uint8(threshold));
+        for (uint256 i; i < signers.length; ++i) {
+            config = abi.encodePacked(config, signers[i]);
+        }
     }
 
     function ecdsaConfig(address signer) internal pure returns (bytes memory) {
-        address[] memory signers = new address[](1);
-        signers[0] = signer;
-        return abi.encode(uint256(1), signers);
+        return abi.encodePacked(uint8(1), signer);
     }
 
     function withUserOpPolicy(Session memory session, address policy, bytes memory initData)

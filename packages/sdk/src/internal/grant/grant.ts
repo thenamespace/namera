@@ -183,7 +183,7 @@ export const from = (
     chains.push({ ...chain, signature: unwrapped(signature) })
   }
   return Result.succeed({
-    version: 1,
+    version: core.VERSION,
     namespace: "eip155",
     id: permissionId(prepared.session, contracts),
     account: prepared.account,
@@ -288,7 +288,7 @@ export const installSync = Effect.fnUntraced(function*(
     })
   }
   const grant: core.Grant = {
-    version: 1,
+    version: core.VERSION,
     namespace: "eip155",
     id: permissionId(options.session, contracts),
     account: prepared.account,

@@ -1065,7 +1065,8 @@ export declare const serialize: (grant: Grant, options?: {
  *
  * **Gotchas**
  *
- * Throws `GrantError`: `VersionUnsupported` for another version, `Malformed` for anything else wrong, including
+ * Throws `GrantError`: `VersionUnsupported` for another version than 2 (version 1 grants, made for the session
+ * contracts before their redeploy, don't carry over), `Malformed` for anything else wrong, including
  * unknown fields and a session that doesn't match the grant's id.
  *
  * @stability experimental
@@ -1111,7 +1112,8 @@ declare const VersionUnsupported_base: new <A extends Record<string, any> = {}>(
     readonly _tag: "VersionUnsupported";
 } & Readonly<A>;
 /**
- * The grant is of a version this SDK doesn't read.
+ * The grant is of a version this SDK doesn't read: an earlier one (version 1 grants were made for the session contracts
+ * before their redeploy after 2.0.0-rc.0, with another ECDSA session key encoding, and don't carry over), or a later one.
  *
  * @stability experimental
  * @category errors
@@ -8563,7 +8565,7 @@ export declare namespace ecdsa {
  *
  * **Gotchas**
  *
- * Throws `SessionKeyError`: `NoSigners`, `TooManySigners` over 69 signers (what a validator's config holds),
+ * Throws `SessionKeyError`: `NoSigners`, `TooManySigners` over 115 signers (what a validator's config holds),
  * `InvalidAddress`, `DuplicateSigner`, or `InvalidThreshold` for a threshold outside 1 to the number of signers.
  *
  * **Example** (Two of three agent keys)
@@ -8774,7 +8776,7 @@ declare const TooManySigners_base: new <A extends Record<string, any> = {}>(args
     readonly _tag: "TooManySigners";
 } & Readonly<A>;
 /**
- * More signers than Smart Sessions keeps in a session validator's config (2,304 bytes): 69 ECDSA signers or 16
+ * More signers than Smart Sessions keeps in a session validator's config (2,304 bytes): 115 ECDSA signers or 16
  * passkeys.
  *
  * @stability experimental

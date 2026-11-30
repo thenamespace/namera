@@ -63,9 +63,8 @@ const policy = (address: Hex, initData: Hex) => ({ policy: address, initData })
 // gas budget.
 const session = {
   sessionValidator: ECDSASessionValidator.v1.address,
-  sessionValidatorInitData: encodeAbiParameters([{ type: "uint256" }, { type: "address[]" }], [1n, [
-    sessionKey.address
-  ]]),
+  // ECDSASessionValidator's packed config: `uint8 threshold ‖ signer`.
+  sessionValidatorInitData: concat(["0x01", sessionKey.address]),
   salt: pad("0x01"),
   userOpPolicies: [
     policy(

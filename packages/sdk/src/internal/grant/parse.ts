@@ -90,7 +90,7 @@ const Signer = anyOf(
 )
 
 const Grant = struct({
-  version: literal(1),
+  version: literal(core.VERSION),
   namespace: literal("eip155"),
   id: Bytes32,
   account: pattern(/^eip155:[1-9]\d*:0x[0-9a-fA-F]{40}$/, "a CAIP-10 account"),
@@ -151,7 +151,7 @@ export const parse = (input: unknown): Result.Result<core.Grant, GrantError.Gran
   }
 
   const version = (value as { readonly version?: unknown } | null)?.version
-  if (typeof value === "object" && value !== null && version !== 1) {
+  if (typeof value === "object" && value !== null && version !== core.VERSION) {
     return Result.fail(GrantError.make(new GrantError.VersionUnsupported({ version })))
   }
   const problem = Grant(value, "grant")

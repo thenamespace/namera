@@ -77,14 +77,14 @@ describe("SessionKey", () => {
     }
   })
 
-  it("takes up to 69 signers, what a validator's config holds (2,304 bytes)", () => {
-    const signers = Array.from({ length: 70 }, (_, i) => `0x${(i + 1).toString(16).padStart(40, "0")}`)
-    const largest = SessionKey.ecdsaThreshold({ threshold: 1, signers: signers.slice(0, 69) })
-    assert.strictEqual((SessionKey.toValidatorData(largest).length - 2) / 2, 2304)
+  it("takes up to 115 signers, what a validator's config holds (2,304 bytes)", () => {
+    const signers = Array.from({ length: 116 }, (_, i) => `0x${(i + 1).toString(16).padStart(40, "0")}`)
+    const largest = SessionKey.ecdsaThreshold({ threshold: 1, signers: signers.slice(0, 115) })
+    assert.strictEqual((SessionKey.toValidatorData(largest).length - 2) / 2, 1 + 115 * 20)
     assert.deepInclude(reasonOf(() => SessionKey.ecdsaThreshold({ threshold: 1, signers })), {
       _tag: "TooManySigners",
-      signers: 70,
-      max: 69
+      signers: 116,
+      max: 115
     })
   })
 

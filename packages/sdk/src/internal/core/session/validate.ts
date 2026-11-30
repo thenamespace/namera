@@ -220,7 +220,7 @@ export const validate = (session: Session, options: ValidateOptions): Validation
     problems.push(
       problem(
         "CONFIG_TOO_LARGE",
-        `the session key's config is over ${MAX_VALIDATOR_DATA} bytes: use fewer signers (69 keys or 16 passkeys at most)`
+        `the session key's config is over ${MAX_VALIDATOR_DATA} bytes: use fewer signers (115 keys or 16 passkeys at most)`
       )
     )
   }

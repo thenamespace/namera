@@ -2,6 +2,9 @@ import { assert, describe, it } from "@effect/vitest"
 import { Grant, GrantError, Policy, Session, SessionKey } from "@namera-ai/sdk"
 import { toTypedData } from "@namera-ai/sdk/internal/core/grant/typedData"
 import * as SignatureErc6492 from "ox/erc6492/SignatureErc6492"
+import { createPublicClient, http } from "viem"
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
+import { base } from "viem/chains"
 
 import { account, grantOf, passkey, sessions, USDC } from "./grant.test-utils.ts"
 
@@ -31,12 +34,31 @@ describe("Grant.serialize and Grant.parse", () => {
     })
   }
 
+  // Version 1 grants predate the contracts' redeploy: their ECDSA session keys were `abi.encode(threshold, signers)`,
+  // so their ids are no session's permission id now, and their contracts are gone. Refused clearly, never on chain.
+  it("refuses a version 1 grant, as text or as an object passed to Grant.toAccount, asking for a new grant", async () => {
+    const current = grantOf(sessions[0]!)
+    const old = { ...JSON.parse(Grant.serialize(current)), version: 1 }
+
+    const reason = reasonOf(() => Grant.parse(JSON.stringify(old)))
+    assert.deepInclude(reason, { _tag: "VersionUnsupported", version: 1 })
+    assert.match((reason as GrantError.VersionUnsupported).hint, /new grant/)
+
+    // No request reaches the client: the version is checked first.
+    const client = createPublicClient({ chain: base, transport: http("http://127.0.0.1:1") })
+    const refused = await Grant.toAccount(client, {
+      grant: { ...current, version: 1 } as unknown as Grant.Grant,
+      signer: privateKeyToAccount(generatePrivateKey())
+    }).then(() => assert.fail("expected a GrantError"), (error: unknown) => error as GrantError.GrantError)
+    assert.deepInclude(refused.reason, { _tag: "VersionUnsupported", version: 1 })
+  })
+
   it("refuses other versions, unknown fields, and a session that isn't the grant's", () => {
     const grant = JSON.parse(Grant.serialize(grantOf(sessions[0]!))) as Record<string, unknown>
 
-    assert.deepInclude(reasonOf(() => Grant.parse({ ...grant, version: 2 })), {
+    assert.deepInclude(reasonOf(() => Grant.parse({ ...grant, version: 3 })), {
       _tag: "VersionUnsupported",
-      version: 2
+      version: 3
     })
     assert.strictEqual(reasonOf(() => Grant.parse(JSON.stringify({ ...grant, privateKey: "0x01" })))._tag, "Malformed")
     assert.strictEqual(

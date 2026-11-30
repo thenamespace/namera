@@ -6,6 +6,8 @@ import {ECDSA} from "solady/utils/ECDSA.sol";
 
 import {ECDSASessionValidator} from "src/validators/ECDSASessionValidator.sol";
 
+import {SessionBuilder} from "../../utils/SessionBuilder.sol";
+
 contract ECDSASessionValidatorTest is Test {
     bytes32 internal constant HASH = keccak256("user operation hash");
 
@@ -110,6 +112,74 @@ contract ECDSASessionValidatorTest is Test {
         assertFalse(validator.validateSignatureWithData(HASH, new bytes(65), _config(1, signers)));
     }
 
+    /// @dev A config is `uint8 threshold ‖ signer × n` exactly: one byte more or less, no signer, or the earlier
+    /// `abi.encode(threshold, signers)` form validates nothing.
+    function test_configOfAnyOtherShape_isInvalid() public view {
+        bytes memory config = _config(1, signers);
+        bytes memory signature = _sign(0);
+
+        assertFalse(validator.validateSignatureWithData(HASH, signature, ""));
+        assertFalse(validator.validateSignatureWithData(HASH, signature, hex"01"));
+        assertFalse(
+            validator.validateSignatureWithData(
+                HASH, signature, abi.encodePacked(config, bytes1(0))
+            )
+        );
+        assertFalse(
+            validator.validateSignatureWithData(HASH, signature, _slice(config, config.length - 1))
+        );
+        assertFalse(
+            validator.validateSignatureWithData(HASH, signature, abi.encode(uint256(1), signers))
+        );
+    }
+
+    /// @dev The largest config Smart Sessions stores (2,304 bytes) holds 115 signers; any of them signs.
+    function test_largestConfig_115Signers_isValid() public view {
+        address[] memory many = new address[](115);
+        for (uint256 i; i < 115; ++i) {
+            many[i] = address(uint160(i + 1));
+        }
+        many[114] = signers[2];
+        bytes memory config = _config(1, many);
+        assertEq(config.length, 2301);
+
+        assertTrue(validator.validateSignatureWithData(HASH, _sign(2), config));
+    }
+
+    /// @dev Encode a k-of-n config, then the validator reads it back: the first `threshold` signers' signatures, in
+    /// order, validate, and a config without the last signer refuses that signer.
+    function testFuzz_packedConfigRoundTrips(uint256 threshold, uint256 count, bytes32 hash)
+        public
+        view
+    {
+        count = bound(count, 1, 3);
+        threshold = bound(threshold, 1, count);
+        bytes memory signature;
+        for (uint256 i; i < threshold; ++i) {
+            signature = abi.encodePacked(signature, _signWith(keys[i], hash));
+        }
+
+        assertTrue(
+            validator.validateSignatureWithData(
+                hash, signature, _config(threshold, _signers(count))
+            )
+        );
+        if (threshold == count && count > 1) {
+            assertFalse(
+                validator.validateSignatureWithData(
+                    hash, signature, _config(threshold, _signers(count - 1))
+                )
+            );
+        }
+    }
+
+    function _slice(bytes memory data, uint256 length) internal pure returns (bytes memory out) {
+        out = new bytes(length);
+        for (uint256 i; i < length; ++i) {
+            out[i] = data[i];
+        }
+    }
+
     function testFuzz_onlyTheSignedHashValidates(bytes32 hash, bytes32 otherHash) public view {
         vm.assume(hash != otherHash);
         bytes memory signature = _signWith(keys[0], hash);
@@ -132,7 +202,7 @@ contract ECDSASessionValidatorTest is Test {
         pure
         returns (bytes memory)
     {
-        return abi.encode(threshold, configSigners);
+        return SessionBuilder.ecdsaConfig(threshold, configSigners);
     }
 
     function _signers(uint256 count) internal view returns (address[] memory subset) {

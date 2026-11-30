@@ -88,7 +88,7 @@ export type Prepared = internal.Prepared
  * @since 2.0.0
  */
 export const isGrant = (u: unknown): u is Grant =>
-  Predicate.hasProperty(u, "version") && u.version === 1 && Predicate.hasProperty(u, "namespace")
+  Predicate.hasProperty(u, "version") && u.version === 2 && Predicate.hasProperty(u, "namespace")
   && u.namespace === "eip155" && Predicate.hasProperty(u, "session") && Predicate.hasProperty(u, "chains")
   && Array.isArray(u.chains)
 
@@ -1042,7 +1042,8 @@ export const serialize = (grant: Grant, options?: { readonly format?: "json" | "
  *
  * **Gotchas**
  *
- * Throws `GrantError`: `VersionUnsupported` for another version, `Malformed` for anything else wrong, including
+ * Throws `GrantError`: `VersionUnsupported` for another version than 2 (version 1 grants, made for the session
+ * contracts before their redeploy, don't carry over), `Malformed` for anything else wrong, including
  * unknown fields and a session that doesn't match the grant's id.
  *
  * @stability experimental

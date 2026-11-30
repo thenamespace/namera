@@ -31,11 +31,20 @@ export interface GrantAccountType {
 }
 
 /**
- * A grant, version 1: one session, signed by the owner of one account, on one or more chains. It never holds a
+ * The grant format this SDK reads and writes. Version 2 follows the session contracts' redeploy after 2.0.0-rc.0:
+ * its ECDSA session keys are packed (`threshold ‖ signers`), which changes their permission ids, and the contracts'
+ * addresses changed; version 1 grants can't be used with them.
+ *
+ * @internal
+ */
+export const VERSION: Grant["version"] = 2
+
+/**
+ * A grant, version 2: one session, signed by the owner of one account, on one or more chains. It never holds a
  * secret: the session names the agent's public keys only.
  */
 export interface Grant {
-  readonly version: 1
+  readonly version: 2
   readonly namespace: "eip155"
   readonly id: Hex.Hex
   readonly account: `eip155:${number}:${string}`

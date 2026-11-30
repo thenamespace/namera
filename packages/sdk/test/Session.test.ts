@@ -288,8 +288,8 @@ describe("Session.validate", () => {
     [
       "CONFIG_TOO_LARGE",
       {
-        // Built by hand: `SessionKey.ecdsaThreshold` refuses more than 69 signers.
-        signer: { type: "ecdsa", threshold: 1, signers: addresses(70) } as SessionKey.SessionKey
+        // Built by hand: `SessionKey.ecdsaThreshold` refuses more than 115 signers.
+        signer: { type: "ecdsa", threshold: 1, signers: addresses(116) } as SessionKey.SessionKey
       }
     ],
     ["CONFIG_TOO_LARGE", { policies: [transfer, Policy.nativeTransfer({ to: addresses(127) })] }],

@@ -126,7 +126,7 @@ export declare namespace ecdsa {
  *
  * **Gotchas**
  *
- * Throws `SessionKeyError`: `NoSigners`, `TooManySigners` over 69 signers (what a validator's config holds),
+ * Throws `SessionKeyError`: `NoSigners`, `TooManySigners` over 115 signers (what a validator's config holds),
  * `InvalidAddress`, `DuplicateSigner`, or `InvalidThreshold` for a threshold outside 1 to the number of signers.
  *
  * **Example** (Two of three agent keys)

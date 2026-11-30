@@ -144,6 +144,11 @@ export const toAccount = Effect.fnUntraced(function*(
 ): Effect.fn.Return<SmartAccount, AccountError.AccountError | ChainError.ChainError | GrantError.GrantError> {
   yield* annotate({ chainId: chainIdsOf(client), ...ofGrant(options.grant) })
   const { grant } = options
+  // A grant object can skip `Grant.parse`: an earlier version's session (another ECDSA key encoding, other contracts)
+  // would only fail on chain.
+  if ((grant.version as unknown) !== core.VERSION) {
+    return yield* GrantError.make(new GrantError.VersionUnsupported({ version: grant.version }))
+  }
   const account = ref(grant)
   if (client.chain === undefined) {
     return yield* AccountError.invalidOptions({ account, detail: "the client has no chain" })

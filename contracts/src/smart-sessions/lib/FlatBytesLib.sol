@@ -5,8 +5,8 @@ pragma solidity 0.8.38;
 /// @notice Stores `bytes` in consecutive storage slots after a head slot, so validation-time reads stay
 /// within ERC-7562 associated storage (Solidity's and Solady's bytes storage use `keccak256(slot)`).
 /// @dev The head slot packs the length (4 bytes), a flag its owner keeps there (SmartSession's paymaster permit) and the
-/// first 27 bytes, so a value of at most 27 bytes is one slot; the rest follows in whole
-/// words. Holds up to 2,304 bytes: 16 passkeys (96 + 128 × n bytes) or 69 ECDSA signers (96 + 32 × n). The data ends
+/// first 27 bytes, so a value of at most 27 bytes (a 1-of-1 ECDSA session key) is one slot; the rest follows in whole
+/// words. Holds up to 2,304 bytes: 16 passkeys (96 + 128 × n bytes) or 115 ECDSA signers (1 + 20 × n). The data ends
 /// at most 73 slots past the head, inside ERC-7562's 128. `store` expects cleared storage: SmartSession only stores a
 /// validator config when none is set, and `clear`s it on removal. Neither touches the flag.
 library FlatBytesLib {

@@ -746,7 +746,7 @@ export declare const errorsV1: readonly [];
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0xee0a318cE5B01D2867a90fc216890Ab96cA6490F";
+export declare const addressV1: "0xd26719b4D7F8E6D9De598A70AE73e864C114ca72";
 /**
  * The record of every chain version 1 of Namera's `ECDSASessionValidator` contract
  * (`namera.ecdsa-session-validator.v1`) is deployed on, keyed by chain id: `v1.deployments`.

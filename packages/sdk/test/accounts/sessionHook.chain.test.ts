@@ -19,7 +19,8 @@ const SINGLE = pad("0x00", { dir: "right", size: 32 })
 const execute = parseAbi(["function execute(bytes32 mode, bytes executionCalldata)"])
 const sessionFor = (sessionKey: Hex) => ({
   sessionValidator: ECDSASessionValidator.v1.address,
-  sessionValidatorInitData: encodeAbiParameters([{ type: "uint256" }, { type: "address[]" }], [1n, [sessionKey]]),
+  // ECDSASessionValidator's packed config: `uint8 threshold ‖ signer`.
+  sessionValidatorInitData: concat(["0x01", sessionKey]),
   salt: pad("0x01"),
   userOpPolicies: [{
     policy: SessionHook.v1.address,

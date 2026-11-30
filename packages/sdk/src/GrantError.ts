@@ -35,7 +35,8 @@ export class Malformed extends Data.TaggedError("Malformed")<{ readonly detail: 
 }
 
 /**
- * The grant is of a version this SDK doesn't read.
+ * The grant is of a version this SDK doesn't read: an earlier one (version 1 grants were made for the session contracts
+ * before their redeploy after 2.0.0-rc.0, with another ECDSA session key encoding, and don't carry over), or a later one.
  *
  * @stability experimental
  * @category errors
@@ -48,7 +49,9 @@ export class VersionUnsupported extends Data.TaggedError("VersionUnsupported")<{
 
   /** What to do about it. */
   get hint(): string {
-    return "Upgrade @namera-ai/sdk; this version reads grants of version 1."
+    return typeof this.version === "number" && this.version < 2
+      ? "Create a new grant for the session (Grant.create): grants of version 1 were made for the earlier session contracts and don't carry over."
+      : "Upgrade @namera-ai/sdk; this version reads grants of version 2."
   }
 }
 

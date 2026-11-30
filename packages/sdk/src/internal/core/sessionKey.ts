@@ -1,4 +1,3 @@
-import * as AbiParameters from "ox/AbiParameters"
 import * as Address from "ox/Address"
 import * as Hex from "ox/Hex"
 
@@ -36,14 +35,14 @@ export type Problem =
   | { readonly _tag: "DuplicateSigner"; readonly signer: Hex.Hex }
   | { readonly _tag: "InvalidThreshold"; readonly threshold: number; readonly signers: number }
 
-// Smart Sessions keeps a session validator's config in at most 2,304 bytes: `abi.encode(threshold, signers)` is
-// 96 + 32 bytes per ECDSA signer, and 96 + 128 per passkey (WebAuthnValidator also caps passkeys at 16).
-const MAX_ECDSA_SIGNERS = 69
+// Smart Sessions keeps a session validator's config in at most 2,304 bytes: an ECDSA config is 1 + 20 bytes per
+// signer (115 fit), a passkey config 96 + 128 per passkey (WebAuthnValidator also caps passkeys at 16).
+const MAX_ECDSA_SIGNERS = 115
 const MAX_PASSKEYS = 16
 
 /**
  * Validates and normalises a k-of-n ECDSA session key: checksummed addresses, sorted ascending, no duplicates, at most
- * 69 signers, and a whole threshold from 1 to the number of signers.
+ * 115 signers, and a whole threshold from 1 to the number of signers.
  *
  * @internal
  */
@@ -115,17 +114,16 @@ export const passkey = (
   return { sessionKey: { type: "passkey", threshold, passkeys: ids.map((id) => byId.get(id)!) } }
 }
 
-const configParameters = AbiParameters.from(["uint256 threshold", "address[] signers"])
-
 /**
- * The config `ECDSASessionValidator` reads: `abi.encode(uint256 threshold, address[] signers)`.
+ * The config `ECDSASessionValidator` reads: `uint8 threshold ‖ signer (20 bytes) × n`, packed (21 bytes for 1-of-1,
+ * one storage slot in Smart Sessions).
  */
 export const encodeConfig = (sessionKey: EcdsaSessionKey): `0x${string}` =>
-  AbiParameters.encode(configParameters, [BigInt(sessionKey.threshold), sessionKey.signers])
+  Hex.concat(Hex.fromNumber(sessionKey.threshold, { size: 1 }), ...sessionKey.signers).toLowerCase() as Hex.Hex
 
 /**
- * A session key's validator config, its `sessionValidatorInitData`: `ECDSASessionValidator`'s
- * `abi.encode(threshold, signers)`, or `WebAuthnValidator`'s `abi.encode(threshold, passkeys)`.
+ * A session key's validator config, its `sessionValidatorInitData`: `ECDSASessionValidator`'s packed
+ * `threshold ‖ signers`, or `WebAuthnValidator`'s `abi.encode(threshold, passkeys)`.
  *
  * @internal
  */

@@ -143,7 +143,7 @@ const sessionKey = SessionKey.ecdsa(Key.address(key, "eip155")) // what the owne
 | `Keystore.osKeychain({ service })`     | `@namera-ai/sdk/node`    | the OS keychain, with the optional `@napi-rs/keyring` |
 | `Keystore.webCrypto()`                 | `@namera-ai/sdk/browser` | browsers: non-extractable P-256 keys in IndexedDB     |
 
-`SessionKey.ecdsaThreshold({ threshold, signers })` makes a k-of-n session key of up to 69 signers.
+`SessionKey.ecdsaThreshold({ threshold, signers })` makes a k-of-n session key of up to 115 signers.
 `SessionKey.passkey({ publicKey })` (and `passkeyThreshold`, up to 16 passkeys) makes a passkey session key, checked by
 `WebAuthnValidator` from the session's own config.
 Failures are `KeystoreError` and `SessionKeyError`.
@@ -240,7 +240,8 @@ WebAuthnValidator's for passkey owners.
 A grant is plain data and never holds a secret: the session (with the agent's public keys), the account's type and
 deployment, and per chain the contracts, the enable nonce, the session digest and the owner's signature. JSON is
 canonical; the token is the JSON compressed with FastLZ in base64url. `Grant.parse` refuses unknown fields and
-versions (`GrantError`: `Malformed`, `VersionUnsupported`); `Grant.verify` refuses altered sessions (`DigestMismatch`)
+versions (`GrantError`: `Malformed`, `VersionUnsupported`; grants are version 2, and version 1 grants, made for the
+session contracts before their redeploy after 2.0.0-rc.0, don't carry over: create new ones); `Grant.verify` refuses altered sessions (`DigestMismatch`)
 and signatures the account doesn't accept (`InvalidSignature`, checked with ERC-6492 while undeployed).
 
 ## The agent

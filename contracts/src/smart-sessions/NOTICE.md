@@ -159,7 +159,7 @@ Batches are still decoded into `Execution[] calldata` (typed) so Solidity valida
   module was installed before (a first install keeps epoch 0 for enable signatures made before the
   account was deployed); a failed `onUninstall` can't bump it.
 - **Larger validator configs.** `FlatBytesLib` holds 2,304 bytes (72 slots, inside ERC-7562's 128): 16
-  passkeys or 69 ECDSA signers. Upstream held 320 bytes.
+  passkeys or 115 ECDSA signers. Upstream held 320 bytes.
 - **ENABLE mode emits events.** A session enabled in a user operation emits `NonceIterated` and
   `SessionCreated`, as enabling it directly does (upstream emitted neither).
 
@@ -231,6 +231,9 @@ Measured in `test/gas/` (`snapshots/GasPaths.json`); the ABI and events are unch
 - **Config head in the length slot.** `FlatBytesLib.Bytes` packs the length (`uint32`), the owner's flag and the
   first 27 bytes into its first slot, then whole words; `MAX_SLOTS = 72`, the 2,304-byte cap, exact-slot clearing and
   zeroed tail bytes are unchanged, and the data still ends within 74 slots of the record's base.
+- **Packed ECDSA session keys** (`ECDSASessionValidator`, Namera's own): the config is `uint8 threshold ‖ signer × n`
+  (21 bytes for 1-of-1, one slot with the head above) instead of `abi.encode(uint256, address[])` (128 bytes). It is
+  hashed into the permission id, so every ECDSA permission id differs from the earlier format's. Up to 115 signers.
 
 ## Simplifications (no ABI change)
 
