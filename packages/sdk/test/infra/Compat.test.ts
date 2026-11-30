@@ -218,6 +218,7 @@ const problemCodes = {
   EIP7702_UNSUPPORTED: true,
   SLOW_INCLUSION: true,
   SESSION_PERMIT_REQUIRED: true,
+  SESSION_NOT_SPONSORED: true,
   NOT_ON_CHAIN: true
 } satisfies Record<CompatError.Problem["code"], true>
 

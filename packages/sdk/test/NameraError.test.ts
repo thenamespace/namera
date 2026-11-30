@@ -84,6 +84,15 @@ describe("NameraError.decode", () => {
       assert.deepInclude(error.reason, { aa: "AA23", revert: "NoPoliciesSet" })
     })
 
+    it("names the session's sponsored flag when Smart Sessions refuses its paymaster", async () => {
+      const error = NameraError.decode(
+        await failure({ code: -32500, message: fixture.paymasterNotEnabled })
+      ) as PolicyViolationError.PolicyViolationError
+
+      assert.include(error.message, "sponsored: true")
+      assert.include(error.reason.hint, "sponsored: true")
+    })
+
     it.each([
       ["a paymaster the session doesn't allow", fixture.paymasterNotEnabled, "PaymasterNotAllowed"],
       ["a removed session, its revert data as JSON", fixture.revokedSession, "SessionRevoked"],

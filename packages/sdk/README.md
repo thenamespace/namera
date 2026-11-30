@@ -197,6 +197,12 @@ past what the contracts store: 127 actions or policies per list, a session key c
 signers or 16 passkeys), more than 32,767 `Policy.spend` limits, or call conditions an `ArgPolicy` can't hold (offsets
 from 2^216 − 1, or more than 65,535 words of rules and values).
 
+**Paymasters need `sponsored: true`.** A session refuses every operation that names a paymaster (Circle's USDC
+paymaster included) unless it was made with `Session.from({ …, sponsored: true })`; the flag is part of the session,
+so changing it takes a new grant. The bundler helpers refuse an unsponsored agent with a paymaster before signing
+(`CompatError` `SESSION_NOT_SPONSORED`), `Session.validate(session, { paymaster })` warns with the same code, and the
+contract's refusal decodes to `PolicyViolationError` `PaymasterNotAllowed`, naming the flag.
+
 What the policies enforce, and where they stop:
 
 - **Gas.** The agent sets each operation's fees, and without a paymaster the account pays them, up to its whole
@@ -495,9 +501,10 @@ Compat.check({ account, bundler: "candide", paymaster: "pimlico", chainId: base.
 | Etherspot's EntryPoint 0.7 endpoint rejects EIP-7702 authorizations (until the account is delegated)           | `EIP7702_UNSUPPORTED`         |
 | Etherspot includes operations in about 95 s: raise `waitForUserOperationReceipt`'s timeout                     | warning `SLOW_INCLUSION`      |
 | Circle's paymaster for an agent needs a session that allows its permit                                         | `SESSION_PERMIT_REQUIRED`     |
+| A paymaster for an agent needs a session made with `sponsored: true`                                           | `SESSION_NOT_SPONSORED`       |
 | The bundler, paymaster or Namera's session contracts are not on the chain                                      | `NOT_ON_CHAIN`                |
 
-`Session.validate(session, { paymaster, chainId })` warns `SESSION_PERMIT_REQUIRED` too, before the owner signs the
+`Session.validate(session, { paymaster, chainId })` warns `SESSION_NOT_SPONSORED` and `SESSION_PERMIT_REQUIRED` too, before the owner signs the
 grant.
 
 ## The Effect API

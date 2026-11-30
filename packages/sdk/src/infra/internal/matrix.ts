@@ -76,6 +76,7 @@ export interface RuleEntry extends Evidence {
     | "EIP7702_UNSUPPORTED"
     | "SLOW_INCLUSION"
     | "SESSION_PERMIT_REQUIRED"
+    | "SESSION_NOT_SPONSORED"
     | "NOT_ON_CHAIN"
   readonly severity: "problem" | "warning"
   readonly rule: string
@@ -105,7 +106,7 @@ const alchemyChains = Object.keys(networks).map(Number)
  * @internal
  */
 export const matrix: Matrix = {
-  version: "2026-11-25",
+  version: "2026-11-30",
   entryPoint: "0.7",
   account: {
     type: "kernel",
@@ -280,6 +281,13 @@ export const matrix: Matrix = {
       rule: "Circle's paymaster for an agent needs the session to allow the USDC permit (Policy.signTypedData)",
       source: "Smart Sessions typed-data policies (SignaturePolicy)",
       date: "2026-11-23"
+    },
+    {
+      code: "SESSION_NOT_SPONSORED",
+      severity: "problem",
+      rule: "An agent's session refuses every paymaster unless it was made with sponsored: true",
+      source: "Smart Sessions (PaymasterValidationNotEnabled without permitERC4337Paymaster)",
+      date: "2026-11-30"
     },
     {
       code: "NOT_ON_CHAIN",

@@ -55,7 +55,13 @@ export const isSession = (u: unknown): u is Session =>
  * **Details**
  *
  * `validUntil` is required: a session without an end needs `validUntil: "never"` with `unsafe: true`. `validAfter`
- * defaults to 0 (valid at once). `sponsored` lets the session's operations use a paymaster. `label` stays off chain.
+ * defaults to 0 (valid at once). `label` stays off chain.
+ *
+ * `sponsored: true` lets the session's operations use a paymaster (any: Circle's USDC paymaster or a sponsor). It is
+ * `false` by default, and Smart Sessions then refuses every operation that names a paymaster
+ * (`PolicyViolationError` `PaymasterNotAllowed`); it is part of the session, so changing it takes a new grant. The
+ * bundler helpers refuse such an agent with a paymaster before signing (`CompatError` `SESSION_NOT_SPONSORED`), and
+ * `Session.validate` warns given `paymaster`.
  *
  * **Gotchas**
  *
@@ -138,8 +144,8 @@ export declare namespace from {
  * call, forbidden targets, oversized signer configs, personal-message signing, and execution policies without rate
  * and gas limits. With `account`, a session signing for the account's own domain is refused too. Warnings include
  * unconditioned address and amount arguments, `Policy.call`, `Policy.anyCall`, sessions over 90 days or without an
- * end, and, given Circle's paymaster (`paymaster`), a session that can't sign its USDC permit
- * (`SESSION_PERMIT_REQUIRED`).
+ * end, and, given a paymaster (`paymaster`), a session made without `sponsored: true` (`SESSION_NOT_SPONSORED`) and,
+ * for Circle's, one that can't sign its USDC permit (`SESSION_PERMIT_REQUIRED`).
  *
  * @stability experimental
  * @category utils

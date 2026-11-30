@@ -442,6 +442,18 @@ describe("Session.validate", () => {
     assert.notInclude(codes(build({ policies: [transfer, gasLimit] }), "alchemy"), "SESSION_PERMIT_REQUIRED")
   })
 
+  it("warns that a session made without sponsored: true refuses the paymaster it will be used with", () => {
+    const codes = (session: Session.Session, paymaster?: Session.validate.Options["paymaster"]) =>
+      Session.validate(session, { now: NOW, paymaster }).warnings.map((warning) => warning.code)
+
+    assert.include(codes(build({ policies: [transfer, gasLimit] }), "alchemy"), "SESSION_NOT_SPONSORED")
+    assert.notInclude(
+      codes(build({ policies: [transfer, gasLimit], sponsored: true }), "alchemy"),
+      "SESSION_NOT_SPONSORED"
+    )
+    assert.notInclude(codes(build({ policies: [transfer, gasLimit] })), "SESSION_NOT_SPONSORED")
+  })
+
   it.effect("checks against the Clock's time in the Effect API", () =>
     Effect.gen(function*() {
       yield* TestClock.setTime((NOW + 86400) * 1000)

@@ -174,7 +174,8 @@ export class SignatureNotAllowed extends Data.TaggedError("SignatureNotAllowed")
 }
 
 /**
- * The operation uses a paymaster, and the session doesn't allow one (`sponsored: false`).
+ * The operation uses a paymaster, and the session doesn't allow one: it was made without `sponsored: true`
+ * (Smart Sessions' `PaymasterValidationNotEnabled`).
  *
  * @stability experimental
  * @category errors
@@ -182,12 +183,12 @@ export class SignatureNotAllowed extends Data.TaggedError("SignatureNotAllowed")
  */
 export class PaymasterNotAllowed extends Data.TaggedError("PaymasterNotAllowed") {
   override get message(): string {
-    return "The session does not allow a paymaster"
+    return "The session does not allow a paymaster: it was made without `sponsored: true`"
   }
 
   /** What to do about it. */
   get hint(): string {
-    return "Send without a paymaster, or ask the owner for a session with `sponsored: true` and a limit policy."
+    return "Send without a paymaster, or ask the owner for a new grant whose session is made with `sponsored: true` (`Session.from`) and a limit policy."
   }
 }
 

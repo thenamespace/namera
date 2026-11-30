@@ -171,6 +171,14 @@ export const check = (options: Check): Result => {
   }
 
   if (account.session !== undefined) {
+    // Smart Sessions refuses a paymaster for a session without `permitERC4337Paymaster` (PaymasterValidationNotEnabled).
+    if (options.paymaster !== undefined && !account.session.sponsored) {
+      problems.push({
+        code: "SESSION_NOT_SPONSORED",
+        message:
+          "the agent's session was made without sponsored: true, so Smart Sessions refuses any paymaster: send without one, or ask the owner for a session with sponsored: true"
+      })
+    }
     if (paymasterVendor === "circle" && !allowsCirclePermit(account.session, chainId)) {
       problems.push({
         code: "SESSION_PERMIT_REQUIRED",

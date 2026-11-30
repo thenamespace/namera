@@ -37,7 +37,8 @@ export const problemCodes = [
   "ANY_CALL",
   "LONG_SESSION",
   "NO_EXPIRY",
-  "SESSION_PERMIT_REQUIRED"
+  "SESSION_PERMIT_REQUIRED",
+  "SESSION_NOT_SPONSORED"
 ] as const
 
 /** One of `problemCodes`. */

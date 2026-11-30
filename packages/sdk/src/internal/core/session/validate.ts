@@ -290,6 +290,14 @@ export const validate = (session: Session, options: ValidateOptions): Validation
   for (const source of resolved.anyCall) {
     warnings.push(problem("ANY_CALL", "Policy.anyCall allows any call on any contract", source))
   }
+  if (options.paymaster !== undefined && !session.sponsored) {
+    warnings.push(
+      problem(
+        "SESSION_NOT_SPONSORED",
+        "the session refuses every paymaster: make it with sponsored: true, or send the agent's operations without one"
+      )
+    )
+  }
   if (options.paymaster === "circle" && !allowsCirclePermit(session, options.chainId)) {
     warnings.push(
       problem(

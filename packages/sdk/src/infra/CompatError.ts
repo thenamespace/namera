@@ -20,7 +20,7 @@ const TypeId = "~@namera-ai/sdk/CompatError" as const
  * **Details**
  *
  * The codes are `PAYMASTER_BUNDLER_BOUND`, `PAYMASTER_AGENT_UNSUPPORTED`, `SPONSORSHIP_BUNDLER_BOUND`, `EIP7702_UNSUPPORTED`, `SLOW_INCLUSION`,
- * `SESSION_PERMIT_REQUIRED` and `NOT_ON_CHAIN`; `Compat.matrix()` lists the rule behind each.
+ * `SESSION_PERMIT_REQUIRED`, `SESSION_NOT_SPONSORED` and `NOT_ON_CHAIN`; `Compat.matrix()` lists the rule behind each.
  *
  * @stability experimental
  * @category models
@@ -34,6 +34,7 @@ export interface Problem {
     | "EIP7702_UNSUPPORTED"
     | "SLOW_INCLUSION"
     | "SESSION_PERMIT_REQUIRED"
+    | "SESSION_NOT_SPONSORED"
     | "NOT_ON_CHAIN"
   readonly message: string
 }

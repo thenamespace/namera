@@ -13,6 +13,7 @@
  * | Etherspot's EntryPoint 0.7 endpoint rejects EIP-7702 authorizations | `EIP7702_UNSUPPORTED` |
  * | Etherspot includes operations in about 95 s | warning `SLOW_INCLUSION` |
  * | Circle's paymaster for an agent needs a session that allows its permit | `SESSION_PERMIT_REQUIRED` |
+ * | A paymaster for an agent needs a session made with `sponsored: true` | `SESSION_NOT_SPONSORED` |
  * | The bundler, paymaster or Namera's session contracts are not on the chain | `NOT_ON_CHAIN` |
  *
  * The `Bundler.*` helpers run `Compat.check` when viem prepares each operation, and refuse a combination with

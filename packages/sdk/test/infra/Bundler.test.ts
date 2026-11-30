@@ -1,5 +1,16 @@
 import { assert, describe, it } from "@effect/vitest"
-import { Bundler, BundlerError, ChainError, CompatError, KernelAccount, NameraError, Paymaster } from "@namera-ai/sdk"
+import {
+  Bundler,
+  BundlerError,
+  ChainError,
+  CompatError,
+  KernelAccount,
+  NameraError,
+  Paymaster,
+  Policy,
+  Session,
+  SessionKey
+} from "@namera-ai/sdk"
 import { type Chain, createPublicClient, http } from "viem"
 import { createBundlerClient, getUserOperationError, type UserOperationRequest } from "viem/account-abstraction"
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
@@ -139,6 +150,32 @@ describe("Bundler compatibility", () => {
     assert.isTrue(CompatError.isCompatError(error))
     assert.strictEqual((error as CompatError.CompatError).reason.problems[0]?.code, "PAYMASTER_BUNDLER_BOUND")
     assert.deepStrictEqual(calls, [])
+  })
+
+  it("refuses an agent whose session isn't sponsored with any paymaster, before signing", async () => {
+    const session = Session.from({
+      signer: SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"),
+      validUntil: 2_000_000_000,
+      policies: [Policy.gas({ maxCost: 10n ** 16n, period: "day" })]
+    })
+    const refusal = async (agent: unknown) => {
+      const bundler = Bundler.pimlico({ apiKey: key, http: endpoint(() => ({ result: fixture.pimlicoGasPrice })).http })
+      const bundlerClient = createBundlerClient({
+        chain: baseSepolia,
+        ...bundler,
+        paymaster: Paymaster.pimlico({ apiKey: key })
+      })
+      return bundler.userOperation.estimateFeesPerGas({ account: agent, bundlerClient, userOperation: {} }).then(
+        () => [],
+        (cause: unknown) => (cause as CompatError.CompatError).reason.problems.map((problem) => problem.code)
+      )
+    }
+
+    assert.include(await refusal({ grant: { session } }), "SESSION_NOT_SPONSORED")
+    assert.notInclude(
+      await refusal({ grant: { session: { ...session, sponsored: true } } }),
+      "SESSION_NOT_SPONSORED"
+    )
   })
 
   it("sends anyway with strict: false", async () => {
