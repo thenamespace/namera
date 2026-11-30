@@ -17,7 +17,7 @@
       "esbuild": 121856
     },
     "Session.ts": {
-      "rollup": 33792,
+      "rollup": 34816,
       "esbuild": 36864
     },
     "SessionKey.ts": {
@@ -90,7 +90,7 @@
     "budgets": {
       "agentApp.ts": 48128,
       "ownerApp.ts": 40960,
-      "indexApp.ts": 92160
+      "indexApp.ts": 93184
     }
   }
 }

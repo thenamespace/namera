@@ -4,8 +4,8 @@
 
 Cheaper sessions: `SmartSession`, `ECDSASessionValidator` and the seven packed policies (`AllowPolicy`, `ArgPolicy`,
 `ApprovalPolicy`, `SpendPolicy`, `ValuePolicy`, `RateLimitPolicy`, `GasPolicy`) store less and decode less. Their
-bytecode changed, so their CREATE2 addresses (`addressV1`) are new and their deployment records are empty until the
-redeploy; `SessionHook`, `SignaturePolicy` and `WebAuthnValidator` are unchanged. ABIs and events are unchanged apart
+bytecode changed, so their CREATE2 addresses (`addressV1`) are new; they are deployed and recorded on Base, Sepolia,
+Base Sepolia, Arbitrum Sepolia and OP Sepolia. `SessionHook`, `SignaturePolicy` and `WebAuthnValidator` are unchanged. ABIs and events are unchanged apart
 from `InvalidPackedConfig`, a new error of the packed policies.
 
 Measured on Kernel 3.3 (`contracts/snapshots/GasPaths.json`), per one-operation bundle:
