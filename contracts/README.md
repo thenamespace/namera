@@ -38,7 +38,7 @@ Deployment runs from the repository root through `node scripts/bin.ts contracts`
 | Command (repository root) | What it does                                                          |
 | ------------------------- | --------------------------------------------------------------------- |
 | `pnpm contracts:status`   | Pre-flight and deployment state per chain (read-only)                 |
-| `pnpm contracts:deploy`   | Deploy missing contracts, record their provenance, verify them        |
+| `pnpm contracts:deploy`   | Deploy missing contracts and record their provenance (no verify)      |
 | `pnpm contracts:record`   | Rewrite `deployments/<chainId>.json` from the chain and the broadcast |
 | `pnpm contracts:verify`   | Verify recorded contracts on Sourcify and Etherscan                   |
 | `pnpm contracts:generate` | Generate `@namera-ai/contracts` from the build and the records        |
@@ -47,7 +47,7 @@ The chain commands take `--chain <slug>` (repeatable), `--network mainnet|testne
 `--rpc-url <url>` to override the endpoint of a single chain. Status defaults to every chain.
 Configuration comes from the environment, then `contracts/.env`.
 
-`pnpm contracts:verify` (and the last step of `deploy`) reads each recorded contract's status from
+`pnpm contracts:verify` (run after `deploy`, which doesn't verify) reads each recorded contract's status from
 each verifier's API first (Sourcify's v2 contract endpoint, Etherscan V2's `getsourcecode`) and skips
 what is already verified. The rest are submitted one at a time with `forge verify-contract --watch`,
 waiting at most 3.5 minutes each; a submission that is accepted but still processing, or that times
@@ -324,7 +324,8 @@ Keep every deployed label in `contracts.json`: removing one drops it from the ge
 
 1. Add it to `chains/chains.json` (id, slug, RPC env name, public RPC, verifiers).
 2. `pnpm contracts:status --chain <slug>` must report `ready true`.
-3. `pnpm contracts:deploy --chain <slug>` deploys every contract, records it and verifies it.
+3. `pnpm contracts:deploy --chain <slug>` deploys every contract and records it; then
+   `pnpm contracts:verify --chain <slug>` verifies it.
 4. `pnpm contracts:generate`, add a changeset for `@namera-ai/contracts`, and commit the new
    `deployments/<chainId>.json` with the generated sources.
 

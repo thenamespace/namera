@@ -423,10 +423,11 @@ const deployCommand = Command.make("deploy", selection, (flags) =>
           "--broadcast"
         ])
         yield* record(chain, url)
-        yield* verify(chain)
       }))
+    // Explorers often take minutes to process a submission, so verification is its own step.
+    yield* Console.log(`next: pnpm contracts:verify ${selected.map((chain) => `--chain ${chain.slug}`).join(" ")}`)
   })).pipe(
-    Command.withDescription("Deploy missing contracts, record their provenance and verify them")
+    Command.withDescription("Deploy missing contracts and record their provenance (verify separately)")
   )
 
 const recordCommand = Command.make("record", selection, (flags) =>
