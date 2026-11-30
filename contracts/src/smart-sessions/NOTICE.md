@@ -40,7 +40,8 @@ MIT notice for the MIT-derived files:
 `external/policies/` (Namera ships its own policies), `interfaces/IRegistry.sol` (registry checks are
 disabled upstream), `utils/EnumerableMap4337.sol` (unused), the `UintSet`, `AddressArray` and
 `UintArray` types (unused), and unused helpers, errors, constants and operators.
-`utils/AssociatedArrayLib.sol` is merged into `utils/EnumerableSet4337.sol` (same storage layout).
+`utils/AssociatedArrayLib.sol` is merged into `utils/EnumerableSet4337.sol` (same storage layout for
+`Bytes32Set`; `AddressSet` changed, see below).
 
 ## Dependency changes
 
@@ -234,6 +235,13 @@ Measured in `test/gas/` (`snapshots/GasPaths.json`); the ABI and events are unch
 - **Packed ECDSA session keys** (`ECDSASessionValidator`, Namera's own): the config is `uint8 threshold ‖ signer × n`
   (21 bytes for 1-of-1, one slot with the head above) instead of `abi.encode(uint256, address[])` (128 bytes). It is
   hashed into the permission id, so every ECDSA permission id differs from the earlier format's. Up to 115 signers.
+- **Policy lists without positions.** `EnumerableSet.AddressSet` (the user operation, action and ERC-1271 policy
+  lists) keeps no `value => account => position` map: element 0 shares the array's first slot with the length (bits
+  160..167), element `i` sits at `slot + i`, and membership is a scan of at most 127 values. The 127 cap,
+  `AssociatedArray_OutOfBounds`, "`add` returns false for a value already held" (re-enabling adds; a policy listed
+  twice is refused) and every slot within `slot + 126` are kept; `enabledSessions` and the other `Bytes32Set`s keep
+  their positions. ENABLE −44k gas per list (−110k for 3 policies, −198k for 6), USE −2k to −5.5k, `removeSession`
+  −26k to −46k.
 
 ## Simplifications (no ABI change)
 
