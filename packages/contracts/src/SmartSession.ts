@@ -1096,7 +1096,7 @@ export const errorsV1 = [
  * @category contracts
  * @since 2.0.0
  */
-export const addressV1 = "0x3540b6b121f8749Ba0e4374283d8ED2291DDafb1" as const
+export const addressV1 = "0x84b88fd1325dA5a21e14D9929502B663eAaF0710" as const
 
 /**
  * The record of every chain version 1 of Namera's `SmartSession` contract
@@ -1127,7 +1127,7 @@ export const v1: Contract.Version<typeof abiV1> = {
   "address": addressV1,
   "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
   "salt": "0xe5477940b2a0ba409edc569d78a14f3f55213a84dcbc656ead555a2d5e6fe9c9",
-  "initcodeHash": "0xfa9706f37f6f8287a5aa110739a24013cc8a3b4dcb4cb2e018cf32cbeec2ba15",
+  "initcodeHash": "0xbd7b606deb4f8faf97974ca889b00d45090d37608f3c25fb2dd74048db9bf1a8",
   "compiler": { "compiler": "0.8.38+commit.1835d247", "evmVersion": "cancun", "optimizerRuns": 200, "viaIR": true },
   "abi": abiV1,
   "deployments": deploymentsV1

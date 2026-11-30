@@ -17,7 +17,6 @@ import {
     PolicyData,
     PolicyType,
     Session,
-    SessionValidity,
     SignerConf,
     SmartSessionMode,
     ValidationData
@@ -50,11 +49,6 @@ abstract contract SmartSessionBase is ISmartSession {
     EnumerableERC7739Config internal $enabledERC7739;
     mapping(PermissionId permissionId => mapping(address account => SignerConf conf)) internal
         $sessionValidators;
-    mapping(
-        PermissionId permissionId => mapping(address account => bool permitERC4337Paymaster)
-    ) internal $permitERC4337Paymaster;
-    mapping(PermissionId permissionId => mapping(address account => SessionValidity validity))
-        internal $sessionValidity;
     /// @dev Enable-signature nonce; incrementing it invalidates signed but unused enable data.
     mapping(PermissionId permissionId => mapping(address account => uint256 nonce)) internal
         $signerNonce;
@@ -304,8 +298,8 @@ abstract contract SmartSessionBase is ISmartSession {
         view
         returns (uint48 validAfter, uint48 validUntil)
     {
-        SessionValidity memory validity = $sessionValidity[permissionId][account];
-        return (validity.validAfter, validity.validUntil);
+        SignerConf storage $conf = $sessionValidators[permissionId][account];
+        return ($conf.validAfter, $conf.validUntil);
     }
 
     /// @inheritdoc ISmartSession
@@ -513,9 +507,8 @@ abstract contract SmartSessionBase is ISmartSession {
         }
         $actionIds.removeAll(msg.sender);
 
+        // Also clears the validity window and the paymaster permit, which share its slots.
         $sessionValidators.disable({permissionId: permissionId, account: msg.sender});
-        delete $permitERC4337Paymaster[permissionId][msg.sender];
-        delete $sessionValidity[permissionId][msg.sender];
 
         // slither-disable-next-line unused-return
         $enabledSessions.remove({account: msg.sender, value: PermissionId.unwrap(permissionId)});
@@ -594,7 +587,7 @@ abstract contract SmartSessionBase is ISmartSession {
     }
 
     function _setPermit4337Paymaster(PermissionId permissionId, bool enabled) internal {
-        $permitERC4337Paymaster[permissionId][msg.sender] = enabled;
+        $sessionValidators[permissionId][msg.sender].config.flag = enabled;
         // Policies called in earlier iterations run with `msg.sender` = policy, so a reentrant call cannot
         // change this account's state.
         // forge-lint: disable-next-line(reentrancy-events)
@@ -608,8 +601,10 @@ abstract contract SmartSessionBase is ISmartSession {
         if (validUntil != 0 && validAfter >= validUntil) {
             revert InvalidSessionValidity(validAfter, validUntil);
         }
-        $sessionValidity[permissionId][msg.sender] =
-            SessionValidity({validAfter: validAfter, validUntil: validUntil});
+        // Kept beside the validator, which a re-enable leaves set.
+        SignerConf storage $conf = $sessionValidators[permissionId][msg.sender];
+        $conf.validAfter = validAfter;
+        $conf.validUntil = validUntil;
         // Policies called in earlier iterations run with `msg.sender` = policy, so a reentrant call cannot
         // change this account's state.
         // forge-lint: disable-next-line(reentrancy-events)
@@ -628,7 +623,7 @@ abstract contract SmartSessionBase is ISmartSession {
         view
         returns (ValidationData)
     {
-        SessionValidity memory validity = $sessionValidity[permissionId][account];
+        SignerConf storage validity = $sessionValidators[permissionId][account];
         return ValidationData.wrap(
             (uint256(validity.validUntil) << 160) | (uint256(validity.validAfter) << 208)
         );
@@ -641,7 +636,7 @@ abstract contract SmartSessionBase is ISmartSession {
         view
         returns (bool)
     {
-        SessionValidity memory validity = $sessionValidity[permissionId][account];
+        SignerConf storage validity = $sessionValidators[permissionId][account];
         // Session expiry is time-based by design.
         // forge-lint: disable-next-item(block-timestamp)
         if (block.timestamp < validity.validAfter) return false;

@@ -223,6 +223,14 @@ Measured in `test/gas/` (`snapshots/GasPaths.json`); the ABI and events are unch
   ERC-7562's LIM-010 caps a user operation at 8,192 bytes: the SDK refuses a larger ENABLE before signing. The
   contract doesn't check the size: it is a mempool rule, not a validity rule (a bundler of the owner's own may include
   a larger operation), and the contract can't see the operation's encoding in the bundle.
+- **One session record.** `SignerConf` holds the session validator, `validAfter` and `validUntil` in one slot, and
+  the paymaster permit as the flag of the config's head slot; upstream's `$permitERC4337Paymaster` and Namera's
+  earlier `$sessionValidity` mappings are gone. `getSessionValidity`, the events and every rule are unchanged
+  (`validUntil = 0` is unbounded, a re-enable keeps the validator and sets the new window and permit,
+  `removeSession` clears all three). USE −2.0k gas (−4.0k sponsored), ENABLE −23.6k (−43.5k sponsored).
+- **Config head in the length slot.** `FlatBytesLib.Bytes` packs the length (`uint32`), the owner's flag and the
+  first 27 bytes into its first slot, then whole words; `MAX_SLOTS = 72`, the 2,304-byte cap, exact-slot clearing and
+  zeroed tail bytes are unchanged, and the data still ends within 74 slots of the record's base.
 
 ## Simplifications (no ABI change)
 

@@ -174,6 +174,58 @@ contract SessionManagementTest is SmartSessionTestBase {
         assertEq(smartSession.getNonce(permissionId, address(account)), 2);
     }
 
+    /// @dev The validator, the window and the paymaster permit share the session record's slots: a re-enable keeps the
+    /// validator and takes the new window and permit.
+    function test_reenabling_keepsTheValidatorAndTakesTheNewWindowAndPermit() public {
+        Session memory session = defaultSession()
+            .withValidity(10, 1000)
+            .withPaymaster()
+            .withUserOpPolicy(address(policy), MockPolicyConfig.allow());
+        PermissionId permissionId = enableSession(session);
+
+        session.validAfter = 20;
+        session.validUntil = 0;
+        session.permitERC4337Paymaster = false;
+        enableSession(session);
+
+        (uint48 validAfter, uint48 validUntil) =
+            smartSession.getSessionValidity(permissionId, address(account));
+        assertEq(validAfter, 20);
+        assertEq(validUntil, 0);
+        assertTrue(smartSession.isISessionValidatorSet(permissionId, address(account)));
+        ERC4337.PackedUserOperation memory op = userOp(callSetValue(1));
+        op.paymasterAndData = abi.encodePacked(makeAddr("paymaster"), uint128(1e5), uint128(1e5));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ISmartSession.PaymasterValidationNotEnabled.selector, permissionId
+            )
+        );
+        validate(signUse(op, permissionId));
+    }
+
+    /// @dev Removing a session clears its paymaster permit with the record: enabling it again without one refuses
+    /// sponsored operations.
+    function test_removeSession_clearsThePaymasterPermit() public {
+        Session memory session = defaultSession()
+            .withPaymaster()
+            .withUserOpPolicy(address(policy), MockPolicyConfig.allow());
+        PermissionId permissionId = enableSession(session);
+        vm.prank(address(account));
+        smartSession.removeSession(permissionId);
+
+        session.permitERC4337Paymaster = false;
+        enableSession(session);
+
+        ERC4337.PackedUserOperation memory op = userOp(callSetValue(1));
+        op.paymasterAndData = abi.encodePacked(makeAddr("paymaster"), uint128(1e5), uint128(1e5));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ISmartSession.PaymasterValidationNotEnabled.selector, permissionId
+            )
+        );
+        validate(signUse(op, permissionId));
+    }
+
     function test_removedSession_cannotValidate() public {
         PermissionId permissionId = enableSession(defaultSession());
         vm.prank(address(account));

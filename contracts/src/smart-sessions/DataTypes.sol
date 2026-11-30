@@ -99,13 +99,12 @@ struct ERC7739ContextHashes {
 
 // Storage structs. Every slot is associated with the account, so validation-time reads satisfy ERC-7562.
 
-struct SessionValidity {
-    uint48 validAfter;
-    uint48 validUntil;
-}
-
+/// @dev A session's record: the validator and the validity window share one slot, and `config.flag` is the paymaster
+/// permit, in the config's head slot. A session with a 1-slot config reads two slots.
 struct SignerConf {
     ISessionValidator sessionValidator;
+    uint48 validAfter;
+    uint48 validUntil;
     FlatBytesLib.Bytes config;
 }
 

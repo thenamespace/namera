@@ -151,7 +151,7 @@ contract SmartSession is ISmartSession, SmartSessionBase, SmartSessionERC7739 {
             // policy must run (it can be a permissive policy, or one that inspects `paymasterAndData`).
             uint256 minPolicies = 0;
             if (userOp.paymasterAndData.length != 0) {
-                if (!$permitERC4337Paymaster[permissionId][account]) {
+                if (!$sessionValidators[permissionId][account].config.flag) {
                     revert PaymasterValidationNotEnabled(permissionId);
                 }
                 minPolicies = 1;

@@ -219,8 +219,12 @@ library ConfigLib {
         emit ISmartSession.SessionValidatorDisabled(
             permissionId, address($conf.sessionValidator), account
         );
-        delete $conf.sessionValidator;
+        // The validator and the validity window share a slot; the paymaster permit is the config's flag.
+        $conf.sessionValidator = ISessionValidator(address(0));
+        $conf.validAfter = 0;
+        $conf.validUntil = 0;
         $conf.config.clear();
+        $conf.config.flag = false;
     }
 
     /// @dev Disables ERC-7739 contents of a permission of `account`; an app domain without contents left is removed.

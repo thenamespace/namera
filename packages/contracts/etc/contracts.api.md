@@ -3972,7 +3972,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x3540b6b121f8749Ba0e4374283d8ED2291DDafb1";
+export declare const addressV1: "0x84b88fd1325dA5a21e14D9929502B663eAaF0710";
 /**
  * The record of every chain version 1 of Namera's `SmartSession` contract
  * (`namera.smart-session.v1`) is deployed on, keyed by chain id: `v1.deployments`.
