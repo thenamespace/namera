@@ -16,6 +16,9 @@ library FlatBytesLib {
     /// @dev The bytes held in the head slot, beside the length and the flag.
     uint256 internal constant HEAD_LENGTH = 27;
 
+    // `store` and `clear` write `totalLength` and `head` as fields, never the slot whole: a whole-slot write (in
+    // assembly, say) would clear or keep a stale `flag`, SmartSession's paymaster permit
+    // (`FlatBytesLib.t.sol` pins it).
     struct Bytes {
         uint32 totalLength;
         bool flag;

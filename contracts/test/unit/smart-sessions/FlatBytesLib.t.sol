@@ -23,6 +23,14 @@ contract FlatBytesHarness {
         stored.clear();
     }
 
+    /// @dev The 32 bytes of memory right after the loaded array, where `load` may have written up to 31.
+    function loadAndPastTheEnd() external view returns (bytes memory data, bytes32 past) {
+        data = stored.load();
+        assembly ("memory-safe") {
+            past := mload(add(add(data, 0x20), mload(data)))
+        }
+    }
+
     function setFlag(bool flag) external {
         stored.flag = flag;
     }
@@ -94,6 +102,18 @@ contract FlatBytesLibTest is Test {
 
         assertTrue(harness.flag());
         assertEq(harness.load().length, 0);
+    }
+
+    /// @dev `load` writes the head word and the last tail word whole, up to 31 bytes past the array and the free memory
+    /// pointer: those bytes must be zeros, which only `store`'s masking guarantees.
+    function testFuzz_load_writesOnlyZerosPastTheArray(bytes memory data) public {
+        vm.assume(data.length <= 200);
+        harness.store(data);
+
+        (bytes memory loaded, bytes32 past) = harness.loadAndPastTheEnd();
+
+        assertEq(loaded, data);
+        assertEq(past, bytes32(0));
     }
 
     function test_RevertWhen_dataExceedsCapacity() public {
