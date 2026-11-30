@@ -505,6 +505,70 @@ export declare namespace toAccount {
     type ErrorType = AccountError.AccountError | ChainError.ChainError | GrantError.GrantError | PolicyViolationError.PolicyViolationError;
 }
 /**
+ * How many nonce lanes an agent's account has: 2^16, numbered 0 to 65,535 (`Grant.toAccount`'s `lane`).
+ *
+ * @stability experimental
+ * @category constants
+ * @since 2.0.0
+ */
+export declare const lanes: number;
+/**
+ * The EntryPoint nonce key an agent's operations use on `lane`: Kernel's key for Smart Sessions as the validator
+ * (`0x00` mode ‖ `0x01` validator type ‖ the Smart Sessions address ‖ the lane in the last 2 bytes). An operation's
+ * nonce is `key << 64n | sequence`, so `EntryPoint.getNonce(account, key)` reads the lane's next nonce.
+ *
+ * **Details**
+ *
+ * The key names Namera's Smart Sessions deployment unless `smartSession` gives another (a grant's
+ * `chains[i].contracts.smartSession`). It is `undefined` for a lane that isn't a whole number from 0 to 65,535.
+ *
+ * **Example** (A lane's nonce key and back)
+ *
+ * ```ts import.meta.vitest
+ * import { Grant } from "@namera-ai/sdk"
+ *
+ * const smartSession = "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
+ * const key = Grant.laneNonceKey(7, { smartSession })
+ *
+ * key?.toString(16) // => "132651a86c9da0c494f6de9f0a681c5f083f999f40007"
+ * Grant.laneOf(key!, { smartSession }) // => 7
+ * Grant.laneNonceKey(Grant.lanes) // => undefined
+ * ```
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare const laneNonceKey: (lane: number, options?: lane.Options) => bigint | undefined;
+/**
+ * The lane of an EntryPoint nonce key (an operation's `nonce >> 64n`), or `undefined` for a key that doesn't route
+ * through Smart Sessions (an owner's operation, or another Smart Sessions deployment than `smartSession`, Namera's by
+ * default).
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare const laneOf: (nonceKey: bigint, options?: lane.Options) => number | undefined;
+/**
+ * Types of `Grant.laneNonceKey` and `Grant.laneOf`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace lane {
+    /**
+     * The Smart Sessions deployment the key routes to (Namera's by default).
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options {
+        readonly smartSession?: `0x${string}` | undefined;
+    }
+}
+/**
  * The agent's account under a grant as an EIP-1193 provider on the client's chain, for wagmi, viem's `custom`
  * transport and other tools that expect a wallet. It answers EIP-5792's wallet call API with user operations.
  *
@@ -4811,6 +4875,31 @@ export declare const verify: (client: ReadClient, grant: Grant) => Effect.Effect
  * @since 2.0.0
  */
 export declare const toAccount: (client: ReadClient, options: Omit<Grant_.toAccount.Options, "signal">) => Effect.Effect<SmartAccount, AccountError.AccountError | ChainError.ChainError | GrantError.GrantError>;
+/**
+ * How many nonce lanes an agent's account has: 2^16, numbered 0 to 65,535 (`Grant.toAccount`'s `lane`).
+ *
+ * @stability experimental
+ * @category constants
+ * @since 2.0.0
+ */
+export declare const lanes: number;
+/**
+ * The EntryPoint nonce key an agent's operations use on `lane` (Smart Sessions' validator key on Kernel, the lane in
+ * its last 2 bytes), or `undefined` for a lane out of range.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare const laneNonceKey: (lane: number, options?: Grant_.lane.Options) => bigint | undefined;
+/**
+ * The lane of an EntryPoint nonce key, or `undefined` for a key that doesn't route through Smart Sessions.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare const laneOf: (nonceKey: bigint, options?: Grant_.lane.Options) => number | undefined;
 /**
  * The agent's account under a grant as an EIP-1193 / EIP-5792 provider on the client's chain. The provider is
  * Promise-based (wagmi and viem call it), and rejects with EIP-1193 errors carrying `NameraError.toJSON` as `data`.

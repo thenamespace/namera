@@ -175,6 +175,34 @@ export const toAccount: (
   agent.toAccount
 
 /**
+ * How many nonce lanes an agent's account has: 2^16, numbered 0 to 65,535 (`Grant.toAccount`'s `lane`).
+ *
+ * @stability experimental
+ * @category constants
+ * @since 2.0.0
+ */
+export const lanes: number = Grant_.lanes
+
+/**
+ * The EntryPoint nonce key an agent's operations use on `lane` (Smart Sessions' validator key on Kernel, the lane in
+ * its last 2 bytes), or `undefined` for a lane out of range.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export const laneNonceKey: (lane: number, options?: Grant_.lane.Options) => bigint | undefined = Grant_.laneNonceKey
+
+/**
+ * The lane of an EntryPoint nonce key, or `undefined` for a key that doesn't route through Smart Sessions.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export const laneOf: (nonceKey: bigint, options?: Grant_.lane.Options) => number | undefined = Grant_.laneOf
+
+/**
  * The agent's account under a grant as an EIP-1193 / EIP-5792 provider on the client's chain. The provider is
  * Promise-based (wagmi and viem call it), and rejects with EIP-1193 errors carrying `NameraError.toJSON` as `data`.
  *

@@ -31,6 +31,7 @@ import type * as GrantError from "./GrantError.ts"
 import type * as Bundler from "./infra/Bundler.ts"
 import type * as Paymaster from "./infra/Paymaster.ts"
 import type { Call } from "./internal/core/account/erc7579.ts"
+import * as nonce from "./internal/core/agent/nonce.ts"
 import * as core from "./internal/core/grant/grant.ts"
 import { describe as describeSession } from "./internal/core/session/describe.ts"
 import * as checkInternal from "./internal/grant/check.ts"
@@ -43,6 +44,7 @@ import * as status from "./internal/grant/status.ts"
 import * as agent from "./internal/grant/toAccount.ts"
 import * as watch from "./internal/grant/watch.ts"
 import { run, type RunOptions } from "./internal/promise.ts"
+import { contracts } from "./internal/session/contracts.ts"
 import type { ReadClient } from "./internal/viem/client.ts"
 import type {
   BundlerClient,
@@ -380,6 +382,76 @@ export declare namespace toAccount {
     | ChainError.ChainError
     | GrantError.GrantError
     | PolicyViolationError.PolicyViolationError
+}
+
+/**
+ * How many nonce lanes an agent's account has: 2^16, numbered 0 to 65,535 (`Grant.toAccount`'s `lane`).
+ *
+ * @stability experimental
+ * @category constants
+ * @since 2.0.0
+ */
+export const lanes: number = nonce.LANES
+
+/**
+ * The EntryPoint nonce key an agent's operations use on `lane`: Kernel's key for Smart Sessions as the validator
+ * (`0x00` mode ‖ `0x01` validator type ‖ the Smart Sessions address ‖ the lane in the last 2 bytes). An operation's
+ * nonce is `key << 64n | sequence`, so `EntryPoint.getNonce(account, key)` reads the lane's next nonce.
+ *
+ * **Details**
+ *
+ * The key names Namera's Smart Sessions deployment unless `smartSession` gives another (a grant's
+ * `chains[i].contracts.smartSession`). It is `undefined` for a lane that isn't a whole number from 0 to 65,535.
+ *
+ * **Example** (A lane's nonce key and back)
+ *
+ * ```ts import.meta.vitest
+ * import { Grant } from "@namera-ai/sdk"
+ *
+ * const smartSession = "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
+ * const key = Grant.laneNonceKey(7, { smartSession })
+ *
+ * key?.toString(16) // => "132651a86c9da0c494f6de9f0a681c5f083f999f40007"
+ * Grant.laneOf(key!, { smartSession }) // => 7
+ * Grant.laneNonceKey(Grant.lanes) // => undefined
+ * ```
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export const laneNonceKey = (lane: number, options?: lane.Options): bigint | undefined =>
+  nonce.isLane(lane) ? nonce.nonceKey(options?.smartSession ?? contracts.smartSession, lane) : undefined
+
+/**
+ * The lane of an EntryPoint nonce key (an operation's `nonce >> 64n`), or `undefined` for a key that doesn't route
+ * through Smart Sessions (an owner's operation, or another Smart Sessions deployment than `smartSession`, Namera's by
+ * default).
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export const laneOf = (nonceKey: bigint, options?: lane.Options): number | undefined =>
+  nonce.laneOf(options?.smartSession ?? contracts.smartSession, nonceKey)
+
+/**
+ * Types of `Grant.laneNonceKey` and `Grant.laneOf`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace lane {
+  /**
+   * The Smart Sessions deployment the key routes to (Namera's by default).
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface Options {
+    readonly smartSession?: `0x${string}` | undefined
+  }
 }
 
 /**

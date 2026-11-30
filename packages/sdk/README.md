@@ -297,6 +297,8 @@ validation. Custom and execution policies are left to the chain.
 - **Deploying in the first operation** works on bundlers that enforce ERC-7562: Kernel deploys through ZeroDev's
   staked FactoryStaker.
 - **Lanes**: send the first operation, which enables the session, on one lane before using others.
+  `Grant.laneNonceKey(lane)` is a lane's EntryPoint nonce key (`Grant.laneOf(key)` the reverse, `Grant.lanes` how many
+  there are), for reading a lane's nonce or telling which lane sent an operation.
 
 ### As a wallet (EIP-1193 and EIP-5792)
 
