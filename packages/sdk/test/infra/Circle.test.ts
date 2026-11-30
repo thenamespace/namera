@@ -99,7 +99,8 @@ describe("Paymaster.circle", () => {
 
     assert.deepInclude(stub, {
       paymaster: CIRCLE,
-      paymasterVerificationGasLimit: 200_000n,
+      // An agent's permit check measured up to ~218k; unused verification gas isn't penalised.
+      paymasterVerificationGasLimit: 300_000n,
       paymasterPostOpGasLimit: 50_000n
     })
     assert.isFalse(stub.isFinal)
@@ -127,10 +128,28 @@ describe("Paymaster.circle", () => {
       return decode(data.paymasterData).amount
     }
 
-    // 700k gas at 0.01 gwei, priced at 20,000 USDC per ether: 140,000 units, plus 20%.
-    assert.strictEqual(await amountFor(50_000n), 168_000n)
+    // 800k gas at 0.01 gwei, priced at 20,000 USDC per ether: 160,000 units, plus 20%.
+    assert.strictEqual(await amountFor(50_000n), 192_000n)
     // 1 USDC by default at most.
     assert.strictEqual(await amountFor(10_000_000n), 1_000000n)
+  })
+
+  it("takes the verification gas limit it is given, in the gas it asks for and the cost it permits", async () => {
+    const account = await kernel()
+    const circle = Paymaster.circle({ token: "USDC", account, verificationGasLimit: 450_000n })
+    const data = await circle.getPaymasterData({
+      ...operation(account.address),
+      callGasLimit: 50_000n,
+      verificationGasLimit: 300_000n,
+      preVerificationGas: 100_000n
+    } as GetPaymasterDataParameters) as {
+      readonly paymasterData: Hex
+      readonly paymasterVerificationGasLimit: bigint
+    }
+
+    assert.strictEqual(data.paymasterVerificationGasLimit, 450_000n)
+    // 950k gas at 0.01 gwei: 190,000 units, plus 20%.
+    assert.strictEqual(decode(data.paymasterData).amount, 228_000n)
   })
 
   it("signs with the account a bundler helper prepared the operation for", async () => {

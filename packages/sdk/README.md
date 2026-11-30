@@ -467,7 +467,8 @@ What the helpers handle:
 - **Circle** builds its USDC permit itself: the owner's account signs it for owner operations, and the session key for
   an agent's, which needs the session to allow it (`Policy.signTypedData` of USDC's `Permit` with Circle's paymaster
   as spender). Its EntryPoint 0.7 paymaster works on Base, Base Sepolia and Arbitrum Sepolia; the Sepolia one is
-  unfunded.
+  unfunded. Its verification gas is 300k (`verificationGasLimit` to change it): checking an agent's permit signature
+  measured 181k–218k, and unused verification gas isn't charged, only reserved in the prefund.
 - **API keys never appear in errors**: bundler and paymaster failures become `BundlerError`, `PaymasterError` or
   `CompatError` without the endpoint's credentials.
 

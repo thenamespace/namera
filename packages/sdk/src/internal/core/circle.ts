@@ -46,11 +46,21 @@ export const circleChains: { readonly [chainId: number]: CircleChain } = {
 }
 
 /**
- * The paymaster gas Circle's paymaster needs: the permit and the transfer in validation, the refund in postOp.
+ * The paymaster gas Circle's paymaster needs by default: the permit and the transfer in validation, the refund in
+ * postOp.
+ *
+ * Verification covers the permit's signature check, which for an agent is the account's ERC-1271 check of the session
+ * key's signature through Smart Sessions and its signature policies. Replayed on Base Sepolia (`cast run`, 2026-11-25),
+ * `validatePaymasterUserOp` used 120,004 gas for an owner's operation and 181,462 for an agent's (one ECDSA session
+ * key); a downstream agent on Base measured about 218,000 with its own policies. 300,000 leaves over a third above
+ * that for heavier signature checks (a passkey session key, more ERC-1271 policies). Unused verification gas costs
+ * nothing: EntryPoint v0.7's `_postExecution` charges its 10% penalty only on unused `callGasLimit +
+ * paymasterPostOpGasLimit`, so the margin only raises the prefund (and the permit, which is refunded). postOp used
+ * about 11,300.
  *
  * @internal
  */
-export const circleGas = { verification: BigInt(200_000), postOp: BigInt(50_000) } as const
+export const circleGas = { verification: BigInt(300_000), postOp: BigInt(50_000) } as const
 
 /**
  * The most USDC (6 decimals) one ether of gas is priced at when sizing the permit: a ceiling well above the market,

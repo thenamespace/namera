@@ -319,7 +319,8 @@ export declare namespace etherspot {
  * The account signs an EIP-2612 permit of USDC to Circle's paymaster, sent as its `paymasterData`
  * (`uint8 0 ‖ USDC ‖ amount ‖ signature`): `maxAmount` for the stub the bundler simulates, then the operation's
  * worst-case cost (priced at 20,000 USDC per ether) plus 20%, at most `maxAmount`, for the operation sent. The
- * paymaster takes the real cost and refunds the rest. Paymaster gas is 200k for verification and 50k for postOp.
+ * paymaster takes the real cost and refunds the rest. Paymaster gas is 300k for verification (`verificationGasLimit`)
+ * and 50k for postOp.
  *
  * The account signs through `signTypedData`: an owner account as its owner; an agent's account (`Grant.toAccount`)
  * with the session key, which needs the session to allow the permit (`Policy.signTypedData` for USDC's `Permit` with
@@ -333,6 +334,12 @@ export declare namespace etherspot {
  *
  * viem gives a paymaster no account, so the `Bundler.*` helpers record it when they prepare an operation: use one,
  * or pass `account`.
+ *
+ * The verification gas covers the permit's signature check, an ERC-1271 check through the session for an agent:
+ * measured at 120k for an owner and 181k–218k for agents, so the default 300k leaves room, and a session with a
+ * heavier check (an AA33 refusal) sets a higher `verificationGasLimit`. Unused verification gas isn't charged
+ * (EntryPoint 0.7 penalises only unused call and postOp gas), but it counts in the operation's prefund, the permit's
+ * amount and `Policy.gas`'s worst case.
  *
  * @stability experimental
  * @category constructors
@@ -348,8 +355,9 @@ export const circle = (options: circle.Options): Paymaster => circleVendor.circl
  */
 export declare namespace circle {
   /**
-   * The token (USDC), the most it permits per operation in its smallest unit (default 1 USDC), and the account to
-   * sign with when the bundler client isn't configured by a `Bundler.*` helper.
+   * The token (USDC), the most it permits per operation in its smallest unit (default 1 USDC), the paymaster's
+   * verification gas limit (default 300,000), and the account to sign with when the bundler client isn't configured
+   * by a `Bundler.*` helper.
    *
    * @stability experimental
    * @category utility types
@@ -358,6 +366,7 @@ export declare namespace circle {
   export interface Options {
     readonly token: "USDC"
     readonly maxAmount?: bigint | undefined
+    readonly verificationGasLimit?: bigint | undefined
     readonly account?: SmartAccount | undefined
   }
 }

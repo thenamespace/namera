@@ -22,14 +22,15 @@ import * as PaymasterError from "../../PaymasterError.ts"
 import { boundAccount, type Paymaster } from "../paymaster.ts"
 
 /**
- * What `Paymaster.circle` takes: the token (USDC), the most it permits per operation, and the account to sign with
- * when the bundler client isn't configured by a Namera bundler helper.
+ * What `Paymaster.circle` takes: the token (USDC), the most it permits per operation, the paymaster's verification gas
+ * limit, and the account to sign with when the bundler client isn't configured by a Namera bundler helper.
  *
  * @internal
  */
 export interface Options {
   readonly token: "USDC"
   readonly maxAmount?: bigint | undefined
+  readonly verificationGasLimit?: bigint | undefined
   readonly account?: SmartAccount | undefined
 }
 
@@ -51,9 +52,9 @@ interface Operation {
 
 const zero = BigInt(0)
 
-const maxCost = (operation: Operation): bigint =>
+const maxCost = (operation: Operation, paymasterVerificationGasLimit: bigint): bigint =>
   ((operation.callGasLimit ?? zero) + (operation.verificationGasLimit ?? zero) + (operation.preVerificationGas ?? zero)
-    + circleGas.verification + circleGas.postOp) * (operation.maxFeePerGas ?? zero)
+    + paymasterVerificationGasLimit + circleGas.postOp) * (operation.maxFeePerGas ?? zero)
 
 /**
  * Circle's USDC paymaster for EntryPoint 0.7. It has no API: the account signs an EIP-2612 permit of USDC to the
@@ -64,6 +65,7 @@ const maxCost = (operation: Operation): bigint =>
  */
 export const circle = (options: Options): Paymaster => {
   const maxAmount = options.maxAmount ?? DEFAULT_MAX_AMOUNT
+  const verificationGasLimit = options.verificationGasLimit ?? circleGas.verification
 
   const paymasterData = (self: object, operation: Operation, amount: () => bigint) =>
     Effect.gen(function*() {
@@ -113,7 +115,7 @@ export const circle = (options: Options): Paymaster => {
       return {
         paymaster: chain.paymaster,
         paymasterData: circlePaymasterData({ token: chain.usdc, amount: value, signature }),
-        paymasterVerificationGasLimit: circleGas.verification,
+        paymasterVerificationGasLimit: verificationGasLimit,
         paymasterPostOpGasLimit: circleGas.postOp
       }
     }) as Effect.Effect<
@@ -140,7 +142,7 @@ export const circle = (options: Options): Paymaster => {
         paymasterData(
           paymaster,
           parameters as Operation,
-          () => permitAmount(maxCost(parameters as Operation), maxAmount)
+          () => permitAmount(maxCost(parameters as Operation, verificationGasLimit), maxAmount)
         )
       )
   }
