@@ -57,7 +57,6 @@
     "./internal/*": null,
     "./keys/internal/*": null,
     "./node/internal/*": null,
-    "./testing/internal/*": null,
     "./index": null,
     "./*/index": null
   },
@@ -87,7 +86,6 @@
       "./internal/*": null,
       "./keys/internal/*": null,
       "./node/internal/*": null,
-      "./testing/internal/*": null,
       "./index": null,
       "./*/index": null
     }
