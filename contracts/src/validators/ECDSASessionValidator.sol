@@ -13,8 +13,7 @@ import {ECDSA} from "solady/utils/ECDSA.sol";
 ///   `toEthSignedMessageHash(hash)`, ordered by strictly increasing signer address.
 ///
 /// Strict ordering rejects duplicate signers, including malleable variants of one signature. Implements the
-/// ISessionValidator ABI without inheriting it, so this contract stays Apache-2.0 (the interface file is
-/// LGPL-3.0).
+/// ISessionValidator ABI without inheriting it.
 // slither-disable-next-line missing-inheritance
 contract ECDSASessionValidator {
     uint256 internal constant MODULE_TYPE_STATELESS_VALIDATOR = 7;

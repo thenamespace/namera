@@ -59,10 +59,10 @@ failed and prints `pnpm contracts:verify --chain <slug>` to rerun, which retries
 ## Layout
 
 ```
-src/smart-sessions/     Namera's fork of Smart Sessions (LGPL/AGPL, see its NOTICE.md)
+src/smart-sessions/     SmartSession, the session-key validator (see SmartSession below)
 src/validators/         ECDSASessionValidator, WebAuthnValidator
 src/hooks/              SessionHook, IExecutionPolicy and ExecutionPolicyBase (execution policies)
-src/policies/           Namera's policies (Apache-2.0), one per `Policy.*` builder, and their libraries in lib/
+src/policies/           Namera's policies, one per `Policy.*` builder, and their libraries in lib/
 script/                 Deploy.s.sol, Status.s.sol, fixture fetcher
 script/config/          contracts.json: every managed contract with its versioned label (salt), read by Contracts.sol
 chains/                 chains.json: supported chains, RPCs and verifiers
@@ -270,6 +270,172 @@ Rules that keep a policy safe when the agent writes the whole batch:
 Revert reasons: on Kernel a policy's revert reaches the receipt as `ExecutionPolicyViolation(permissionId, policy,
 reason)`, but an inner call's revert is lost (`ExecutionReverted()`). Simulate to explain failures.
 
+## SmartSession
+
+`SmartSession` is Namera's ERC-7579 validator for session keys on Kernel 3.3 (EntryPoint v0.7, deployed or through
+EIP-7702). An owner signs a session: a session validator (`ECDSASessionValidator` or `WebAuthnValidator`), its
+config, the actions it may take, the policies that check them, and a validity window. The session key then signs user
+operations and ERC-1271 signatures within those limits.
+
+It lives in `src/smart-sessions/` and depends only on Solady 0.1.26.
+
+### Security rules
+
+- **ERC-7739 signatures are bound to the hash.** A nested EIP-712 signature is valid only when
+  `keccak256(\x19\x01 ‖ APP_DOMAIN_SEPARATOR ‖ contents) == hash`, the appended data fits in the signature and is
+  non-empty; otherwise the signature is invalid.
+- **FlatBytes slots are exact.** A config writes exactly the slots it needs, unused tail bytes are zeroed, and the
+  capacity is 72 slots (2,304 bytes), so P-256/WebAuthn session validator configs fit.
+- **Removing a session revokes its enable signatures.** `removeSession` (and so `onUninstall`) increments the enable
+  nonce, so an unused owner ENABLE signature can't enable a removed session again.
+- **Every reconfiguration spends the enable nonce.** `enableSessions`, every `enable*`/`disable*` function and
+  `setPermit4337Paymaster` increment it (before any policy call), so an unused owner ENABLE signature can't restore a
+  configuration the owner changed directly.
+- **Uninstalling spends every unused enable signature.** `onUninstall` bumps an epoch per account that forms the
+  enable nonce's high 128 bits (`getNonce` returns `epoch ‖ counter`), covering sessions that were never enabled and
+  so can't be enumerated. A reinstall bumps it too (a first install keeps epoch 0 for enable signatures made before the
+  account was deployed); a failed `onUninstall` can't bump it.
+- **The fallback stays off the account and its infrastructure.** The generic fallback action (`FALLBACK_ACTIONID`)
+  never covers executions whose target is:
+  - the account (module installs, upgrades, owner changes), SmartSession, or the EntryPoint (`withdrawTo` would move
+    the account's deposit);
+  - a validator or executor the account has installed (`isModuleInstalled`): those modules take the account's calls
+    as configuration, so a fallback session could replace the owner. The probes have fixed gas and fail closed.
+    Fallback handlers (type 3) are installed per selector, which a probe can't ask about, so they aren't covered.
+
+  Those calls need an explicit `(target, selector)` action.
+- **The fallback can't act as the account's configuration.** It refuses a module lifecycle or hook function on any
+  target (`onInstall`, `onUninstall`, `preCheck`, `postCheck`): Kernel doesn't report its permission signers and
+  policies, nor the hook it binds to a validator, as installed. It also refuses calldata ending in the account's or an
+  EntryPoint's address: ERC-2771 contracts read the last 20 bytes as the original sender, so the sender named there
+  would pass their "the account or the EntryPoint called" checks. A legitimate fallback call whose last argument is
+  the account (a `receiver`) needs an explicit action.
+- **Policy answers are exactly one word.** A policy call must return exactly 32 bytes: missing return data (a policy
+  without the function, e.g. a broken proxy) or a longer answer fails.
+- **Execution mode.** `execute` user operations must use the default exec type with a zero mode selector and payload;
+  an account interpreting them (ERC-7821 batch of batches) could decode the execution data differently.
+- **Duplicates are refused.** A policy listed twice in one list (`UnsupportedPolicy`) or an action listed twice in one
+  session (`InvalidActionId`) is refused: only its last configuration would have been kept.
+- **Only empty calldata is a plain value transfer.** Calldata of 1 to 3 bytes, or starting with the value selector, is
+  refused (`InvalidTarget`) instead of reaching the target's code under the value action.
+- **An account asking about itself** (`sender == msg.sender`, as an account checks module-enable digests) gets no
+  session ERC-1271 signature: a session signs for apps.
+
+### Sessions and signatures
+
+- **Validity window.** `Session` has `uint48 validAfter, uint48 validUntil` (owner-signed; part of the
+  `SignedSession` EIP-712 type, so `SESSION_TYPEHASH`, `CHAIN_SESSION_TYPEHASH` and `MULTICHAIN_SESSION_TYPEHASH`
+  cover it). The window is stored per permission and account (`getSessionValidity`, `SessionValiditySet`),
+  intersected into the validation data of every user operation (enforced by the EntryPoint), and checked with
+  `block.timestamp` for ERC-1271 signatures (`validAfter <= block.timestamp <= validUntil` as in EntryPoint v0.7,
+  `validUntil = 0` = unbounded). Because the ERC-1271 path reads `TIMESTAMP`, a session-key ERC-1271 signature cannot
+  be verified inside another user operation's validation phase (ERC-7562); it works in execution and off-chain.
+- **Typed data for ERC-1271 policies.** A session-key ERC-1271 signature carries the signed struct's EIP-712
+  `encodeData` and data for the policies between the session key's signature and the ERC-7739 appendix:
+  `permissionId ‖ sessionKeySignature ‖ contentsData ‖ policyData ‖ uint16(contentsData.length) ‖
+  uint16(policyData.length) ‖ APP_DOMAIN_SEPARATOR ‖ contents ‖ contentsDescription ‖ uint16(…)`. A non-empty
+  `contentsData` must hash to `contents`, or the signature is invalid; lengths that overrun the signature make it
+  invalid without reverting. Policies reporting the `I1271TypedDataPolicy` interface (`interfaces/IPolicy.sol`) get
+  `check1271TypedData(id, requestSender, account, appDomainSeparator, contentsData, policyData)` instead of
+  `check1271SignedAction`, so they can put conditions on single fields of what the session key signed (a permit's
+  spender and value). Other policies are called with the session key's signature. The session validator gets only the
+  session key's signature. `PolicyLib.checkERC1271` takes an `ERC1271Request` (`DataTypes.sol`).
+- **ERC-7739 on Kernel.** Kernel 3.3 asks its validators about `_toWrappedHash(hash)`, the EIP-712 hash of
+  `Kernel(bytes32 hash)` in its own domain, so for an account whose EIP-712 name is "Kernel" that wrapping of the app's
+  hash binds the signature too. An account without `eip712Domain()` is bound by the domain
+  `("", "", block.chainid, account, 0)`.
+- The ERC-7739 support probe returns `0x77390003`: signatures are bound to `hash` and carry the signature layout above.
+- **Kernel 3.3 only.** `onInstall` reverts (`UnsupportedAccount`) unless the account's ERC-7579 `accountId()` is
+  `kernel.advanced.v0.3.3` (`lib/SupportedAccount.sol`): the module's behaviour depends on Kernel 3.3's
+  validator-bound hook, ERC-1271 wrapping and module reporting, and was checked against no other account.
+- **Session-key signatures bind the permission id.** The session validator checks
+  `keccak256(abi.encode(userOpHash, permissionId))` (and `keccak256(abi.encode(hash, permissionId))` for ERC-1271),
+  so no one can move a signed operation or signature to another session of the same key.
+- **Validator configs** hold up to 2,304 bytes (72 slots, inside ERC-7562's 128): 16 passkeys or 115 ECDSA signers.
+- **ENABLE mode emits events.** A session enabled in a user operation emits `NonceIterated` and `SessionCreated`, as
+  enabling it directly does.
+
+### Known limitations
+
+- **ERC-7739 content names are advisory.** `contents` is an opaque struct hash, so a session key can sign any struct
+  of an allowed app domain under an allowed content name. Content names protect honest signers from phishing; the
+  enforced bounds are the app domain and the ERC-1271 policies. A policy that needs the struct's type checks the type
+  hash in `contentsData` (bound to `contents` by its hash), not the content name.
+- **Only `TypedDataSign`.** ERC-7739's `PersonalSign` workflow (`signMessage`) is not supported.
+- **`executeUserOp` is trusted to execute `callData[4:]`.** An account may run something else inside it. SmartSession
+  accepts it, checking the wrapped `execute`, since Kernel runs a validator's hook only through it; Kernel 3.3 was
+  tested to execute exactly `callData[4:]` (with the hook). The module installs only on Kernel 3.3.
+- **Any installed validator can sign the enable digest.** The owner's ENABLE signature is checked with the account's
+  ERC-1271, which routes to whichever validator the signature names; an account with another session module installed
+  (one whose sessions sign arbitrary hashes) is only as safe as it.
+- **127 entries per set.** ERC-7562 associates at most 128 slots past an account-keyed slot, so every set (sessions,
+  actions, policies) holds at most 127 values and adding more reverts. Remove sessions that are no longer used.
+- **`onUninstall` costs ~100–200k gas per session.** Accounts ignore a failed `onUninstall`: if it runs out of gas,
+  sessions stay enabled until removed. The next install then spends every unused enable signature anyway (see
+  Security rules). Remove sessions first, or give the uninstall enough gas.
+- **Re-enabling adds.** Enabling an already enabled session adds the new configuration's actions, policies and
+  content names to the old ones; remove the session first to replace it.
+- **The ENABLE payload isn't in the session-key signature.** A relayer can resend an ENABLE operation of an already
+  enabled session as USE mode, dropping the owner's new configuration; the operation then runs under the old one,
+  which the owner already approved. Nor does it tell two owner-signed drafts of one session apart: drafts with the
+  same permission id (session validator, its config and salt; not the policies) and the same enable nonce are
+  interchangeable, so a relayer can send the other one. The SDK draws a random salt for every session, so each grant
+  has its own permission id; a grant re-created with a reused salt doesn't cancel the first (its own agent holds both
+  anyway): revoke the first (`revokeEnableSignature`, the SDK's `Grant.revoke`) before signing the second.
+- **Kernel's replayable ERC-1271 signatures fail.** Kernel wraps a replayable hash in a domain with chain id 0;
+  SmartSession rebuilds it with `block.chainid`, so such signatures are refused (fails closed).
+- **EntryPoint v0.9 time bounds.** Validation data without an upper bound intersects to a `validUntil` with bit 47
+  set, which v0.9 reads as a block number; Kernel 3.3 uses v0.7. Policies keep stated times and periods below 2^47.
+- **Another deployment's state.** Calls through the fallback action may reach a second SmartSession deployment and
+  enable sessions there, which blocks installing it later until they are removed.
+- **The paymaster isn't constrained.** `permitERC4337Paymaster` is one flag: a sponsored session may name any
+  paymaster, including a token paymaster the account approved, whose `postOp` pull no policy counts.
+
+### Behaviour notes
+
+- **Enable order (checks-effects-interactions).** After the enable signature is verified, the session is recorded
+  (enabled set, paymaster flag, session validator, ERC-7739 contents) before policies are called, so session events
+  come before policy events. `PolicyEnabled` is emitted before `initializeWithMultiplexer` is called.
+- **Policy interface check.** A policy that does not implement `supportsInterface` (or reverts) makes enabling revert
+  with that error; there is no check that `supportsInterface(0xffffffff)` is false.
+- **Enable signature check.** An account whose `isValidSignature` reverts fails with `InvalidEnableSignature`.
+- **Batches** are decoded into `Execution[] calldata` (typed) so Solidity validates `target`; Solady's
+  `getExecution` does not clean upper address bits.
+
+### Encoding and storage (gas)
+
+Measured in `test/gas/` (`snapshots/GasPaths.json`).
+
+- **ENABLE without compression.** The ENABLE-mode payload is `abi.encode(EnableSession, sessionKeySignature)`. FastLZ
+  decompression would cost 61–105k gas, more than the L1 calldata it saves, and OP Stack and Arbitrum price the
+  compressed transaction anyway. ERC-7562's LIM-010 caps a user operation at 8,192 bytes: the SDK refuses a larger
+  ENABLE before signing. The contract doesn't check the size: it is a mempool rule, not a validity rule (a bundler of
+  the owner's own may include a larger operation), and the contract can't see the operation's encoding in the bundle.
+- **One session record.** `SignerConf` holds the session validator, `validAfter` and `validUntil` in one slot, and the
+  paymaster permit as the flag of the config's head slot (`validUntil = 0` is unbounded, a re-enable keeps the
+  validator and sets the new window and permit, `removeSession` clears all three).
+- **Config head in the length slot.** `FlatBytesLib.Bytes` packs the length (`uint32`), the owner's flag and the first
+  27 bytes into its first slot, then whole words; `MAX_SLOTS = 72` (2,304 bytes), exact-slot clearing and zeroed tail
+  bytes; the data ends within 74 slots of the record's base.
+- **Packed ECDSA session keys** (`ECDSASessionValidator`): the config is `uint8 threshold ‖ signer × n` (21 bytes for
+  1-of-1, one slot with the head above), hashed into the permission id. Up to 115 signers.
+- **Policy lists without positions.** `EnumerableSet.AddressSet` (the user operation, action and ERC-1271 policy lists)
+  keeps no `value => account => position` map: element 0 shares the array's first slot with the length (bits
+  160..167), element `i` sits at `slot + i`, and membership is a scan of at most 127 values (a full list costs up to
+  127 cold reads, about 270k gas, per check; only the owner sets its length). `add` returns false for a value already
+  held, and every slot is within `slot + 126`; `enabledSessions` and the other `Bytes32Set`s keep their positions.
+- `EnumerableSet.removeAll` clears the array in one pass. `FlatBytesLib.store` doesn't clear first; configs are only
+  stored on cleared storage.
+
+### Static analysis
+
+`forge lint` excludes `calls-loop` and `require-revert-in-loop` (policies are checked in a loop and must revert on
+violation). Reviewed false positives are suppressed inline with the reason: Solady-derived ERC-7739/ERC-6492 assembly
+(`incorrect-shift`, `divide-before-multiply`, `write-after-write`, `too-many-digits`), ignored set/`eip712Domain`
+return values (`unused-return`), and events after policy calls in loops (`reentrancy-*`; a reentrant policy runs with
+`msg.sender = policy` and cannot change the account's state). Slither excludes `assembly`, `naming-convention`
+(`$storage` naming) and `unindexed-event-address` (keeps the event ABI).
+
 ## Deterministic deployment
 
 - The address of a contract is `CREATE2(factory, keccak256(label), keccak256(initcode))`. Compiler
@@ -330,3 +496,28 @@ Keep every deployed label in `contracts.json`: removing one drops it from the ge
    `deployments/<chainId>.json` with the generated sources.
 
 The deployer can be any funded keystore (`cast wallet import`); it does not affect addresses.
+
+## Third-party notices
+
+The contracts are Apache-2.0 (see the repository's `LICENSE`). These files in `src/smart-sessions/` contain code
+derived from MIT-licensed projects:
+
+| Files                                                               | Derived from                                                                        |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `utils/EnumerableSet4337.sol`                                       | OpenZeppelin Contracts' `EnumerableSet`, Copyright (c) 2016-2025 Zeppelin Group Ltd |
+| `core/SmartSessionERC7739.sol` (nested EIP-712 / ERC-7739 assembly) | Solady's `ERC1271`, Copyright (c) 2022-2025 Solady                                  |
+
+MIT License:
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+> documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+> rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+> permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+> Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+> WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+> COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+> OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

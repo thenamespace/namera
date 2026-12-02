@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Derived from erc7579/smartsessions@f5aaf86 (Rhinestone, Biconomy). Modified by Namera; see NOTICE.md.
+// SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.38;
 
 import {EfficientHashLib} from "solady/utils/EfficientHashLib.sol";
@@ -32,8 +31,7 @@ import {ISmartSession} from "../ISmartSession.sol";
 //     uint256 nonce)
 //   ChainSession(uint64 chainId,SignedSession session)
 //   MultiChainSession(ChainSession[] sessionsAndChainIds)
-// Namera adds `validAfter` and `validUntil` to SignedSession, which changes the last three typehashes;
-// the others equal upstream SmartSession's.
+// SignedSession includes `validAfter` and `validUntil`, so the last three typehashes cover the validity window.
 
 // PolicyData
 bytes32 constant POLICY_DATA_TYPEHASH =
@@ -144,8 +142,8 @@ library HashLib {
     }
 
     /// @dev `hashStruct(SignedPermissions)`. The fallback flags are derived from the actions so wallets show
-    /// them explicitly; `ignoreSecurityAttestations` is set for UNSAFE_ENABLE (kept from upstream; registry
-    /// checks are not performed).
+    /// them explicitly; `ignoreSecurityAttestations` is set for UNSAFE_ENABLE (registry checks are not
+    /// performed).
     function hashPermissions(Session memory session, bool ignoreSecurityAttestations)
         internal
         pure

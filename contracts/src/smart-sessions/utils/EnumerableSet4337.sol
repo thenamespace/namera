@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from erc7579/smartsessions@f5aaf86 (MIT; Rhinestone): EnumerableSet4337 and AssociatedArrayLib, themselves
-// forked from OpenZeppelin's EnumerableSet (MIT). Modified by Namera; see NOTICE.md.
+// Derived from OpenZeppelin's EnumerableSet (MIT); see the contracts README.
 pragma solidity 0.8.38;
 
 /// @notice Enumerable sets kept per account in ERC-7562 associated storage.

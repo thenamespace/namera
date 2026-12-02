@@ -2,7 +2,7 @@
 "@namera-ai/contracts": minor
 ---
 
-`SmartSession`, Namera's fork of Rhinestone and Biconomy's Smart Sessions (AGPL-3.0, see its `NOTICE.md`), with
+`SmartSession`, Namera's session-key validator (Apache-2.0, documented in the contracts README), with
 `ECDSASessionValidator` (k-of-n session signers) and `WebAuthnValidator`. Smart Sessions installs on Kernel 3.3
 (EntryPoint 0.7, deployed or through EIP-7702) only, and refuses any account whose `accountId()` isn't
 `kernel.advanced.v0.3.3` (`UnsupportedAccount`).

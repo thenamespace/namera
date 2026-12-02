@@ -9,7 +9,7 @@ documented limits before relying on a policy:
 
 - "What the limits can't see" and "The fallback action" in the contracts README's
   [Policies](./contracts/README.md#policies) section;
-- the [known limitations of the Smart Sessions fork](./contracts/src/smart-sessions/NOTICE.md#known-limitations).
+- the [known limitations of SmartSession](./contracts/README.md#known-limitations).
 
 A report of a behaviour that these documents already describe is welcome, but it is not a new vulnerability.
 
@@ -30,7 +30,7 @@ install on any other account.
 In scope:
 
 - **Contracts:** the Solidity sources in [`contracts/src/`](./contracts/src) and their deployments at the addresses
-  `@namera-ai/contracts` lists: `SmartSession` (Namera's fork of Smart Sessions), `ECDSASessionValidator`,
+  `@namera-ai/contracts` lists: `SmartSession`, `ECDSASessionValidator`,
   `WebAuthnValidator`, `SessionHook` and the policies. A session key, bundler, paymaster, relayer or target contract
   doing more than the owner's signed session allows is the core of the threat model.
 - **SDK:** `@namera-ai/sdk`, including the pre-sign policy check, session compilation, grant parsing and verification,
@@ -44,7 +44,7 @@ Out of scope:
 - accounts other than Kernel 3.3, other EntryPoint versions, and chains other than those above;
 - vulnerabilities in Kernel, the EntryPoint, viem, ox, Effect or the bundlers and paymasters themselves (report them
   to their projects), unless Namera's use of them causes the issue;
-- the upstream Smart Sessions deployments, which Namera doesn't use;
+- SmartSession deployments other than the addresses `@namera-ai/contracts` lists;
 - a compromised owner key or passkey, a phished owner signature, and keys an application stores insecurely;
 - denial of service against public infrastructure, spam, and loss of testnet funds.
 

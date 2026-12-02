@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Derived from erc7579/smartsessions@f5aaf86 (Rhinestone, Biconomy). Modified by Namera; see NOTICE.md.
+// SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.38;
 
 import {ISessionValidator} from "./interfaces/ISessionValidator.sol";

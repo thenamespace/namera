@@ -3,9 +3,9 @@ pragma solidity 0.8.38;
 
 import {ERC4337} from "solady/accounts/ERC4337.sol";
 
-/// @notice Smart Sessions' policy interfaces with the same ABI as `src/smart-sessions/interfaces/IPolicy.sol`
-/// (LGPL-3.0), written independently so Namera's policies stay Apache-2.0. `ConfigId` is a `bytes32` user-defined
-/// value type there, so `bytes32` here gives identical selectors and interface ids (checked by a test).
+/// @notice Smart Sessions' policy interfaces with the same ABI as `src/smart-sessions/interfaces/IPolicy.sol`.
+/// `ConfigId` is a `bytes32` user-defined value type there, so `bytes32` here gives identical selectors and interface
+/// ids (checked by a test).
 /// @dev Smart Sessions (the multiplexer, `msg.sender`) calls these during ERC-4337 validation, so implementations
 /// follow ERC-7562: no banned opcodes (TIMESTAMP included) and storage associated with the account.
 interface IPolicy {

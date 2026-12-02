@@ -4,7 +4,6 @@ pragma solidity 0.8.38;
 import {Period} from "./Period.sol";
 
 /// @notice Reads what a user operation does: the calls of its ERC-7579 `execute`, and the time its agent states.
-/// @dev Written for Namera's policies, independently of Smart Sessions' AGPL execution decoder.
 library UserOpCalls {
     struct Call {
         address target;

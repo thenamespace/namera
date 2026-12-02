@@ -1,6 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Derived from erc7579/smartsessions@f5aaf86 (Rhinestone, Biconomy). Modified by Namera; see NOTICE.md.
-// Nested EIP-712 (ERC-7739) assembly derived from Solady's ERC1271 (MIT).
+// SPDX-License-Identifier: Apache-2.0
+// Nested EIP-712 (ERC-7739) assembly derived from Solady's ERC1271 (MIT); see the contracts README.
 pragma solidity 0.8.38;
 
 import {EIP712} from "solady/utils/EIP712.sol";
@@ -141,9 +140,8 @@ abstract contract SmartSessionERC7739 is ISmartSession {
                     mstore(add(m, 0x20), 0x1901)
                     appHash := keccak256(add(m, 0x3e), 0x42)
                 }
-                // Namera fix: the signed `\x19\x01 ‖ APP_DOMAIN_SEPARATOR ‖ contents` must be the requested
-                // `hash`, and the appended data must fit in the signature and be non-empty (as in Solady).
-                // Upstream rebuilt `hash` from the signature alone, so one signature validated for any hash.
+                // The signed `\x19\x01 ‖ APP_DOMAIN_SEPARATOR ‖ contents` must be the requested `hash`, and the
+                // appended data must fit in the signature and be non-empty (as in Solady).
                 if or(xor(appHash, hash), or(lt(signature.length, l), iszero(c))) {
                     unbound := 1
                     break

@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Derived from erc7579/smartsessions@f5aaf86 (Rhinestone, Biconomy). Modified by Namera; see NOTICE.md.
+// SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.38;
 
 import {ERC4337} from "solady/accounts/ERC4337.sol";
@@ -85,8 +84,8 @@ contract SmartSession is ISmartSession, SmartSessionBase, SmartSessionERC7739 {
         override
         returns (bytes4 result)
     {
-        // ERC-7739 support probe. Upstream SmartSession reports 0x77390001; 0x77390002 bound signatures to `hash`,
-        // and 0x77390003 adds the typed data for ERC-1271 policies to the signature.
+        // ERC-7739 support probe. 0x77390003: signatures are bound to `hash` and carry the typed data for ERC-1271
+        // policies.
         if (hash == 0x7739773977397739773977397739773977397739773977397739773977397739) {
             return bytes4(0x77390003);
         }

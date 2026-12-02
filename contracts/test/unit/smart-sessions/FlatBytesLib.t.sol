@@ -123,7 +123,7 @@ contract FlatBytesLibTest is Test {
         harness.store(data);
     }
 
-    /// @dev Upstream wrote `length / 32 + 1` slots, one past the struct for whole-word lengths.
+    /// @dev Writing `length / 32 + 1` slots would go one past the struct for whole-word lengths.
     function test_fullCapacity_leavesTheNextStorageIntact() public {
         bytes memory data = _filled(FlatBytesLib.MAX_LENGTH);
 

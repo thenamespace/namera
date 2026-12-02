@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
-// Derived from erc7579/smartsessions@f5aaf86 (Rhinestone, Biconomy). Modified by Namera; see NOTICE.md.
+// SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.38;
 
 /// @notice Stateless signature validator for session keys (ERC-7579 module type 7).

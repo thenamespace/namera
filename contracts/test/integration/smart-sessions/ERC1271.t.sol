@@ -65,7 +65,7 @@ contract ERC1271Test is SmartSessionTestBase {
         assertEq(result, bytes4(0x77390003));
     }
 
-    /// @dev Regression for the upstream bug: a signed mail cannot authorize a different mail.
+    /// @dev A signed mail cannot authorize a different mail.
     function testFuzz_signatureNeverValidatesOtherHashes(bytes32 otherHash) public view {
         vm.assume(otherHash != ERC7739Signer.appHash(mail));
         bytes memory signature = _sign(mail, sessionKey);

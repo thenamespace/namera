@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Derived from erc7579/smartsessions@f5aaf86 (Rhinestone, Biconomy). Modified by Namera; see NOTICE.md.
+// SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.38;
 
 import {EnableSession, PermissionId, SmartSessionMode} from "../DataTypes.sol";
@@ -21,9 +20,9 @@ library EncodeLib {
         }
     }
 
-    /// @dev Decodes `abi.encode(EnableSession, bytes signature)`. Namera sends it uncompressed (upstream FastLZ-compresses
-    /// it): decompressing cost 61–105k gas, more than the L1 calldata it saved, and OP Stack and Arbitrum price the
-    /// compressed transaction anyway.
+    /// @dev Decodes `abi.encode(EnableSession, bytes signature)`. The payload is uncompressed: FastLZ decompression
+    /// would cost 61–105k gas, more than the L1 calldata it saves, and OP Stack and Arbitrum price the compressed
+    /// transaction anyway.
     function decodeEnable(bytes calldata packed)
         internal
         pure

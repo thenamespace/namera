@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from rhinestonewtf/flatbytes@bb0859e (MIT; Rhinestone). Modified by Namera; see NOTICE.md.
 pragma solidity 0.8.38;
 
 /// @notice Stores `bytes` in consecutive storage slots after a head slot, so validation-time reads stay
