@@ -29,6 +29,12 @@ export * as GrantError from "./GrantError.ts"
  * @stability experimental
  * @since 2.0.0
  */
+export * as GrantRequest from "./GrantRequest.ts"
+
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
 export * as NameraError from "./NameraError.ts"
 
 /**
