@@ -363,3 +363,130 @@ contract UsageKeyTest is LimitPolicyTest {
         assertEq(rate.usageOfKey(AGENT, address(this), account, RATE_TAG, DAY, T), 1);
     }
 }
+
+/// @notice Usage keys on SpendPolicy and ValuePolicy: a renewed or second session shares the account's budget.
+contract SharedBudgetTest is LimitPolicyTest {
+    SpendPolicy internal spend = new SpendPolicy();
+    ValuePolicy internal value = new ValuePolicy();
+    bytes32 internal constant RENEWED = keccak256("renewed config");
+    bytes32 internal constant AGENT = keccak256("agent 1");
+
+    function _limits(uint256 amount) internal view returns (SpendPolicy.Limit[] memory limits) {
+        limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, amount, DAY, true);
+    }
+
+    function test_spendSessionsWithOneKeyShareEachTokensBudget() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100), AGENT));
+        spend.initializeWithMultiplexer(account, RENEWED, abi.encode(_limits(100), AGENT));
+
+        assertEq(spend.checkUserOpPolicy(ID, _transferAt(60, T)), _bounds(DAY, T));
+        assertEq(spend.checkUserOpPolicy(RENEWED, _transferAt(40, T)), _bounds(DAY, T));
+        assertEq(spend.checkUserOpPolicy(RENEWED, _transferAt(1, T)), 1);
+        assertEq(spend.checkUserOpPolicy(ID, _transferAt(1, T)), 1);
+
+        bytes32 tag = bytes32(uint256(uint160(token)));
+        assertEq(spend.usage(ID, address(this), account, tag, DAY, T), 100);
+        assertEq(spend.usage(RENEWED, address(this), account, tag, DAY, T), 100);
+        assertEq(spend.usageOfKey(AGENT, address(this), account, tag, DAY, T), 100);
+        assertEq(spend.checkUserOpPolicy(RENEWED, _transferAt(100, T + DAY)), _bounds(DAY, T + DAY));
+    }
+
+    function test_eachSpendSessionChecksTheSharedUsageAgainstItsOwnLimit() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100), AGENT));
+        spend.initializeWithMultiplexer(account, RENEWED, abi.encode(_limits(150), AGENT));
+        spend.checkUserOpPolicy(ID, _transferAt(90, T));
+
+        assertEq(spend.checkUserOpPolicy(ID, _transferAt(20, T)), 1);
+        assertEq(spend.checkUserOpPolicy(RENEWED, _transferAt(60, T)), _bounds(DAY, T));
+        assertEq(spend.checkUserOpPolicy(RENEWED, _transferAt(1, T)), 1);
+    }
+
+    function test_spendWithoutAKeyOrWithAnotherCountsApart() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100), AGENT));
+        spend.initializeWithMultiplexer(
+            account, RENEWED, abi.encode(_limits(100), keccak256("agent 2"))
+        );
+        spend.initializeWithMultiplexer(account, "unkeyed", abi.encode(_limits(100)));
+        spend.checkUserOpPolicy(ID, _transferAt(100, T));
+
+        assertEq(spend.checkUserOpPolicy(RENEWED, _transferAt(100, T)), _bounds(DAY, T));
+        assertEq(spend.checkUserOpPolicy("unkeyed", _transferAt(100, T)), _bounds(DAY, T));
+    }
+
+    function test_reconfiguringSpendWithoutTheKeyReturnsToTheSessionsOwnCount() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100), AGENT));
+        spend.checkUserOpPolicy(ID, _transferAt(100, T));
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100)));
+
+        bytes32 tag = bytes32(uint256(uint160(token)));
+        assertEq(spend.usage(ID, address(this), account, tag, DAY, T), 0);
+        assertEq(spend.checkUserOpPolicy(ID, _transferAt(100, T)), _bounds(DAY, T));
+        assertEq(spend.usageOfKey(AGENT, address(this), account, tag, DAY, T), 100);
+    }
+
+    function test_aSpendUsageKeyNeverReachesAnotherAccount() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100), AGENT));
+        spend.checkUserOpPolicy(ID, _transferAt(100, T));
+
+        address other = makeAddr("other account");
+        spend.initializeWithMultiplexer(other, ID, abi.encode(_limits(100), AGENT));
+        ERC4337.PackedUserOperation memory op = _transferAt(100, T);
+        op.sender = other;
+        assertEq(spend.checkUserOpPolicy(ID, op), _bounds(DAY, T));
+    }
+
+    function test_refusesAZeroKeyAKeyWithoutLimitsAndTrailingBytes() public {
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(100), bytes32(0)));
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(account, ID, abi.encode(new SpendPolicy.Limit[](0), AGENT));
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(
+            account, ID, abi.encodePacked(abi.encode(_limits(100)), uint256(1))
+        );
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(
+            account, ID, abi.encodePacked(abi.encode(_limits(100), AGENT), uint256(1))
+        );
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(account, ID, hex"00");
+    }
+
+    function test_valueSessionsWithOneKeyShareTheBudget() public {
+        value.initializeWithMultiplexer(account, ID, abi.encode(uint256(1 ether), DAY, AGENT));
+        value.initializeWithMultiplexer(account, RENEWED, abi.encode(uint256(1 ether), DAY, AGENT));
+        ERC4337.PackedUserOperation memory send =
+            _op(PolicyCalls.withTime(PolicyCalls.single(recipient, 0.6 ether, ""), T));
+
+        assertEq(value.checkUserOpPolicy(ID, send), _bounds(DAY, T));
+        assertEq(value.checkUserOpPolicy(RENEWED, send), 1);
+        assertEq(
+            value.usageOfKey(AGENT, address(this), account, keccak256("namera.value"), DAY, T),
+            0.6 ether
+        );
+    }
+
+    function test_valueRefusesAZeroKeyAndOtherLengths() public {
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        value.initializeWithMultiplexer(account, ID, abi.encode(uint256(1 ether), DAY, bytes32(0)));
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        value.initializeWithMultiplexer(
+            account, ID, abi.encode(uint256(1 ether), DAY, AGENT, uint256(1))
+        );
+    }
+
+    function testFuzz_sharedSpendNeverExceedsTheSmallestLimitOfTheSessionsThatSpend(
+        uint96 first,
+        uint96 second,
+        uint96 budget
+    ) public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(budget), AGENT));
+        spend.initializeWithMultiplexer(account, RENEWED, abi.encode(_limits(budget), AGENT));
+        uint256 spent;
+        if (spend.checkUserOpPolicy(ID, _transferAt(first, T)) != 1) spent += first;
+        if (spend.checkUserOpPolicy(RENEWED, _transferAt(second, T)) != 1) spent += second;
+
+        assertLe(spent, budget);
+    }
+}

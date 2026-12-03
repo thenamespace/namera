@@ -4,7 +4,7 @@ pragma solidity 0.8.38;
 import {ERC4337} from "solady/accounts/ERC4337.sol";
 
 import {IUserOpPolicy} from "./interfaces/IPolicy.sol";
-import {LimitPolicy} from "./lib/LimitPolicy.sol";
+import {KeyedLimitPolicy} from "./lib/KeyedLimitPolicy.sol";
 import {PolicyStorage} from "./lib/PolicyStorage.sol";
 import {UserOpCalls} from "./lib/UserOpCalls.sol";
 
@@ -18,8 +18,14 @@ import {UserOpCalls} from "./lib/UserOpCalls.sol";
 /// and rebasing tokens count what was asked, not what moved. Tokens a spender pulls with an allowance given before
 /// the session are not seen; an execution policy measuring balances covers them. A token may have several limits
 /// (a daily budget and a lifetime one); each is checked and charged. At most 32,767 limits.
+///
+/// With a usage key (`abi.encode(Limit[], bytes32 usageKey)`, a non-zero key and at least one limit), every limit
+/// counts under the key's scope for the account instead of the configuration's own (`KeyedLimitPolicy`): the sessions
+/// of the account whose owner configured the same key share each token's and period's spending, and each checks it
+/// against its own limits, so a renewed or second agent doesn't start a fresh budget. The packed form flags it in the
+/// first limit's head (`KEYED_LIMITS`) and keeps the key as its last word.
 // slither-disable-next-line missing-inheritance
-contract SpendPolicy is LimitPolicy {
+contract SpendPolicy is KeyedLimitPolicy {
     struct Limit {
         address token;
         uint256 amount;
@@ -37,6 +43,8 @@ contract SpendPolicy is LimitPolicy {
     /// @dev The first limit's head word keeps the number of limits in bits 240..254 (`PackedPolicyBase`).
     uint256 internal constant COUNT_SHIFT = 240;
     uint256 internal constant MAX_LIMITS = (1 << 15) - 1;
+    /// @dev Set in the first limit's head word of a configuration with a usage key (above `countApprovals`).
+    uint256 internal constant KEYED_LIMITS = 1 << 161;
 
     /// @inheritdoc IUserOpPolicy
     function checkUserOpPolicy(bytes32 id, ERC4337.PackedUserOperation calldata userOp)
@@ -47,8 +55,7 @@ contract SpendPolicy is LimitPolicy {
         UserOpCalls.Call[] memory calls = UserOpCalls.decode(userOp.callData, userOp.sender);
         Charge memory c = _begin(userOp);
 
-        bytes32 scope = PolicyStorage.configKey(id, msg.sender);
-        uint256 limitCount = packed.length / 64;
+        (uint256 limitCount, bytes32 scope) = _countAndScope(packed, id);
         uint256 callCount = calls.length;
         for (uint256 i; i < limitCount; ++i) {
             Limit memory limit = _limitAt(packed, i);
@@ -69,11 +76,45 @@ contract SpendPolicy is LimitPolicy {
         return _end(c);
     }
 
+    /// @dev The number of limits of a packed configuration and the scope their counters are in: the usage key's, or
+    /// the configuration's own.
+    function _countAndScope(bytes memory packed, bytes32 configId)
+        private
+        view
+        returns (uint256 count, bytes32 scope)
+    {
+        uint256 head = packed.length == 0 ? 0 : _wordAt(packed, 0);
+        count = (head >> COUNT_SHIFT) & MAX_LIMITS;
+        scope = head & KEYED_LIMITS == 0
+            ? PolicyStorage.configKey(configId, msg.sender)
+            : _keyScope(bytes32(_wordAt(packed, 2 * count)), msg.sender);
+    }
+
+    /// @dev `abi.encode(Limit[])`, or `abi.encode(Limit[], bytes32 usageKey)`; told apart by the array's offset and
+    /// held to their exact lengths, so no trailing bytes are read as a key. A key needs a limit and isn't zero.
+    function _decode(bytes calldata initData)
+        private
+        pure
+        returns (Limit[] memory limits, bytes32 usageKey)
+    {
+        if (initData.length < 32) revert InvalidLimit(0);
+        bool keyed = uint256(bytes32(initData[:32])) == 0x40;
+        if (keyed) {
+            (limits, usageKey) = abi.decode(initData, (Limit[], bytes32));
+            if (usageKey == bytes32(0) || limits.length == 0) revert InvalidLimit(0);
+        } else {
+            limits = abi.decode(initData, (Limit[]));
+        }
+        if (limits.length > MAX_LIMITS) revert InvalidLimit(MAX_LIMITS);
+        if (initData.length != (keyed ? 96 : 64) + 128 * limits.length) revert InvalidLimit(0);
+    }
+
     function _pack(bytes calldata initData) internal pure override returns (bytes memory packed) {
-        Limit[] memory limits = abi.decode(initData, (Limit[]));
+        (Limit[] memory limits, bytes32 usageKey) = _decode(initData);
         uint256 length = limits.length;
-        if (length > MAX_LIMITS) revert InvalidLimit(MAX_LIMITS);
-        packed = new bytes(64 * length);
+        bool keyed = usageKey != bytes32(0);
+        packed = new bytes(64 * length + (keyed ? 32 : 0));
+        if (keyed) _setWordAt(packed, 2 * length, uint256(usageKey));
         for (uint256 i; i < length; ++i) {
             Limit memory limit = limits[i];
             if (limit.token == address(0)) revert InvalidLimit(i);
@@ -84,15 +125,29 @@ contract SpendPolicy is LimitPolicy {
                 }
             }
             uint256 head = uint256(uint160(limit.token)) | (limit.countApprovals ? 1 << 160 : 0);
-            if (i == 0) head |= length << COUNT_SHIFT;
+            if (i == 0) head |= (length << COUNT_SHIFT) | (keyed ? KEYED_LIMITS : 0);
             _setWordAt(packed, 2 * i, head);
             _setWordAt(packed, 2 * i + 1, _packBudget(limit.amount, limit.period, i));
         }
     }
 
-    /// @dev Two words per limit.
+    /// @dev Two words per limit, and the usage key's.
     function _wordCount(uint256 head) internal pure override returns (uint256) {
-        return 2 * (head >> COUNT_SHIFT);
+        return 2 * (head >> COUNT_SHIFT) + (head & KEYED_LIMITS == 0 ? 0 : 1);
+    }
+
+    /// @dev A keyed configuration's counters are its usage key's, the word after its limits.
+    function _usageScope(bytes32 configId, address multiplexer, address account)
+        internal
+        view
+        override
+        returns (bytes32)
+    {
+        bytes32 key = PolicyStorage.configKey(configId, multiplexer);
+        uint256 head = uint256($.words[key][account]) & ~CONFIGURED;
+        if (head & KEYED_LIMITS == 0) return key;
+        uint256 keyWord = 2 * (head >> COUNT_SHIFT);
+        return _keyScope($.words[bytes32(uint256(key) + keyWord)][account], multiplexer);
     }
 
     /// @dev The `index`th limit of a packed configuration: two words, `countApprovals ‖ token` (the first also the

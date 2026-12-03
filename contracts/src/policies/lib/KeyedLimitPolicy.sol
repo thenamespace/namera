@@ -56,6 +56,7 @@ abstract contract KeyedLimitPolicy is LimitPolicy {
     function _usageScope(bytes32 configId, address multiplexer, address account)
         internal
         view
+        virtual
         override
         returns (bytes32)
     {
@@ -66,7 +67,7 @@ abstract contract KeyedLimitPolicy is LimitPolicy {
 
     /// @dev Exactly two or three words: any other length would let trailing bytes read as a usage key. The zero key is
     /// refused, so a zero third word never puts sessions on one shared counter by mistake.
-    function _pack(bytes calldata initData) internal pure override returns (bytes memory) {
+    function _pack(bytes calldata initData) internal pure virtual override returns (bytes memory) {
         if (initData.length == 64) {
             (uint256 amount, uint256 period) = abi.decode(initData, (uint256, uint256));
             return abi.encode(_packBudget(_clamp(amount), period, 0));
@@ -78,11 +79,12 @@ abstract contract KeyedLimitPolicy is LimitPolicy {
         return abi.encode(_packBudget(_clamp(keyedAmount), keyedPeriod, 0) | KEYED, usageKey);
     }
 
-    function _wordCount(uint256 head) internal pure override returns (uint256) {
+    function _wordCount(uint256 head) internal pure virtual override returns (uint256) {
         return head & KEYED == 0 ? 1 : 2;
     }
 
-    function _keyScope(bytes32 usageKey, address multiplexer) private pure returns (bytes32) {
+    /// @dev The scope of the counters `multiplexer`'s sessions share under `usageKey`.
+    function _keyScope(bytes32 usageKey, address multiplexer) internal pure returns (bytes32) {
         return keccak256(abi.encode(USAGE_KEY, usageKey, multiplexer));
     }
 
