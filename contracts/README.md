@@ -108,8 +108,8 @@ admin-free, and serves every account and session from one deployment:
 | `AllowPolicy`     | action, user op | nothing: the policy for a call allowed without conditions (Smart Sessions needs one per action)               |
 | `ArgPolicy`       | action          | conditions on static argument words and the value: `Eq`, `Neq`, `Lt`, `Lte`, `Gt`, `Gte`, `Between`, `OneOf`  |
 | `ApprovalPolicy`  | action          | allowed spenders and a cap per token for ERC-20 `approve` and Permit2 `approve` (`increaseAllowance` refused) |
-| `SpendPolicy`     | user op         | ERC-20 budgets per token and period across every call (transfers and approvals)                               |
-| `ValuePolicy`     | user op         | a native-currency budget per period                                                                           |
+| `SpendPolicy`     | user op         | ERC-20 budgets per token and period (transfers and approvals), per session or shared under a usage key        |
+| `ValuePolicy`     | user op         | a native-currency budget per period, per session or shared under a usage key                                  |
 | `RateLimitPolicy` | user op         | operations per period, per session or shared under a usage key                                                |
 | `GasPolicy`       | user op         | worst-case gas cost per period, per session or shared under a usage key                                       |
 | `SignaturePolicy` | ERC-1271        | which contracts may verify the session's signatures, and conditions on the signed typed data's fields         |
@@ -124,8 +124,10 @@ session gets a full budget in the new schedule. A counter keeps only its latest 
 so a new period rewrites its slot instead of filling a fresh one; budgets are capped at 2^208 − 1 and periods at
 ERC-4337's 48-bit time.
 
-**Usage keys.** `RateLimitPolicy` and `GasPolicy` take an optional third word, `abi.encode(budget, period, bytes32
-usageKey)` (`lib/KeyedLimitPolicy.sol`). With one, a session counts under `(usageKey, Smart Sessions)` for its account
+**Usage keys.** `RateLimitPolicy`, `GasPolicy` and `ValuePolicy` take an optional third word, `abi.encode(budget,
+period, bytes32 usageKey)` (`lib/KeyedLimitPolicy.sol`); `SpendPolicy` takes `abi.encode(Limit[], bytes32 usageKey)`
+(at least one limit; the key flagged in the first limit's head and kept as the last word), and its limits all count
+under the key, per token and period. With one, a session counts under `(usageKey, Smart Sessions)` for its account
 instead of under its own configuration, so a renewed agent (a new session and key, the same usage key) keeps the
 period's count and gas. Every session of the account with the same key and period draws on one counter, each checking
 it against its own budget. Only the owner configures a session's policies (the ENABLE signature or the owner's call

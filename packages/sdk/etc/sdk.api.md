@@ -212,6 +212,7 @@ import * as watch from "./internal/grant/watch.ts";
 import { type RunOptions } from "./internal/promise.ts";
 import type { ReadClient } from "./internal/viem/client.ts";
 import type { BundlerClient, SmartAccount as ViemSmartAccount, TransactionReceipt } from "./internal/viem/smartAccount.ts";
+import type * as SessionKey from "./keys/SessionKey.ts";
 import type * as PolicyViolationError from "./PolicyViolationError.ts";
 import type * as Session from "./Session.ts";
 import type * as SessionError from "./SessionError.ts";
@@ -812,8 +813,9 @@ export declare function revokeSync(clients: ReadonlyArray<BundlerClient>, option
 export declare const revokeCalls: (grant: Grant) => ReadonlyArray<Call>;
 /**
  * Updates a grant's session in place with an owner operation through the owner's bundler client (or one per chain):
- * `remove` takes policies out (each must be one of the session's), `add` puts new ones in. The updated session is
- * validated before anything is sent, keeps the permission id, and keeps what its limits have used.
+ * `remove` takes policies out (each must be one of the session's), `add` puts new ones in, and `validAfter` and
+ * `validUntil` move its window. The updated session is validated before anything is sent, keeps the permission id,
+ * and keeps what its limits have used.
  *
  * **Details**
  *
@@ -846,7 +848,7 @@ export declare function update(clients: ReadonlyArray<BundlerClient>, options: u
  */
 export declare namespace update {
     /**
-     * The grant, and the policies to add and to remove.
+     * The grant, the policies to add and to remove, and a new window (seconds; `"never"` needs the session's `unsafe`).
      *
      * @stability experimental
      * @category utility types
@@ -856,6 +858,8 @@ export declare namespace update {
         readonly grant: Grant;
         readonly add?: ReadonlyArray<Session.Session["policies"][number]> | undefined;
         readonly remove?: ReadonlyArray<Session.Session["policies"][number]> | undefined;
+        readonly validAfter?: number | undefined;
+        readonly validUntil?: number | "never" | undefined;
     }
     /**
      * The errors `Grant.update` can reject with.
@@ -897,6 +901,227 @@ export declare function updateCalls(grant: Grant, options: Omit<update.Options, 
     readonly calls: ReadonlyArray<Call>;
     readonly session: Session.Session;
 };
+/**
+ * Moves a grant's window with an owner operation through the owner's bundler client (or one per chain): the same
+ * session, agent and permission id, so its limits keep what they have used. A shorthand for `Grant.update` with only
+ * `validUntil` (and `validAfter`).
+ *
+ * **Example** (Another week for an agent)
+ *
+ * ```ts
+ * import { Grant, Session } from "@namera-ai/sdk"
+ * import type { BundlerClient } from "viem/account-abstraction"
+ *
+ * declare const owner: BundlerClient
+ * declare const grant: Grant.Grant
+ *
+ * const { grant: extended } = await Grant.extend(owner, { grant, validUntil: Session.expiresIn({ days: 7 }) })
+ * ```
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare function extend(client: BundlerClient, options: extend.Options): Promise<{
+    readonly hash: `0x${string}`;
+    readonly grant: Grant;
+}>;
+export declare function extend(clients: ReadonlyArray<BundlerClient>, options: extend.Options): Promise<{
+    readonly hashes: ReadonlyArray<`0x${string}`>;
+    readonly grant: Grant;
+}>;
+/**
+ * Types of `Grant.extend`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace extend {
+    /**
+     * The grant and its new window.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options extends RunOptions {
+        readonly grant: Grant;
+        readonly validUntil: number | "never";
+        readonly validAfter?: number | undefined;
+    }
+}
+/**
+ * Moves a grant's window and waits: the receipt (or each chain's) and the extended grant.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare function extendSync(client: BundlerClient, options: extend.Options): Promise<{
+    readonly receipt: TransactionReceipt;
+    readonly grant: Grant;
+}>;
+export declare function extendSync(clients: ReadonlyArray<BundlerClient>, options: extend.Options): Promise<{
+    readonly receipts: ReadonlyArray<TransactionReceipt>;
+    readonly grant: Grant;
+}>;
+/**
+ * Renews a grant for a new session key in one owner operation through the owner's bundler client (or one per chain):
+ * its session is removed and a new one with the same policies, a new key and salt (a new permission id), and the window
+ * where given, is enabled. Use it to rotate an agent's key, or to hand its grant to another agent.
+ *
+ * **Details**
+ *
+ * Limits with a usage key keep counting where the old session left off, so the renewed agent doesn't get a fresh
+ * budget. A limit without one would start from zero: the renewal is refused with `GrantError` (`UsageNotShared`) unless
+ * `resetUsage: true`. The renewed grant is installed on the chains renewed (no enable signature), and the old grant
+ * can never be enabled again.
+ *
+ * **Gotchas**
+ *
+ * Rejects with `GrantError` (`UsageNotShared`, `ChainNotCovered`), `SessionError` for a renewed session
+ * `Session.validate` refuses, and `AccountError` when the bundler client's account isn't the grant's. The old agent
+ * stops working when the operation lands: give the new agent its key first.
+ *
+ * **Example** (Rotating an agent's key)
+ *
+ * ```ts
+ * import { Grant, SessionKey } from "@namera-ai/sdk"
+ * import type { BundlerClient } from "viem/account-abstraction"
+ *
+ * declare const owner: BundlerClient
+ * declare const grant: Grant.Grant
+ * declare const newAgentAddress: `0x${string}`
+ *
+ * const { grant: renewed } = await Grant.renew(owner, { grant, signer: SessionKey.ecdsa(newAgentAddress) })
+ * ```
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare function renew(client: BundlerClient, options: renew.Options): Promise<{
+    readonly hash: `0x${string}`;
+    readonly grant: Grant;
+}>;
+export declare function renew(clients: ReadonlyArray<BundlerClient>, options: renew.Options): Promise<{
+    readonly hashes: ReadonlyArray<`0x${string}`>;
+    readonly grant: Grant;
+}>;
+/**
+ * Types of `Grant.renew`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace renew {
+    /**
+     * The grant, the new session key, a new window where given, and whether limits without a usage key may start from
+     * zero.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options extends RunOptions {
+        readonly grant: Grant;
+        readonly signer: SessionKey.SessionKey;
+        readonly validAfter?: number | undefined;
+        readonly validUntil?: number | "never" | undefined;
+        readonly resetUsage?: boolean | undefined;
+    }
+    /**
+     * The errors `Grant.renew` can reject with.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    type ErrorType = AccountError.AccountError | ChainError.ChainError | GrantError.GrantError | SessionError.SessionError;
+}
+/**
+ * Renews a grant and waits: the receipt (or each chain's) and the renewed grant.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare function renewSync(client: BundlerClient, options: renew.Options): Promise<{
+    readonly receipt: TransactionReceipt;
+    readonly grant: Grant;
+}>;
+export declare function renewSync(clients: ReadonlyArray<BundlerClient>, options: renew.Options): Promise<{
+    readonly receipts: ReadonlyArray<TransactionReceipt>;
+    readonly grant: Grant;
+}>;
+/**
+ * The owner's calls that renew a grant, to batch with other calls yourself (remove its session, enable the renewed
+ * one), and the renewed session. `Grant.renew` also returns the renewed grant.
+ *
+ * **Gotchas**
+ *
+ * Throws `GrantError` (`UsageNotShared`) or `SessionError` for a renewed session that can't be built.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare function renewCalls(grant: Grant, options: Omit<renew.Options, "grant" | "signal">): {
+    readonly calls: ReadonlyArray<Call>;
+    readonly session: Session.Session;
+};
+/**
+ * Revokes every session of the owner's account in one owner operation through its bundler client (or one per chain):
+ * each session Smart Sessions has enabled for the account is removed, grants at hand or not, and the enable signature
+ * of each of `grants` not used yet is revoked. The panic button for a compromised agent host. Returns the operation's
+ * hash, `undefined` when there was nothing to revoke.
+ *
+ * **Gotchas**
+ *
+ * An enable signature can't be listed on chain: an unused grant that isn't in `grants` stays enableable until it
+ * expires. Removing a session costs about 100–200k gas, and an account holds up to 127.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare function revokeAll(client: BundlerClient, options?: revokeAll.Options): Promise<`0x${string}` | undefined>;
+export declare function revokeAll(clients: ReadonlyArray<BundlerClient>, options?: revokeAll.Options): Promise<ReadonlyArray<`0x${string}` | undefined>>;
+/**
+ * Types of `Grant.revokeAll`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace revokeAll {
+    /**
+     * Grants whose unused enable signatures to revoke too.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options extends RunOptions {
+        readonly grants?: ReadonlyArray<Grant> | undefined;
+    }
+    /**
+     * The errors `Grant.revokeAll` can reject with.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    type ErrorType = AccountError.AccountError | ChainError.ChainError;
+}
+/**
+ * Revokes every session and waits: the receipt (or each chain's), `undefined` where nothing was sent.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare function revokeAllSync(client: BundlerClient, options?: revokeAll.Options): Promise<TransactionReceipt | undefined>;
+export declare function revokeAllSync(clients: ReadonlyArray<BundlerClient>, options?: revokeAll.Options): Promise<ReadonlyArray<TransactionReceipt | undefined>>;
 /**
  * A grant's state: overall, its window, on each chain (`pending-enable`, `active`, `expired`, `not-yet-valid` or
  * `revoked`), and what each budget has used and has left on the first chain. Pass one client, or one per chain.
@@ -1315,6 +1540,24 @@ export declare class EnableTooLarge extends EnableTooLarge_base<{
     /** What to do about it. */
     get hint(): string;
 }
+declare const UsageNotShared_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+    readonly _tag: "UsageNotShared";
+} & Readonly<A>;
+/**
+ * Renewing the grant would give the new session fresh budgets: limit `index` (`Policy.spend`, `value`, `rateLimit` or
+ * `gas`) has no usage key, so its usage stays with the old session. Refused before anything is sent.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export declare class UsageNotShared extends UsageNotShared_base<{
+    readonly index: number;
+}> {
+    get message(): string;
+    /** What to do about it. */
+    get hint(): string;
+}
 /**
  * The specific failure behind a `GrantError`.
  *
@@ -1322,7 +1565,7 @@ export declare class EnableTooLarge extends EnableTooLarge_base<{
  * @category models
  * @since 2.0.0
  */
-export type GrantErrorReason = Malformed | VersionUnsupported | InvalidSignature | ChainNotCovered | DigestMismatch | SignerMismatch | PolicyNotFound | RemovalWidens | EnableTooLarge;
+export type GrantErrorReason = Malformed | VersionUnsupported | InvalidSignature | ChainNotCovered | DigestMismatch | SignerMismatch | PolicyNotFound | RemovalWidens | EnableTooLarge | UsageNotShared;
 declare const GrantError_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
     readonly _tag: "GrantError";
 } & Readonly<A>;
@@ -1381,6 +1624,141 @@ export declare const isGrantError: (u: unknown) => u is GrantError;
  */
 export declare const make: (reason: GrantErrorReason) => GrantError;
 export {};
+```
+
+## GrantRequest.d.ts
+
+```ts
+import type * as GrantError from "./GrantError.ts";
+import * as internal from "./internal/core/grant/request.ts";
+import type * as Session from "./Session.ts";
+/**
+ * A grant request: the proposed session (with the agent's session key), and optionally the account and chains it asks
+ * for, who asks, why, and until when the request is worth answering (seconds).
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export type GrantRequest = internal.GrantRequest;
+/**
+ * Checks whether a value is a `GrantRequest` (its shape; `parse` checks its contents).
+ *
+ * @stability experimental
+ * @category guards
+ * @since 2.0.0
+ */
+export declare const isGrantRequest: (u: unknown) => u is GrantRequest;
+/**
+ * Builds a request for a session the agent proposes.
+ *
+ * **Gotchas**
+ *
+ * Throws `SessionError` (`InvalidSession`) for a malformed account, chain ids, requester or expiry.
+ *
+ * **Example** (An agent asking for a spending session)
+ *
+ * ```ts
+ * import { GrantRequest, Policy, Session, SessionKey } from "@namera-ai/sdk"
+ *
+ * declare const agentAddress: `0x${string}`
+ * declare const USDC: `0x${string}`
+ *
+ * const request = GrantRequest.create({
+ *   session: Session.from({
+ *     signer: SessionKey.ecdsa(agentAddress),
+ *     validUntil: Session.expiresIn({ days: 7 }),
+ *     policies: [
+ *       Policy.erc20Transfer({ token: USDC }),
+ *       Policy.spend({ token: USDC, amount: 50_000000n, period: "day" }),
+ *       Policy.gas({ maxCost: 10n ** 16n, period: "day" })
+ *     ]
+ *   }),
+ *   chainIds: [8453],
+ *   requester: { name: "Research agent" },
+ *   reason: "Pay for API calls, up to 50 USDC a day."
+ * })
+ * const token = GrantRequest.serialize(request, { format: "token" }) // "nmrq1_…"
+ * ```
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare function create(options: create.Options): GrantRequest;
+/**
+ * Types of `GrantRequest.create`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace create {
+    /**
+     * The proposed session, and optionally the account and chains asked for, who asks, why, and the request's expiry.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options {
+        readonly session: Session.Session;
+        readonly account?: `0x${string}` | undefined;
+        readonly chainIds?: ReadonlyArray<number> | undefined;
+        readonly requester?: {
+            readonly name?: string | undefined;
+            readonly url?: string | undefined;
+        } | undefined;
+        readonly reason?: string | undefined;
+        readonly expiresAt?: number | undefined;
+    }
+}
+/**
+ * Serializes a request: canonical JSON (the default), or a compact `nmrq1_` token for a link or a QR code.
+ *
+ * @stability experimental
+ * @category conversions
+ * @since 2.0.0
+ */
+export declare const serialize: (request: GrantRequest, options?: {
+    readonly format?: "json" | "token" | undefined;
+}) => string;
+/**
+ * Reads a request from its JSON, its token, or the value itself, checking every field and rebuilding its session.
+ *
+ * **Gotchas**
+ *
+ * Throws `GrantError` (`Malformed`, `VersionUnsupported`) for anything else.
+ *
+ * @stability experimental
+ * @category conversions
+ * @since 2.0.0
+ */
+export declare function parse(input: unknown): GrantRequest;
+/**
+ * Types of `GrantRequest.parse`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace parse {
+    /**
+     * The errors `GrantRequest.parse` can throw.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    type ErrorType = GrantError.GrantError;
+}
+/**
+ * Describes a request in plain language for the owner's review: who asks and why, for which account and chains, until
+ * when, then what the session allows (recomputed from its policies).
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare const describe: (request: GrantRequest, options?: Session.describe.Options) => ReadonlyArray<string>;
 ```
 
 ## NameraError.d.ts
@@ -1923,6 +2301,11 @@ export declare const anyCall: (options: {
  * limit per period, such as a daily budget and a lifetime one. Budgets cap at 2^208 − 1, so an unlimited approval
  * (`maxUint256`) never fits one and is refused: approve a finite amount.
  *
+ * With `usageKey` (32 non-zero bytes the owner chooses), the spending is shared by every session of the account
+ * configured with the same key, per token and period: a renewed, rotated or second agent doesn't get a fresh budget.
+ * Each session checks the shared spending against its own `amount`. A session's spend limits share one key or none
+ * (`Session.validate` reports `CONFLICTING_LIMITS`). See `Policy.rateLimit` for how keys work.
+ *
  * @stability experimental
  * @category constructors
  * @since 2.0.0
@@ -1936,7 +2319,8 @@ export declare const spend: (options: spend.Options) => internal.SpendPolicy;
  */
 export declare namespace spend {
     /**
-     * The token, the most it may spend, and per which period.
+     * The token, the most it may spend, per which period, and the usage key to share the spending under (32 bytes of
+     * hex, not zero).
      *
      * @stability experimental
      * @category utility types
@@ -1946,10 +2330,12 @@ export declare namespace spend {
         readonly token: `0x${string}`;
         readonly amount: bigint;
         readonly period: Period;
+        readonly usageKey?: `0x${string}` | undefined;
     }
 }
 /**
- * Limits how much native currency the session may send per period, across all calls.
+ * Limits how much native currency the session may send per period, across all calls. With `usageKey`, the amount sent
+ * is shared by every session of the account configured with the same key and period, as for `Policy.spend`.
  *
  * @stability experimental
  * @category constructors
@@ -1964,7 +2350,7 @@ export declare const value: (options: value.Options) => internal.ValuePolicy;
  */
 export declare namespace value {
     /**
-     * The most it may send, in wei, and per which period.
+     * The most it may send, in wei, per which period, and the usage key to share it under.
      *
      * @stability experimental
      * @category utility types
@@ -1973,6 +2359,7 @@ export declare namespace value {
     interface Options {
         readonly amount: bigint;
         readonly period: Period;
+        readonly usageKey?: `0x${string}` | undefined;
     }
 }
 /**
@@ -2635,10 +3022,11 @@ export {};
 import type * as Paymaster from "./infra/Paymaster.ts";
 import type * as compile from "./internal/core/session/compile.ts";
 import type * as DescribeCore from "./internal/core/session/describe.ts";
+import * as erc7715 from "./internal/core/session/erc7715.ts";
 import type * as core from "./internal/core/session/session.ts";
 import type * as SessionKey from "./keys/SessionKey.ts";
 import type * as Policy from "./Policy.ts";
-import type * as SessionError from "./SessionError.ts";
+import * as SessionError from "./SessionError.ts";
 /**
  * A session, normalised by `Session.from`: policies sorted and deduplicated, a salt always set.
  *
@@ -2739,6 +3127,107 @@ export declare namespace from {
      * @since 2.0.0
      */
     type ErrorType = SessionError.SessionError;
+}
+/**
+ * Reads an ERC-7715 permission request (`wallet_requestExecutionPermissions`) into a session for its session account,
+ * so apps that speak the standard can ask a Namera account for permissions.
+ *
+ * **Details**
+ *
+ * Accepts the EIP's shape (`chainId` as hex, `to`, an `expiry` rule) and MetaMask's Advanced Permissions (`chainId` as
+ * a number, `signer.data.address`, a top-level `expiry`, bigint amounts). Each supported type becomes a transfer policy
+ * and a limit:
+ *
+ * | ERC-7715 type            | Policies                                                         |
+ * | ------------------------ | ---------------------------------------------------------------- |
+ * | `native-token-allowance` | `Policy.nativeTransfer` to `recipients`, `Policy.value` lifetime |
+ * | `native-token-periodic`  | the same, `Policy.value` per `periodDuration` seconds            |
+ * | `erc20-token-allowance`  | `Policy.erc20Transfer` of the token, `Policy.spend` lifetime     |
+ * | `erc20-token-periodic`   | the same, `Policy.spend` per `periodDuration` seconds            |
+ *
+ * `startTime` becomes `validAfter`, the expiry `validUntil`, and `gas` (required: every session needs a gas limit) is
+ * added. Returns the session, its chain, the account it asks for (`from`), the justification and whether the request
+ * allows adjustments; the owner then signs it with `Grant.create`, or a tightened one if adjustments are allowed.
+ *
+ * **Gotchas**
+ *
+ * - Throws `SessionError` (`InvalidSession`): `UNSUPPORTED_PERMISSION` for streams, `token-approval-revocation` and any
+ *   other type; `INVALID_DATA` for a malformed request, a request without an expiry (pass `validUntil`), and a native
+ *   permission without `recipients` (Namera sends native value to listed addresses only).
+ * - Periods are aligned to multiples of their length since 1970 (UTC), not to `startTime`.
+ *
+ * **Example** (MetaMask's ERC-20 periodic permission)
+ *
+ * ```ts
+ * import { Policy, Session } from "@namera-ai/sdk"
+ *
+ * const { session, chainId } = Session.fromErc7715(
+ *   {
+ *     chainId: 8453,
+ *     signer: { type: "account", data: { address: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8" } },
+ *     expiry: 2_000_000_000,
+ *     permission: {
+ *       type: "erc20-token-periodic",
+ *       isAdjustmentAllowed: true,
+ *       data: {
+ *         tokenAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+ *         periodAmount: 10_000000n,
+ *         periodDuration: 86400,
+ *         justification: "Pay subscriptions"
+ *       }
+ *     }
+ *   },
+ *   { gas: Policy.gas({ maxCost: 10n ** 16n, period: "day" }) }
+ * )
+ * ```
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare function fromErc7715(request: fromErc7715.Request, options: fromErc7715.Options): fromErc7715.Result;
+/**
+ * Types of `Session.fromErc7715`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace fromErc7715 {
+    /**
+     * An ERC-7715 permission request, as the EIP and MetaMask's Advanced Permissions write it.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    type Request = erc7715.Erc7715Request;
+    /**
+     * What the request doesn't say: the gas limit (`Policy.gas`), the recipients of native transfers (and of ERC-20
+     * transfers, which are otherwise to anyone), a usage key for the limit, whether a paymaster may pay, and the end of
+     * the session when the request has no expiry.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options {
+        readonly gas: Policy.Policy & {
+            readonly type: "gas";
+        };
+        readonly recipients?: ReadonlyArray<`0x${string}`> | undefined;
+        readonly usageKey?: `0x${string}` | undefined;
+        readonly sponsored?: boolean | undefined;
+        readonly validUntil?: number | undefined;
+    }
+    /**
+     * The session, the chain it was asked on, the account asked for (`from`), the justification, and whether the
+     * request lets the owner adjust it.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    type Result = erc7715.Erc7715Session;
 }
 /**
  * Checks a session against the contracts' rules and Namera's safety rules, and reports everything at once:
@@ -4695,6 +5184,24 @@ export declare namespace nameraActions {
             readonly receipt: TransactionReceipt;
             readonly grant: Grant.Grant;
         }>;
+        readonly extend: (options: Grant.extend.Options) => Promise<{
+            readonly hash: Hex;
+            readonly grant: Grant.Grant;
+        }>;
+        readonly extendSync: (options: Grant.extend.Options) => Promise<{
+            readonly receipt: TransactionReceipt;
+            readonly grant: Grant.Grant;
+        }>;
+        readonly renew: (options: Grant.renew.Options) => Promise<{
+            readonly hash: Hex;
+            readonly grant: Grant.Grant;
+        }>;
+        readonly renewSync: (options: Grant.renew.Options) => Promise<{
+            readonly receipt: TransactionReceipt;
+            readonly grant: Grant.Grant;
+        }>;
+        readonly revokeAll: (options?: Grant.revokeAll.Options) => Promise<Hex | undefined>;
+        readonly revokeAllSync: (options?: Grant.revokeAll.Options) => Promise<TransactionReceipt | undefined>;
     }
     /**
      * The account functions every client gets: `SmartAccount.<name>` with the client bound.
@@ -5023,6 +5530,109 @@ export declare const updateCalls: (grant: Grant, options: Omit<Grant_.update.Opt
     readonly session: Session.Session;
 }, GrantError.GrantError | SessionError.SessionError>;
 /**
+ * Moves a grant's window with an owner operation (one per chain for several clients): `Grant.update` with only the
+ * window.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare const extend: {
+    (client: BundlerClient, options: Omit<Grant_.extend.Options, "signal">): Effect.Effect<{
+        readonly hash: `0x${string}`;
+        readonly grant: Grant;
+    }, Grant_.update.ErrorType>;
+    (clients: ReadonlyArray<BundlerClient>, options: Omit<Grant_.extend.Options, "signal">): Effect.Effect<{
+        readonly hashes: ReadonlyArray<`0x${string}`>;
+        readonly grant: Grant;
+    }, Grant_.update.ErrorType>;
+};
+/**
+ * Moves a grant's window and waits for the receipts.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare const extendSync: {
+    (client: BundlerClient, options: Omit<Grant_.extend.Options, "signal">): Effect.Effect<{
+        readonly receipt: TransactionReceipt;
+        readonly grant: Grant;
+    }, Grant_.update.ErrorType>;
+    (clients: ReadonlyArray<BundlerClient>, options: Omit<Grant_.extend.Options, "signal">): Effect.Effect<{
+        readonly receipts: ReadonlyArray<TransactionReceipt>;
+        readonly grant: Grant;
+    }, Grant_.update.ErrorType>;
+};
+/**
+ * Renews a grant for a new session key in one owner operation (one per chain for several clients).
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare const renew: {
+    (client: BundlerClient, options: Omit<Grant_.renew.Options, "signal">): Effect.Effect<{
+        readonly hash: `0x${string}`;
+        readonly grant: Grant;
+    }, Grant_.renew.ErrorType>;
+    (clients: ReadonlyArray<BundlerClient>, options: Omit<Grant_.renew.Options, "signal">): Effect.Effect<{
+        readonly hashes: ReadonlyArray<`0x${string}`>;
+        readonly grant: Grant;
+    }, Grant_.renew.ErrorType>;
+};
+/**
+ * Renews a grant and waits for the receipts.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare const renewSync: {
+    (client: BundlerClient, options: Omit<Grant_.renew.Options, "signal">): Effect.Effect<{
+        readonly receipt: TransactionReceipt;
+        readonly grant: Grant;
+    }, Grant_.renew.ErrorType>;
+    (clients: ReadonlyArray<BundlerClient>, options: Omit<Grant_.renew.Options, "signal">): Effect.Effect<{
+        readonly receipts: ReadonlyArray<TransactionReceipt>;
+        readonly grant: Grant;
+    }, Grant_.renew.ErrorType>;
+};
+/**
+ * The owner's calls that renew a grant, and the renewed session.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export declare const renewCalls: (grant: Grant, options: Omit<Grant_.renew.Options, "grant" | "signal">) => Effect.Effect<{
+    readonly calls: ReadonlyArray<Call>;
+    readonly session: Session.Session;
+}, GrantError.GrantError | SessionError.SessionError>;
+/**
+ * Revokes every session of the owner's account (one operation per chain for several clients); `undefined` where there
+ * was nothing to revoke.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare const revokeAll: {
+    (client: BundlerClient, options?: Omit<Grant_.revokeAll.Options, "signal">): Effect.Effect<`0x${string}` | undefined, Grant_.revokeAll.ErrorType>;
+    (clients: ReadonlyArray<BundlerClient>, options?: Omit<Grant_.revokeAll.Options, "signal">): Effect.Effect<ReadonlyArray<`0x${string}` | undefined>, Grant_.revokeAll.ErrorType>;
+};
+/**
+ * Revokes every session and waits for the receipts.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export declare const revokeAllSync: {
+    (client: BundlerClient, options?: Omit<Grant_.revokeAll.Options, "signal">): Effect.Effect<TransactionReceipt | undefined, Grant_.revokeAll.ErrorType>;
+    (clients: ReadonlyArray<BundlerClient>, options?: Omit<Grant_.revokeAll.Options, "signal">): Effect.Effect<ReadonlyArray<TransactionReceipt | undefined>, Grant_.revokeAll.ErrorType>;
+};
+/**
  * A grant's state overall, on each chain, and its first chain's limits.
  *
  * @stability experimental
@@ -5127,6 +5737,18 @@ export declare const describe: (grant: Grant, options?: Parameters<typeof Grant_
 export * from "../GrantError.ts";
 ```
 
+## effect/GrantRequest.d.ts
+
+```ts
+/**
+ * Grant requests, shared with the Promise API: building, reading and describing them does no I/O.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * from "../GrantRequest.ts";
+```
+
 ## effect/NameraError.d.ts
 
 ```ts
@@ -5207,7 +5829,7 @@ export * from "../SerializationError.ts";
 ```ts
 import * as Effect from "effect/Effect";
 import * as Session_ from "../Session.ts";
-import type * as SessionError from "../SessionError.ts";
+import * as SessionError from "../SessionError.ts";
 /**
  * A session, normalised by `Session.from`.
  *
@@ -5233,6 +5855,14 @@ export declare const isSession: (u: unknown) => u is Session;
  * @since 2.0.0
  */
 export declare const from: (options: Session_.from.Options) => Effect.Effect<Session, SessionError.SessionError>;
+/**
+ * Reads an ERC-7715 permission request into a session; see `Session.fromErc7715` in the Promise API.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const fromErc7715: (request: Session_.fromErc7715.Request, options: Session_.fromErc7715.Options) => Effect.Effect<Session_.fromErc7715.Result, SessionError.SessionError>;
 /**
  * Checks a session against the contracts' rules and Namera's safety rules at the `Clock`'s time, reporting every
  * problem and warning at once.
@@ -5768,6 +6398,11 @@ export * as Grant from "./Grant.ts";
  * @since 2.0.0
  */
 export * as GrantError from "./GrantError.ts";
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as GrantRequest from "./GrantRequest.ts";
 /**
  * @stability experimental
  * @since 2.0.0
@@ -6503,6 +7138,11 @@ export * as Grant from "./Grant.ts";
  * @since 2.0.0
  */
 export * as GrantError from "./GrantError.ts";
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as GrantRequest from "./GrantRequest.ts";
 /**
  * @stability experimental
  * @since 2.0.0

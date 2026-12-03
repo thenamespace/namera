@@ -223,9 +223,10 @@ What the policies enforce, and where they stop:
 - **Gas.** The agent sets each operation's fees, and without a paymaster the account pays them, up to its whole
   balance, to whoever bundles the operation. A sponsored session's agent can simply leave the paymaster out, so every
   session needs `Policy.gas` (`GAS_LIMIT_REQUIRED`).
-- **Renewals keep their usage with `usageKey`.** `Policy.rateLimit({ …, usageKey })` and `Policy.gas({ …, usageKey })`
-  count with every session of the account configured with the same key (32 bytes, the owner's choice) and period, so
-  a renewed agent doesn't start a fresh day. Each session checks the shared usage against its own budget; only the
+- **Renewals keep their usage with `usageKey`.** `Policy.spend`, `Policy.value`, `Policy.rateLimit` and `Policy.gas`
+  take a `usageKey`: they count with every session of the account configured with the same key (32 bytes, the owner's
+  choice) and period, so a renewed, rotated or second agent doesn't start a fresh day. A session's spend limits share
+  one key or none. Each session checks the shared usage against its own budget; only the
   owner sets keys, and usage stays per account. `Grant.getStatus` reports a shared limit's `usageKey` and its shared
   `used`, already before the new session is enabled.
 - **`Policy.anyCall`** reaches any contract but the account's own infrastructure: the account itself, Smart Sessions,
@@ -272,6 +273,30 @@ canonical; the token is the JSON compressed with FastLZ in base64url. `Grant.par
 versions (`GrantError`: `Malformed`, `VersionUnsupported`; grants made with 2.0.0-rc.0 don't carry over to the
 redeployed session contracts, and `Grant.parse` refuses their ECDSA sessions as `Malformed`: create new ones); `Grant.verify` refuses altered sessions (`DigestMismatch`)
 and signatures the account doesn't accept (`InvalidSignature`, checked with ERC-6492 while undeployed).
+
+### Grant requests
+
+An agent can ask for its session instead of waiting for one: it proposes its session key and the policies it needs,
+and the owner reviews, may tighten, and signs. A request is plain data, JSON or an `nmrq1_` token for a link or a QR
+code; `GrantRequest.parse` checks every field and rebuilds the session, so a request can only ask.
+
+```ts
+import { Grant, GrantRequest } from "@namera-ai/sdk"
+
+// The agent
+const request = GrantRequest.create({ session, chainIds: [8453], requester: { name: "Research agent" }, reason })
+const link = `https://app.example/approve#${GrantRequest.serialize(request, { format: "token" })}`
+
+// The owner
+const received = GrantRequest.parse(token)
+GrantRequest.describe(received) // who asks, why, where, then what the session allows
+const grant = await Grant.create({ account, session: received.session })
+```
+
+Apps that speak ERC-7715 (`wallet_requestExecutionPermissions`) can ask too: `Session.fromErc7715(request, { gas,
+recipients? })` reads a native or ERC-20 allowance or periodic permission into a session (a transfer policy and a
+`Policy.spend` or `Policy.value` limit), with its chain, the account asked for and the justification. Streams and
+approval revocations have no Namera policy and are refused (`UNSUPPORTED_PERMISSION`).
 
 ## The agent
 
@@ -415,6 +440,9 @@ const { grant: updated } = await Grant.update(ownerBundler, {
   remove: [oldLimit],
   add: [Policy.rateLimit({ count: 5, period: "hour" })]
 })
+const { grant: extended } = await Grant.extend(ownerBundler, { grant, validUntil: Session.expiresIn({ days: 7 }) })
+const { grant: renewed } = await Grant.renew(ownerBundler, { grant, signer: SessionKey.ecdsa(newAgentAddress) })
+await Grant.revokeAll(ownerBundler, { grants: unusedGrants }) // every session of the account: the panic button
 
 await Grant.getStatus(client, { grant }) // { state, validAfter, validUntil, chains, limits }
 await Grant.getRemainingLimit(client, { grant, token: USDC }) // { remaining, resetsAt }
@@ -434,6 +462,12 @@ watcher.off()
 
 - **Revoking** removes an enabled session, or revokes an unused grant's enable signature so a leaked grant can never
   be enabled; revoking again sends nothing.
+- **Extending** (`Grant.extend`, or `validUntil` in `Grant.update`) keeps the session, its agent and its usage.
+- **Renewing** (`Grant.renew`) rotates the agent's key: one owner operation removes the session and enables one with
+  the same policies and a new key (a new permission id). Limits with a `usageKey` keep counting; a limit without one
+  would start from zero, so the renewal is refused (`GrantError` `UsageNotShared`) unless `resetUsage: true`.
+- **Revoking everything** (`Grant.revokeAll`) removes every session Smart Sessions has enabled for the account, grants
+  at hand or not, and revokes the enable signatures of the unused `grants` you pass (those can't be listed on chain).
 - **At most 127 enabled sessions** per account: Smart Sessions keeps each set (sessions per account, and per session
   its actions and each list of policies) within the storage ERC-7562 associates with the account. An expired grant
   still holds its place until revoked, so revoke expired grants.
