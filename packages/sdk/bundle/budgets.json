@@ -2,7 +2,7 @@
   "fixtures": {
     "agent.ts": {
       "rollup": 63488,
-      "esbuild": 81920
+      "esbuild": 82944
     },
     "owner.ts": {
       "rollup": 57344,
@@ -13,8 +13,8 @@
       "esbuild": 122880
     },
     "effectIndex.ts": {
-      "rollup": 118784,
-      "esbuild": 121856
+      "rollup": 119808,
+      "esbuild": 122880
     },
     "Session.ts": {
       "rollup": 34816,
@@ -54,11 +54,11 @@
     },
     "GrantParse.ts": {
       "rollup": 30720,
-      "esbuild": 76800
+      "esbuild": 77824
     },
     "GrantProvider.ts": {
       "rollup": 65536,
-      "esbuild": 81920
+      "esbuild": 82944
     },
     "Bundler.ts": {
       "rollup": 43008,
@@ -90,7 +90,7 @@
     "budgets": {
       "agentApp.ts": 48128,
       "ownerApp.ts": 40960,
-      "indexApp.ts": 93184
+      "indexApp.ts": 94208
     }
   }
 }

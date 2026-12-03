@@ -137,7 +137,18 @@ const families: { readonly [tag: string]: Family } = {
       }),
       NamespaceUnsupported: reason(KeystoreError.NamespaceUnsupported, { namespace: "string", ...caused }),
       Unavailable: reason(KeystoreError.Unavailable, caused),
-      InvalidDigest: reason(KeystoreError.InvalidDigest, { digest: "string", ...caused })
+      InvalidDigest: reason(KeystoreError.InvalidDigest, { digest: "string", ...caused }),
+      InvalidKey: reason(KeystoreError.InvalidKey, {
+        id: "string",
+        curve: ["secp256k1", "ed25519", "p256"],
+        ...caused
+      }),
+      InvalidSignature: reason(KeystoreError.InvalidSignature, { id: "string", ...caused }),
+      Unsupported: reason(KeystoreError.Unsupported, {
+        operation: ["create", "list", "remove", "toJson"],
+        ...caused
+      }),
+      ApprovalRequired: reason(KeystoreError.ApprovalRequired, { requestId: "string?", ...caused })
     },
     make: (fields, [reason]) => new KeystoreError.KeystoreError({ ...fields, reason } as never)
   },
@@ -292,7 +303,11 @@ const decode = (kind: Kind, value: unknown): Result.Result<unknown, string> => {
           && Object.keys(value).every((key) => key === "type" || key === "address")
       )
     case "store":
-      return ok(Predicate.isObject(value) && Predicate.isString(value["type"]) && Object.keys(value).length === 1)
+      return ok(
+        Predicate.isObject(value) && Predicate.isString(value["type"])
+          && (value["name"] === undefined || Predicate.isString(value["name"]))
+          && Object.keys(value).every((key) => key === "type" || key === "name")
+      )
     case "cause": {
       if (
         !Predicate.isObject(value) || !Predicate.isString(value["name"]) || !Predicate.isString(value["message"])

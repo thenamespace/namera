@@ -6113,22 +6113,33 @@ export declare const memory: () => Keystore;
  */
 export declare const encryptedJson: (options: Keystore_.encryptedJson.Options) => Effect.Effect<Keystore, KeystoreError.KeystoreError>;
 /**
- * A store on your own backend, whose operations return Effects.
+ * What a digest given to a store's `sign` is of; see `Keystore.SignRequest` in the Promise API.
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export type SignRequest = Keystore_.SignRequest;
+/**
+ * A store on your own backend, whose operations return Effects. As in the Promise API's `Keystore.from`: `create`,
+ * `list` and `remove` are optional (`Unsupported` without them), public keys and signatures are normalized and
+ * checked (`InvalidKey`, `InvalidSignature`), and `sign` receives the `SignRequest`. Interruption stops an operation.
  *
  * @stability experimental
  * @category constructors
  * @since 2.0.0
  */
 export declare const from: (backend: {
+    readonly name?: string | undefined;
     readonly curves: ReadonlyArray<Curve>;
-    readonly create: (options: {
+    readonly create?: ((options: {
         readonly curve: Curve;
         readonly label?: string | undefined;
-    }) => Effect.Effect<Key, KeystoreError.KeystoreError>;
+    }) => Effect.Effect<Key, KeystoreError.KeystoreError>) | undefined;
     readonly get: (id: string) => Effect.Effect<Key, KeystoreError.KeystoreError>;
-    readonly list: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError>;
-    readonly remove: (id: string) => Effect.Effect<void, KeystoreError.KeystoreError>;
-    readonly sign: (id: string, digest: `0x${string}`) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>;
+    readonly list?: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError> | undefined;
+    readonly remove?: ((id: string) => Effect.Effect<void, KeystoreError.KeystoreError>) | undefined;
+    readonly sign: (id: string, digest: `0x${string}`, request: SignRequest) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>;
 }) => Keystore;
 /**
  * Creates a key on a curve, and returns it.
@@ -8063,8 +8074,48 @@ export declare namespace encryptedJson {
     type ErrorType = KeystoreError.KeystoreError;
 }
 /**
- * A store on your own backend, such as a database, an HSM or a KMS. A failure that is not a `KeystoreError` becomes
- * one (`Unavailable`), with your error as cause.
+ * What a digest given to a store's `sign` is of: a bare digest, or the message, typed data, transaction or EIP-7702
+ * authorization `toAccount` hashed. The digest is what gets signed; the request is context for a store that logs or
+ * asks for approval.
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export type SignRequest = internal.SignRequest;
+/**
+ * A store on your own backend: a database, an HSM, a KMS or a wallet provider.
+ *
+ * **Details**
+ *
+ * - `create`, `list` and `remove` are optional; a store without one fails it with `KeystoreError` (`Unsupported`).
+ *   Keys provisioned elsewhere are used by id through `get`.
+ * - Public keys may be uncompressed, compressed, raw `x ‖ y` or SubjectPublicKeyInfo DER (AWS KMS `GetPublicKey`), as
+ *   hex. They are checked to be on the curve (`InvalidKey`) and returned uncompressed.
+ * - `sign` signs the 32-byte digest as it is. Its signature may be 64 or 65 bytes or DER: it is normalized to a low `s`
+ *   (and for secp256k1 a `v` recovered from the public key) and verified against the key (`InvalidSignature`).
+ * - Every operation receives an `AbortSignal` that aborts when the caller's `signal` does; `sign` also receives the
+ *   `SignRequest`. A provider that holds a signature for approval fails with `KeystoreError.approvalRequired`.
+ * - A failure that is not a `KeystoreError` becomes one (`Unavailable`), with your error as cause. `name` names the
+ *   store in errors.
+ *
+ * **Example** (A store whose keys a provider manages)
+ *
+ * ```ts
+ * import { Keystore } from "@namera-ai/sdk"
+ *
+ * declare const kms: {
+ *   readonly publicKey: (id: string) => Promise<`0x${string}`>
+ *   readonly sign: (id: string, digest: `0x${string}`, signal: AbortSignal) => Promise<`0x${string}`>
+ * }
+ *
+ * const store = Keystore.from({
+ *   name: "kms",
+ *   curves: ["secp256k1"],
+ *   get: async (id) => ({ id, label: undefined, curve: "secp256k1", publicKey: await kms.publicKey(id), createdAt: 0 }),
+ *   sign: (id, digest, { signal }) => kms.sign(id, digest, signal)
+ * })
+ * ```
  *
  * @stability experimental
  * @category constructors
@@ -8079,22 +8130,44 @@ export declare const from: (backend: from.Backend) => Keystore;
  */
 export declare namespace from {
     /**
-     * The backend: the curves it supports and its operations. `sign` signs a 32-byte digest as it is.
+     * The backend: a name for errors, the curves it supports and its operations. `create`, `list` and `remove` are
+     * optional. `sign` signs a 32-byte digest as it is.
      *
      * @stability experimental
      * @category utility types
      * @since 2.0.0
      */
     interface Backend {
+        readonly name?: string | undefined;
         readonly curves: ReadonlyArray<Curve>;
-        readonly create: (options: {
+        readonly create?: ((options: {
             readonly curve: Curve;
             readonly label?: string | undefined;
-        }) => Promise<Key>;
-        readonly get: (id: string) => Promise<Key>;
-        readonly list: () => Promise<ReadonlyArray<Key>>;
-        readonly remove: (id: string) => Promise<void>;
-        readonly sign: (id: string, digest: `0x${string}`) => Promise<`0x${string}`>;
+        }, context: Context) => Promise<Key>) | undefined;
+        readonly get: (id: string, context: Context) => Promise<Key>;
+        readonly list?: ((context: Context) => Promise<ReadonlyArray<Key>>) | undefined;
+        readonly remove?: ((id: string, context: Context) => Promise<void>) | undefined;
+        readonly sign: (id: string, digest: `0x${string}`, context: SignContext) => Promise<`0x${string}`>;
+    }
+    /**
+     * What every backend operation receives: a signal that aborts when the caller stops waiting.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Context {
+        readonly signal: AbortSignal;
+    }
+    /**
+     * What `sign` receives: the signal, and what the digest is of.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface SignContext extends Context {
+        readonly request: SignRequest;
     }
 }
 /**
@@ -8424,8 +8497,8 @@ declare const Unavailable_base: new <A extends Record<string, any> = {}>(args: i
     readonly _tag: "Unavailable";
 } & Readonly<A>;
 /**
- * The store's backend can't be used here: a missing optional package, no OS keychain service, no IndexedDB, or a
- * store that does not support the operation.
+ * The store's backend can't be used here or failed: a missing optional package, no OS keychain service, no IndexedDB,
+ * or an error from a custom backend.
  *
  * @stability experimental
  * @category errors
@@ -8458,6 +8531,83 @@ export declare class InvalidDigest extends InvalidDigest_base<{
     /** What to do about it. */
     get hint(): string;
 }
+declare const InvalidKey_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+    readonly _tag: "InvalidKey";
+} & Readonly<A>;
+/**
+ * The store returned a public key that is not a valid key on its curve.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export declare class InvalidKey extends InvalidKey_base<{
+    readonly id: string;
+    readonly curve: "secp256k1" | "ed25519" | "p256";
+    readonly detail?: string;
+    readonly cause?: unknown;
+}> {
+    get message(): string;
+    /** What to do about it. */
+    get hint(): string;
+}
+declare const InvalidSignature_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+    readonly _tag: "InvalidSignature";
+} & Readonly<A>;
+/**
+ * The store returned a signature that is malformed or is not the key's signature of the digest.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export declare class InvalidSignature extends InvalidSignature_base<{
+    readonly id: string;
+    readonly detail?: string;
+    readonly cause?: unknown;
+}> {
+    get message(): string;
+    /** What to do about it. */
+    get hint(): string;
+}
+declare const Unsupported_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+    readonly _tag: "Unsupported";
+} & Readonly<A>;
+/**
+ * The store does not support this operation, such as creating keys in a store whose keys are provisioned elsewhere.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export declare class Unsupported extends Unsupported_base<{
+    readonly operation: "create" | "list" | "remove" | "toJson";
+    readonly detail?: string;
+    readonly cause?: unknown;
+}> {
+    get message(): string;
+    /** What to do about it. */
+    get hint(): string;
+}
+declare const ApprovalRequired_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+    readonly _tag: "ApprovalRequired";
+} & Readonly<A>;
+/**
+ * The signature waits for approval in the store's provider (a policy or a quorum), and was not given yet.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export declare class ApprovalRequired extends ApprovalRequired_base<{
+    readonly requestId?: string;
+    readonly detail?: string;
+    readonly cause?: unknown;
+}> {
+    get message(): string;
+    /** What to do about it. */
+    get hint(): string;
+}
 /**
  * The specific failure behind a `KeystoreError`.
  *
@@ -8465,9 +8615,9 @@ export declare class InvalidDigest extends InvalidDigest_base<{
  * @category models
  * @since 2.0.0
  */
-export type KeystoreErrorReason = NotFound | Locked | CurveUnsupported | NamespaceUnsupported | InvalidDigest | Unavailable;
+export type KeystoreErrorReason = NotFound | Locked | CurveUnsupported | NamespaceUnsupported | InvalidDigest | InvalidKey | InvalidSignature | Unsupported | ApprovalRequired | Unavailable;
 /**
- * The store a `KeystoreError` is about.
+ * The store a `KeystoreError` is about: its type, and the name a custom store was given (`Keystore.from`).
  *
  * @stability experimental
  * @category models
@@ -8475,6 +8625,7 @@ export type KeystoreErrorReason = NotFound | Locked | CurveUnsupported | Namespa
  */
 export interface StoreRef {
     readonly type: "memory" | "encryptedJson" | "file" | "osKeychain" | "webCrypto" | "custom";
+    readonly name?: string | undefined;
 }
 declare const KeystoreError_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
     readonly _tag: "KeystoreError";
@@ -8591,6 +8742,48 @@ export declare const invalidDigest: (options: Options & {
  * @since 2.0.0
  */
 export declare const unavailable: (options?: Options) => KeystoreError;
+/**
+ * Creates a `KeystoreError` for a public key that is not valid on its curve.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const invalidKey: (options: Options & {
+    readonly id: string;
+    readonly curve: "secp256k1" | "ed25519" | "p256";
+}) => KeystoreError;
+/**
+ * Creates a `KeystoreError` for a signature that is malformed or does not verify against the key.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const invalidSignature: (options: Options & {
+    readonly id: string;
+}) => KeystoreError;
+/**
+ * Creates a `KeystoreError` for an operation the store does not support.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const unsupported: (options: Options & {
+    readonly operation: "create" | "list" | "remove" | "toJson";
+}) => KeystoreError;
+/**
+ * Creates a `KeystoreError` for a signature that waits for approval in the store's provider. A backend fails with it
+ * when the provider holds the request for a policy or a quorum; `requestId` names the request there.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const approvalRequired: (options?: Options & {
+    readonly requestId?: string | undefined;
+}) => KeystoreError;
 export {};
 ```
 

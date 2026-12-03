@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { Keystore } from "@namera-ai/sdk/effect"
+import { Keystore, KeystoreError } from "@namera-ai/sdk/effect"
 import { Effect, Layer } from "effect"
 
 import { oxV1Export } from "../../keys/encryptedJson.fixture.ts"
@@ -47,5 +47,30 @@ describe("Keystore.CurrentKeystore", () => {
       )
 
       assert.strictEqual(error.reason._tag, "Unavailable")
+    }))
+})
+
+describe("Keystore.from", () => {
+  it.effect("uses provisioned keys by id, refuses what the backend lacks, and checks signatures", () =>
+    Effect.gen(function*() {
+      const memory = Keystore.memory()
+      const key = yield* Keystore.create(memory, { curve: "secp256k1" })
+      const store = Keystore.from({
+        name: "provider",
+        curves: ["secp256k1"],
+        get: (id) => Keystore.get(memory, { id }),
+        sign: (id, digest, request) =>
+          request.type === "digest" ? Keystore.sign(memory, { id, digest }) : Effect.succeed("0x1234")
+      })
+
+      const signature = yield* Keystore.sign(store, { id: key.id, digest: `0x${"5a".repeat(32)}` })
+      assert.strictEqual(signature.length, 132)
+      assert.strictEqual((yield* Effect.flip(Keystore.list(store))).reason._tag, "Unsupported")
+      const account = yield* Keystore.toAccount(store, { id: key.id })
+      const error = yield* Effect.flip(
+        Effect.tryPromise({ try: () => account.signMessage({ message: "hello" }), catch: (cause) => cause })
+      )
+      assert.isTrue(KeystoreError.isKeystoreError(error))
+      assert.strictEqual((error as KeystoreError.KeystoreError).reason._tag, "InvalidSignature")
     }))
 })

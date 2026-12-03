@@ -7,9 +7,12 @@ import * as OxKeystore from "ox/Keystore"
 import type { Key } from "../keys/Key.ts"
 import * as KeystoreError from "../keys/KeystoreError.ts"
 import * as core from "./core/key/key.ts"
+import * as normalize from "./core/key/normalize.ts"
 import { isNameraError } from "./nameraError.ts"
 import { run } from "./promise.ts"
-import { type LocalAccount, localAccount } from "./viem/account.ts"
+import { type LocalAccount, localAccount, type SignRequest } from "./viem/account.ts"
+
+export type { SignRequest }
 
 const TypeId = "~@namera-ai/sdk/keys/Keystore" as const
 
@@ -22,6 +25,8 @@ export type StoreType = KeystoreError.StoreRef["type"]
 export interface Store {
   readonly [TypeId]: typeof TypeId
   readonly type: StoreType
+  /** A custom store's name, for errors. */
+  readonly name?: string | undefined
   readonly curves: ReadonlyArray<core.Curve>
   /**
    * How `sign` treats the digest: as it is (undefined), or hashed with SHA-256 first (`"sha256"`), as WebCrypto always
@@ -35,9 +40,19 @@ export interface Store {
   readonly get: (id: string) => Effect.Effect<Key, KeystoreError.KeystoreError>
   readonly list: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError>
   readonly remove: (id: string) => Effect.Effect<void, KeystoreError.KeystoreError>
-  readonly sign: (id: string, digest: `0x${string}`) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>
+  /** Signs a 32-byte digest. `request` says what the digest is of, for stores that log or ask for approval. */
+  readonly sign: (
+    id: string,
+    digest: `0x${string}`,
+    request?: SignRequest
+  ) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>
   readonly toJson?: Effect.Effect<string, KeystoreError.KeystoreError> | undefined
 }
+
+/** The `StoreRef` errors about a store carry. @internal */
+export const refOf = (
+  store: { readonly type: StoreType; readonly name?: string | undefined }
+): KeystoreError.StoreRef => store.name === undefined ? { type: store.type } : { type: store.type, name: store.name }
 
 /** @internal */
 export const isStore = (u: unknown): u is Store => Predicate.hasProperty(u, TypeId)
@@ -56,12 +71,12 @@ export const make = (store: Omit<Store, typeof TypeId>): Store => ({
     store.curves.includes(options.curve)
       ? store.create(options)
       : Effect.fail(
-        KeystoreError.curveUnsupported({ store: { type: store.type }, curve: options.curve, supported: store.curves })
+        KeystoreError.curveUnsupported({ store: refOf(store), curve: options.curve, supported: store.curves })
       ),
-  sign: (id, digest) =>
+  sign: (id, digest, request) =>
     isDigest(digest)
-      ? store.sign(id, digest)
-      : Effect.fail(KeystoreError.invalidDigest({ store: { type: store.type }, digest }))
+      ? store.sign(id, digest, request)
+      : Effect.fail(KeystoreError.invalidDigest({ store: refOf(store), digest }))
 })
 
 /**
@@ -252,54 +267,138 @@ export const encryptedJson = (options: {
   }))
 }
 
-const custom = { type: "custom" } as const
-
-const translate = (cause: unknown) =>
-  KeystoreError.isKeystoreError(cause) || isNameraError(cause)
-    ? (cause as KeystoreError.KeystoreError)
-    : KeystoreError.unavailable({ store: custom, detail: "the custom store failed", cause })
-
 /**
- * A store whose methods return Promises.
+ * A custom backend's operations as Effects. `create`, `list` and `remove` are optional: a store whose keys are
+ * provisioned elsewhere (a KMS, a wallet provider) omits them.
  *
  * @internal
  */
-export const fromPromises = (backend: {
+export interface Backend {
+  readonly name?: string | undefined
   readonly curves: ReadonlyArray<core.Curve>
-  readonly create: (options: { readonly curve: core.Curve; readonly label?: string | undefined }) => Promise<Key>
-  readonly get: (id: string) => Promise<Key>
-  readonly list: () => Promise<ReadonlyArray<Key>>
-  readonly remove: (id: string) => Promise<void>
-  readonly sign: (id: string, digest: `0x${string}`) => Promise<`0x${string}`>
-}): Store => {
-  const lift = <A>(f: () => Promise<A>) => Effect.tryPromise({ try: f, catch: translate })
-  return make({
-    type: "custom",
-    curves: backend.curves,
-    create: (options) => lift(() => backend.create(options)),
-    get: (id) => lift(() => backend.get(id)),
-    list: lift(() => backend.list()),
-    remove: (id) => lift(() => backend.remove(id)),
-    sign: (id, digest) => lift(() => backend.sign(id, digest))
-  })
+  readonly create?:
+    | ((options: {
+      readonly curve: core.Curve
+      readonly label?: string | undefined
+    }) => Effect.Effect<Key, KeystoreError.KeystoreError>)
+    | undefined
+  readonly get: (id: string) => Effect.Effect<Key, KeystoreError.KeystoreError>
+  readonly list?: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError> | undefined
+  readonly remove?: ((id: string) => Effect.Effect<void, KeystoreError.KeystoreError>) | undefined
+  readonly sign: (
+    id: string,
+    digest: `0x${string}`,
+    request: SignRequest
+  ) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>
 }
 
 /**
- * A store whose methods return Effects.
+ * A store on a custom backend. Public keys it returns are normalized (compressed, raw `x ‖ y` and SubjectPublicKeyInfo
+ * DER accepted) and checked to be on the curve; signatures are normalized (DER, 64 or 65 bytes; low `s`; secp256k1
+ * `v` recovered from the public key) and verified against the key, so a wrong key or digest fails here, not on chain.
  *
  * @internal
  */
-export const fromEffects = (backend: {
+export const fromEffects = (backend: Backend): Store => {
+  const ref = refOf({ type: "custom", name: backend.name })
+  // Public keys don't change, so signing doesn't ask the backend for the key each time.
+  const known = new Map<string, Key>()
+
+  const checked = (key: Key) =>
+    Effect.suspend(() => {
+      const publicKey = normalize.publicKey(key.curve, key.publicKey)
+      if (publicKey === undefined) {
+        return Effect.fail(KeystoreError.invalidKey({ store: ref, id: key.id, curve: key.curve }))
+      }
+      const normalized = { ...key, publicKey }
+      known.set(key.id, normalized)
+      return Effect.succeed(normalized)
+    })
+  const unsupported = (operation: "create" | "list" | "remove") =>
+    Effect.fail(KeystoreError.unsupported({ store: ref, operation }))
+  const keyOf = (id: string) =>
+    Effect.suspend(() => {
+      const key = known.get(id)
+      return key === undefined ? Effect.flatMap(backend.get(id), checked) : Effect.succeed(key)
+    })
+
+  return make({
+    type: "custom",
+    name: backend.name,
+    curves: backend.curves,
+    create: (options) =>
+      backend.create === undefined ? unsupported("create") : Effect.flatMap(backend.create(options), checked),
+    get: (id) => Effect.flatMap(backend.get(id), checked),
+    list: backend.list === undefined
+      ? unsupported("list")
+      : Effect.flatMap(backend.list, (keys) => Effect.forEach(keys, checked)),
+    remove: (id) =>
+      backend.remove === undefined
+        ? unsupported("remove")
+        : Effect.map(backend.remove(id), () => void known.delete(id)),
+    sign: Effect.fnUntraced(function*(id, digest, request = { type: "digest" }) {
+      const key = yield* keyOf(id)
+      const signature = yield* backend.sign(id, digest, request)
+      const normalized = normalize.signature(key.curve, { publicKey: key.publicKey, payload: digest, signature })
+      if (normalized === undefined) return yield* KeystoreError.invalidSignature({ store: ref, id })
+      return normalized
+    })
+  })
+}
+
+/** What a Promise backend's operations receive besides their arguments. @internal */
+export interface Context {
+  readonly signal: AbortSignal
+}
+
+/**
+ * A custom backend's operations as Promises. Each receives an `AbortSignal` that aborts when the caller stops waiting.
+ *
+ * @internal
+ */
+export interface PromiseBackend {
+  readonly name?: string | undefined
   readonly curves: ReadonlyArray<core.Curve>
-  readonly create: (options: {
-    readonly curve: core.Curve
-    readonly label?: string | undefined
-  }) => Effect.Effect<Key, KeystoreError.KeystoreError>
-  readonly get: (id: string) => Effect.Effect<Key, KeystoreError.KeystoreError>
-  readonly list: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError>
-  readonly remove: (id: string) => Effect.Effect<void, KeystoreError.KeystoreError>
-  readonly sign: (id: string, digest: `0x${string}`) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>
-}): Store => make({ type: "custom", ...backend })
+  readonly create?:
+    | ((options: { readonly curve: core.Curve; readonly label?: string | undefined }, context: Context) => Promise<Key>)
+    | undefined
+  readonly get: (id: string, context: Context) => Promise<Key>
+  readonly list?: ((context: Context) => Promise<ReadonlyArray<Key>>) | undefined
+  readonly remove?: ((id: string, context: Context) => Promise<void>) | undefined
+  readonly sign: (
+    id: string,
+    digest: `0x${string}`,
+    context: Context & { readonly request: SignRequest }
+  ) => Promise<`0x${string}`>
+}
+
+/**
+ * A store whose methods return Promises. A failure that is not a `KeystoreError` becomes one (`Unavailable`), with
+ * the backend's error as cause.
+ *
+ * @internal
+ */
+export const fromPromises = (backend: PromiseBackend): Store => {
+  const ref = refOf({ type: "custom", name: backend.name })
+  const lift = <A>(f: (context: Context) => Promise<A>) =>
+    Effect.tryPromise({
+      try: (signal) => f({ signal }),
+      catch: (cause) =>
+        KeystoreError.isKeystoreError(cause) || isNameraError(cause)
+          ? (cause as KeystoreError.KeystoreError)
+          : KeystoreError.unavailable({ store: ref, detail: "the custom store failed", cause })
+    })
+  const { create, list, remove } = backend
+  return fromEffects({
+    name: backend.name,
+    curves: backend.curves,
+    create: create === undefined ? undefined : (options) => lift((context) => create(options, context)),
+    get: (id) => lift((context) => backend.get(id, context)),
+    list: list === undefined ? undefined : lift((context) => list(context)),
+    remove: remove === undefined ? undefined : (id) => lift((context) => remove(id, context)),
+    sign: (id, digest, request) => lift((context) => backend.sign(id, digest, { ...context, request }))
+  })
+}
 
 /**
  * The encrypted export of an `encryptedJson` store.
@@ -307,9 +406,7 @@ export const fromEffects = (backend: {
  * @internal
  */
 export const toJson = (store: Store): Effect.Effect<string, KeystoreError.KeystoreError> =>
-  store.toJson ?? Effect.fail(
-    KeystoreError.unavailable({ store: { type: store.type }, detail: "only an encryptedJson store exports JSON" })
-  )
+  store.toJson ?? Effect.fail(KeystoreError.unsupported({ store: refOf(store), operation: "toJson" }))
 
 /**
  * A viem local account that signs with a secp256k1 key in the store.
@@ -321,7 +418,7 @@ export const toAccount = (store: Store, id: string): Effect.Effect<LocalAccount,
     const key = yield* store.get(id)
     if (key.curve !== "secp256k1") {
       return yield* KeystoreError.curveUnsupported({
-        store: { type: store.type },
+        store: refOf(store),
         curve: key.curve,
         supported: ["secp256k1"],
         detail: "viem accounts sign with secp256k1 keys"
@@ -330,6 +427,6 @@ export const toAccount = (store: Store, id: string): Effect.Effect<LocalAccount,
     return localAccount({
       address: core.evmAddress(key.publicKey),
       publicKey: key.publicKey,
-      sign: (hash) => run(store.sign(id, hash))
+      sign: (hash, request) => run(store.sign(id, hash, request))
     })
   })

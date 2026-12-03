@@ -138,10 +138,25 @@ const sessionKey = SessionKey.ecdsa(Key.address(key, "eip155")) // what the owne
 | -------------------------------------- | ------------------------ | ----------------------------------------------------- |
 | `Keystore.memory()`                    | `@namera-ai/sdk`         | anywhere; keys last as long as the process            |
 | `Keystore.encryptedJson({ password })` | `@namera-ai/sdk`         | anywhere; export with `Keystore.toJson`               |
-| `Keystore.from({ … })`                 | `@namera-ai/sdk`         | your own backend (a database, an HSM, a KMS)          |
+| `Keystore.from({ … })`                 | `@namera-ai/sdk`         | your own backend (a KMS, an HSM, a wallet provider)   |
 | `Keystore.file({ path, password })`    | `@namera-ai/sdk/node`    | Node, Bun, Deno: one encrypted `0600` file per key    |
 | `Keystore.osKeychain({ service })`     | `@namera-ai/sdk/node`    | the OS keychain, with the optional `@napi-rs/keyring` |
 | `Keystore.webCrypto()`                 | `@namera-ai/sdk/browser` | browsers: non-extractable P-256 keys in IndexedDB     |
+
+`Keystore.from` needs only `get` and `sign` for keys a provider manages (AWS or GCP KMS, Turnkey, Privy); `create`,
+`list` and `remove` are optional. Public keys may be compressed, raw or SubjectPublicKeyInfo DER, and signatures DER or
+64 bytes with any `s`: the store normalizes both and verifies every signature against the key, so a wrong key or digest
+fails before anything reaches a bundler. `sign` gets an `AbortSignal` and a `SignRequest` saying what the digest is of;
+a provider waiting for approval fails with `KeystoreError.approvalRequired`.
+
+```ts
+const store = Keystore.from({
+  name: "kms",
+  curves: ["secp256k1"],
+  get: async (id) => ({ id, label: undefined, curve: "secp256k1", publicKey: await kms.publicKey(id), createdAt: 0 }),
+  sign: (id, digest, { signal }) => kms.sign(id, digest, { signal }) // DER is fine
+})
+```
 
 `SessionKey.ecdsaThreshold({ threshold, signers })` makes a k-of-n session key of up to 115 signers.
 `SessionKey.passkey({ publicKey })` (and `passkeyThreshold`, up to 16 passkeys) makes a passkey session key, checked by

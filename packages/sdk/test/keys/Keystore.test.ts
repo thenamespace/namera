@@ -57,8 +57,8 @@ describe("Keystore.encryptedJson", () => {
     assert.strictEqual(reasonOf(error)._tag, "Unavailable")
   })
 
-  it("fails toJson with Unavailable for another store", async () => {
-    assert.strictEqual(reasonOf(await rejection(Keystore.toJson(Keystore.memory())))._tag, "Unavailable")
+  it("fails toJson with Unsupported for another store", async () => {
+    assert.strictEqual(reasonOf(await rejection(Keystore.toJson(Keystore.memory())))._tag, "Unsupported")
   })
 })
 

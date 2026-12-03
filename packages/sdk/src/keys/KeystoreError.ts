@@ -104,8 +104,8 @@ export class NamespaceUnsupported extends Data.TaggedError("NamespaceUnsupported
 }
 
 /**
- * The store's backend can't be used here: a missing optional package, no OS keychain service, no IndexedDB, or a
- * store that does not support the operation.
+ * The store's backend can't be used here or failed: a missing optional package, no OS keychain service, no IndexedDB,
+ * or an error from a custom backend.
  *
  * @stability experimental
  * @category errors
@@ -147,6 +147,102 @@ export class InvalidDigest extends Data.TaggedError("InvalidDigest")<{
 }
 
 /**
+ * The store returned a public key that is not a valid key on its curve.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export class InvalidKey extends Data.TaggedError("InvalidKey")<{
+  readonly id: string
+  readonly curve: "secp256k1" | "ed25519" | "p256"
+  readonly detail?: string
+  readonly cause?: unknown
+}> {
+  override get message(): string {
+    return withDetail(`Key ${this.id} is not a valid ${this.curve} public key`, this.detail)
+  }
+
+  /** What to do about it. */
+  get hint(): string {
+    return "Return the public key as hex: uncompressed, compressed, raw `x ‖ y`, or SubjectPublicKeyInfo DER."
+  }
+}
+
+/**
+ * The store returned a signature that is malformed or is not the key's signature of the digest.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export class InvalidSignature extends Data.TaggedError("InvalidSignature")<{
+  readonly id: string
+  readonly detail?: string
+  readonly cause?: unknown
+}> {
+  override get message(): string {
+    return withDetail(`The store's signature with key ${this.id} does not verify`, this.detail)
+  }
+
+  /** What to do about it. */
+  get hint(): string {
+    return "Sign the 32-byte digest as it is (no hashing), with the key the id names; return r ‖ s (‖ v) or DER."
+  }
+}
+
+/**
+ * The store does not support this operation, such as creating keys in a store whose keys are provisioned elsewhere.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export class Unsupported extends Data.TaggedError("Unsupported")<{
+  readonly operation: "create" | "list" | "remove" | "toJson"
+  readonly detail?: string
+  readonly cause?: unknown
+}> {
+  override get message(): string {
+    return withDetail(`The store does not support ${this.operation}`, this.detail)
+  }
+
+  /** What to do about it. */
+  get hint(): string {
+    return this.operation === "toJson"
+      ? "Only an `encryptedJson` store exports JSON."
+      : "Manage the store's keys with its provider, and use them here by id."
+  }
+}
+
+/**
+ * The signature waits for approval in the store's provider (a policy or a quorum), and was not given yet.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export class ApprovalRequired extends Data.TaggedError("ApprovalRequired")<{
+  readonly requestId?: string
+  readonly detail?: string
+  readonly cause?: unknown
+}> {
+  override get message(): string {
+    return withDetail(
+      this.requestId === undefined
+        ? "The signature is waiting for approval"
+        : `The signature is waiting for approval (request ${this.requestId})`,
+      this.detail
+    )
+  }
+
+  /** What to do about it. */
+  get hint(): string {
+    return "Approve the request with the provider, then sign again; pass a `signal` to stop waiting."
+  }
+}
+
+/**
  * The specific failure behind a `KeystoreError`.
  *
  * @stability experimental
@@ -159,10 +255,14 @@ export type KeystoreErrorReason =
   | CurveUnsupported
   | NamespaceUnsupported
   | InvalidDigest
+  | InvalidKey
+  | InvalidSignature
+  | Unsupported
+  | ApprovalRequired
   | Unavailable
 
 /**
- * The store a `KeystoreError` is about.
+ * The store a `KeystoreError` is about: its type, and the name a custom store was given (`Keystore.from`).
  *
  * @stability experimental
  * @category models
@@ -170,6 +270,7 @@ export type KeystoreErrorReason =
  */
 export interface StoreRef {
   readonly type: "memory" | "encryptedJson" | "file" | "osKeychain" | "webCrypto" | "custom"
+  readonly name?: string | undefined
 }
 
 /**
@@ -216,7 +317,9 @@ export class KeystoreError extends Data.TaggedError("KeystoreError")<{
 
   get metaMessages(): ReadonlyArray<string> {
     return [
-      ...(this.store === undefined ? [] : [`Store: ${this.store.type}`]),
+      ...(this.store === undefined
+        ? []
+        : [`Store: ${this.store.name === undefined ? this.store.type : `${this.store.name} (${this.store.type})`}`]),
       `Hint: ${this.reason.hint}`
     ]
   }
@@ -331,3 +434,52 @@ export const invalidDigest = (options: Options & { readonly digest: string }): K
  */
 export const unavailable = (options: Options = {}): KeystoreError =>
   make(new Unavailable(reasonFields(options)), options)
+
+/**
+ * Creates a `KeystoreError` for a public key that is not valid on its curve.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export const invalidKey = (
+  options: Options & { readonly id: string; readonly curve: "secp256k1" | "ed25519" | "p256" }
+): KeystoreError => make(new InvalidKey({ ...reasonFields(options), id: options.id, curve: options.curve }), options)
+
+/**
+ * Creates a `KeystoreError` for a signature that is malformed or does not verify against the key.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export const invalidSignature = (options: Options & { readonly id: string }): KeystoreError =>
+  make(new InvalidSignature({ ...reasonFields(options), id: options.id }), options)
+
+/**
+ * Creates a `KeystoreError` for an operation the store does not support.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export const unsupported = (
+  options: Options & { readonly operation: "create" | "list" | "remove" | "toJson" }
+): KeystoreError => make(new Unsupported({ ...reasonFields(options), operation: options.operation }), options)
+
+/**
+ * Creates a `KeystoreError` for a signature that waits for approval in the store's provider. A backend fails with it
+ * when the provider holds the request for a policy or a quorum; `requestId` names the request there.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export const approvalRequired = (options: Options & { readonly requestId?: string | undefined } = {}): KeystoreError =>
+  make(
+    new ApprovalRequired({
+      ...reasonFields(options),
+      ...(options.requestId === undefined ? {} : { requestId: options.requestId })
+    }),
+    options
+  )

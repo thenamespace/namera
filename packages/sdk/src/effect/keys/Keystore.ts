@@ -72,22 +72,40 @@ export const encryptedJson = (
 ): Effect.Effect<Keystore, KeystoreError.KeystoreError> => Effect.fromResult(internal.encryptedJson(options))
 
 /**
- * A store on your own backend, whose operations return Effects.
+ * What a digest given to a store's `sign` is of; see `Keystore.SignRequest` in the Promise API.
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export type SignRequest = Keystore_.SignRequest
+
+/**
+ * A store on your own backend, whose operations return Effects. As in the Promise API's `Keystore.from`: `create`,
+ * `list` and `remove` are optional (`Unsupported` without them), public keys and signatures are normalized and
+ * checked (`InvalidKey`, `InvalidSignature`), and `sign` receives the `SignRequest`. Interruption stops an operation.
  *
  * @stability experimental
  * @category constructors
  * @since 2.0.0
  */
 export const from: (backend: {
+  readonly name?: string | undefined
   readonly curves: ReadonlyArray<Curve>
-  readonly create: (options: {
-    readonly curve: Curve
-    readonly label?: string | undefined
-  }) => Effect.Effect<Key, KeystoreError.KeystoreError>
+  readonly create?:
+    | ((options: {
+      readonly curve: Curve
+      readonly label?: string | undefined
+    }) => Effect.Effect<Key, KeystoreError.KeystoreError>)
+    | undefined
   readonly get: (id: string) => Effect.Effect<Key, KeystoreError.KeystoreError>
-  readonly list: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError>
-  readonly remove: (id: string) => Effect.Effect<void, KeystoreError.KeystoreError>
-  readonly sign: (id: string, digest: `0x${string}`) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>
+  readonly list?: Effect.Effect<ReadonlyArray<Key>, KeystoreError.KeystoreError> | undefined
+  readonly remove?: ((id: string) => Effect.Effect<void, KeystoreError.KeystoreError>) | undefined
+  readonly sign: (
+    id: string,
+    digest: `0x${string}`,
+    request: SignRequest
+  ) => Effect.Effect<`0x${string}`, KeystoreError.KeystoreError>
 }) => Keystore = internal.fromEffects
 
 /**

@@ -134,8 +134,49 @@ export declare namespace encryptedJson {
 }
 
 /**
- * A store on your own backend, such as a database, an HSM or a KMS. A failure that is not a `KeystoreError` becomes
- * one (`Unavailable`), with your error as cause.
+ * What a digest given to a store's `sign` is of: a bare digest, or the message, typed data, transaction or EIP-7702
+ * authorization `toAccount` hashed. The digest is what gets signed; the request is context for a store that logs or
+ * asks for approval.
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export type SignRequest = internal.SignRequest
+
+/**
+ * A store on your own backend: a database, an HSM, a KMS or a wallet provider.
+ *
+ * **Details**
+ *
+ * - `create`, `list` and `remove` are optional; a store without one fails it with `KeystoreError` (`Unsupported`).
+ *   Keys provisioned elsewhere are used by id through `get`.
+ * - Public keys may be uncompressed, compressed, raw `x ‖ y` or SubjectPublicKeyInfo DER (AWS KMS `GetPublicKey`), as
+ *   hex. They are checked to be on the curve (`InvalidKey`) and returned uncompressed.
+ * - `sign` signs the 32-byte digest as it is. Its signature may be 64 or 65 bytes or DER: it is normalized to a low `s`
+ *   (and for secp256k1 a `v` recovered from the public key) and verified against the key (`InvalidSignature`).
+ * - Every operation receives an `AbortSignal` that aborts when the caller's `signal` does; `sign` also receives the
+ *   `SignRequest`. A provider that holds a signature for approval fails with `KeystoreError.approvalRequired`.
+ * - A failure that is not a `KeystoreError` becomes one (`Unavailable`), with your error as cause. `name` names the
+ *   store in errors.
+ *
+ * **Example** (A store whose keys a provider manages)
+ *
+ * ```ts
+ * import { Keystore } from "@namera-ai/sdk"
+ *
+ * declare const kms: {
+ *   readonly publicKey: (id: string) => Promise<`0x${string}`>
+ *   readonly sign: (id: string, digest: `0x${string}`, signal: AbortSignal) => Promise<`0x${string}`>
+ * }
+ *
+ * const store = Keystore.from({
+ *   name: "kms",
+ *   curves: ["secp256k1"],
+ *   get: async (id) => ({ id, label: undefined, curve: "secp256k1", publicKey: await kms.publicKey(id), createdAt: 0 }),
+ *   sign: (id, digest, { signal }) => kms.sign(id, digest, signal)
+ * })
+ * ```
  *
  * @stability experimental
  * @category constructors
@@ -151,19 +192,43 @@ export const from: (backend: from.Backend) => Keystore = internal.fromPromises
  */
 export declare namespace from {
   /**
-   * The backend: the curves it supports and its operations. `sign` signs a 32-byte digest as it is.
+   * The backend: a name for errors, the curves it supports and its operations. `create`, `list` and `remove` are
+   * optional. `sign` signs a 32-byte digest as it is.
    *
    * @stability experimental
    * @category utility types
    * @since 2.0.0
    */
   export interface Backend {
+    readonly name?: string | undefined
     readonly curves: ReadonlyArray<Curve>
-    readonly create: (options: { readonly curve: Curve; readonly label?: string | undefined }) => Promise<Key>
-    readonly get: (id: string) => Promise<Key>
-    readonly list: () => Promise<ReadonlyArray<Key>>
-    readonly remove: (id: string) => Promise<void>
-    readonly sign: (id: string, digest: `0x${string}`) => Promise<`0x${string}`>
+    readonly create?:
+      | ((options: { readonly curve: Curve; readonly label?: string | undefined }, context: Context) => Promise<Key>)
+      | undefined
+    readonly get: (id: string, context: Context) => Promise<Key>
+    readonly list?: ((context: Context) => Promise<ReadonlyArray<Key>>) | undefined
+    readonly remove?: ((id: string, context: Context) => Promise<void>) | undefined
+    readonly sign: (id: string, digest: `0x${string}`, context: SignContext) => Promise<`0x${string}`>
+  }
+  /**
+   * What every backend operation receives: a signal that aborts when the caller stops waiting.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface Context {
+    readonly signal: AbortSignal
+  }
+  /**
+   * What `sign` receives: the signal, and what the digest is of.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface SignContext extends Context {
+    readonly request: SignRequest
   }
 }
 
