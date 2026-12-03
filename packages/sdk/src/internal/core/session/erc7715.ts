@@ -12,7 +12,7 @@ import { make, type Session } from "./session.ts"
 // periodic budgets of native tokens and ERC-20s map to a transfer policy and a spend or value limit; streams and
 // approval revocations have no Namera policy and are refused.
 
-/** An ERC-7715 permission request, as the EIP and MetaMask's Advanced Permissions write it. @internal */
+/** An ERC-7715 permission request, as the EIP and MetaMask's Advanced Permissions write it. */
 export interface Erc7715Request {
   readonly chainId: number | string
   readonly from?: string | undefined
@@ -38,7 +38,7 @@ export interface Erc7715Options {
   readonly validUntil?: number | undefined
 }
 
-/** @internal */
+/** A session read from an ERC-7715 request, and what the request said about it. */
 export interface Erc7715Session {
   readonly session: Session
   readonly chainId: number
