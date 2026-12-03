@@ -11,5 +11,7 @@ rotated or second agent doesn't get a fresh budget.
   reads the shared spending of a token (`tag` is the token's address as a word).
 - `ValuePolicy`: `abi.encode(uint256 amount, uint256 period)` or `abi.encode(uint256 amount, uint256 period, bytes32
   usageKey)`; any other length is refused.
-- Both have new bytecode, so new addresses (`addressV1`), not deployed yet: sessions using them need re-creating
-  after the redeploy. `RateLimitPolicy`, `GasPolicy` and the other contracts are unchanged.
+- Both have new bytecode, so new addresses, deployed and recorded on Base, Sepolia, Base Sepolia, Arbitrum Sepolia and
+  OP Sepolia: `SpendPolicy` `0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567`, `ValuePolicy`
+  `0xeb186EFBE61F3258d823C20C0A45CB7Fd0e59a28`. Sessions made with the earlier addresses need re-creating.
+  `RateLimitPolicy`, `GasPolicy` and the other contracts are unchanged and keep their addresses.

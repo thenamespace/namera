@@ -130,19 +130,19 @@
     "namera.spend-policy.v1": {
       "contract": "SpendPolicy",
       "artifact": "SpendPolicy.sol:SpendPolicy",
-      "address": "0xCfdEA9DE48Bb0dF04558e96fCbBB04d4682f4CD5",
+      "address": "0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567",
       "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
       "salt": "0x28b0cb2517c65f50fd17c1326d07d9b52a972500e7da985e66b6b75fed311154",
-      "initcodeHash": "0x8b1a465cebd0b6ad157bd5e9f43c5ec6a8642a404f50f209eb3a0a42b72a91b9",
-      "runtimeCodeHash": "0x16d786ac1c4b92cb112254079753f5d75366b5908b1f8bff54228a0e5b1e2158",
+      "initcodeHash": "0x28dfae941db937203075e3eb4a11d8a2beb63b516a1233e6e0e1d5330b4ca2e0",
+      "runtimeCodeHash": "0xd8352491cdb32dbb975c6e9baac1dd435afc087a4cd316787371b0c5fe48f500",
       "transaction": {
-        "transactionHash": "0xa30f778f1bd862906ced1c54812d610445be542a8bdc850adf98c47725213e5f",
-        "blockNumber": 65425291,
-        "blockHash": "0x1e85af8d06250ab3d766ebd1981b9e24dda7f82cd4d9694fa871315a9e124d54",
+        "transactionHash": "0x442c77f274bea447be38d1af1e3a0f1d2ba88988f522b6e7f68b9e04bd8c8e34",
+        "blockNumber": 66790263,
+        "blockHash": "0xbdf7d5224fe7981ac5cc6a405076320406621cc409e964481b4a227fa9f34cb3",
         "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6"
       },
       "source": {
-        "commit": "80905d7d8b0eb4e2ec7e2c8b58372ec20ab8209e",
+        "commit": "31b2ae8969c80ed353d11c7612ac3417a0ad12b5",
         "compiler": "0.8.38+commit.1835d247",
         "evmVersion": "cancun",
         "optimizerRuns": 200,
@@ -152,19 +152,19 @@
     "namera.value-policy.v1": {
       "contract": "ValuePolicy",
       "artifact": "ValuePolicy.sol:ValuePolicy",
-      "address": "0x51A4B5AC72126f99e184C66d0FBF61c0f15738CF",
+      "address": "0xeb186EFBE61F3258d823C20C0A45CB7Fd0e59a28",
       "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
       "salt": "0x9bad4ebaeb715215ff6a7c2a57fde4acfe56bac9f9e8b6b227eeab6130ca3f40",
-      "initcodeHash": "0xa42cc019ccd8d33f486ac8fb5f993a5c02f0e03b96ac9e74cb9e2c2476328baa",
-      "runtimeCodeHash": "0xef13d549fad29fc7647ff9acc51b1845ae1f816c0c954b199c74d93b9bf3fc9e",
+      "initcodeHash": "0x07de104cb9975a0e9ad8d37bfa5cb682ee8ab6534b52cf919df2c9c9b1c74583",
+      "runtimeCodeHash": "0x2d8a024ae2cea2ebcccdfcad3f453047409b2fc19061a7caf2c3399cbec6b84e",
       "transaction": {
-        "transactionHash": "0x2b43c39342ef5c5bf67299c1f1f1adbc4bb83d27fa97a9227b0f7e6d4c6c0e34",
-        "blockNumber": 65425291,
-        "blockHash": "0x1e85af8d06250ab3d766ebd1981b9e24dda7f82cd4d9694fa871315a9e124d54",
+        "transactionHash": "0x78940edb7afd14a04fc4321f0a8c8d9af268b973e6e387f31de4a7c78bff1925",
+        "blockNumber": 66790263,
+        "blockHash": "0xbdf7d5224fe7981ac5cc6a405076320406621cc409e964481b4a227fa9f34cb3",
         "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6"
       },
       "source": {
-        "commit": "80905d7d8b0eb4e2ec7e2c8b58372ec20ab8209e",
+        "commit": "31b2ae8969c80ed353d11c7612ac3417a0ad12b5",
         "compiler": "0.8.38+commit.1835d247",
         "evmVersion": "cancun",
         "optimizerRuns": 200,

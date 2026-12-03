@@ -17,6 +17,35 @@
     with `KeystoreError.approvalRequired({ requestId })`.
   - `name` names a custom store in errors (`Store: kms (custom)`).
   - `Keystore.toJson` on a store other than `encryptedJson` now fails with `Unsupported` instead of `Unavailable`.
+- `Policy.spend` and `Policy.value` take a `usageKey`, as `Policy.rateLimit` and `Policy.gas` do: every session of the
+  account configured with the same key shares the spending (per token and period) or the native value sent, each
+  checking it against its own budget, so a renewed, rotated or second agent doesn't get a fresh budget. The check before
+  signing, `Grant.getStatus` and `Grant.getRemainingLimit` read the shared counter, also before the new session is
+  enabled. A session's spend limits share one key or none (`Session.validate`: `CONFLICTING_LIMITS`). Needs the
+  redeployed `SpendPolicy` and `ValuePolicy`.
+- Grant lifecycle helpers for owners:
+
+  - `Grant.update` takes `validAfter` and `validUntil`, and `Grant.extend` / `extendSync` move a grant's window alone:
+    the same session, agent and permission id, so its limits keep what they used.
+  - `Grant.renew` / `renewSync` / `renewCalls` give a grant a new session key in one owner operation: the old session is
+    removed and one with the same policies, a new key and a new permission id is enabled. Limits with a `usageKey` keep
+    counting; a limit without one is refused with the new `GrantError` reason `UsageNotShared`, unless `resetUsage:
+    true`.
+  - `Grant.revokeAll` / `revokeAllSync` revoke every session Smart Sessions has enabled for the owner's account, grants
+    at hand or not, plus the unused enable signatures of the `grants` passed: the panic button for a compromised agent.
+  - The viem decorator's `client.namera.grant` has all six.
+- `GrantRequest`: an agent asks an owner for a session. `GrantRequest.create({ session, account?, chainIds?, requester?,
+  reason?, expiresAt? })` builds a request around the session the agent proposes (with its session key);
+  `GrantRequest.serialize` writes canonical JSON or a compact `nmrq1_` token for a link or a QR code;
+  `GrantRequest.parse` reads either back, checking every field and rebuilding the session (`GrantError` `Malformed` or
+  `VersionUnsupported` otherwise); `GrantRequest.describe` puts it in plain language for the owner's review. The owner
+  signs `request.session`, or a tightened one, with `Grant.create`.
+- `Session.fromErc7715(request, { gas, recipients?, usageKey?, sponsored?, validUntil? })` reads an ERC-7715 permission
+  request (`wallet_requestExecutionPermissions`, the EIP's shape or MetaMask's Advanced Permissions) into a session for
+  its session account, with the chain, the account asked for, the justification and whether adjustments are allowed.
+  `native-token-allowance`, `native-token-periodic`, `erc20-token-allowance` and `erc20-token-periodic` become a transfer
+  policy and a `Policy.value` or `Policy.spend` limit; streams, `token-approval-revocation` and other types are refused
+  with the new problem code `UNSUPPORTED_PERMISSION`.
 - Updated dependencies [[`adae518`](https://github.com/thenamespace/namera/commit/adae5184c8373cc08c90ddded4c637abd8870c2f)]:
   - @namera-ai/contracts@2.0.0-rc.2
 
