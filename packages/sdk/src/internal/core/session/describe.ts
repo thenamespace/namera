@@ -164,11 +164,11 @@ const policyLine = (policy: Policy, index: number, resolved: Resolved, tokens: T
     case "spend":
       return `May spend at most ${amount(policy.amount, policy.token, tokens)} ${
         period(resolved.spends.find((spend) => spend.source === index)!.period)
-      }, transfers and approvals counted.`
+      }, transfers and approvals counted${shared(policy.usageKey)}.`
     case "value":
       return `May send at most ${amount(policy.amount, undefined, tokens)} ${
         period(resolved.values.find((entry) => entry.source === index)!.period)
-      }.`
+      }${shared(policy.usageKey)}.`
     case "rateLimit":
       return `May send at most ${policy.count} operation${policy.count === 1 ? "" : "s"} ${
         period(resolved.rateLimits.find((entry) => entry.source === index)!.period)

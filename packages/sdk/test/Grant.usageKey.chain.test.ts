@@ -88,3 +88,39 @@ describe("usage keys", { concurrent: false }, () => {
     assert.strictEqual((await used(first.grant)).count, 1n)
   })
 })
+
+describe("usage keys on value budgets", { concurrent: false }, () => {
+  devnet.isolate({ beforeEach, afterEach })
+
+  const valueGrant = async (account: Awaited<ReturnType<typeof deployedAccount>>) => {
+    const sessionKey = privateKeyToAccount(generatePrivateKey())
+    const session = Session.from({
+      signer: SessionKey.ecdsa(sessionKey.address),
+      validUntil: Session.now() + 30 * 86400,
+      policies: [
+        Policy.nativeTransfer({ to: recipient }),
+        Policy.value({ amount: 1n, period: "day", usageKey: agentKey }),
+        Policy.gas({ maxCost: 10n ** 18n, period: "day" })
+      ]
+    })
+    return { sessionKey, grant: await Grant.create({ account, session }) }
+  }
+
+  it("share a day's native value between a session and its renewal", async () => {
+    const account = await deployedAccount()
+    const first = await valueGrant(account)
+    assert.isTrue((await send(first)).success)
+
+    const renewed = await valueGrant(account)
+    const { limits } = await Grant.getStatus(client, { grant: renewed.grant })
+    const value = limits.find((limit) => limit.kind === "value")!
+    assert.strictEqual(value.used, 1n)
+    assert.strictEqual(value.usageKey, agentKey)
+
+    const refused = await send(renewed).then(
+      () => assert.fail("expected the shared value budget to be spent"),
+      (error: unknown) => error as PolicyViolationError.PolicyViolationError
+    )
+    assert.strictEqual(refused.reason._tag, "ValueLimitExceeded")
+  })
+})

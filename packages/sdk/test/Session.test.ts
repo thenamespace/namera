@@ -312,6 +312,17 @@ describe("Session.validate", () => {
         ]
       }
     ],
+    // One SpendPolicy configuration holds every spend limit, so one usage key.
+    [
+      "CONFLICTING_LIMITS",
+      {
+        policies: [
+          transfer,
+          Policy.spend({ token: USDC, amount: 1n, period: "day", usageKey: `0x${"ab".repeat(32)}` }),
+          Policy.spend({ token: USDC, amount: 2n, period: "week" })
+        ]
+      }
+    ],
     ["OVERLAPPING_CALLS", { policies: [transfer, Policy.erc20Transfer({ token: USDC, to: merchant })] }],
     ["FORBIDDEN_TARGET", { policies: [Policy.nativeTransfer({ to: "0x0000000000000000000000000000000000000000" })] }],
     [

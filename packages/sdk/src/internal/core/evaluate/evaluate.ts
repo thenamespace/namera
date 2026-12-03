@@ -4,7 +4,7 @@ import * as Hex from "ox/Hex"
 import type { DecodedCall } from "../agent/calls.ts"
 import { type Compiled, type Contracts, FALLBACK, type PolicyData } from "../session/compile.ts"
 import { PERMIT2, VALUE_OFFSET, VALUE_SELECTOR } from "../session/resolve.ts"
-import { counterKey, decodeBudget, limits, resetsAt, tags, tokenTag } from "./usage.ts"
+import { counterKey, decodeBudget, decodeSpend, resetsAt, tags, tokenTag } from "./usage.ts"
 import type { Violation } from "./violation.ts"
 
 // The policy evaluator: what Smart Sessions and Namera's policies would decide about a session operation, from the
@@ -241,13 +241,13 @@ const limitViolations = (
 ): ReadonlyArray<Violation> =>
   compiled.userOpPolicies.flatMap(({ initData, policy }): ReadonlyArray<Violation> => {
     if (same(policy, contracts.spendPolicy)) {
-      const [entries] = AbiParameters.decode(limits, initData, { checksumAddress: true })
+      const { entries, usageKey } = decodeSpend(initData)
       return entries.flatMap((limit): ReadonlyArray<Violation> => {
         const amount = operation.calls.reduce(
           (sum, call) => sum + spent(call, limit.token, limit.countApprovals),
           BigInt(0)
         )
-        const key = counterKey({ policy, tag: tokenTag(limit.token), period: limit.period })
+        const key = counterKey({ policy, tag: tokenTag(limit.token), period: limit.period, usageKey })
         const result = charge({ key, budget: limit.amount, period: limit.period, amount, state })
         if (!result.exceeded) return []
         return [{

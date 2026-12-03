@@ -161,6 +161,35 @@ describe("Session.toSmartSession", () => {
     assert.deepStrictEqual(AbiParameters.decode(keyed, byPolicy.get(GasPolicy.v1.address)!), [9n, 86400n, usageKey])
   })
 
+  it("compiles a usage key after the spend limits and after the value budget", () => {
+    const usageKey = `0x${"cd".repeat(32)}` as const
+    const struct = compile([
+      Policy.erc20Transfer({ token: USDC, to: merchant, amount: 1n }),
+      Policy.spend({ token: USDC, amount: 200n, period: "day", usageKey }),
+      Policy.value({ amount: 7n, period: "week", usageKey })
+    ])
+    const byPolicy = new Map(struct.userOpPolicies.map((entry) => [entry.policy, entry.initData]))
+    const keyedLimits = AbiParameters.from([
+      "(address token, uint256 amount, uint256 period, bool countApprovals)[]",
+      "bytes32"
+    ])
+
+    assert.deepStrictEqual(
+      AbiParameters.decode(keyedLimits, byPolicy.get(SpendPolicy.v1.address)!, { checksumAddress: true }),
+      [
+        [{ token: USDC, amount: 200n, period: 86400n, countApprovals: true }],
+        usageKey
+      ]
+    )
+    assert.deepStrictEqual(
+      AbiParameters.decode(
+        AbiParameters.from(["uint256", "uint256", "bytes32"]),
+        byPolicy.get(ValuePolicy.v1.address)!
+      ),
+      [7n, 604800n, usageKey]
+    )
+  })
+
   it("puts ApprovalPolicy on approvals of its tokens, and stops spend counting them", () => {
     const struct = compile([
       Policy.erc20Approve({ token: USDC, spender: permit2, amount: { lte: 10n } }),

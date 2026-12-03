@@ -357,6 +357,11 @@ export const anyCall = (options: { readonly unsafe: true }): internal.AnyCallPol
  * limit per period, such as a daily budget and a lifetime one. Budgets cap at 2^208 − 1, so an unlimited approval
  * (`maxUint256`) never fits one and is refused: approve a finite amount.
  *
+ * With `usageKey` (32 non-zero bytes the owner chooses), the spending is shared by every session of the account
+ * configured with the same key, per token and period: a renewed, rotated or second agent doesn't get a fresh budget.
+ * Each session checks the shared spending against its own `amount`. A session's spend limits share one key or none
+ * (`Session.validate` reports `CONFLICTING_LIMITS`). See `Policy.rateLimit` for how keys work.
+ *
  * @stability experimental
  * @category constructors
  * @since 2.0.0
@@ -371,7 +376,8 @@ export const spend = (options: spend.Options): internal.SpendPolicy => ({ type: 
  */
 export declare namespace spend {
   /**
-   * The token, the most it may spend, and per which period.
+   * The token, the most it may spend, per which period, and the usage key to share the spending under (32 bytes of
+   * hex, not zero).
    *
    * @stability experimental
    * @category utility types
@@ -381,11 +387,13 @@ export declare namespace spend {
     readonly token: `0x${string}`
     readonly amount: bigint
     readonly period: Period
+    readonly usageKey?: `0x${string}` | undefined
   }
 }
 
 /**
- * Limits how much native currency the session may send per period, across all calls.
+ * Limits how much native currency the session may send per period, across all calls. With `usageKey`, the amount sent
+ * is shared by every session of the account configured with the same key and period, as for `Policy.spend`.
  *
  * @stability experimental
  * @category constructors
@@ -401,7 +409,7 @@ export const value = (options: value.Options): internal.ValuePolicy => ({ type: 
  */
 export declare namespace value {
   /**
-   * The most it may send, in wei, and per which period.
+   * The most it may send, in wei, per which period, and the usage key to share it under.
    *
    * @stability experimental
    * @category utility types
@@ -410,6 +418,7 @@ export declare namespace value {
   export interface Options {
     readonly amount: bigint
     readonly period: Period
+    readonly usageKey?: `0x${string}` | undefined
   }
 }
 

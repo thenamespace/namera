@@ -156,6 +156,15 @@ export const validate = (session: Session, options: ValidateOptions): Validation
     }
     spendKeys.add(key)
   }
+  // Every spend limit of a session is one SpendPolicy configuration, so they share one usage key or none.
+  const firstSpend = resolved.spends[0]
+  for (const spend of resolved.spends.slice(1)) {
+    if ((spend.usageKey?.toLowerCase() ?? "") !== (firstSpend?.usageKey?.toLowerCase() ?? "")) {
+      problems.push(
+        problem("CONFLICTING_LIMITS", "the spend limits of a session share one usage key, or none", spend.source)
+      )
+    }
+  }
   for (
     const [entries, name] of [
       [resolved.values, "Policy.value"],

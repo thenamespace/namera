@@ -6,9 +6,9 @@ import * as Hex from "ox/Hex"
 import type { Compiled, Contracts } from "../session/compile.ts"
 
 // What a session has used of its limits: each limit policy counts per (configuration, tag, period), and its `usage`
-// view reads a counter (contracts/src/policies/lib/LimitPolicy.sol). A rate or gas limit with a usage key counts per
-// (usage key, tag, period) for the account instead, shared with the account's other sessions under that key, and
-// `usageOfKey` reads it whether or not this session is enabled yet (KeyedLimitPolicy.sol).
+// view reads a counter (contracts/src/policies/lib/LimitPolicy.sol). A limit with a usage key counts per (usage key,
+// tag, period) for the account instead, shared with the account's other sessions under that key, and `usageOfKey`
+// reads it whether or not this session is enabled yet (KeyedLimitPolicy.sol).
 
 /**
  * The tags the value, rate-limit and gas policies count under; a spend limit counts under its token.
@@ -48,6 +48,30 @@ export const counterKey = (counter: Counter): string =>
 
 /** @internal */
 export const limits = AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"])
+const keyedLimits = AbiParameters.from([
+  "(address token, uint256 amount, uint256 period, bool countApprovals)[]",
+  "bytes32"
+])
+
+/**
+ * A spend configuration's `initData` read back: its limits, and the usage key after them if any (the array's offset
+ * is 0x40 then, as `SpendPolicy._decode` tells them apart).
+ *
+ * @internal
+ */
+export const decodeSpend = (initData: Hex.Hex): {
+  readonly entries: ReadonlyArray<
+    { readonly token: Hex.Hex; readonly amount: bigint; readonly period: bigint; readonly countApprovals: boolean }
+  >
+  readonly usageKey?: Hex.Hex | undefined
+} => {
+  if (Hex.toBigInt(Hex.slice(initData, 0, 32)) !== BigInt(0x40)) {
+    const [entries] = AbiParameters.decode(limits, initData, { checksumAddress: true })
+    return { entries }
+  }
+  const [entries, usageKey] = AbiParameters.decode(keyedLimits, initData, { checksumAddress: true })
+  return { entries, usageKey }
+}
 /** @internal */
 export const amountAndPeriod = AbiParameters.from(["uint256", "uint256"])
 const amountPeriodAndKey = AbiParameters.from(["uint256", "uint256", "bytes32"])
@@ -90,14 +114,15 @@ export interface Limit extends Counter {
 export const limitsOf = (compiled: Compiled, contracts: Contracts): ReadonlyArray<Limit> =>
   compiled.userOpPolicies.flatMap(({ initData, policy }): ReadonlyArray<Limit> => {
     if (same(policy, contracts.spendPolicy)) {
-      const [entries] = AbiParameters.decode(limits, initData, { checksumAddress: true })
+      const { entries, usageKey } = decodeSpend(initData)
       return entries.map((limit) => ({
         kind: "spend",
         policy,
         token: limit.token,
         tag: tokenTag(limit.token),
         budget: limit.amount,
-        period: limit.period
+        period: limit.period,
+        ...(usageKey === undefined ? {} : { usageKey })
       }))
     }
     const kind = same(policy, contracts.valuePolicy)

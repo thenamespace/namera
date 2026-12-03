@@ -90,9 +90,22 @@ export interface Resolved {
   readonly actions: ReadonlyArray<Action>
   readonly anyCall: ReadonlyArray<number>
   readonly spends: ReadonlyArray<
-    { readonly token: Address.Address; readonly amount: bigint; readonly period: number; readonly source: number }
+    {
+      readonly token: Address.Address
+      readonly amount: bigint
+      readonly period: number
+      readonly usageKey?: Hex.Hex | undefined
+      readonly source: number
+    }
   >
-  readonly values: ReadonlyArray<{ readonly amount: bigint; readonly period: number; readonly source: number }>
+  readonly values: ReadonlyArray<
+    {
+      readonly amount: bigint
+      readonly period: number
+      readonly usageKey?: Hex.Hex | undefined
+      readonly source: number
+    }
+  >
   readonly rateLimits: ReadonlyArray<
     {
       readonly count: number
@@ -385,14 +398,29 @@ const resolveOne = (policy: Policy, index: number, builder: Builder, out: Array<
       if (!isAmount(policy.amount)) return void invalidAmount("amount")
       const period = seconds(policy.period)
       if (period === undefined) return void invalidPeriod()
-      builder.spends.push({ token, amount: policy.amount, period, source: index })
+      const usageKey = usageKeyOf(policy.usageKey)
+      if (usageKey === null) return void invalidUsageKey()
+      builder.spends.push({
+        token,
+        amount: policy.amount,
+        period,
+        ...(usageKey === undefined ? {} : { usageKey }),
+        source: index
+      })
       return
     }
     case "value": {
       if (!isAmount(policy.amount)) return void invalidAmount("amount")
       const period = seconds(policy.period)
       if (period === undefined) return void invalidPeriod()
-      builder.values.push({ amount: policy.amount, period, source: index })
+      const usageKey = usageKeyOf(policy.usageKey)
+      if (usageKey === null) return void invalidUsageKey()
+      builder.values.push({
+        amount: policy.amount,
+        period,
+        ...(usageKey === undefined ? {} : { usageKey }),
+        source: index
+      })
       return
     }
     case "rateLimit": {

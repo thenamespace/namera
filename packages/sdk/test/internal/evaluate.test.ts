@@ -204,6 +204,20 @@ describe("limits", () => {
     assert.deepStrictEqual(tags(compiled, [call(token, "0xa9059cbb")]), ["SpendLimitExceeded"])
   })
 
+  it("check a spend budget with a usage key against the shared counter", () => {
+    const usageKey = `0x${"ab".repeat(32)}` as const
+    const compiled = compiledOf([
+      Policy.anyCall({ unsafe: true }),
+      Policy.spend({ token, amount: BigInt(100), period: "day", usageKey })
+    ])
+    const [counter] = counters(compiled, contracts)
+    assert.strictEqual(counter!.usageKey, usageKey)
+    const used = state({ usage: new Map([[counterKey(counter!), BigInt(90)]]) })
+
+    assert.deepStrictEqual(tags(compiled, [transfer(recipient, BigInt(10))], { state: used }), [])
+    assert.deepStrictEqual(tags(compiled, [transfer(recipient, BigInt(11))], { state: used }), ["SpendLimitExceeded"])
+  })
+
   it("leave no room past 2^208 - 1, which a counter can't hold, whatever the budget", () => {
     const compiled = compiledOf([
       Policy.anyCall({ unsafe: true }),

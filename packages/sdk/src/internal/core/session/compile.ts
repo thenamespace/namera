@@ -71,6 +71,10 @@ export const FALLBACK = { target: "0x0000000000000000000000000000000000000001", 
 
 const rules = AbiParameters.from(["(uint8 condition, uint256 offset, bytes32[] refs)[]"])
 const limits = AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"])
+const keyedLimits = AbiParameters.from([
+  "(address token, uint256 amount, uint256 period, bool countApprovals)[]",
+  "bytes32"
+])
 const amountAndPeriod = AbiParameters.from(["uint256", "uint256"])
 const amountPeriodAndKey = AbiParameters.from(["uint256", "uint256", "bytes32"])
 
@@ -204,25 +208,28 @@ const actionsOf = (resolved: Resolved, contracts: Contracts): ReadonlyArray<Acti
 const userOpPoliciesOf = (resolved: Resolved, contracts: Contracts): ReadonlyArray<PolicyData> => {
   const policies: Array<PolicyData> = []
   if (resolved.spends.length > 0) {
+    const entries = resolved.spends.map((spend) => ({
+      token: spend.token,
+      amount: spend.amount,
+      period: BigInt(spend.period),
+      // Approvals always count: with `Policy.approvals` capping each approval but not their total, an approve
+      // then a spender's pull, repeated, would leave the budget untouched (rerun review).
+      countApprovals: true
+    }))
+    // `Session.validate` holds every spend limit to the first one's usage key.
+    const usageKey = resolved.spends[0]!.usageKey
     policies.push({
       policy: contracts.spendPolicy,
-      initData: AbiParameters.encode(limits, [
-        resolved.spends.map((spend) => ({
-          token: spend.token,
-          amount: spend.amount,
-          period: BigInt(spend.period),
-          // Approvals always count: with `Policy.approvals` capping each approval but not their total, an approve
-          // then a spender's pull, repeated, would leave the budget untouched (rerun review).
-          countApprovals: true
-        }))
-      ])
+      initData: usageKey === undefined
+        ? AbiParameters.encode(limits, [entries])
+        : AbiParameters.encode(keyedLimits, [entries, usageKey])
     })
   }
   const value = resolved.values[0]
   if (value !== undefined) {
     policies.push({
       policy: contracts.valuePolicy,
-      initData: AbiParameters.encode(amountAndPeriod, [value.amount, BigInt(value.period)])
+      initData: budgetData(value.amount, value.period, value.usageKey)
     })
   }
   const rateLimit = resolved.rateLimits[0]
