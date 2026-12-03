@@ -19,13 +19,14 @@ import { secondsFromMillis } from "./internal/core/session.ts"
 import type * as compile from "./internal/core/session/compile.ts"
 import type * as DescribeCore from "./internal/core/session/describe.ts"
 import { describe as describeCore } from "./internal/core/session/describe.ts"
+import * as erc7715 from "./internal/core/session/erc7715.ts"
 import type * as core from "./internal/core/session/session.ts"
 import { validate as validateCore } from "./internal/core/session/validate.ts"
 import { contracts } from "./internal/session/contracts.ts"
 import * as internal from "./internal/session/session.ts"
 import type * as SessionKey from "./keys/SessionKey.ts"
 import type * as Policy from "./Policy.ts"
-import type * as SessionError from "./SessionError.ts"
+import * as SessionError from "./SessionError.ts"
 
 /**
  * A session, normalised by `Session.from`: policies sorted and deduplicated, a salt always set.
@@ -135,6 +136,111 @@ export declare namespace from {
    * @since 2.0.0
    */
   export type ErrorType = SessionError.SessionError
+}
+
+/**
+ * Reads an ERC-7715 permission request (`wallet_requestExecutionPermissions`) into a session for its session account,
+ * so apps that speak the standard can ask a Namera account for permissions.
+ *
+ * **Details**
+ *
+ * Accepts the EIP's shape (`chainId` as hex, `to`, an `expiry` rule) and MetaMask's Advanced Permissions (`chainId` as
+ * a number, `signer.data.address`, a top-level `expiry`, bigint amounts). Each supported type becomes a transfer policy
+ * and a limit:
+ *
+ * | ERC-7715 type            | Policies                                                         |
+ * | ------------------------ | ---------------------------------------------------------------- |
+ * | `native-token-allowance` | `Policy.nativeTransfer` to `recipients`, `Policy.value` lifetime |
+ * | `native-token-periodic`  | the same, `Policy.value` per `periodDuration` seconds            |
+ * | `erc20-token-allowance`  | `Policy.erc20Transfer` of the token, `Policy.spend` lifetime     |
+ * | `erc20-token-periodic`   | the same, `Policy.spend` per `periodDuration` seconds            |
+ *
+ * `startTime` becomes `validAfter`, the expiry `validUntil`, and `gas` (required: every session needs a gas limit) is
+ * added. Returns the session, its chain, the account it asks for (`from`), the justification and whether the request
+ * allows adjustments; the owner then signs it with `Grant.create`, or a tightened one if adjustments are allowed.
+ *
+ * **Gotchas**
+ *
+ * - Throws `SessionError` (`InvalidSession`): `UNSUPPORTED_PERMISSION` for streams, `token-approval-revocation` and any
+ *   other type; `INVALID_DATA` for a malformed request, a request without an expiry (pass `validUntil`), and a native
+ *   permission without `recipients` (Namera sends native value to listed addresses only).
+ * - Periods are aligned to multiples of their length since 1970 (UTC), not to `startTime`.
+ *
+ * **Example** (MetaMask's ERC-20 periodic permission)
+ *
+ * ```ts
+ * import { Policy, Session } from "@namera-ai/sdk"
+ *
+ * const { session, chainId } = Session.fromErc7715(
+ *   {
+ *     chainId: 8453,
+ *     signer: { type: "account", data: { address: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8" } },
+ *     expiry: 2_000_000_000,
+ *     permission: {
+ *       type: "erc20-token-periodic",
+ *       isAdjustmentAllowed: true,
+ *       data: {
+ *         tokenAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+ *         periodAmount: 10_000000n,
+ *         periodDuration: 86400,
+ *         justification: "Pay subscriptions"
+ *       }
+ *     }
+ *   },
+ *   { gas: Policy.gas({ maxCost: 10n ** 16n, period: "day" }) }
+ * )
+ * ```
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export function fromErc7715(request: fromErc7715.Request, options: fromErc7715.Options): fromErc7715.Result {
+  const read = erc7715.fromErc7715(request, options)
+  if ("problems" in read) throw SessionError.invalidSession(read.problems)
+  return read.result
+}
+
+/**
+ * Types of `Session.fromErc7715`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace fromErc7715 {
+  /**
+   * An ERC-7715 permission request, as the EIP and MetaMask's Advanced Permissions write it.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export type Request = erc7715.Erc7715Request
+  /**
+   * What the request doesn't say: the gas limit (`Policy.gas`), the recipients of native transfers (and of ERC-20
+   * transfers, which are otherwise to anyone), a usage key for the limit, whether a paymaster may pay, and the end of
+   * the session when the request has no expiry.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface Options {
+    readonly gas: Policy.Policy & { readonly type: "gas" }
+    readonly recipients?: ReadonlyArray<`0x${string}`> | undefined
+    readonly usageKey?: `0x${string}` | undefined
+    readonly sponsored?: boolean | undefined
+    readonly validUntil?: number | undefined
+  }
+  /**
+   * The session, the chain it was asked on, the account asked for (`from`), the justification, and whether the
+   * request lets the owner adjust it.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export type Result = erc7715.Erc7715Session
 }
 
 /**

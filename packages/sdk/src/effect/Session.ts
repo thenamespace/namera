@@ -8,9 +8,10 @@ import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
 
 import { secondsFromMillis } from "../internal/core/session.ts"
+import * as erc7715 from "../internal/core/session/erc7715.ts"
 import * as internal from "../internal/session/session.ts"
 import * as Session_ from "../Session.ts"
-import type * as SessionError from "../SessionError.ts"
+import * as SessionError from "../SessionError.ts"
 
 /**
  * A session, normalised by `Session.from`.
@@ -40,6 +41,21 @@ export const isSession: (u: unknown) => u is Session = Session_.isSession
  */
 export const from = (options: Session_.from.Options): Effect.Effect<Session, SessionError.SessionError> =>
   Effect.fromResult(internal.from(options))
+
+/**
+ * Reads an ERC-7715 permission request into a session; see `Session.fromErc7715` in the Promise API.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export const fromErc7715 = (
+  request: Session_.fromErc7715.Request,
+  options: Session_.fromErc7715.Options
+): Effect.Effect<Session_.fromErc7715.Result, SessionError.SessionError> => {
+  const read = erc7715.fromErc7715(request, options)
+  return "problems" in read ? Effect.fail(SessionError.invalidSession(read.problems)) : Effect.succeed(read.result)
+}
 
 /**
  * Checks a session against the contracts' rules and Namera's safety rules at the `Clock`'s time, reporting every

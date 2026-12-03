@@ -276,6 +276,27 @@ export const table: Record<string, Conformance> = {
       )
     }
   },
+  "Session.fromErc7715": {
+    kind: "sync",
+    check: async () => {
+      const request = {
+        chainId: 1,
+        to: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        expiry: 2_000_000_000,
+        permission: {
+          type: "erc20-token-allowance",
+          data: { tokenAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", allowanceAmount: 1n }
+        }
+      }
+      const options = { gas: Policy.gas({ maxCost: 1n, period: "day" }) }
+      const promise = Session.fromErc7715(request, options)
+      const effect = await Effect.runPromise(Effect_.Session.fromErc7715(request, options))
+      assert.deepStrictEqual(promise.session.policies, effect.session.policies)
+      const stream = { ...request, permission: { type: "erc20-token-stream", data: {} } }
+      assert.throws(() => Session.fromErc7715(stream, options))
+      assert.isTrue(Exit.isFailure(await Effect.runPromiseExit(Effect_.Session.fromErc7715(stream, options))))
+    }
+  },
   "Session.validate": {
     kind: "sync",
     check: async () => {
