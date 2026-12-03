@@ -40,6 +40,7 @@ import * as history from "./internal/grant/history.ts"
 import * as lifecycle from "./internal/grant/lifecycle.ts"
 import { parse as parseGrant } from "./internal/grant/parse.ts"
 import * as provider from "./internal/grant/provider.ts"
+import * as renewal from "./internal/grant/renew.ts"
 import * as status from "./internal/grant/status.ts"
 import * as agent from "./internal/grant/toAccount.ts"
 import * as watch from "./internal/grant/watch.ts"
@@ -51,6 +52,7 @@ import type {
   SmartAccount as ViemSmartAccount,
   TransactionReceipt
 } from "./internal/viem/smartAccount.ts"
+import type * as SessionKey from "./keys/SessionKey.ts"
 import type * as PolicyViolationError from "./PolicyViolationError.ts"
 import type * as Session from "./Session.ts"
 import type * as SessionError from "./SessionError.ts"
@@ -735,8 +737,9 @@ export const revokeCalls: (grant: Grant) => ReadonlyArray<Call> = lifecycle.revo
 
 /**
  * Updates a grant's session in place with an owner operation through the owner's bundler client (or one per chain):
- * `remove` takes policies out (each must be one of the session's), `add` puts new ones in. The updated session is
- * validated before anything is sent, keeps the permission id, and keeps what its limits have used.
+ * `remove` takes policies out (each must be one of the session's), `add` puts new ones in, and `validAfter` and
+ * `validUntil` move its window. The updated session is validated before anything is sent, keeps the permission id,
+ * and keeps what its limits have used.
  *
  * **Details**
  *
@@ -781,7 +784,7 @@ export function update(
  */
 export declare namespace update {
   /**
-   * The grant, and the policies to add and to remove.
+   * The grant, the policies to add and to remove, and a new window (seconds; `"never"` needs the session's `unsafe`).
    *
    * @stability experimental
    * @category utility types
@@ -791,6 +794,8 @@ export declare namespace update {
     readonly grant: Grant
     readonly add?: ReadonlyArray<Session.Session["policies"][number]> | undefined
     readonly remove?: ReadonlyArray<Session.Session["policies"][number]> | undefined
+    readonly validAfter?: number | undefined
+    readonly validUntil?: number | "never" | undefined
   }
   /**
    * The errors `Grant.update` can reject with.
@@ -850,6 +855,312 @@ export function updateCalls(
   options: Omit<update.Options, "grant" | "signal">
 ): { readonly calls: ReadonlyArray<Call>; readonly session: Session.Session } {
   return Result.getOrThrow(lifecycle.updateCalls(grant, options))
+}
+
+/**
+ * Moves a grant's window with an owner operation through the owner's bundler client (or one per chain): the same
+ * session, agent and permission id, so its limits keep what they have used. A shorthand for `Grant.update` with only
+ * `validUntil` (and `validAfter`).
+ *
+ * **Example** (Another week for an agent)
+ *
+ * ```ts
+ * import { Grant, Session } from "@namera-ai/sdk"
+ * import type { BundlerClient } from "viem/account-abstraction"
+ *
+ * declare const owner: BundlerClient
+ * declare const grant: Grant.Grant
+ *
+ * const { grant: extended } = await Grant.extend(owner, { grant, validUntil: Session.expiresIn({ days: 7 }) })
+ * ```
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export function extend(
+  client: BundlerClient,
+  options: extend.Options
+): Promise<{ readonly hash: `0x${string}`; readonly grant: Grant }>
+export function extend(
+  clients: ReadonlyArray<BundlerClient>,
+  options: extend.Options
+): Promise<{ readonly hashes: ReadonlyArray<`0x${string}`>; readonly grant: Grant }>
+export function extend(
+  client: BundlerClient | ReadonlyArray<BundlerClient>,
+  options: extend.Options
+): Promise<
+  | { readonly hash: `0x${string}`; readonly grant: Grant }
+  | { readonly hashes: ReadonlyArray<`0x${string}`>; readonly grant: Grant }
+> {
+  return run(lifecycle.update(clientsOf(client), options), options).then(({ grant, hashes }) =>
+    Array.isArray(client) ? { hashes, grant } : { hash: hashes[0]!, grant }
+  )
+}
+
+/**
+ * Types of `Grant.extend`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace extend {
+  /**
+   * The grant and its new window.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface Options extends RunOptions {
+    readonly grant: Grant
+    readonly validUntil: number | "never"
+    readonly validAfter?: number | undefined
+  }
+}
+
+/**
+ * Moves a grant's window and waits: the receipt (or each chain's) and the extended grant.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export function extendSync(
+  client: BundlerClient,
+  options: extend.Options
+): Promise<{ readonly receipt: TransactionReceipt; readonly grant: Grant }>
+export function extendSync(
+  clients: ReadonlyArray<BundlerClient>,
+  options: extend.Options
+): Promise<{ readonly receipts: ReadonlyArray<TransactionReceipt>; readonly grant: Grant }>
+export function extendSync(
+  client: BundlerClient | ReadonlyArray<BundlerClient>,
+  options: extend.Options
+): Promise<
+  | { readonly receipt: TransactionReceipt; readonly grant: Grant }
+  | { readonly receipts: ReadonlyArray<TransactionReceipt>; readonly grant: Grant }
+> {
+  return run(lifecycle.updateSync(clientsOf(client), options), options).then(({ grant, receipts }) =>
+    Array.isArray(client) ? { receipts, grant } : { receipt: receipts[0]!, grant }
+  )
+}
+
+/**
+ * Renews a grant for a new session key in one owner operation through the owner's bundler client (or one per chain):
+ * its session is removed and a new one with the same policies, a new key and salt (a new permission id), and the window
+ * where given, is enabled. Use it to rotate an agent's key, or to hand its grant to another agent.
+ *
+ * **Details**
+ *
+ * Limits with a usage key keep counting where the old session left off, so the renewed agent doesn't get a fresh
+ * budget. A limit without one would start from zero: the renewal is refused with `GrantError` (`UsageNotShared`) unless
+ * `resetUsage: true`. The renewed grant is installed on the chains renewed (no enable signature), and the old grant
+ * can never be enabled again.
+ *
+ * **Gotchas**
+ *
+ * Rejects with `GrantError` (`UsageNotShared`, `ChainNotCovered`), `SessionError` for a renewed session
+ * `Session.validate` refuses, and `AccountError` when the bundler client's account isn't the grant's. The old agent
+ * stops working when the operation lands: give the new agent its key first.
+ *
+ * **Example** (Rotating an agent's key)
+ *
+ * ```ts
+ * import { Grant, SessionKey } from "@namera-ai/sdk"
+ * import type { BundlerClient } from "viem/account-abstraction"
+ *
+ * declare const owner: BundlerClient
+ * declare const grant: Grant.Grant
+ * declare const newAgentAddress: `0x${string}`
+ *
+ * const { grant: renewed } = await Grant.renew(owner, { grant, signer: SessionKey.ecdsa(newAgentAddress) })
+ * ```
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export function renew(
+  client: BundlerClient,
+  options: renew.Options
+): Promise<{ readonly hash: `0x${string}`; readonly grant: Grant }>
+export function renew(
+  clients: ReadonlyArray<BundlerClient>,
+  options: renew.Options
+): Promise<{ readonly hashes: ReadonlyArray<`0x${string}`>; readonly grant: Grant }>
+export function renew(
+  client: BundlerClient | ReadonlyArray<BundlerClient>,
+  options: renew.Options
+): Promise<
+  | { readonly hash: `0x${string}`; readonly grant: Grant }
+  | { readonly hashes: ReadonlyArray<`0x${string}`>; readonly grant: Grant }
+> {
+  return run(renewal.renew(clientsOf(client), options), options).then(({ grant, hashes }) =>
+    Array.isArray(client) ? { hashes, grant } : { hash: hashes[0]!, grant }
+  )
+}
+
+/**
+ * Types of `Grant.renew`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace renew {
+  /**
+   * The grant, the new session key, a new window where given, and whether limits without a usage key may start from
+   * zero.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface Options extends RunOptions {
+    readonly grant: Grant
+    readonly signer: SessionKey.SessionKey
+    readonly validAfter?: number | undefined
+    readonly validUntil?: number | "never" | undefined
+    readonly resetUsage?: boolean | undefined
+  }
+  /**
+   * The errors `Grant.renew` can reject with.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export type ErrorType =
+    | AccountError.AccountError
+    | ChainError.ChainError
+    | GrantError.GrantError
+    | SessionError.SessionError
+}
+
+/**
+ * Renews a grant and waits: the receipt (or each chain's) and the renewed grant.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export function renewSync(
+  client: BundlerClient,
+  options: renew.Options
+): Promise<{ readonly receipt: TransactionReceipt; readonly grant: Grant }>
+export function renewSync(
+  clients: ReadonlyArray<BundlerClient>,
+  options: renew.Options
+): Promise<{ readonly receipts: ReadonlyArray<TransactionReceipt>; readonly grant: Grant }>
+export function renewSync(
+  client: BundlerClient | ReadonlyArray<BundlerClient>,
+  options: renew.Options
+): Promise<
+  | { readonly receipt: TransactionReceipt; readonly grant: Grant }
+  | { readonly receipts: ReadonlyArray<TransactionReceipt>; readonly grant: Grant }
+> {
+  return run(renewal.renewSync(clientsOf(client), options), options).then(({ grant, receipts }) =>
+    Array.isArray(client) ? { receipts, grant } : { receipt: receipts[0]!, grant }
+  )
+}
+
+/**
+ * The owner's calls that renew a grant, to batch with other calls yourself (remove its session, enable the renewed
+ * one), and the renewed session. `Grant.renew` also returns the renewed grant.
+ *
+ * **Gotchas**
+ *
+ * Throws `GrantError` (`UsageNotShared`) or `SessionError` for a renewed session that can't be built.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export function renewCalls(
+  grant: Grant,
+  options: Omit<renew.Options, "grant" | "signal">
+): { readonly calls: ReadonlyArray<Call>; readonly session: Session.Session } {
+  return Result.getOrThrow(renewal.renewCalls(grant, options))
+}
+
+/**
+ * Revokes every session of the owner's account in one owner operation through its bundler client (or one per chain):
+ * each session Smart Sessions has enabled for the account is removed, grants at hand or not, and the enable signature
+ * of each of `grants` not used yet is revoked. The panic button for a compromised agent host. Returns the operation's
+ * hash, `undefined` when there was nothing to revoke.
+ *
+ * **Gotchas**
+ *
+ * An enable signature can't be listed on chain: an unused grant that isn't in `grants` stays enableable until it
+ * expires. Removing a session costs about 100–200k gas, and an account holds up to 127.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export function revokeAll(client: BundlerClient, options?: revokeAll.Options): Promise<`0x${string}` | undefined>
+export function revokeAll(
+  clients: ReadonlyArray<BundlerClient>,
+  options?: revokeAll.Options
+): Promise<ReadonlyArray<`0x${string}` | undefined>>
+export function revokeAll(
+  client: BundlerClient | ReadonlyArray<BundlerClient>,
+  options: revokeAll.Options = {}
+): Promise<`0x${string}` | undefined | ReadonlyArray<`0x${string}` | undefined>> {
+  return run(renewal.revokeAll(clientsOf(client), options), options).then((hashes) =>
+    Array.isArray(client) ? hashes : hashes[0]
+  )
+}
+
+/**
+ * Types of `Grant.revokeAll`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace revokeAll {
+  /**
+   * Grants whose unused enable signatures to revoke too.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export interface Options extends RunOptions {
+    readonly grants?: ReadonlyArray<Grant> | undefined
+  }
+  /**
+   * The errors `Grant.revokeAll` can reject with.
+   *
+   * @stability experimental
+   * @category utility types
+   * @since 2.0.0
+   */
+  export type ErrorType = AccountError.AccountError | ChainError.ChainError
+}
+
+/**
+ * Revokes every session and waits: the receipt (or each chain's), `undefined` where nothing was sent.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export function revokeAllSync(
+  client: BundlerClient,
+  options?: revokeAll.Options
+): Promise<TransactionReceipt | undefined>
+export function revokeAllSync(
+  clients: ReadonlyArray<BundlerClient>,
+  options?: revokeAll.Options
+): Promise<ReadonlyArray<TransactionReceipt | undefined>>
+export function revokeAllSync(
+  client: BundlerClient | ReadonlyArray<BundlerClient>,
+  options: revokeAll.Options = {}
+): Promise<TransactionReceipt | undefined | ReadonlyArray<TransactionReceipt | undefined>> {
+  return run(renewal.revokeAllSync(clientsOf(client), options), options).then((receipts) =>
+    Array.isArray(client) ? receipts : receipts[0]
+  )
 }
 
 /**

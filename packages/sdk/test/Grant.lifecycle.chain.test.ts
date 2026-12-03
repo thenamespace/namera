@@ -114,6 +114,96 @@ describe("a grant's lifecycle on a Kernel account", { concurrent: false }, () =>
   })
 })
 
+describe("extending, renewing and revoking everything", { concurrent: false }, () => {
+  devnet.isolate({ beforeEach, afterEach })
+
+  const usageKey = `0x${"5e".repeat(32)}` as const
+  const sharedLimits = [
+    Policy.spend({ token, amount: 100n, period: "day", usageKey }),
+    Policy.gas({ maxCost: 10n ** 18n, period: "day", usageKey })
+  ]
+
+  /** A grant whose limits all share `usageKey`, so it can be renewed without resetting them. */
+  const sharedGrant = async (account?: Awaited<ReturnType<typeof deployedAccount>>) => {
+    const sessionKey = privateKeyToAccount(generatePrivateKey())
+    const owned = account ?? await deployedAccount()
+    const session = Session.from({
+      signer: SessionKey.ecdsa(sessionKey.address),
+      validUntil: Session.now() + 86400,
+      policies: [transfers, ...sharedLimits]
+    })
+    const grant = await Grant.create({ account: owned, session })
+    return { account: owned, grant, sessionKey, owner: devnet.bundlerClient(owned, { bundleOnReceipt: true }) }
+  }
+
+  it("extends a grant's window, keeping its session and what its limits used", async () => {
+    const { grant, owner, sessionKey } = await sharedGrant()
+    assert.isTrue((await send(await Grant.toAccount(client, { grant, signer: sessionKey }), [transfer(60n)])).success)
+
+    const validUntil = Session.now() + 7 * 86400
+    const { grant: extended, receipt } = await Grant.extendSync(owner, { grant, validUntil })
+    assert.strictEqual(receipt.status, "success")
+    assert.strictEqual(extended.id, grant.id)
+    assert.strictEqual(extended.session.validUntil, validUntil)
+    assert.strictEqual((await Grant.getStatus(client, { grant: extended })).validUntil, validUntil)
+    assert.deepStrictEqual(await Grant.getRemainingLimit(client, { grant: extended, token }), {
+      remaining: 40n,
+      resetsAt: (Math.floor(Session.now() / 86400) + 1) * 86400
+    })
+  })
+
+  it("renews a grant for a new key: the old agent is refused, the new one keeps the day's spending", async () => {
+    const { grant, owner, sessionKey } = await sharedGrant()
+    assert.isTrue((await send(await Grant.toAccount(client, { grant, signer: sessionKey }), [transfer(60n)])).success)
+
+    const newKey = privateKeyToAccount(generatePrivateKey())
+    const { grant: renewed } = await Grant.renewSync(owner, { grant, signer: SessionKey.ecdsa(newKey.address) })
+    assert.notStrictEqual(renewed.id, grant.id)
+    assert.strictEqual((await Grant.getStatus(client, { grant })).state, "revoked")
+    assert.strictEqual((await Grant.getStatus(client, { grant: renewed })).state, "active")
+    await Grant.verify(client, renewed)
+
+    assert.strictEqual(
+      await violationOf(send(await Grant.toAccount(client, { grant, signer: sessionKey }), [transfer(1n)])),
+      "SessionRevoked"
+    )
+    const agent = await Grant.toAccount(client, { grant: renewed, signer: newKey })
+    assert.strictEqual(await violationOf(send(agent, [transfer(41n)])), "SpendLimitExceeded")
+    assert.isTrue((await send(agent, [transfer(40n)])).success)
+  })
+
+  it("refuses to renew a grant whose limits would start over, unless told to", async () => {
+    const { agentOf, grant, owner } = await setUp([transfers, Policy.spend({ token, amount: 100n, period: "day" })])
+    const signer = SessionKey.ecdsa(privateKeyToAccount(generatePrivateKey()).address)
+
+    const error = await Grant.renew(owner, { grant, signer }).then(
+      () => assert.fail("expected UsageNotShared"),
+      (caught: unknown) => caught as GrantError.GrantError
+    )
+    assert.strictEqual(error.reason._tag, "UsageNotShared")
+    const { grant: renewed } = await Grant.renewSync(owner, { grant, signer, resetUsage: true })
+    assert.strictEqual((await Grant.getStatus(client, { grant: renewed })).state, "active")
+    assert.strictEqual(await violationOf(send(await agentOf(grant), [transfer(1n)])), "SessionRevoked")
+  })
+
+  it("revokes every session of an account, and the unused grants it is given", async () => {
+    const first = await sharedGrant()
+    const second = await sharedGrant(first.account)
+    const unused = await sharedGrant(first.account)
+    for (const enabled of [first, second]) {
+      const agent = await Grant.toAccount(client, { grant: enabled.grant, signer: enabled.sessionKey })
+      assert.isTrue((await send(agent, [transfer(1n)])).success)
+    }
+
+    const receipt = await Grant.revokeAllSync(first.owner, { grants: [unused.grant] })
+    assert.strictEqual(receipt?.status, "success")
+    for (const { grant } of [first, second, unused]) {
+      assert.strictEqual((await Grant.getStatus(client, { grant })).state, "revoked")
+    }
+    assert.isUndefined(await Grant.revokeAll(first.owner, { grants: [unused.grant] }))
+  })
+})
+
 describe("a grant's lifecycle", { concurrent: false }, () => {
   devnet.isolate({ beforeEach, afterEach })
 

@@ -121,7 +121,8 @@ const families: { readonly [tag: string]: Family } = {
       SignerMismatch: reason(GrantError.SignerMismatch, { detail: "string" }),
       PolicyNotFound: reason(GrantError.PolicyNotFound, { index: "number" }),
       RemovalWidens: reason(GrantError.RemovalWidens, { index: "number" }),
-      EnableTooLarge: reason(GrantError.EnableTooLarge, { size: "number", max: "number" })
+      EnableTooLarge: reason(GrantError.EnableTooLarge, { size: "number", max: "number" }),
+      UsageNotShared: reason(GrantError.UsageNotShared, { index: "number" })
     },
     make: (_, [reason]) => new GrantError.GrantError({ reason } as never)
   },

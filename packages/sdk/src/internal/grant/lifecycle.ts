@@ -36,8 +36,8 @@ const allowsCalls = (policy: Policy): boolean =>
     ? policy.kind === "call"
     : ["function", "erc20Transfer", "erc20Approve", "nativeTransfer", "call"].includes(policy.type)
 
-/** The owner account of a bundler client, which must be the grant's account. */
-const ownerOf = Effect.fnUntraced(function*(
+/** The owner account of a bundler client, which must be the grant's account. @internal */
+export const ownerOf = Effect.fnUntraced(function*(
   client: BundlerClient,
   grant: core.Grant
 ): Effect.fn.Return<SmartAccount, AccountError.AccountError> {
@@ -51,10 +51,12 @@ const ownerOf = Effect.fnUntraced(function*(
   return account
 })
 
-const send = (client: BundlerClient, account: SmartAccount, calls: ReadonlyArray<Call>) =>
+/** @internal */
+export const send = (client: BundlerClient, account: SmartAccount, calls: ReadonlyArray<Call>) =>
   sendUserOperation(client, { account, calls })
 
-const settle = Effect.fnUntraced(function*(
+/** @internal */
+export const settle = Effect.fnUntraced(function*(
   client: BundlerClient,
   hash: Hex.Hex
 ): Effect.fn.Return<TransactionReceipt, ChainError.ChainError> {
@@ -133,15 +135,23 @@ export const revokeSync = Effect.fnUntraced(function*(
   )
 }, traced("Namera.Grant.revokeSync"))
 
+/** What an update changes: policies to add and remove, and the window. @internal */
+export interface Changes {
+  readonly add?: ReadonlyArray<Policy> | undefined
+  readonly remove?: ReadonlyArray<Policy> | undefined
+  readonly validAfter?: number | undefined
+  readonly validUntil?: number | "never" | undefined
+}
+
 /**
- * The grant's session with `remove` taken out (each must be one of its policies) and `add` put in: same signer, salt
- * and window, so the same permission id.
+ * The grant's session with `remove` taken out (each must be one of its policies), `add` put in and the window changed
+ * where given: same signer and salt, so the same permission id.
  *
  * @internal
  */
 export const updatedSession = (
   grant: core.Grant,
-  options: { readonly add?: ReadonlyArray<Policy> | undefined; readonly remove?: ReadonlyArray<Policy> | undefined }
+  options: Changes
 ): Result.Result<Session, GrantError.GrantError | SessionError.SessionError> => {
   const removed = (options.remove ?? []).map(canonical)
   const missing = removed.findIndex((key) => !grant.session.policies.some((policy) => canonical(policy) === key))
@@ -160,8 +170,8 @@ export const updatedSession = (
   const result = make({
     signer: session.signer,
     policies: [...session.policies.filter((policy) => !removed.includes(canonical(policy))), ...(options.add ?? [])],
-    validAfter: session.validAfter,
-    validUntil: session.validUntil,
+    validAfter: options.validAfter ?? session.validAfter,
+    validUntil: options.validUntil ?? session.validUntil,
     salt: session.salt,
     sponsored: session.sponsored,
     unsafe: session.unsafe,
@@ -180,7 +190,7 @@ export const updatedSession = (
  */
 export const updateCalls = (
   grant: core.Grant,
-  options: { readonly add?: ReadonlyArray<Policy> | undefined; readonly remove?: ReadonlyArray<Policy> | undefined }
+  options: Changes
 ): Result.Result<
   { readonly calls: ReadonlyArray<Call>; readonly session: Session },
   GrantError.GrantError | SessionError.SessionError
@@ -205,11 +215,7 @@ export const updateCalls = (
  */
 export const update = Effect.fnUntraced(function*(
   clients: ReadonlyArray<BundlerClient>,
-  options: {
-    readonly grant: core.Grant
-    readonly add?: ReadonlyArray<Policy> | undefined
-    readonly remove?: ReadonlyArray<Policy> | undefined
-  }
+  options: Changes & { readonly grant: core.Grant }
 ): Effect.fn.Return<
   { readonly hashes: ReadonlyArray<Hex.Hex>; readonly grant: core.Grant },
   AccountError.AccountError | ChainError.ChainError | GrantError.GrantError | SessionError.SessionError

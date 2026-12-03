@@ -41,6 +41,7 @@ import * as history from "../internal/grant/history.ts"
 import * as lifecycle from "../internal/grant/lifecycle.ts"
 import { parse as parseGrant } from "../internal/grant/parse.ts"
 import * as provider from "../internal/grant/provider.ts"
+import * as renewal from "../internal/grant/renew.ts"
 import * as status from "../internal/grant/status.ts"
 import * as agent from "../internal/grant/toAccount.ts"
 import type { ReadClient } from "../internal/viem/client.ts"
@@ -348,6 +349,155 @@ export const updateCalls = (
   { readonly calls: ReadonlyArray<Call>; readonly session: Session.Session },
   GrantError.GrantError | SessionError.SessionError
 > => Effect.fromResult(lifecycle.updateCalls(grant, options))
+
+/**
+ * Moves a grant's window with an owner operation (one per chain for several clients): `Grant.update` with only the
+ * window.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export const extend: {
+  (
+    client: BundlerClient,
+    options: Omit<Grant_.extend.Options, "signal">
+  ): Effect.Effect<{ readonly hash: `0x${string}`; readonly grant: Grant }, Grant_.update.ErrorType>
+  (
+    clients: ReadonlyArray<BundlerClient>,
+    options: Omit<Grant_.extend.Options, "signal">
+  ): Effect.Effect<{ readonly hashes: ReadonlyArray<`0x${string}`>; readonly grant: Grant }, Grant_.update.ErrorType>
+} = update as never
+
+/**
+ * Moves a grant's window and waits for the receipts.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export const extendSync: {
+  (
+    client: BundlerClient,
+    options: Omit<Grant_.extend.Options, "signal">
+  ): Effect.Effect<{ readonly receipt: TransactionReceipt; readonly grant: Grant }, Grant_.update.ErrorType>
+  (
+    clients: ReadonlyArray<BundlerClient>,
+    options: Omit<Grant_.extend.Options, "signal">
+  ): Effect.Effect<
+    { readonly receipts: ReadonlyArray<TransactionReceipt>; readonly grant: Grant },
+    Grant_.update.ErrorType
+  >
+} = updateSync as never
+
+/**
+ * Renews a grant for a new session key in one owner operation (one per chain for several clients).
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export const renew: {
+  (
+    client: BundlerClient,
+    options: Omit<Grant_.renew.Options, "signal">
+  ): Effect.Effect<{ readonly hash: `0x${string}`; readonly grant: Grant }, Grant_.renew.ErrorType>
+  (
+    clients: ReadonlyArray<BundlerClient>,
+    options: Omit<Grant_.renew.Options, "signal">
+  ): Effect.Effect<{ readonly hashes: ReadonlyArray<`0x${string}`>; readonly grant: Grant }, Grant_.renew.ErrorType>
+} =
+  ((client: BundlerClient | ReadonlyArray<BundlerClient>, options: Omit<Grant_.renew.Options, "signal">) =>
+    renewal.renew(clientsOf(client), options).pipe(
+      Effect.map(({ grant, hashes }) => (Array.isArray(client) ? { hashes, grant } : { hash: hashes[0]!, grant }))
+    )) as never
+
+/**
+ * Renews a grant and waits for the receipts.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export const renewSync: {
+  (
+    client: BundlerClient,
+    options: Omit<Grant_.renew.Options, "signal">
+  ): Effect.Effect<{ readonly receipt: TransactionReceipt; readonly grant: Grant }, Grant_.renew.ErrorType>
+  (
+    clients: ReadonlyArray<BundlerClient>,
+    options: Omit<Grant_.renew.Options, "signal">
+  ): Effect.Effect<
+    { readonly receipts: ReadonlyArray<TransactionReceipt>; readonly grant: Grant },
+    Grant_.renew.ErrorType
+  >
+} =
+  ((client: BundlerClient | ReadonlyArray<BundlerClient>, options: Omit<Grant_.renew.Options, "signal">) =>
+    renewal.renewSync(clientsOf(client), options).pipe(
+      Effect.map(({ grant, receipts }) =>
+        Array.isArray(client) ? { receipts, grant } : { receipt: receipts[0]!, grant }
+      )
+    )) as never
+
+/**
+ * The owner's calls that renew a grant, and the renewed session.
+ *
+ * @stability experimental
+ * @category utils
+ * @since 2.0.0
+ */
+export const renewCalls = (
+  grant: Grant,
+  options: Omit<Grant_.renew.Options, "grant" | "signal">
+): Effect.Effect<
+  { readonly calls: ReadonlyArray<Call>; readonly session: Session.Session },
+  GrantError.GrantError | SessionError.SessionError
+> => Effect.fromResult(renewal.renewCalls(grant, options))
+
+/**
+ * Revokes every session of the owner's account (one operation per chain for several clients); `undefined` where there
+ * was nothing to revoke.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export const revokeAll: {
+  (
+    client: BundlerClient,
+    options?: Omit<Grant_.revokeAll.Options, "signal">
+  ): Effect.Effect<`0x${string}` | undefined, Grant_.revokeAll.ErrorType>
+  (
+    clients: ReadonlyArray<BundlerClient>,
+    options?: Omit<Grant_.revokeAll.Options, "signal">
+  ): Effect.Effect<ReadonlyArray<`0x${string}` | undefined>, Grant_.revokeAll.ErrorType>
+} =
+  ((client: BundlerClient | ReadonlyArray<BundlerClient>, options: Omit<Grant_.revokeAll.Options, "signal"> = {}) =>
+    renewal.revokeAll(clientsOf(client), options).pipe(
+      Effect.map((hashes) => (Array.isArray(client) ? hashes : hashes[0]))
+    )) as never
+
+/**
+ * Revokes every session and waits for the receipts.
+ *
+ * @stability experimental
+ * @category mutations
+ * @since 2.0.0
+ */
+export const revokeAllSync: {
+  (
+    client: BundlerClient,
+    options?: Omit<Grant_.revokeAll.Options, "signal">
+  ): Effect.Effect<TransactionReceipt | undefined, Grant_.revokeAll.ErrorType>
+  (
+    clients: ReadonlyArray<BundlerClient>,
+    options?: Omit<Grant_.revokeAll.Options, "signal">
+  ): Effect.Effect<ReadonlyArray<TransactionReceipt | undefined>, Grant_.revokeAll.ErrorType>
+} =
+  ((client: BundlerClient | ReadonlyArray<BundlerClient>, options: Omit<Grant_.revokeAll.Options, "signal"> = {}) =>
+    renewal.revokeAllSync(clientsOf(client), options).pipe(
+      Effect.map((receipts) => (Array.isArray(client) ? receipts : receipts[0]))
+    )) as never
 
 /**
  * A grant's state overall, on each chain, and its first chain's limits.

@@ -192,6 +192,25 @@ export class EnableTooLarge extends Data.TaggedError("EnableTooLarge")<{
 }
 
 /**
+ * Renewing the grant would give the new session fresh budgets: limit `index` (`Policy.spend`, `value`, `rateLimit` or
+ * `gas`) has no usage key, so its usage stays with the old session. Refused before anything is sent.
+ *
+ * @stability experimental
+ * @category errors
+ * @since 2.0.0
+ */
+export class UsageNotShared extends Data.TaggedError("UsageNotShared")<{ readonly index: number }> {
+  override get message(): string {
+    return `Limit ${this.index} has no usage key, so the renewed session would start it from zero`
+  }
+
+  /** What to do about it. */
+  get hint(): string {
+    return "Give the limits a `usageKey` (with `Grant.update`) before renewing, or pass `resetUsage: true` to accept fresh budgets."
+  }
+}
+
+/**
  * The specific failure behind a `GrantError`.
  *
  * @stability experimental
@@ -208,6 +227,7 @@ export type GrantErrorReason =
   | PolicyNotFound
   | RemovalWidens
   | EnableTooLarge
+  | UsageNotShared
 
 /**
  * A grant that can't be read or doesn't check out. `reason` says what is wrong.

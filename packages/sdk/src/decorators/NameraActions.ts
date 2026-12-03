@@ -80,7 +80,13 @@ export function nameraActions(): <sendUserOperation = undefined>(
       revoke: (options) => Grant.revoke(bundler, options),
       revokeSync: (options) => Grant.revokeSync(bundler, options),
       update: (options) => Grant.update(bundler, options),
-      updateSync: (options) => Grant.updateSync(bundler, options)
+      updateSync: (options) => Grant.updateSync(bundler, options),
+      extend: (options) => Grant.extend(bundler, options),
+      extendSync: (options) => Grant.extendSync(bundler, options),
+      renew: (options) => Grant.renew(bundler, options),
+      renewSync: (options) => Grant.renewSync(bundler, options),
+      revokeAll: (options) => Grant.revokeAll(bundler, options),
+      revokeAllSync: (options) => Grant.revokeAllSync(bundler, options)
     }
     const account: nameraActions.AccountWriteActions = {
       detect: (options) => SmartAccount.detect(client, options),
@@ -197,6 +203,20 @@ export declare namespace nameraActions {
     readonly updateSync: (
       options: Grant.update.Options
     ) => Promise<{ readonly receipt: TransactionReceipt; readonly grant: Grant.Grant }>
+    readonly extend: (
+      options: Grant.extend.Options
+    ) => Promise<{ readonly hash: Hex; readonly grant: Grant.Grant }>
+    readonly extendSync: (
+      options: Grant.extend.Options
+    ) => Promise<{ readonly receipt: TransactionReceipt; readonly grant: Grant.Grant }>
+    readonly renew: (
+      options: Grant.renew.Options
+    ) => Promise<{ readonly hash: Hex; readonly grant: Grant.Grant }>
+    readonly renewSync: (
+      options: Grant.renew.Options
+    ) => Promise<{ readonly receipt: TransactionReceipt; readonly grant: Grant.Grant }>
+    readonly revokeAll: (options?: Grant.revokeAll.Options) => Promise<Hex | undefined>
+    readonly revokeAllSync: (options?: Grant.revokeAll.Options) => Promise<TransactionReceipt | undefined>
   }
 
   /**

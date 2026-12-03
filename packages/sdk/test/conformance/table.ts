@@ -65,6 +65,7 @@ const prepared: Grant.Prepared = {
   }
 }
 const otherChainGrant = Grant.from({ ...prepared, signature: "0x12" })
+const renewedKey = SessionKey.ecdsa(newOwner().address)
 const agentSigner = newOwner()
 const devnetBundler = Bundler.from({ url: devnet.bundlerUrl })
 
@@ -602,6 +603,61 @@ export const table: Record<string, Conformance> = {
     failure: {
       promise: (signal) => Grant.updateSync(client, { grant: otherChainGrant, signal }),
       effect: () => Effect_.Grant.updateSync(client, { grant: otherChainGrant })
+    }
+  },
+  "Grant.extend": {
+    kind: "async",
+    failure: {
+      promise: (signal) => Grant.extend(client, { grant: otherChainGrant, validUntil: 1, signal }),
+      effect: () => Effect_.Grant.extend(client, { grant: otherChainGrant, validUntil: 1 })
+    }
+  },
+  "Grant.extendSync": {
+    kind: "async",
+    failure: {
+      promise: (signal) => Grant.extendSync(client, { grant: otherChainGrant, validUntil: 1, signal }),
+      effect: () => Effect_.Grant.extendSync(client, { grant: otherChainGrant, validUntil: 1 })
+    }
+  },
+  "Grant.renew": {
+    kind: "async",
+    failure: {
+      promise: (signal) => Grant.renew(client, { grant: otherChainGrant, signer: renewedKey, signal }),
+      effect: () => Effect_.Grant.renew(client, { grant: otherChainGrant, signer: renewedKey })
+    }
+  },
+  "Grant.renewSync": {
+    kind: "async",
+    failure: {
+      promise: (signal) => Grant.renewSync(client, { grant: otherChainGrant, signer: renewedKey, signal }),
+      effect: () => Effect_.Grant.renewSync(client, { grant: otherChainGrant, signer: renewedKey })
+    }
+  },
+  "Grant.renewCalls": {
+    kind: "sync",
+    check: async () => {
+      assert.strictEqual(Grant.renewCalls(otherChainGrant, { signer: renewedKey }).calls.length, 2)
+      assert.strictEqual(
+        (await Effect.runPromise(Effect_.Grant.renewCalls(otherChainGrant, { signer: renewedKey }))).calls.length,
+        2
+      )
+      const notAKey = { signer: {} as SessionKey.SessionKey }
+      assert.throws(() => Grant.renewCalls(otherChainGrant, notAKey))
+      assert.isTrue(Exit.isFailure(await Effect.runPromiseExit(Effect_.Grant.renewCalls(otherChainGrant, notAKey))))
+    }
+  },
+  "Grant.revokeAll": {
+    kind: "async",
+    failure: {
+      promise: (signal) => Grant.revokeAll(client, { signal }),
+      effect: () => Effect_.Grant.revokeAll(client)
+    }
+  },
+  "Grant.revokeAllSync": {
+    kind: "async",
+    failure: {
+      promise: (signal) => Grant.revokeAllSync(client, { signal }),
+      effect: () => Effect_.Grant.revokeAllSync(client)
     }
   },
   "Grant.updateCalls": {
