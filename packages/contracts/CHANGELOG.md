@@ -1,5 +1,12 @@
 # @namera-ai/contracts
 
+## 2.0.0-rc.2
+
+### Patch Changes
+
+- [#94](https://github.com/thenamespace/namera/pull/94) [`adae518`](https://github.com/thenamespace/namera/commit/adae5184c8373cc08c90ddded4c637abd8870c2f) Thanks [@envoy1084](https://github.com/envoy1084)! - Every contract source, `SmartSession` included, is now Apache-2.0; the AGPL-3.0 and LGPL-3.0 files are gone. Third-party
+  MIT notices (OpenZeppelin, Solady) are in the contracts README. Bytecode and addresses are unchanged.
+
 ## 2.0.0-rc.1
 
 ### Patch Changes
