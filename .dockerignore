@@ -1,0 +1,17 @@
+# Docker builds use the repository root as context; keep it to sources.
+.git
+**/node_modules
+**/dist
+**/.output
+**/.nitro
+**/.vercel
+**/.tanstack
+**/.source
+**/.env*
+**/coverage
+research
+gha-creds-*.json
+*.log
+contracts/lib
+contracts/out
+contracts/cache

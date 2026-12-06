@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1.7
+# namera.ai. Build from the repository root: docker build -f apps/web/Dockerfile .
+
+FROM node:24-bookworm-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@12.21.0 --activate
+
+FROM base AS builder
+WORKDIR /app
+# Fetch every package from the lockfile first, so this layer is cached until the lockfile changes.
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY patches ./patches
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
+COPY . .
+# Only the site and the workspace packages it imports; no install scripts (Foundry, git hooks) are needed.
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --offline --ignore-scripts --filter "@namera-ai/web..."
+ARG SITE_URL="https://namera.ai"
+RUN VITE_SITE_URL="$SITE_URL" pnpm --filter @namera-ai/web build
+# The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.
+RUN mkdir -p /app/og-fonts \
+    && cp -L apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2 \
+      apps/web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 \
+      apps/web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2 \
+      /app/og-fonts/
+
+FROM node:24-bookworm-slim AS runner
+ENV NODE_ENV="production"
+ENV NITRO_HOST="0.0.0.0"
+ENV NITRO_PORT="8080"
+WORKDIR /app
+COPY --from=builder --chown=node:node /app/apps/web/.output/ ./
+COPY --from=builder --chown=node:node /app/og-fonts/ ./og-fonts/
+USER node
+EXPOSE 8080
+CMD ["node", "server/index.mjs"]

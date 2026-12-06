@@ -3,11 +3,12 @@ import { linkOptions } from "@tanstack/react-router"
 /** Facts about the site that more than one place needs. */
 export const site = {
   name: "Namera",
-  url: "https://namera.ai",
+  /** The deployment's origin; staging builds set `VITE_SITE_URL`. */
+  url: import.meta.env?.VITE_SITE_URL ?? "https://namera.ai",
   description:
     "Permissions for AI agents: session keys that can only do what you allow, enforced on-chain and revocable in one signature.",
-  github: "https://github.com/namera-ai/namera",
-  githubContent: "https://github.com/namera-ai/namera/blob/v2/apps/web/content",
+  github: "https://github.com/thenamespace/namera-core",
+  githubContent: "https://github.com/thenamespace/namera-core/blob/main/apps/web/content",
   x: "https://x.com/namera_ai",
   install: "pnpm add @namera-ai/sdk"
 } as const

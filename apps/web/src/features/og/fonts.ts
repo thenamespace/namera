@@ -2,48 +2,41 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { Renderer } from "takumi-js/node"
 
-// Fonts for OG images. The licensed brand faces load when `public/fonts` has them; otherwise their stand-ins do
-// (Takumi bundles Geist). Paths are read from the app root, where builds and prerendering run.
+// Fonts for OG images: the site's own faces. Builds and prerendering read them from their Fontsource packages (the app
+// root is the working directory); the production image copies them to `og-fonts/` beside the server (see Dockerfile).
 
-const root = process.cwd()
-const fontsource = (pkg: string, file: string) => join(root, "node_modules", pkg, "files", file)
-
-const files: ReadonlyArray<readonly [name: string, path: string, weight: number, style?: "italic"]> = [
-  ["ABC Favorit", join(root, "public/fonts/favorit-medium.woff2"), 500],
-  ["Domaine Display", join(root, "public/fonts/domaine-display-regular.woff2"), 400],
-  ["Instrument Serif", fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff2"), 400],
-  ["Commit Mono", fontsource("@fontsource/commit-mono", "commit-mono-latin-400-normal.woff2"), 400],
-  ["Inter", fontsource("@fontsource-variable/inter", "inter-latin-wght-normal.woff2"), 400]
+const fontsource = (pkg: string, file: string) => [
+  join(process.cwd(), "node_modules", pkg, "files", file),
+  join(process.cwd(), "og-fonts", file)
 ]
 
-export interface OgFonts {
-  readonly renderer: Renderer
-  /** Font stacks naming only the faces that loaded. */
-  readonly sans: string
-  readonly serif: string
+const readFirst = async (paths: ReadonlyArray<string>) => {
+  for (const path of paths) {
+    const data = await readFile(path).catch(() => undefined)
+    if (data !== undefined) return data
+  }
+  return undefined
 }
 
-let fonts: Promise<OgFonts> | undefined
+const files: ReadonlyArray<readonly [name: string, paths: ReadonlyArray<string>, weight: number]> = [
+  ["Instrument Serif", fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff2"), 400],
+  ["Inter", fontsource("@fontsource-variable/inter", "inter-latin-wght-normal.woff2"), 500],
+  ["JetBrains Mono", fontsource("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2"), 400]
+]
 
-/** One renderer for every image, with each font that exists registered once. */
-export function ogFonts(): Promise<OgFonts> {
-  fonts ??= (async () => {
-    const renderer = new Renderer()
-    const loaded = new Set<string>()
+let renderer: Promise<Renderer> | undefined
+
+/** One renderer for every image, with each font registered once. */
+export function ogRenderer(): Promise<Renderer> {
+  renderer ??= (async () => {
+    const instance = new Renderer()
     await Promise.all(
-      files.map(async ([name, path, weight, style]) => {
-        const data = await readFile(path).catch(() => undefined)
-        if (data === undefined) return
-        await renderer.registerFont({ name, data, weight, style: style ?? "normal" })
-        loaded.add(name)
+      files.map(async ([name, paths, weight]) => {
+        const data = await readFirst(paths)
+        if (data !== undefined) await instance.registerFont({ name, data, weight })
       })
     )
-    const stack = (...names: Array<string>) => names.filter((name) => name === "Geist" || loaded.has(name)).join(", ")
-    return {
-      renderer,
-      sans: stack("ABC Favorit", "Geist"),
-      serif: stack("Domaine Display", "Instrument Serif", "Geist")
-    }
+    return instance
   })()
-  return fonts
+  return renderer
 }

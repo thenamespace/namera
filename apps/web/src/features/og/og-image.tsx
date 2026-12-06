@@ -13,12 +13,6 @@ export interface OgContent {
   readonly path: string
 }
 
-/** Font stacks of the faces the renderer has. */
-export interface OgFontStacks {
-  readonly sans: string
-  readonly serif: string
-}
-
 const ink = "#000000"
 const fg1 = "#f0f0f0"
 const fg3 = "#6e7679"
@@ -33,12 +27,8 @@ function Mark({ size, color }: { readonly size: number; readonly color: string }
 }
 
 /** The 1200×630 card every page shares: wordmark, section, title, one line of description, the URL. */
-export function OgImage(
-  { eyebrow, title, description, serif = false, mono = false, path, fonts }: OgContent & {
-    readonly fonts: OgFontStacks
-  }
-) {
-  const titleFont = serif ? fonts.serif : mono ? "Commit Mono" : fonts.sans
+export function OgImage({ eyebrow, title, description, serif = false, mono = false, path }: OgContent) {
+  const titleFont = serif ? "Instrument Serif" : mono ? "JetBrains Mono" : "Inter"
   return (
     <div
       style={{
@@ -58,14 +48,14 @@ export function OgImage(
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <Mark size={30} color={fg1} />
           <span
-            style={{ fontFamily: fonts.sans, fontSize: 34, fontWeight: 500, letterSpacing: "-0.045em", color: fg1 }}
+            style={{ fontFamily: "Inter", fontSize: 34, fontWeight: 500, letterSpacing: "-0.045em", color: fg1 }}
           >
             Namera
           </span>
         </div>
         <span
           style={{
-            fontFamily: "Commit Mono",
+            fontFamily: "JetBrains Mono",
             fontSize: 20,
             letterSpacing: "0.08em",
             color: fg3,
@@ -92,7 +82,7 @@ export function OgImage(
         {description !== undefined && (
           <span
             style={{
-              fontFamily: "Inter, Geist",
+              fontFamily: "Inter",
               fontSize: 28,
               lineHeight: 1.4,
               color: "#a1a4a5",
@@ -110,7 +100,7 @@ export function OgImage(
           marginTop: 44,
           paddingTop: 24,
           borderTop: `1px solid ${line}`,
-          fontFamily: "Commit Mono",
+          fontFamily: "JetBrains Mono",
           fontSize: 20,
           color: fg3
         }}

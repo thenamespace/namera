@@ -5,7 +5,7 @@ drawn with `@namera-ai/ui`), MDX content, every page prerendered.
 
 ```sh
 pnpm --filter @namera-ai/web dev     # http://localhost:3000
-pnpm --filter @namera-ai/web build   # prerenders every page and OG image into .vercel/output
+pnpm --filter @namera-ai/web build   # prerenders every page and OG image into .output
 ```
 
 The build's prerender step serves the app on port 3000, so stop the dev server before building.
@@ -35,9 +35,19 @@ We review the contract and the page before merging.
 
 ## Fonts
 
-The brand faces are licensed and never committed; see [fonts.md](./fonts.md).
+Instrument Serif (display), Inter (headings and text) and JetBrains Mono (code), self-hosted through Fontsource.
 
 ## Deploy
 
-Vercel, through Nitro's `vercel` preset. Pages and OG images are served from the CDN; server functions and the OG
-route run as functions for anything not prerendered.
+A Docker image (`apps/web/Dockerfile`, built from the repository root) running Nitro's Node server on port 8080.
+Prerendered pages and OG images are served as static files; server functions and the OG route run for anything
+added since the build.
+
+The **Deploy web** workflow (`.github/workflows/deploy-web.yml`, run by hand) builds the image, pushes it to Artifact
+Registry and asks `thenamespace/infra` to roll it out. Production builds `main` only; staging builds any ref and points
+the site at `https://staging.namera.ai` (`SITE_URL`, read as `VITE_SITE_URL`).
+
+```sh
+docker build -f apps/web/Dockerfile -t namera-web .
+docker run --rm -p 8080:8080 namera-web
+```

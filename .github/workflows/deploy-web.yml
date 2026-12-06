@@ -1,0 +1,98 @@
+# Builds namera.ai (apps/web) into a Docker image, pushes it to Artifact Registry, and asks the infra repository to
+# roll it out. Production deploys main only; staging takes any branch, tag or SHA.
+name: Deploy web
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [prod, staging]
+        default: prod
+      ref:
+        description: "Staging only: the branch, tag or SHA to build (production builds the dispatched main commit)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  region: europe-west3
+  project_id: prod-9427
+  artifact_repository: namera-core
+  app_name: namera-core-web
+  workload_identity_provider: projects/397196751430/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+
+jobs:
+  deploy:
+    name: Build, push and roll out
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-web-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check the target
+        env:
+          DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+          DEPLOY_REF: ${{ inputs.ref }}
+        run: |
+          if [[ "$DEPLOY_ENVIRONMENT" == prod ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+              echo "::error::Production deploys must be dispatched from main."
+              exit 1
+            fi
+            if [[ -n "$DEPLOY_REF" && "$DEPLOY_REF" != main && "$DEPLOY_REF" != refs/heads/main ]]; then
+              echo "::error::Production builds main only. Roll back through an existing image."
+              exit 1
+            fi
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.environment == 'prod' && github.sha || inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          project_id: ${{ env.project_id }}
+          workload_identity_provider: ${{ env.workload_identity_provider }}
+
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${region}-docker.pkg.dev"
+
+      - name: Tag
+        id: meta
+        env:
+          DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+        run: echo "image_tag=$(git rev-parse --short HEAD)-$DEPLOY_ENVIRONMENT" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push the image
+        env:
+          IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
+          SITE_URL: ${{ inputs.environment == 'prod' && 'https://namera.ai' || 'https://staging.namera.ai' }}
+        run: |
+          image="${region}-docker.pkg.dev/${project_id}/${artifact_repository}/${app_name}:${IMAGE_TAG}"
+          docker build -f apps/web/Dockerfile --build-arg SITE_URL="$SITE_URL" -t "$image" .
+          docker push "$image"
+
+      - name: Ask the infra repository to roll it out
+        uses: peter-evans/repository-dispatch@ff45666b9427631e3450c54a1bcbee4d9ff4d7c0 # v3
+        with:
+          token: ${{ secrets.REPOSITORY_DISPATCH_PAT }}
+          repository: thenamespace/infra
+          event-type: image-tag-update
+          client-payload: >-
+            {"repository": "${{ env.app_name }}",
+            "infra_app": "namera-core",
+            "image_tag": "${{ steps.meta.outputs.image_tag }}",
+            "environment": "${{ inputs.environment }}"}
