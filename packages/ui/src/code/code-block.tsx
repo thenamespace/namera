@@ -1,9 +1,12 @@
-import { Copy01Icon, SourceCodeIcon, Tick02Icon } from "@hugeicons/core-free-icons"
+import { SourceCodeIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs"
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { cn } from "../lib/cn.ts"
+import { CopyButton } from "./copy-button.tsx"
 import { type CodeLanguage, getHighlighter } from "./highlighter.tsx"
+
+export { CopyButton, type CopyButtonProps } from "./copy-button.tsx"
 
 interface Token {
   readonly content: string
@@ -154,69 +157,8 @@ export function CodeBody(
   )
 }
 
-const COPIED_MS = 1600
-
-export interface CopyButtonProps extends Omit<ComponentProps<"button">, "children" | "value" | "onClick"> {
-  /** The text to put on the clipboard. */
-  readonly value: string
-  /** Accessible name before copying. */
-  readonly label?: string
-}
-
-const face =
-  "col-start-1 row-start-1 grid transition-[opacity,scale,filter] duration-(--duration-base) ease-spring [&_svg]:size-[15px]"
-const hidden = "scale-60 opacity-0 blur-[2px] duration-(--duration-fast) ease-exit"
-
-/** Copies `value`; the copy icon morphs into a green check, and the result is announced. */
-export function CopyButton({ value, label = "Copy code", className, ...props }: CopyButtonProps) {
-  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
-
-  useEffect(() => {
-    if (status === "idle") return
-    const timer = setTimeout(() => setStatus("idle"), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [status])
-
-  const copy = () =>
-    navigator.clipboard.writeText(value).then(
-      () => setStatus("copied"),
-      () => setStatus("failed")
-    )
-
-  const copied = status === "copied"
-  return (
-    <>
-      <button
-        type="button"
-        data-slot="copy-button"
-        data-copied={copied ? "" : undefined}
-        aria-label={copied ? "Copied" : label}
-        onClick={() => void copy()}
-        className={cn(
-          "relative grid size-[30px] shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-fg-3",
-          "transition-[color,background,scale] duration-(--duration-fast) ease-glide hover:bg-white/6 hover:text-fg-1",
-          "active:scale-90 active:duration-75 not-active:ease-spring focus-visible:outline-none focus-visible:focus-ring",
-          className
-        )}
-        {...props}
-      >
-        <span aria-hidden="true" className={cn(face, copied && hidden)}>
-          <HugeiconsIcon icon={Copy01Icon} strokeWidth={1.6} />
-        </span>
-        <span aria-hidden="true" className={cn(face, "text-allow", !copied && hidden)}>
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
-        </span>
-      </button>
-      <output aria-live="polite" className="sr-only">
-        {copied ? "Copied to clipboard" : status === "failed" ? "Couldn't copy" : ""}
-      </output>
-    </>
-  )
-}
-
-const frame =
-  "relative w-full min-w-0 overflow-hidden rounded-[20px] bg-black shadow-[inset_0_0_0_0.5px_var(--line-3),var(--shadow-lift-2)]"
-const bar = "flex h-11 items-center gap-3.5 border-b-[0.5px] border-line-1 pr-2 pl-4"
+const frame = "relative w-full min-w-0 overflow-hidden rounded-[20px] bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]"
+const bar = "flex h-11 items-center gap-3.5 border-b border-line-1 pr-2 pl-4"
 
 function WindowDots() {
   return (
@@ -356,7 +298,7 @@ export function CodeCommand({ command, className, ...props }: CodeCommandProps) 
     <div
       data-slot="code-command"
       className={cn(
-        "flex h-11 max-w-full items-center gap-2.5 rounded-xl bg-black pr-1.5 pl-4 shadow-[inset_0_0_0_0.5px_var(--line-3)]",
+        "flex h-11 max-w-full items-center gap-2.5 rounded-xl bg-ink-1 pr-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--line-1)]",
         "font-mono text-[13.5px] leading-none text-fg-1",
         className
       )}

@@ -54,13 +54,13 @@ export function MagicMove({ steps, lang = "ts", title, defaultStep = 0, classNam
     <div
       data-slot="magic-move"
       className={cn(
-        "relative w-full min-w-0 overflow-hidden rounded-[20px] bg-black shadow-[inset_0_0_0_0.5px_var(--line-3),var(--shadow-lift-2)]",
+        "relative w-full min-w-0 overflow-hidden rounded-[20px] bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]",
         className
       )}
       {...props}
     >
       <style href="namera-magic-move" precedence="default">{magicMoveCss}</style>
-      <div className="flex h-11 items-center gap-1 border-b-[0.5px] border-line-1 pr-2 pl-2.5">
+      <div className="flex h-11 items-center gap-1 border-b border-line-1 pr-2 pl-2.5">
         {title !== undefined && (
           <span className="relative inline-flex h-[30px] items-center gap-[7px] px-2.5 font-mono text-[12.5px] leading-none text-fg-1 [&_svg]:size-[13px] after:absolute after:inset-x-2.5 after:-bottom-[7px] after:h-px after:bg-fg-1 after:shadow-[0_0_8px_rgb(255_255_255/0.6)]">
             <HugeiconsIcon icon={SourceCodeIcon} strokeWidth={1.6} aria-hidden="true" />
@@ -90,7 +90,7 @@ export function MagicMove({ steps, lang = "ts", title, defaultStep = 0, classNam
             />
           )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t-[0.5px] border-line-1 py-2.5 pr-2.5 pl-[18px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-1 py-2.5 pr-2.5 pl-[18px]">
         <ol
           aria-label="Steps"
           className="m-0 flex max-w-full min-w-0 list-none items-center gap-1.5 overflow-x-auto p-0 [scrollbar-width:none]"
@@ -105,7 +105,7 @@ export function MagicMove({ steps, lang = "ts", title, defaultStep = 0, classNam
                 className={cn(
                   "group/step inline-flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent pr-2.5 pl-1.5",
                   "font-sans text-xs leading-none font-medium text-fg-3 transition-colors duration-(--duration-fast) ease-glide",
-                  "hover:text-fg-1 aria-[current=step]:bg-white/6 aria-[current=step]:text-fg-1",
+                  "hover:text-fg-1 aria-[current=step]:bg-ink-3 aria-[current=step]:text-fg-1",
                   "focus-visible:outline-none focus-visible:focus-ring"
                 )}
               >
