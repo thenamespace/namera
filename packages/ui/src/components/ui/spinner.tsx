@@ -72,7 +72,7 @@ export function ProgressRing({ value, size = 40, stroke = 3, className, ...props
         height={size}
         className="absolute inset-0 -rotate-90 fill-none"
       >
-        <circle cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} className="stroke-white/8" />
+        <circle cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} className="stroke-ink-4" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -82,9 +82,9 @@ export function ProgressRing({ value, size = 40, stroke = 3, className, ...props
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - Math.min(100, Math.max(0, value)) / 100)}
           className={cn(
-            "stroke-fg-1 drop-shadow-[0_0_4px_rgb(255_255_255/0.35)]",
+            "stroke-fg-1",
             "transition-[stroke-dashoffset,stroke] duration-(--duration-base) ease-glide",
-            done && "stroke-allow drop-shadow-[0_0_5px_rgb(61_220_151/0.5)]"
+            done && "stroke-allow"
           )}
         />
       </svg>

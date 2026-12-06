@@ -37,13 +37,12 @@ export function RatingItem({ className, ...props }: Styled<ComponentProps<typeof
       {...props}
       className={cn(
         "relative size-[22px] [--star:#fff] group-data-[size=sm]/rating:size-3.5",
-        "transition-[scale,filter] duration-(--duration-base) ease-spring",
-        "data-filled:drop-shadow-[0_0_6px_rgb(255_255_255/0.3)]",
-        "data-highlighted:[--star:var(--fg-2)] data-highlighted:drop-shadow-none",
+        "transition-[scale] duration-(--duration-base) ease-spring",
+        "data-highlighted:[--star:var(--fg-2)]",
         "data-checked:animate-in data-checked:zoom-in-75 data-checked:duration-[360ms]",
         "group-not-data-disabled/rating:group-not-data-readonly/rating:hover:scale-112",
-        "group-data-readonly/rating:[--star:var(--fg-2)] group-data-readonly/rating:drop-shadow-none",
-        "has-focus-visible:rounded-md has-focus-visible:shadow-[0_0_0_2px_rgb(74_163_255/0.55)]",
+        "group-data-readonly/rating:[--star:var(--fg-2)]",
+        "has-focus-visible:rounded-md has-focus-visible:shadow-[0_0_0_2px_var(--line-3)]",
         "[&_input]:outline-none",
         className
       )}

@@ -45,7 +45,7 @@ export function ScrollArea(
       type="hover"
       className={cn(
         "relative min-h-0 overflow-hidden rounded-2xl",
-        bare !== true && "bg-white/[0.015] shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        bare !== true && "bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]",
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ export function ScrollArea(
           "size-full rounded-[inherit] outline-none",
           "[--scroll-area-overflow-x-end:inherit] [--scroll-area-overflow-x-start:inherit]",
           "[--scroll-area-overflow-y-end:inherit] [--scroll-area-overflow-y-start:inherit]",
-          "focus-visible:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7),0_0_0_3px_rgb(74_163_255/0.18)]",
+          "focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_3px_rgb(202_236_255/0.1)]",
           fade === true && orientation === "horizontal" && fadeX,
           fade === true && orientation !== "horizontal" && fadeY,
           viewportClassName
@@ -87,8 +87,8 @@ export function ScrollBar(
     >
       <ScrollAreaThumb
         className={cn(
-          "rounded-full bg-white/16 transition-[background] duration-(--duration-fast)",
-          "group-hover/bar:bg-white/30 data-dragging:bg-white/50"
+          "rounded-full bg-ink-5 transition-[background] duration-(--duration-fast)",
+          "group-hover/bar:bg-fg-4 data-dragging:bg-fg-3"
         )}
       />
     </UIScrollAreaScrollbar>
@@ -107,9 +107,9 @@ export function ScrollAreaScrollToEnd(
       className={cn(
         "surface-float absolute bottom-3.5 left-1/2 z-3 inline-flex h-[30px] -translate-x-1/2 cursor-pointer items-center gap-1.5",
         "rounded-full px-3 font-sans text-[12.5px] leading-none font-medium text-fg-1 tabular-nums",
-        "pointer-events-none scale-90 opacity-0 blur-[2px]",
-        "transition-[opacity,scale,filter] duration-(--duration-base) ease-spring",
-        "data-visible:pointer-events-auto data-visible:scale-100 data-visible:opacity-100 data-visible:blur-none",
+        "pointer-events-none scale-90 opacity-0",
+        "transition-[opacity,scale] duration-(--duration-base) ease-spring",
+        "data-visible:pointer-events-auto data-visible:scale-100 data-visible:opacity-100",
         "focus-visible:focus-ring [&_svg]:size-[13px]",
         className
       )}

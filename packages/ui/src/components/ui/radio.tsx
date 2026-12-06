@@ -10,7 +10,7 @@ export function RadioGroup({ className, ...props }: Styled<ComponentProps<typeof
   return <UIRadioGroup {...props} className={cn("grid gap-3", className)} />
 }
 
-/** A radio: lit metal while checked, with a dot that springs in. Wrap it with its text in a `Label`. */
+/** A radio: solid white while checked, with a dot that springs in. Wrap it with its text in a `Label`. */
 export function Radio({ className, children, ...props }: Styled<ComponentProps<typeof UIRadio>>) {
   return (
     <UIRadio {...props} className={cn(choiceBoxClass, "rounded-full", className)}>
@@ -25,10 +25,10 @@ export function RadioIndicator({ className, ...props }: Styled<ComponentProps<ty
       keepMounted
       {...props}
       className={cn(
-        "size-1.5 rounded-full bg-[#0a0a0b] shadow-[0_1px_0_rgb(255_255_255/0.5)]",
+        "size-1.5 rounded-full bg-black",
         "transition-[scale,opacity] duration-(--duration-base) ease-spring",
         "data-unchecked:scale-0 data-unchecked:opacity-0 data-starting-style:scale-0 data-starting-style:opacity-0",
-        "data-ending-style:scale-0 data-ending-style:opacity-0 data-disabled:bg-fg-3 data-disabled:shadow-none",
+        "data-ending-style:scale-0 data-ending-style:opacity-0 data-disabled:bg-fg-3",
         className
       )}
     />

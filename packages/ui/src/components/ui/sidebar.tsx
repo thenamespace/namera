@@ -109,7 +109,7 @@ export function SidebarProvider(
   )
 }
 
-const panelClass = "flex h-full w-full flex-col overflow-hidden bg-linear-to-b from-ink-1 to-ink-0 to-60% text-fg-3"
+const panelClass = "flex h-full w-full flex-col overflow-hidden bg-ink-0 text-fg-3"
 
 /**
  * The app's sidebar: a column of groups, header and footer. On desktop its width animates between
@@ -144,7 +144,7 @@ export function Sidebar({ className, children, "aria-label": label = "App", ...p
       {...props}
       className={cn(
         panelClass,
-        "group/sidebar sticky top-0 h-svh w-(--sidebar-width) shrink-0 border-r-[0.75px] border-line-1",
+        "group/sidebar sticky top-0 h-svh w-(--sidebar-width) shrink-0 border-r-[1px] border-line-1",
         "transition-[width] duration-(--duration-slow) ease-swift data-[state=collapsed]:w-(--sidebar-width-icon)",
         className
       )}
@@ -176,7 +176,7 @@ export function SidebarTrigger({ className, onClick, ...props }: ComponentProps<
             }}
             className={cn(
               "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent p-0 text-fg-3",
-              "transition-colors duration-(--duration-fast) hover:bg-white/6 hover:text-fg-1 focus-visible:outline-none focus-visible:focus-ring",
+              "transition-colors duration-(--duration-fast) hover:bg-ink-3 hover:text-fg-1 focus-visible:focus-ring",
               className
             )}
           />
@@ -252,7 +252,7 @@ export function SidebarFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sidebar-footer"
       {...props}
-      className={cn("grid shrink-0 gap-2.5 border-t-[0.75px] border-line-1 p-3", className)}
+      className={cn("grid shrink-0 gap-2.5 border-t-[1px] border-line-1 p-3", className)}
     />
   )
 }
@@ -271,7 +271,7 @@ export function SidebarGroupLabel({ className, children, ...props }: ComponentPr
         "h-[26px] px-2.5 pt-[9px] font-mono text-[10.5px] leading-none font-medium tracking-[0.08em] whitespace-nowrap text-fg-4 uppercase",
         "transition-[height,padding] duration-(--duration-slow) ease-swift",
         "group-data-[state=collapsed]/sidebar:h-[13px] group-data-[state=collapsed]/sidebar:p-0",
-        "after:mx-1.5 after:mt-1.5 after:block after:h-[0.75px] after:bg-line-1 after:opacity-0 after:transition-opacity after:content-['']",
+        "after:mx-1.5 after:mt-1.5 after:block after:h-[1px] after:bg-line-1 after:opacity-0 after:transition-opacity after:content-['']",
         "group-data-[state=collapsed]/sidebar:after:opacity-100",
         className
       )}
@@ -313,9 +313,9 @@ export function SidebarMenuButton({ isActive = false, tooltip, render, className
       "relative flex h-8 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-[9px] border-0 bg-transparent ps-2.5 pe-2 text-start",
       "font-sans text-[13.5px] leading-none whitespace-nowrap text-fg-3 no-underline",
       "transition-[color,background-color,width] duration-(--duration-fast) [transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-slow)] ease-swift",
-      "hover:bg-white/3.5 hover:text-fg-1 active:bg-white/6 focus-visible:outline-none focus-visible:focus-ring",
+      "hover:bg-ink-2 hover:text-fg-1 active:bg-ink-3 focus-visible:focus-ring",
       "[&>svg]:size-4 [&>svg]:shrink-0",
-      "data-active:bg-white/6 data-active:text-fg-1 data-active:shadow-[inset_0_0_0_0.75px_var(--line-1),inset_0_1px_0_rgb(255_255_255/0.04)]",
+      "data-active:bg-ink-3 data-active:text-fg-1",
       "group-data-[state=collapsed]/sidebar:w-9",
       "[&>span:not([data-slot=sidebar-menu-badge])]:transition-opacity [&>span:not([data-slot=sidebar-menu-badge])]:delay-80 [&>span:not([data-slot=sidebar-menu-badge])]:duration-(--duration-base)",
       "group-data-[state=collapsed]/sidebar:[&>span:not([data-slot=sidebar-menu-badge])]:opacity-0 group-data-[state=collapsed]/sidebar:[&>span:not([data-slot=sidebar-menu-badge])]:delay-0",
@@ -325,7 +325,7 @@ export function SidebarMenuButton({ isActive = false, tooltip, render, className
   const bar = isActive && (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute top-2 bottom-2 -left-3 w-0.5 rounded-r-xs bg-fg-1 shadow-[0_0_10px_rgb(255_255_255/0.6)]"
+      className="pointer-events-none absolute top-2 bottom-2 -left-3 w-0.5 rounded-r-xs bg-fg-1"
     />
   )
 
@@ -364,13 +364,13 @@ export function SidebarMenuBadge(
       className={cn(
         tone === "count" && "ms-auto font-mono text-xs leading-none text-fg-4 tabular-nums",
         tone === "deny" && [
-          "ms-auto inline-grid h-[18px] min-w-[18px] place-items-center rounded-[9px] bg-deny/12 px-[5px]",
-          "font-sans text-[11px] leading-none font-medium text-[#ffb3b6] tabular-nums shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.3)]",
+          "ms-auto inline-grid h-[18px] min-w-[18px] place-items-center rounded-[9px] bg-[#2a1214] px-[5px]",
+          "font-sans text-[11px] leading-none font-medium text-[#ffb3b6] tabular-nums shadow-[inset_0_0_0_1px_#52222a]",
           "transition-all duration-(--duration-base) ease-swift",
           "group-data-[state=collapsed]/sidebar:absolute group-data-[state=collapsed]/sidebar:top-1.5 group-data-[state=collapsed]/sidebar:left-[22px]",
           "group-data-[state=collapsed]/sidebar:size-[7px] group-data-[state=collapsed]/sidebar:min-w-[7px] group-data-[state=collapsed]/sidebar:p-0",
           "group-data-[state=collapsed]/sidebar:bg-deny group-data-[state=collapsed]/sidebar:text-[0px] group-data-[state=collapsed]/sidebar:text-transparent",
-          "group-data-[state=collapsed]/sidebar:shadow-[0_0_0_2px_var(--ink-1),0_0_6px_var(--deny)]"
+          "group-data-[state=collapsed]/sidebar:shadow-[0_0_0_2px_var(--ink-0)]"
         ],
         className
       )}

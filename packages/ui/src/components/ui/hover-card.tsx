@@ -18,10 +18,10 @@ export function HoverCardTrigger({ className, ...props }: Styled<ComponentProps<
     <UIHoverCardTrigger
       {...props}
       className={cn(
-        "rounded-[4px] text-fg-1 underline decoration-white/35 decoration-dotted underline-offset-4",
+        "rounded-[4px] text-fg-1 underline decoration-fg-4 decoration-dotted underline-offset-4",
         "transition-[text-decoration-color,background-color] duration-(--duration-fast)",
-        "hover:bg-white/5 hover:decoration-current data-open:bg-white/5 data-open:decoration-current",
-        "focus-visible:outline-none focus-visible:focus-ring",
+        "hover:bg-ink-3 hover:decoration-current data-open:bg-ink-3 data-open:decoration-current",
+        "focus-visible:focus-ring",
         className
       )}
     />

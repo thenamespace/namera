@@ -88,16 +88,16 @@ export function DataTableCheckbox({
       }}
       className={cn(
         "relative m-0 grid size-4 flex-none cursor-pointer appearance-none place-items-center rounded-[5px] align-middle",
-        "bg-white/3 shadow-[inset_0_0_0_1px_var(--line-3)]",
+        "bg-ink-2 shadow-[inset_0_0_0_1px_var(--line-3)]",
         "transition-[background,box-shadow,transform] duration-(--duration-fast) ease-press",
-        "hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35)] active:scale-90",
-        "checked:bg-fg-1 checked:shadow-[inset_0_0_0_1px_var(--fg-1),0_0_10px_rgb(255_255_255/0.25)]",
-        "indeterminate:bg-fg-1 indeterminate:shadow-[inset_0_0_0_1px_var(--fg-1),0_0_10px_rgb(255_255_255/0.25)]",
+        "hover:shadow-[inset_0_0_0_1px_var(--fg-4)] active:scale-90",
+        "checked:bg-fg-1 checked:shadow-[inset_0_0_0_1px_var(--fg-1)]",
+        "indeterminate:bg-fg-1 indeterminate:shadow-[inset_0_0_0_1px_var(--fg-1)]",
         "after:h-[5px] after:w-[9px] after:-translate-y-px after:scale-40 after:-rotate-45 after:border-[0_0_1.75px_1.75px] after:border-solid after:border-black after:opacity-0",
         "after:transition-[transform,opacity] after:duration-(--duration-base) after:ease-spring",
         "checked:after:scale-100 checked:after:opacity-100",
         "indeterminate:after:h-0 indeterminate:after:w-2 indeterminate:after:translate-y-0 indeterminate:after:scale-100 indeterminate:after:rotate-0 indeterminate:after:border-[0_0_1.75px_0] indeterminate:after:opacity-100",
-        "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55)]",
+        "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_2px_var(--line-3)]",
         "disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
@@ -233,11 +233,14 @@ export function DataTable<TData extends RowData>({
     <DataTableQuery value={query}>
       <div
         data-slot="data-table"
-        className={cn("grid w-full overflow-hidden rounded-[18px] bg-ink-1 shadow-hairline", className)}
+        className={cn(
+          "grid w-full overflow-hidden rounded-2xl bg-ink-0 shadow-[inset_0_0_0_1px_var(--line-1)]",
+          className
+        )}
       >
         <div
           data-slot="data-table-toolbar"
-          className="flex min-h-[52px] flex-wrap items-center gap-2.5 border-b-[0.75px] border-line-1 py-2 pr-2.5 pl-4"
+          className="flex min-h-[52px] flex-wrap items-center gap-2.5 border-b border-line-1 py-2 pr-2.5 pl-4"
         >
           {selectedIds.length > 0 && renderSelectionActions !== undefined
             ? (
@@ -261,9 +264,9 @@ export function DataTable<TData extends RowData>({
           {toolbar}
           <label
             className={cn(
-              "ml-auto flex h-8 min-w-[120px] flex-[0_1_240px] items-center gap-2 rounded-[9px] px-2.5 text-fg-3",
-              "bg-white/3 shadow-[inset_0_0_0_0.75px_var(--line-2)] transition-shadow duration-(--duration-fast)",
-              "focus-within:shadow-[inset_0_0_0_1px_var(--active),0_0_0_3px_rgb(74_163_255/0.18)]"
+              "ml-auto flex h-8 min-w-[120px] flex-[0_1_240px] items-center gap-2 rounded-xl px-2.5 text-fg-3",
+              "bg-control shadow-[inset_0_0_0_1px_var(--line-2)] transition-shadow duration-(--duration-fast)",
+              "focus-within:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_3px_rgb(202_236_255/0.1)]"
             )}
           >
             <HugeiconsIcon icon={Search01Icon} size={14} aria-hidden="true" className="flex-none" />
@@ -281,10 +284,10 @@ export function DataTable<TData extends RowData>({
               <MenuTrigger
                 aria-label="Columns"
                 className={cn(
-                  "grid size-8 cursor-pointer place-items-center rounded-[9px] text-fg-3",
-                  "shadow-[inset_0_0_0_0.75px_var(--line-2)] transition-[color,background] duration-(--duration-fast) ease-glide",
-                  "hover:bg-white/5 hover:text-fg-1 data-open:bg-white/6 data-open:text-fg-1",
-                  "focus-visible:outline-none focus-visible:focus-ring"
+                  "control grid size-8 cursor-pointer place-items-center rounded-xl text-fg-3",
+                  "transition-[color,background-color] duration-(--duration-fast) ease-glide",
+                  "hover:bg-control-hover hover:text-fg-1 data-open:bg-control-hover data-open:text-fg-1",
+                  "focus-visible:focus-ring"
                 )}
               >
                 <HugeiconsIcon icon={SlidersHorizontalIcon} size={15} aria-hidden="true" />
@@ -293,9 +296,9 @@ export function DataTable<TData extends RowData>({
                 align="end"
                 sideOffset={6}
                 className={cn(
-                  "surface-float z-50 min-w-[180px] rounded-xl p-1 text-[13px] text-fg-2",
-                  "origin-(--transform-origin) transition-[opacity,scale,filter] duration-(--duration-base) ease-spring",
-                  "data-starting-style:scale-96 data-starting-style:opacity-0 data-starting-style:blur-[2px]",
+                  "surface-float z-50 min-w-[180px] rounded-2xl p-1 text-[13px] text-fg-2",
+                  "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-base) ease-spring",
+                  "data-starting-style:scale-96 data-starting-style:opacity-0",
                   "data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-(--duration-instant) data-ending-style:ease-exit"
                 )}
               >
@@ -305,7 +308,7 @@ export function DataTable<TData extends RowData>({
                     value={column.id}
                     checked={column.getIsVisible()}
                     onCheckedChange={(checked) => column.toggleVisibility(checked)}
-                    className="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 outline-none select-none data-highlighted:bg-white/6 data-highlighted:text-fg-1"
+                    className="flex h-8 cursor-pointer items-center gap-2 rounded-[10px] px-2 outline-none select-none data-highlighted:bg-ink-3 data-highlighted:text-fg-1"
                   >
                     <MenuItemIndicator keepMounted className="grid size-4 place-items-center data-unchecked:opacity-0">
                       <HugeiconsIcon icon={Tick02Icon} size={14} aria-hidden="true" />
@@ -409,7 +412,7 @@ export function DataTable<TData extends RowData>({
                       <button
                         type="button"
                         onClick={() => table.setGlobalFilter("")}
-                        className="mt-2 h-8 cursor-pointer rounded-[10px] px-3 text-[13px] text-fg-2 hover:bg-white/5 hover:text-fg-1 focus-visible:outline-none focus-visible:focus-ring"
+                        className="mt-2 h-8 cursor-pointer rounded-xl px-3 text-[13px] text-fg-2 hover:bg-ink-3 hover:text-fg-1 focus-visible:focus-ring"
                       >
                         Clear search
                       </button>
@@ -424,7 +427,7 @@ export function DataTable<TData extends RowData>({
         {footer !== undefined && (
           <div
             data-slot="data-table-footer"
-            className="flex h-10 items-center justify-between gap-3 border-t-[0.75px] border-line-1 px-4 font-mono text-xs text-fg-4 tabular-nums"
+            className="flex h-10 items-center justify-between gap-3 border-t border-line-1 px-4 font-mono text-xs text-fg-4 tabular-nums"
           >
             {footer}
           </div>
@@ -449,7 +452,7 @@ export function DataTableMatch({ text }: { readonly text: string }) {
     offset += segment.text.length
     return segment.match
       ? (
-        <mark key={start} className="rounded-[3px] bg-white/14 text-fg-1 shadow-[0_0_0_1px_rgb(255_255_255/0.08)]">
+        <mark key={start} className="rounded-[3px] bg-ink-5 text-fg-1">
           {segment.text}
         </mark>
       )

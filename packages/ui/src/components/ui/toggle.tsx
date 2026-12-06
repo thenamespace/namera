@@ -9,7 +9,7 @@ export interface ToggleProps extends Styled<ComponentProps<typeof UIToggle>> {
   readonly tone?: "warn"
 }
 
-/** A pressed / unpressed button on ui-sdk's Toggle: quiet ink, glass while pressed. Label icon-only toggles. */
+/** A pressed / unpressed button on ui-sdk's Toggle: quiet ink, the control fill while pressed. Label icon-only toggles. */
 export function Toggle({ className, tone, ...props }: ToggleProps) {
   return (
     <UIToggle
@@ -18,10 +18,10 @@ export function Toggle({ className, tone, ...props }: ToggleProps) {
       className={cn(
         "group/toggle relative inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-2.5",
         "font-sans text-[13px] leading-none font-medium text-fg-3 [&_svg]:size-4",
-        "transition-[color,background,box-shadow,scale] duration-(--duration-fast) ease-spring active:scale-94 active:duration-75 active:ease-press",
-        "hover:not-data-disabled:not-aria-disabled:bg-white/5 hover:not-data-disabled:not-aria-disabled:text-fg-1",
-        "focus-visible:outline-none focus-visible:focus-ring",
-        "data-pressed:glass data-pressed:text-fg-1 data-[tone=warn]:data-pressed:text-warn",
+        "transition-[color,background-color,box-shadow,scale] duration-(--duration-fast) ease-spring active:scale-94 active:duration-75 active:ease-press",
+        "hover:not-data-disabled:not-aria-disabled:bg-ink-3 hover:not-data-disabled:not-aria-disabled:text-fg-1",
+        "focus-visible:focus-ring",
+        "data-pressed:control data-pressed:text-fg-1 data-[tone=warn]:data-pressed:text-warn",
         "data-disabled:cursor-not-allowed data-disabled:opacity-35 aria-disabled:cursor-not-allowed aria-disabled:opacity-35",
         "in-data-[slot=toggle-group]:h-8 in-data-[slot=toggle-group]:min-w-8 in-data-[slot=toggle-group]:rounded-[9px]",
         className
@@ -49,7 +49,7 @@ export function ToggleGroup({ className, ...props }: Styled<ComponentProps<typeo
     <UIToggleGroup
       {...props}
       className={cn(
-        "inline-flex gap-0.5 rounded-[13px] bg-ink-1 p-[3px] shadow-[inset_0_0_0_0.75px_var(--line-2),inset_0_1px_2px_rgb(0_0_0/0.5)]",
+        "inline-flex gap-0.5 rounded-[13px] bg-ink-1 p-[3px] shadow-[inset_0_0_0_1px_var(--line-1)]",
         "data-[orientation=vertical]:flex-col",
         className
       )}

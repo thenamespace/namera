@@ -91,7 +91,7 @@ export function TriggerMenuGroupLabel({ className, ...props }: Styled<ComponentP
 }
 
 export function TriggerMenuSeparator({ className, ...props }: Styled<ComponentProps<typeof UITriggerMenuSeparator>>) {
-  return <UITriggerMenuSeparator {...props} className={cn("-mx-[5px] my-[5px] h-[0.75px] bg-line-1", className)} />
+  return <UITriggerMenuSeparator {...props} className={cn("-mx-1 my-1 h-px bg-line-1", className)} />
 }
 
 /** Ghost text at the caret for a command's arguments still to type, like `<amount>`. */

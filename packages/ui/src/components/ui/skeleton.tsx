@@ -8,10 +8,10 @@ import {
   SkulletProvider
 } from "skullet/react"
 
-/** Namera's skeleton look: faint white on ink, a slow shimmer, 6px bars. */
+/** Namera's skeleton look: opaque greys on black, a slow shimmer, 6px bars. */
 export const skeletonTheme = {
-  dark: { base: "rgb(255 255 255 / 0.06)", highlight: "rgb(255 255 255 / 0.09)" },
-  light: { base: "rgb(255 255 255 / 0.06)", highlight: "rgb(255 255 255 / 0.09)" },
+  dark: { base: "#18191c", highlight: "#1f2225" },
+  light: { base: "#18191c", highlight: "#1f2225" },
   animation: "shimmer",
   speed: "slow",
   radius: "6px"

@@ -5,20 +5,20 @@
 :root {
   color-scheme: dark;
 
-  /* Neutrals: a cool-biased ramp, never a flat mid-grey */
+  /* Neutrals: black canvas, cool greys for controls and panels. Every fill is opaque. */
   --ink-0: #000000;
-  --ink-1: #08080a;
-  --ink-2: #0f0f11;
-  --ink-3: #151518;
-  --ink-4: #1c1c20;
-  --ink-5: #26262b;
-  --line-1: rgb(255 255 255 / 0.07);
-  --line-2: rgb(255 255 255 / 0.11);
-  --line-3: rgb(255 255 255 / 0.18);
-  --fg-1: #f2f2f3;
-  --fg-2: #a3a6aa;
-  --fg-3: #6c7075;
-  --fg-4: #45484c;
+  --ink-1: #0e0f11;
+  --ink-2: #141517;
+  --ink-3: #18191c;
+  --ink-4: #1f2225;
+  --ink-5: #293034;
+  --line-1: #1c2023;
+  --line-2: rgb(176 199 217 / 0.145);
+  --line-3: rgb(202 236 255 / 0.22);
+  --fg-1: #f0f0f0;
+  --fg-2: #a1a4a5;
+  --fg-3: #6e7679;
+  --fg-4: #52595b;
 
   /* State */
   --allow: #3ddc97;
@@ -34,11 +34,11 @@
   --tint-red: #ff6166;
   --tint-amber: #f5b74e;
 
-  /* Glass and heading recipes */
-  --glass: linear-gradient(104deg, rgb(253 253 253 / 0.045) 5%, rgb(240 240 228 / 0.09));
-  --glass-hover: linear-gradient(104deg, rgb(253 253 253 / 0.075) 5%, rgb(240 240 228 / 0.14));
-  --metal: linear-gradient(180deg, #ffffff 0%, #ececee 55%, #dcdcdf 100%);
-  --heading: linear-gradient(to right bottom, #ffffff 30%, rgb(255 255 255 / 0.5));
+  /* Controls: buttons, inputs, selects share one opaque fill and one edge */
+  --control: var(--ink-3);
+  --control-hover: var(--ink-4);
+  --control-edge: var(--line-2);
+  --focus: rgb(202 236 255 / 0.42);
 
   /* Durations */
   --duration-instant: 100ms;
@@ -52,19 +52,19 @@
   --foreground: var(--fg-1);
   --card: var(--ink-1);
   --card-foreground: var(--fg-1);
-  --popover: var(--ink-3);
+  --popover: var(--ink-0);
   --popover-foreground: var(--fg-1);
-  --primary: var(--fg-1);
-  --primary-foreground: #0a0a0b;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
   --secondary: var(--ink-4);
   --secondary-foreground: var(--fg-1);
   --muted: var(--ink-3);
   --muted-foreground: var(--fg-3);
-  --accent: rgb(255 255 255 / 0.06);
+  --accent: var(--ink-3);
   --accent-foreground: var(--fg-1);
   --destructive: var(--deny);
   --border: var(--line-2);
-  --input: rgb(255 255 255 / 0.14);
+  --input: var(--line-2);
   --ring: var(--active);
 }
 
@@ -93,6 +93,9 @@
   --color-fg-2: var(--fg-2);
   --color-fg-3: var(--fg-3);
   --color-fg-4: var(--fg-4);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-edge: var(--control-edge);
   --color-allow: var(--allow);
   --color-deny: var(--deny);
   --color-active: var(--active);
@@ -157,13 +160,11 @@
   --radius-2xl: 20px;
   --radius-3xl: 24px;
 
-  /* Depth */
-  --shadow-hairline: inset 0 0 0 0.75px var(--line-2);
-  --shadow-sheen: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  --shadow-lift-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 0.75px var(--line-2);
-  --shadow-lift-2: 0 8px 24px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4), 0 0 0 0.75px var(--line-2);
-  --shadow-lift-3: 0 24px 64px -16px rgb(0 0 0 / 0.85), 0 8px 20px -6px rgb(0 0 0 / 0.6), 0 0 0 0.75px var(--line-3);
-  --shadow-glow: 0 0 4px rgb(255 255 255 / 0.06), 0 1px 14px rgb(255 255 255 / 0.12), 0 3px 32px rgb(255 255 255 / 0.18);
+  /* Depth: edges, not light. Floating panels get a soft drop to separate them from black. */
+  --shadow-hairline: inset 0 0 0 1px var(--line-2);
+  --shadow-lift-1: 0 0 0 1px var(--line-2);
+  --shadow-lift-2: 0 0 0 1px var(--line-2), 0 8px 16px -6px rgb(0 0 0 / 0.5);
+  --shadow-lift-3: 0 0 0 1px var(--line-2), 0 16px 32px -12px rgb(0 0 0 / 0.6);
 
   /* Motion: named curves, never the defaults */
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);

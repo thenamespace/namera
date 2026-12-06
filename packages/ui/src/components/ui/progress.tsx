@@ -67,8 +67,8 @@ export function ProgressTrack({ className, size = 6, style, ...props }: Progress
   return (
     <UIProgressTrack
       className={cn(
-        "relative col-span-full h-(--progress-track) overflow-hidden rounded-full bg-white/6",
-        "shadow-[inset_0_1px_1px_rgb(0_0_0/0.5),inset_0_0_0_0.75px_var(--line-1)]",
+        "relative col-span-full h-(--progress-track) overflow-hidden rounded-full bg-ink-4",
+        "shadow-[inset_0_0_0_1px_var(--line-1)]",
         className
       )}
       style={{ "--progress-track": `${size}px`, ...(typeof style === "object" ? style : {}) } as CSSProperties}
@@ -83,13 +83,12 @@ export function ProgressIndicator(
   return (
     <UIProgressIndicator
       className={cn(
-        "block h-full rounded-[inherit] bg-linear-to-r from-white/55 to-white shadow-[0_0_10px_rgb(255_255_255/0.35)]",
+        "block h-full rounded-[inherit] bg-fg-1",
         "transition-[width,background] duration-(--duration-slow) ease-glide",
-        "data-complete:from-allow/55 data-complete:to-allow data-complete:shadow-[0_0_10px_rgb(61_220_151/0.45)]",
-        "group-data-[tone=deny]/progress:from-deny group-data-[tone=deny]/progress:to-deny",
-        "group-data-[tone=deny]/progress:shadow-[0_0_10px_rgb(255_97_102/0.45)]",
+        "data-complete:bg-allow",
+        "group-data-[tone=deny]/progress:bg-deny",
         "data-indeterminate:absolute data-indeterminate:inset-y-0 data-indeterminate:w-[40%]! data-indeterminate:shadow-none",
-        "data-indeterminate:bg-linear-to-r data-indeterminate:from-transparent data-indeterminate:via-white/90 data-indeterminate:to-transparent",
+        "data-indeterminate:bg-fg-1",
         "data-indeterminate:animate-[progress-sweep_1.3s_var(--ease-swift)_infinite] motion-reduce:data-indeterminate:animate-none",
         className
       )}

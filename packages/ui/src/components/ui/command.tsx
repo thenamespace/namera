@@ -31,9 +31,7 @@ export function Command({ className, ...props }: Styled<ComponentProps<typeof UI
     <UICommand
       {...props}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-[18px] font-sans text-sm text-fg-2",
-        "bg-[linear-gradient(180deg,rgb(28_28_32/0.92),rgb(16_16_18/0.94))] backdrop-blur-[24px] backdrop-saturate-150",
-        "shadow-[var(--shadow-lift-3),inset_0_1px_0_rgb(255_255_255/0.06)]",
+        "surface-float flex w-full flex-col overflow-hidden rounded-[20px] font-sans text-sm text-fg-2",
         className
       )}
     />
@@ -52,7 +50,7 @@ export function CommandInput({ className, leading, trailing, ...props }: Command
   return (
     <div
       data-slot="command-input-row"
-      className="flex h-14 shrink-0 items-center gap-3 border-b-[0.75px] border-line-1 ps-[18px] pe-4 text-fg-3"
+      className="flex h-14 shrink-0 items-center gap-3 border-b border-line-1 ps-[18px] pe-4 text-fg-3"
     >
       {leading ?? <Icon icon={Search01Icon} size={16} className="shrink-0 text-fg-2" />}
       <UICommandInput
@@ -75,8 +73,8 @@ export function CommandCrumb({ className, ...props }: ComponentProps<"span">) {
       data-slot="command-crumb"
       {...props}
       className={cn(
-        "inline-grid h-6 shrink-0 place-items-center rounded-[7px] bg-white/7 px-2 text-xs leading-none font-medium text-fg-1",
-        "shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        "inline-grid h-6 shrink-0 place-items-center rounded-lg bg-ink-4 px-2 text-xs leading-none font-medium text-fg-1",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
     />
@@ -133,8 +131,8 @@ export function CommandItem({ className, ...props }: Styled<ComponentProps<typeo
       className={cn(
         "group/command-item flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 select-none outline-none",
         "text-sm leading-[1.3] text-fg-2 transition-colors duration-(--duration-instant)",
-        "data-highlighted:bg-white/6 data-highlighted:text-fg-1 data-highlighted:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-        "data-danger:text-[#ff8a8e] data-danger:data-highlighted:bg-deny/12 data-danger:data-highlighted:shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.2)]",
+        "data-highlighted:bg-ink-3 data-highlighted:text-fg-1",
+        "data-danger:text-[#ff8a8e] data-danger:data-highlighted:bg-[#2a1214]",
         "data-disabled:cursor-not-allowed data-disabled:opacity-40 data-pending:opacity-70",
         className
       )}
@@ -148,9 +146,9 @@ export function CommandItemIcon({ className, ...props }: Styled<ComponentProps<t
     <UICommandItemIcon
       {...props}
       className={cn(
-        "grid size-[26px] shrink-0 place-items-center rounded-lg bg-white/4 text-fg-3 shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        "grid size-[26px] shrink-0 place-items-center rounded-lg bg-ink-3 text-fg-3 shadow-[inset_0_0_0_1px_var(--line-2)]",
         "transition-colors duration-(--duration-instant) [&_svg]:size-3.5",
-        "group-data-highlighted/command-item:bg-white/8 group-data-highlighted/command-item:text-fg-1",
+        "group-data-highlighted/command-item:bg-ink-4 group-data-highlighted/command-item:text-fg-1",
         "group-data-danger/command-item:text-[#ff8a8e]",
         className
       )}
@@ -165,7 +163,7 @@ export function CommandItemText({ className, ...props }: Styled<ComponentProps<t
       {...props}
       className={cn(
         "min-w-0 flex-1 truncate",
-        "[&_mark]:bg-transparent [&_mark]:text-fg-1 [&_mark]:underline [&_mark]:decoration-white/35 [&_mark]:underline-offset-3",
+        "[&_mark]:bg-transparent [&_mark]:text-fg-1 [&_mark]:underline [&_mark]:decoration-fg-3 [&_mark]:underline-offset-3",
         className
       )}
     />
@@ -183,7 +181,7 @@ export function CommandShortcut({ className, ...props }: Styled<ComponentProps<t
 }
 
 export function CommandSeparator({ className, ...props }: Styled<ComponentProps<typeof UICommandSeparator>>) {
-  return <UICommandSeparator {...props} className={cn("-mx-2 my-1.5 h-[0.75px] bg-line-1", className)} />
+  return <UICommandSeparator {...props} className={cn("-mx-2 my-1.5 h-px bg-line-1", className)} />
 }
 
 /** The strip of key hints under the list. */
@@ -193,7 +191,7 @@ export function CommandFooter({ className, ...props }: ComponentProps<"div">) {
       data-slot="command-footer"
       {...props}
       className={cn(
-        "flex h-10 shrink-0 items-center gap-[18px] border-t-[0.75px] border-line-1 px-4 text-xs leading-none text-fg-3",
+        "flex h-10 shrink-0 items-center gap-[18px] border-t border-line-1 px-4 text-xs leading-none text-fg-3",
         className
       )}
     />
@@ -251,7 +249,7 @@ export function CommandDialog(
         className={cn(
           dialogPanelClass,
           "inset-x-0 top-[12vh] bottom-auto mx-auto mt-0 w-[min(640px,calc(100%-32px))] origin-top overflow-visible p-0",
-          "bg-none shadow-none backdrop-blur-none backdrop-saturate-100",
+          "bg-transparent shadow-none",
           className
         )}
       >

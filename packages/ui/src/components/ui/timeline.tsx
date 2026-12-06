@@ -44,7 +44,7 @@ export function TimelineItem({ className, tone = "neutral", ...props }: Timeline
       data-tone={tone}
       className={cn(
         "group/event relative grid grid-cols-[32px_minmax(0,1fr)_auto] gap-x-3.5 gap-y-1 rounded-xl pr-2.5 pb-[22px] pl-1.5 outline-none",
-        "focus-visible:shadow-[0_0_0_2px_rgb(74_163_255/0.55)]",
+        "focus-visible:focus-ring",
         "max-sm:grid-cols-[32px_minmax(0,1fr)]",
         "data-[orientation=horizontal]:grid-cols-1 data-[orientation=horizontal]:justify-items-start",
         "data-[orientation=horizontal]:gap-y-1.5 data-[orientation=horizontal]:p-0 data-[orientation=horizontal]:pr-3",
@@ -60,18 +60,18 @@ export function TimelineMarker({ className, ...props }: Part<typeof UITimelineMa
     <UITimelineMarker
       className={cn(
         "relative z-1 col-start-1 row-span-2 row-start-1 grid size-8 place-items-center rounded-[10px] text-fg-2",
-        "bg-linear-to-b from-ink-4 to-ink-2 [&_svg]:size-[15px]",
-        "shadow-[inset_0_0_0_0.75px_var(--line-3),inset_0_1px_0_rgb(255_255_255/0.07),0_0_0_4px_var(--timeline-ring)]",
-        "group-data-[tone=allow]/event:text-allow group-data-[tone=allow]/event:shadow-[inset_0_0_0_0.75px_rgb(61_220_151/0.35),0_0_14px_-4px_rgb(61_220_151/0.6),0_0_0_4px_var(--timeline-ring)]",
-        "group-data-[tone=deny]/event:text-deny group-data-[tone=deny]/event:shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.4),0_0_14px_-4px_rgb(255_97_102/0.6),0_0_0_4px_var(--timeline-ring)]",
-        "group-data-[tone=warn]/event:text-warn group-data-[tone=warn]/event:shadow-[inset_0_0_0_0.75px_rgb(245_183_78/0.4),0_0_0_4px_var(--timeline-ring)]",
-        "group-data-[tone=active]/event:text-active group-data-[tone=active]/event:shadow-[inset_0_0_0_0.75px_rgb(74_163_255/0.4),0_0_14px_-4px_rgb(74_163_255/0.6),0_0_0_4px_var(--timeline-ring)]",
+        "bg-ink-3 [&_svg]:size-[15px]",
+        "shadow-[inset_0_0_0_1px_var(--line-2),0_0_0_4px_var(--timeline-ring)]",
+        "group-data-[tone=allow]/event:text-allow group-data-[tone=allow]/event:bg-[#0c2219] group-data-[tone=allow]/event:shadow-[inset_0_0_0_1px_#16452f,0_0_0_4px_var(--timeline-ring)]",
+        "group-data-[tone=deny]/event:text-deny group-data-[tone=deny]/event:bg-[#2a1214] group-data-[tone=deny]/event:shadow-[inset_0_0_0_1px_#52222a,0_0_0_4px_var(--timeline-ring)]",
+        "group-data-[tone=warn]/event:text-warn group-data-[tone=warn]/event:bg-[#2a1f0c] group-data-[tone=warn]/event:shadow-[inset_0_0_0_1px_#4f3a17,0_0_0_4px_var(--timeline-ring)]",
+        "group-data-[tone=active]/event:text-active group-data-[tone=active]/event:bg-[#0d1d30] group-data-[tone=active]/event:shadow-[inset_0_0_0_1px_#1b3a5e,0_0_0_4px_var(--timeline-ring)]",
         // Horizontal: a 14px step dot, filled once complete, lit blue while current.
         "data-[orientation=horizontal]:row-span-1 data-[orientation=horizontal]:mb-2 data-[orientation=horizontal]:size-3.5",
         "data-[orientation=horizontal]:rounded-full data-[orientation=horizontal]:bg-ink-1 data-[orientation=horizontal]:bg-none",
         "data-[orientation=horizontal]:shadow-[inset_0_0_0_1.5px_var(--fg-4),0_0_0_4px_var(--timeline-ring)]",
-        "data-[orientation=horizontal]:data-complete:bg-fg-1 data-[orientation=horizontal]:data-complete:shadow-[0_0_10px_rgb(255_255_255/0.4),0_0_0_4px_var(--timeline-ring)]",
-        "data-[orientation=horizontal]:data-current:bg-active data-[orientation=horizontal]:data-current:shadow-[0_0_0_4px_var(--timeline-ring),0_0_0_7px_rgb(74_163_255/0.2),0_0_14px_var(--active)]",
+        "data-[orientation=horizontal]:data-complete:bg-fg-1 data-[orientation=horizontal]:data-complete:shadow-[0_0_0_4px_var(--timeline-ring)]",
+        "data-[orientation=horizontal]:data-current:bg-active data-[orientation=horizontal]:data-current:shadow-[0_0_0_4px_var(--timeline-ring),0_0_0_5px_#1b3a5e]",
         className
       )}
       {...props}
@@ -83,11 +83,11 @@ export function TimelineConnector({ className, ...props }: Part<typeof UITimelin
   return (
     <UITimelineConnector
       className={cn(
-        "absolute top-9 bottom-1 left-[21.5px] w-px bg-linear-to-b from-line-3 to-line-1 group-data-last/event:hidden",
+        "absolute top-9 bottom-1 left-[21.5px] w-px bg-line-2 group-data-last/event:hidden",
         "data-[orientation=horizontal]:top-[6.5px] data-[orientation=horizontal]:right-1 data-[orientation=horizontal]:bottom-auto",
         "data-[orientation=horizontal]:left-[22px] data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-auto",
         "data-[orientation=horizontal]:bg-line-2 data-[orientation=horizontal]:bg-none",
-        "data-[orientation=horizontal]:data-complete:bg-linear-to-r data-[orientation=horizontal]:data-complete:from-fg-2 data-[orientation=horizontal]:data-complete:to-line-3",
+        "data-[orientation=horizontal]:data-complete:bg-fg-3",
         "max-sm:data-[orientation=horizontal]:hidden",
         className
       )}

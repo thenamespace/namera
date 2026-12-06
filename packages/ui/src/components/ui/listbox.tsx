@@ -18,8 +18,8 @@ type ClassName = { readonly className?: string }
 
 const listboxClass = cn(
   "group/listbox flex w-full max-w-[360px] flex-col gap-px rounded-[14px] p-1 font-sans text-sm leading-none outline-none",
-  "bg-white/[0.02] shadow-[inset_0_0_0_0.75px_var(--line-2),var(--shadow-sheen)]",
-  "focus-visible:shadow-[inset_0_0_0_0.75px_var(--line-2),0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55)]",
+  "bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]",
+  "focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_3px_rgb(202_236_255/0.1)]",
   "data-[orientation=horizontal]:w-auto data-[orientation=horizontal]:max-w-full data-[orientation=horizontal]:flex-row",
   "data-disabled:opacity-50"
 )
@@ -41,15 +41,15 @@ export function Listbox<T = string, Multiple extends boolean | undefined = false
 
 const listboxItemClass = cn(
   "relative flex min-h-10 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-2 tracking-[-0.01em] text-fg-2 select-none",
-  "transition-[background,color,box-shadow] duration-(--duration-fast)",
-  "data-highlighted:bg-white/5 data-highlighted:text-fg-1 data-selected:text-fg-1",
-  "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.6)]",
+  "transition-[background-color,color,box-shadow] duration-(--duration-fast)",
+  "data-highlighted:bg-ink-3 data-highlighted:text-fg-1 data-selected:text-fg-1",
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus)",
   "data-disabled:cursor-not-allowed data-disabled:opacity-35",
   "group-data-[orientation=horizontal]/listbox:min-h-8 group-data-[orientation=horizontal]/listbox:justify-center",
   "group-data-[orientation=horizontal]/listbox:px-3 group-data-[orientation=horizontal]/listbox:text-[13px]",
   "group-data-[orientation=horizontal]/listbox:font-medium",
-  "group-data-[orientation=horizontal]/listbox:data-selected:bg-white/8",
-  "group-data-[orientation=horizontal]/listbox:data-selected:shadow-[inset_0_1px_0_rgb(255_255_255/0.09),inset_0_0_0_0.75px_var(--line-2),0_1px_2px_rgb(0_0_0/0.5)]"
+  "group-data-[orientation=horizontal]/listbox:data-selected:bg-ink-4",
+  "group-data-[orientation=horizontal]/listbox:data-selected:shadow-[inset_0_0_0_1px_var(--line-2)]"
 )
 
 export type ListboxItemProps<T = string> = ComponentProps<typeof UIListboxItem<T>> & UIListboxItemProps<T>
@@ -79,8 +79,8 @@ export function ListboxItemIndicator(
         keepMounted
         className={cn(
           "group/check ml-auto grid size-[18px] place-items-center rounded-md shadow-[inset_0_0_0_1px_var(--line-3)]",
-          "transition-[background,box-shadow] duration-(--duration-fast)",
-          "data-selected:bg-linear-to-b data-selected:from-white data-selected:to-[#dcdcdf] data-selected:shadow-[inset_0_1px_0_#fff]",
+          "transition-[background-color,box-shadow] duration-(--duration-fast)",
+          "data-selected:bg-white data-selected:shadow-[inset_0_-1px_0_rgb(0_0_0/0.14)]",
           className
         )}
         {...props}
@@ -91,7 +91,7 @@ export function ListboxItemIndicator(
           strokeWidth={2.4}
           aria-hidden="true"
           className={cn(
-            "scale-40 text-[#0b0b0c] opacity-0 transition-[scale,opacity] duration-(--duration-base) ease-spring",
+            "scale-40 text-black opacity-0 transition-[scale,opacity] duration-(--duration-base) ease-spring",
             "group-data-selected/check:scale-100 group-data-selected/check:opacity-100"
           )}
         />
@@ -156,5 +156,5 @@ export function ListboxGroupLabel(
 export function ListboxSeparator(
   { className, ...props }: Omit<ComponentProps<typeof UIListboxSeparator>, "className"> & ClassName
 ) {
-  return <UIListboxSeparator className={cn("mx-1.5 my-1 h-[0.75px] bg-line-1", className)} {...props} />
+  return <UIListboxSeparator className={cn("mx-1.5 my-1 h-px bg-line-1", className)} {...props} />
 }

@@ -26,7 +26,7 @@ export function DrawerBackdrop({ className, ...props }: Styled<ComponentProps<ty
   return (
     <UIDrawerBackdrop
       {...props}
-      className={cn("fixed inset-0 bg-black/60 backdrop-blur-[4px] data-hidden:hidden", className)}
+      className={cn("fixed inset-0 bg-black/80 data-hidden:hidden", className)}
     />
   )
 }
@@ -38,8 +38,7 @@ export function DrawerBackdrop({ className, ...props }: Styled<ComponentProps<ty
 const drawerContentVariants = cva(
   [
     "relative flex flex-col border-0 p-0 font-body text-sm leading-[1.55] text-fg-2 outline-none",
-    "bg-[linear-gradient(180deg,rgb(30_30_34/0.9),rgb(15_15_17/0.94))] backdrop-blur-[24px] backdrop-saturate-150",
-    "shadow-[var(--shadow-lift-3),inset_0_1px_0_rgb(255_255_255/0.07)]",
+    "bg-ink-0 shadow-[0_0_0_1px_var(--line-2),0_24px_48px_-16px_rgb(0_0_0/0.8)]",
     "[scale:calc(1-var(--drawer-stack,0)*0.04)] transition-[scale] duration-(--duration-slow) ease-swift",
     "data-[side=left]:mr-auto data-[side=right]:ml-auto",
     "data-[side=left]:h-full data-[side=left]:w-[min(420px,calc(100vw-16px))]",
@@ -59,8 +58,8 @@ const drawerContentVariants = cva(
       variant: {
         /** Side sheets float 8px off the edge with every corner round. */
         floating: [
-          "data-[side=left]:my-2 data-[side=left]:ml-2 data-[side=left]:h-[calc(100%-16px)] data-[side=left]:rounded-[22px] data-[side=left]:after:hidden",
-          "data-[side=right]:my-2 data-[side=right]:mr-2 data-[side=right]:h-[calc(100%-16px)] data-[side=right]:rounded-[22px] data-[side=right]:after:hidden"
+          "data-[side=left]:my-2 data-[side=left]:ml-2 data-[side=left]:h-[calc(100%-16px)] data-[side=left]:rounded-[28px] data-[side=left]:after:hidden",
+          "data-[side=right]:my-2 data-[side=right]:mr-2 data-[side=right]:h-[calc(100%-16px)] data-[side=right]:rounded-[28px] data-[side=right]:after:hidden"
         ],
         /** Side sheets sit flush against the edge. */
         attached: "data-[side=left]:rounded-r-[22px] data-[side=right]:rounded-l-[22px]"
@@ -109,10 +108,10 @@ export function DrawerHandle({ className, ...props }: Styled<ComponentProps<type
       className={cn(
         "group/handle relative block h-[22px] w-full shrink-0 cursor-grab border-0 bg-transparent p-0 outline-none",
         "in-data-dragging:cursor-grabbing",
-        "before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-sm before:bg-white/18 before:content-['']",
+        "before:absolute before:top-[9px] before:left-1/2 before:h-1 before:w-9 before:-translate-x-1/2 before:rounded-sm before:bg-ink-5 before:content-['']",
         "before:transition-[background-color,width] before:duration-(--duration-base) before:ease-spring",
-        "hover:before:w-11 hover:before:bg-white/32",
-        "focus-visible:before:shadow-[0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55)]",
+        "hover:before:w-11 hover:before:bg-fg-4",
+        "focus-visible:before:shadow-[0_0_0_2px_var(--line-3)]",
         className
       )}
     />
@@ -126,7 +125,7 @@ export function DrawerGrip({ className, ...props }: ComponentProps<"div">) {
       data-slot="drawer-grip"
       aria-hidden="true"
       {...props}
-      className={cn("mx-auto mt-[9px] mb-[9px] h-1 w-9 shrink-0 rounded-sm bg-white/18", className)}
+      className={cn("mx-auto mt-[9px] mb-[9px] h-1 w-9 shrink-0 rounded-sm bg-ink-5", className)}
     />
   )
 }
@@ -136,7 +135,7 @@ export function DrawerHeader({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       {...props}
-      className={cn("grid shrink-0 gap-1 border-b-[0.75px] border-line-1 px-5 pt-5 pb-[18px] pr-14", className)}
+      className={cn("grid shrink-0 gap-1 border-b border-line-1 px-5 pt-5 pb-[18px] pr-14", className)}
     />
   )
 }
@@ -158,7 +157,7 @@ export function DrawerFooter({ className, ...props }: ComponentProps<"div">) {
       data-slot="drawer-footer"
       {...props}
       className={cn(
-        "flex shrink-0 items-center justify-end gap-2 border-t-[0.75px] border-line-1 px-5 pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))]",
+        "flex shrink-0 items-center justify-end gap-2 border-t border-line-1 px-5 pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))]",
         className
       )}
     />

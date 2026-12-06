@@ -9,7 +9,7 @@ import { cn } from "../lib/cn.ts"
 export const chartTheme: Partial<ChartTheme> = {
   foreground: "var(--fg-1)",
   muted: "var(--fg-4)",
-  grid: "rgb(255 255 255 / 0.06)",
+  grid: "var(--line-1)",
   background: "transparent",
   palette: ["var(--ts-chart-1)", "var(--ts-chart-2)", "var(--ts-chart-3)", "var(--ts-chart-4)"],
   focusRing: { radius: 4.5, fill: "var(--fg-1)", stroke: "var(--ink-1)", strokeWidth: 2 }
@@ -29,14 +29,13 @@ const tokens = {
   "--ts-chart-5": "var(--allow)",
   "--ts-chart-6": "var(--deny)",
   "--ts-chart-focus-fill": "var(--fg-1)",
-  "--ts-chart-tooltip-background": "rgb(20 20 24 / 0.9)",
+  "--ts-chart-tooltip-background": "var(--ink-2)",
   "--ts-chart-tooltip-color": "var(--fg-2)",
   "--ts-chart-tooltip-border": "0",
   "--ts-chart-tooltip-border-radius": "10px",
   "--ts-chart-tooltip-padding": "9px 11px",
   "--ts-chart-tooltip-max-width": "16rem",
-  "--ts-chart-tooltip-shadow":
-    "0 8px 24px -8px rgb(0 0 0 / 0.8), 0 0 0 0.75px var(--line-3), inset 0 1px 0 rgb(255 255 255 / 0.06)",
+  "--ts-chart-tooltip-shadow": "0 0 0 1px var(--line-2), 0 8px 16px -6px rgb(0 0 0 / 0.5)",
   "--ts-chart-tooltip-font": "400 12px/1 var(--font-sans)"
 } as CSSProperties
 
@@ -57,8 +56,8 @@ export function ChartContainer({ className, surface = "bare", style, ...props }:
         "relative grid min-w-0 text-fg-4",
         "[&_.ts-chart-host]:font-mono [&_.ts-chart-host]:text-[11px] [&_.ts-chart-host]:tabular-nums",
         "[&_.ts-chart-host]:touch-pan-y [&_svg]:overflow-visible",
-        "[&_.ts-chart-tooltip]:backdrop-blur-[14px] [&_.ts-chart-tooltip]:pointer-events-none",
-        "[&_.ts-chart-surface:focus-visible]:outline-none [&_.ts-chart-host:has(:focus-visible)]:rounded-lg",
+        "[&_.ts-chart-tooltip]:pointer-events-none",
+        "[&_.ts-chart-surface]:outline-none [&_*:focus]:outline-none [&_.ts-chart-host:has(:focus-visible)]:rounded-lg",
         "[&_.ts-chart-host:has(:focus-visible)]:focus-ring",
         surface === "card" && "px-6 pt-[22px] pb-[18px] max-sm:px-3.5 max-sm:pt-[18px] max-sm:pb-3.5",
         className

@@ -4,13 +4,13 @@ import { cn } from "../../lib/cn.ts"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "./menu.tsx"
 
 const crumbClass = [
-  "inline-flex h-7 items-center gap-[7px] rounded-[7px] border-0 bg-transparent px-[7px]",
+  "inline-flex h-7 items-center gap-[7px] rounded-lg border-0 bg-transparent px-[7px]",
   "font-sans text-[13.5px] leading-none tracking-[-0.005em] whitespace-nowrap text-fg-3 no-underline",
   "transition-colors duration-(--duration-fast) [&_svg]:size-3.5"
 ].join(" ")
 
 const interactiveCrumbClass =
-  "cursor-pointer hover:bg-white/5 hover:text-fg-1 data-open:bg-white/5 data-open:text-fg-1 focus-visible:outline-none focus-visible:focus-ring"
+  "cursor-pointer hover:bg-ink-3 hover:text-fg-1 data-open:bg-ink-3 data-open:text-fg-1 focus-visible:focus-ring"
 
 /** Where you are: a `nav` landmark around an ordered list. */
 export function Breadcrumb({ "aria-label": label = "Breadcrumb", ...props }: ComponentProps<"nav">) {

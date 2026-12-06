@@ -88,7 +88,7 @@ export function ComboboxControl({ className, size = "md", ...props }: ComboboxCo
       className={cn(
         inputBoxVariants({ size, focus: "within" }),
         "flex items-center gap-2 pe-1 text-fg-3",
-        "has-data-open:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] has-data-open:[--ring:0_0_0_0_transparent]",
+        "has-data-open:[--edge:inset_0_0_0_1px_var(--line-3)] has-data-open:[--ring:0_0_0_0_transparent]",
         "has-data-[slot=combobox-chips]:h-auto has-data-[slot=combobox-chips]:min-h-[38px] has-data-[slot=combobox-chips]:py-[5px] has-data-[slot=combobox-chips]:ps-1.5",
         className
       )}
@@ -113,7 +113,7 @@ export function ComboboxInput({ className, ...props }: Styled<ComponentProps<typ
 const boxButtonClass = cn(
   "inline-grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent p-0 text-fg-3",
   "transition-[color,background-color,scale] duration-(--duration-fast) ease-spring [&_svg]:size-[15px]",
-  "hover:bg-white/6 hover:text-fg-1 active:scale-90 focus-visible:shadow-[0_0_0_2px_var(--active)] focus-visible:outline-none",
+  "hover:bg-ink-4 hover:text-fg-1 active:scale-90 focus-visible:focus-ring",
   "data-disabled:pointer-events-none"
 )
 
@@ -144,7 +144,7 @@ export function ComboboxClear(
   }
 ) {
   return (
-    <UIComboboxClear {...props} className={cn(boxButtonClass, "size-6 rounded-[7px] [&_svg]:size-[13px]", className)}>
+    <UIComboboxClear {...props} className={cn(boxButtonClass, "size-6 rounded-lg [&_svg]:size-[13px]", className)}>
       {children ?? <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" />}
     </UIComboboxClear>
   )
@@ -209,7 +209,7 @@ export function ComboboxItemText({ className, ...props }: Styled<ComponentProps<
     <UIComboboxItemText
       {...props}
       className={cn(
-        "truncate [&_mark]:bg-transparent [&_mark]:text-fg-1 [&_mark]:underline [&_mark]:decoration-white/35 [&_mark]:underline-offset-3",
+        "truncate [&_mark]:bg-transparent [&_mark]:text-fg-1 [&_mark]:underline [&_mark]:decoration-fg-3 [&_mark]:underline-offset-3",
         className
       )}
     />
@@ -256,9 +256,9 @@ export function ComboboxChip<T = string>(
       {...props}
       className={cn(
         "inline-flex h-7 items-center gap-1.5 rounded-lg ps-2 pe-1 font-sans text-[13px] leading-none text-fg-1",
-        "bg-linear-to-b from-ink-5 to-ink-4 shadow-[inset_0_0_0_0.75px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.5)]",
+        "bg-ink-4 shadow-[inset_0_0_0_1px_var(--line-2)]",
         "animate-in fade-in-0 zoom-in-90 duration-(--duration-base) ease-spring",
-        "outline-none focus-visible:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7),0_0_0_3px_rgb(74_163_255/0.18)]",
+        "outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_3px_rgb(202_236_255/0.1)]",
         "data-disabled:pe-2 data-disabled:text-fg-3",
         className
       )}
@@ -277,7 +277,7 @@ export function ComboboxChipRemove(
       {...props}
       className={cn(
         "inline-grid size-[18px] cursor-pointer place-items-center rounded-[5px] text-fg-3 [&_svg]:size-[11px]",
-        "transition-colors duration-(--duration-fast) hover:bg-white/10 hover:text-fg-1",
+        "transition-colors duration-(--duration-fast) hover:bg-ink-5 hover:text-fg-1",
         className
       )}
     >

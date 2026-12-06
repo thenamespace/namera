@@ -39,11 +39,11 @@ export function TreeItemLabel(
         "ps-[calc(8px+(var(--tree-level,1)-1)*20px)] pe-2 not-data-branch:ps-[calc(30px+(var(--tree-level,1)-1)*20px)]",
         "max-sm:ps-[calc(8px+(var(--tree-level,1)-1)*14px)] max-sm:not-data-branch:ps-[calc(30px+(var(--tree-level,1)-1)*14px)]",
         "transition-[background,color] duration-(--duration-fast)",
-        "hover:not-data-disabled:bg-white/4 hover:not-data-disabled:text-fg-1",
-        "data-selected:bg-white/7 data-selected:text-fg-1 data-selected:shadow-[inset_0_0_0_0.75px_var(--line-1),var(--shadow-sheen)]",
-        "data-current:bg-white/7 data-current:text-fg-1",
+        "hover:not-data-disabled:bg-ink-2 hover:not-data-disabled:text-fg-1",
+        "data-selected:bg-ink-3 data-selected:text-fg-1",
+        "data-current:bg-ink-3 data-current:text-fg-1",
         "data-disabled:cursor-not-allowed data-disabled:opacity-40",
-        "group-focus-visible/tree-item:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7),0_0_0_3px_rgb(74_163_255/0.18)]",
+        "group-focus-visible/tree-item:shadow-[inset_0_0_0_1px_var(--line-3)]",
         "[&>svg]:size-[15px] [&>svg]:shrink-0 [&>svg]:text-fg-3",
         className
       )}
@@ -83,10 +83,10 @@ export function TreeItemCheckbox(
     <UITreeItemCheckbox
       className={cn(
         "group/check relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-[5px]",
-        "bg-white/3 shadow-[inset_0_0_0_1px_var(--line-3)] transition-[background,box-shadow] duration-(--duration-fast)",
-        "data-checked:bg-linear-to-b data-checked:from-white data-checked:to-[#dcdcdf]",
-        "data-indeterminate:bg-linear-to-b data-indeterminate:from-white data-indeterminate:to-[#dcdcdf]",
-        "data-checked:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(0_0_0/0.6)] data-indeterminate:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(0_0_0/0.6)]",
+        "bg-ink-2 shadow-[inset_0_0_0_1px_var(--line-3)] transition-[background,box-shadow] duration-(--duration-fast)",
+        "data-checked:bg-white",
+        "data-indeterminate:bg-white",
+        "data-checked:shadow-none data-indeterminate:shadow-none",
         className
       )}
       {...props}
@@ -114,7 +114,7 @@ export function TreeGroup({ className, ...props }: Omit<ComponentProps<typeof UI
         "relative grid h-(--tree-group-height) gap-px overflow-hidden",
         "transition-[height,opacity] duration-(--duration-slow) ease-swift",
         "data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0",
-        "before:pointer-events-none before:absolute before:top-0.5 before:bottom-1.5 before:w-[0.75px] before:bg-line-2",
+        "before:pointer-events-none before:absolute before:top-0.5 before:bottom-1.5 before:w-[1px] before:bg-line-2",
         "before:left-[calc(15px+(var(--tree-level,1)-1)*20px)] max-sm:before:left-[calc(15px+(var(--tree-level,1)-1)*14px)]",
         className
       )}

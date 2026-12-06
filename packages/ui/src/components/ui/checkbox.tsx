@@ -8,28 +8,26 @@ import { cn } from "../../lib/cn.ts"
 
 type Styled<P> = Omit<P, "className"> & { readonly className?: string | undefined }
 
-/** The box both choice controls share: recessed ink, lit metal once checked. */
+/** The box both choice controls share: the control fill, solid white once checked. */
 export const choiceBoxClass = cn(
-  "relative inline-grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5.5px] bg-ink-2 text-[#0a0a0b]",
-  "shadow-[inset_0_0_0_0.75px_var(--line-3),inset_0_1px_2px_rgb(0_0_0/0.55),0_1px_0_rgb(255_255_255/0.04)]",
-  "transition-[background-color,box-shadow,scale] duration-(--duration-fast) ease-glide",
-  "hover:not-data-disabled:not-data-readonly:shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.3),inset_0_1px_2px_rgb(0_0_0/0.55)]",
-  "active:not-data-disabled:not-data-readonly:scale-88 active:duration-75 active:ease-press not-active:[transition-timing-function:var(--ease-glide),var(--ease-glide),var(--ease-spring)]",
-  "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_0.75px_var(--line-3),0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55)]",
-  "data-checked:bg-[linear-gradient(180deg,#fff,#d9d9dc)]",
-  "data-checked:shadow-[inset_0_1px_0_#fff,inset_0_-1px_0_rgb(0_0_0/0.12),0_0_0_0.75px_rgb(255_255_255/0.4),0_2px_8px_-2px_rgb(255_255_255/0.25)]",
-  "data-checked:focus-visible:shadow-[inset_0_1px_0_#fff,0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55)]",
-  "data-invalid:not-data-checked:shadow-[inset_0_0_0_1px_rgb(255_97_102/0.7),inset_0_1px_2px_rgb(0_0_0/0.55)]",
-  "aria-invalid:not-data-checked:shadow-[inset_0_0_0_1px_rgb(255_97_102/0.7),inset_0_1px_2px_rgb(0_0_0/0.55)]",
-  "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-  "data-disabled:data-checked:bg-none data-disabled:data-checked:bg-ink-5 data-disabled:data-checked:text-fg-3 data-disabled:data-checked:shadow-[inset_0_0_0_0.75px_var(--line-2)]",
-  "data-readonly:cursor-default data-readonly:data-checked:bg-none data-readonly:data-checked:bg-fg-2 data-readonly:data-checked:shadow-none"
+  "relative inline-grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5.5px] bg-control text-black",
+  "shadow-[inset_0_0_0_1px_var(--line-3)]",
+  "transition-[scale] duration-(--duration-fast) ease-glide",
+  "active:not-data-disabled:not-data-readonly:scale-88 active:duration-75 active:ease-press not-active:ease-spring",
+  "focus-visible:focus-ring",
+  "data-checked:bg-white",
+  "data-checked:shadow-[inset_0_-1px_0_rgb(0_0_0/0.14)]",
+  "data-invalid:not-data-checked:shadow-[inset_0_0_0_1px_rgb(255_97_102/0.7)]",
+  "aria-invalid:not-data-checked:shadow-[inset_0_0_0_1px_rgb(255_97_102/0.7)]",
+  "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:shadow-[inset_0_0_0_1px_var(--line-1)]",
+  "data-disabled:data-checked:bg-ink-5 data-disabled:data-checked:text-fg-3 data-disabled:data-checked:shadow-[inset_0_0_0_1px_var(--line-2)]",
+  "data-readonly:cursor-default data-readonly:data-checked:bg-fg-2 data-readonly:data-checked:shadow-none"
 )
 
 export interface CheckboxProps extends Styled<ComponentProps<typeof UICheckbox>> {}
 
 /**
- * Namera's checkbox, on ui-sdk's Checkbox. Checked turns lit metal and the tick draws itself in; `"indeterminate"`
+ * Namera's checkbox, on ui-sdk's Checkbox. Checked turns solid white and the tick draws itself in; `"indeterminate"`
  * shows a dash. Wrap it with its text in a `Label`, or put it first in a `Field`.
  */
 export function Checkbox({ className, children, ...props }: CheckboxProps) {
@@ -38,8 +36,8 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
       {...props}
       className={cn(
         choiceBoxClass,
-        "data-indeterminate:bg-[linear-gradient(180deg,#fff,#d9d9dc)]",
-        "data-indeterminate:shadow-[inset_0_1px_0_#fff,inset_0_-1px_0_rgb(0_0_0/0.12),0_0_0_0.75px_rgb(255_255_255/0.4)]",
+        "data-indeterminate:bg-white",
+        "data-indeterminate:shadow-[inset_0_-1px_0_rgb(0_0_0/0.14)]",
         className
       )}
     >

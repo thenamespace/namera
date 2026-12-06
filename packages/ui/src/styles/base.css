@@ -21,8 +21,9 @@
     background: rgb(255 255 255 / 0.16);
     color: #fff;
   }
+  /* Keyboard focus: a grey ring drawn as an outline, so it never fights a control's own box-shadow. */
   :focus-visible {
-    outline: 2px solid var(--active);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 }

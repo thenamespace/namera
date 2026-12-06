@@ -62,19 +62,17 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">
 const mediaVariants = cva(
   [
     "grid size-10 shrink-0 place-items-center rounded-xl text-fg-1 [&_svg]:size-[18px]",
-    "bg-linear-to-b from-white/8 to-white/2 shadow-[inset_0_0_0_0.75px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.08)]"
+    "control"
   ],
   {
     variants: {
       tone: {
         default: "",
         deny: [
-          "bg-[radial-gradient(120%_120%_at_50%_0%,rgb(255_97_102/0.22),rgb(255_97_102/0.04))] text-deny",
-          "shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.3),0_0_30px_-6px_rgb(255_97_102/0.45)]"
+          "bg-[#2a1214] text-deny shadow-[inset_0_0_0_1px_rgb(255_97_102/0.28)]"
         ],
         allow: [
-          "bg-[radial-gradient(120%_120%_at_50%_0%,rgb(61_220_151/0.2),rgb(61_220_151/0.03))] text-allow",
-          "shadow-[inset_0_0_0_0.75px_rgb(61_220_151/0.3),0_0_30px_-6px_rgb(61_220_151/0.4)]"
+          "bg-[#0f2219] text-allow shadow-[inset_0_0_0_1px_rgb(61_220_151/0.26)]"
         ]
       }
     },

@@ -8,17 +8,17 @@ export interface SeparatorProps extends Omit<ComponentProps<typeof UISeparator>,
   readonly fade?: boolean
 }
 
-/** A 0.75px hairline, horizontal or vertical. */
+/** A 1px hairline, horizontal or vertical. */
 export function Separator({ className, fade, orientation = "horizontal", ...props }: SeparatorProps) {
   return (
     <UISeparator
       orientation={orientation}
       className={cn(
-        "shrink-0 bg-line-2 data-[orientation=horizontal]:h-[0.75px] data-[orientation=horizontal]:w-full",
-        "data-[orientation=vertical]:min-h-4 data-[orientation=vertical]:w-[0.75px] data-[orientation=vertical]:self-stretch",
+        "shrink-0 bg-line-2 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full",
+        "data-[orientation=vertical]:min-h-4 data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch",
         fade === true && [
-          "data-[orientation=horizontal]:bg-[linear-gradient(90deg,transparent,var(--line-3)_20%,var(--line-3)_80%,transparent)]",
-          "data-[orientation=vertical]:bg-[linear-gradient(180deg,transparent,var(--line-3)_25%,var(--line-3)_75%,transparent)]"
+          "data-[orientation=horizontal]:[mask:linear-gradient(90deg,transparent,#000_20%,#000_80%,transparent)]",
+          "data-[orientation=vertical]:[mask:linear-gradient(180deg,transparent,#000_25%,#000_75%,transparent)]"
         ],
         className
       )}
@@ -39,11 +39,11 @@ export function LabeledSeparator({ className, children, ...props }: LabeledSepar
       className={cn("grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3.5", className)}
       {...props}
     >
-      <UISeparator decorative className="h-[0.75px] bg-linear-to-r from-transparent to-line-2" />
+      <UISeparator decorative className="h-px bg-line-1" />
       <span className="font-mono text-[11px] leading-none font-medium tracking-[0.08em] text-fg-4 uppercase">
         {children}
       </span>
-      <UISeparator decorative className="h-[0.75px] bg-linear-to-r from-line-2 to-transparent" />
+      <UISeparator decorative className="h-px bg-line-1" />
     </div>
   )
 }

@@ -40,7 +40,7 @@ export function Waterfall(
     <UIWaterfall
       className={cn(
         "grid grid-cols-(--waterfall-columns) overflow-hidden rounded-[18px] bg-ink-1 font-sans text-[13px]",
-        "shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
       style={{ ...({ "--waterfall-columns": columns } as CSSProperties), ...(typeof style === "object" ? style : {}) }}
@@ -52,7 +52,7 @@ export function Waterfall(
 export function WaterfallHeaderRow({ className, ...props }: Part<typeof UIWaterfallHeaderRow>) {
   return (
     <UIWaterfallHeaderRow
-      className={cn("col-span-full grid grid-cols-subgrid border-b-[0.75px] border-line-2", className)}
+      className={cn("col-span-full grid grid-cols-subgrid border-b-[1px] border-line-2", className)}
       {...props}
     />
   )
@@ -81,7 +81,7 @@ export function WaterfallAxis({ className, ...props }: Part<typeof UIWaterfallAx
         "[&_[data-slot=waterfall-tick]]:items-end [&_[data-slot=waterfall-tick]]:pb-2 [&_[data-slot=waterfall-tick]]:ps-1.5",
         "[&_[data-slot=waterfall-tick]]:font-mono [&_[data-slot=waterfall-tick]]:text-[11px]",
         "[&_[data-slot=waterfall-tick]]:tracking-normal [&_[data-slot=waterfall-tick]]:text-fg-4 [&_[data-slot=waterfall-tick]]:tabular-nums",
-        "[&_[data-slot=waterfall-tick]]:border-s-[0.75px] [&_[data-slot=waterfall-tick]]:border-line-1",
+        "[&_[data-slot=waterfall-tick]]:border-s-[1px] [&_[data-slot=waterfall-tick]]:border-line-1",
         className
       )}
       {...props}
@@ -110,9 +110,9 @@ export function WaterfallRow({ className, ...props }: Part<typeof UIWaterfallRow
     <UIWaterfallRow
       className={cn(
         "group/row col-span-full grid h-10 cursor-default grid-cols-subgrid items-center outline-none",
-        "border-b-[0.75px] border-line-1 last:border-b-0 transition-[background] duration-(--duration-fast)",
-        "hover:bg-white/[0.025] data-selected:bg-active/6",
-        "focus-visible:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7)]",
+        "border-b-[1px] border-line-1 last:border-b-0 transition-[background] duration-(--duration-fast)",
+        "hover:bg-ink-1 data-selected:bg-ink-2",
+        "focus-visible:shadow-[inset_0_0_0_1px_var(--line-3)] has-[[role=rowheader]:focus-visible]:shadow-[inset_0_0_0_1px_var(--line-3)]",
         className
       )}
       {...props}
@@ -124,9 +124,9 @@ export function WaterfallRowHeader({ className, ...props }: Part<typeof UIWaterf
   return (
     <UIWaterfallRowHeader
       className={cn(
-        "flex min-w-0 items-center gap-1.5 truncate pe-3 font-mono text-[12.5px] text-fg-2",
+        "flex min-w-0 items-center gap-1.5 truncate pe-3 font-mono text-[12.5px] text-fg-2 outline-none",
         "ps-[calc(12px+(var(--waterfall-level,1)-1)*16px)] not-data-branch:ps-[calc(32px+(var(--waterfall-level,1)-1)*16px)]",
-        "group-data-selected/row:text-fg-1 group-data-selected/row:shadow-[inset_2px_0_0_var(--active)]",
+        "group-data-selected/row:text-fg-1 group-data-selected/row:shadow-[inset_2px_0_0_var(--fg-1)]",
         className
       )}
       {...props}
@@ -175,13 +175,13 @@ export function WaterfallBar({ className, tone = "default", ...props }: Waterfal
       className={cn(
         "relative h-full mx-3",
         "before:absolute before:inset-y-[13px] before:start-(--waterfall-start) before:w-(--waterfall-size) before:min-w-[3px]",
-        "before:rounded-[3px] before:bg-linear-to-r before:from-white/45 before:to-white/80",
-        "before:shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] before:transition-[background,box-shadow] before:duration-(--duration-fast)",
-        "group-data-branch/row:before:from-white/18 group-data-branch/row:before:to-white/30",
-        "group-data-branch/row:before:shadow-[inset_0_0_0_0.75px_var(--line-3)]",
-        "group-data-selected/row:before:shadow-[0_0_10px_rgb(255_255_255/0.35)]",
-        "data-[tone=allow]:before:from-allow/50 data-[tone=allow]:before:to-allow",
-        "data-[tone=deny]:before:from-deny/50 data-[tone=deny]:before:to-deny",
+        "before:rounded-[3px] before:bg-fg-2",
+        "before:transition-[background,box-shadow] before:duration-(--duration-fast)",
+        "group-data-branch/row:before:bg-ink-5",
+        "group-data-branch/row:before:shadow-[inset_0_0_0_1px_var(--line-3)]",
+        "group-data-selected/row:before:bg-fg-1",
+        "data-[tone=allow]:before:bg-allow",
+        "data-[tone=deny]:before:bg-deny",
         className
       )}
       {...props}

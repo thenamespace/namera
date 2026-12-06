@@ -38,11 +38,11 @@ export function TabsList({ className, children, ...props }: Slotted<ComponentPro
     <UITabsList
       {...props}
       className={cn(
-        "relative isolate inline-flex max-w-full gap-0.5 self-start overflow-x-auto rounded-xl bg-white/3 p-[3px] [scrollbar-width:none]",
-        "shadow-[inset_0_0_0_0.75px_var(--line-2)] data-[orientation=vertical]:min-w-[168px] data-[orientation=vertical]:flex-col",
+        "relative isolate inline-flex max-w-full gap-0.5 self-start overflow-x-auto rounded-xl bg-ink-1 p-[3px] [scrollbar-width:none]",
+        "shadow-[inset_0_0_0_1px_var(--line-1)] data-[orientation=vertical]:min-w-[168px] data-[orientation=vertical]:flex-col",
         "group-data-[variant=underline]/tabs:flex group-data-[variant=underline]/tabs:gap-[22px] group-data-[variant=underline]/tabs:self-stretch",
         "group-data-[variant=underline]/tabs:rounded-none group-data-[variant=underline]/tabs:bg-transparent group-data-[variant=underline]/tabs:p-0",
-        "group-data-[variant=underline]/tabs:shadow-[inset_0_-0.75px_0_var(--line-2)]",
+        "group-data-[variant=underline]/tabs:shadow-[inset_0_-1px_0_var(--line-2)]",
         className
       )}
     >
@@ -51,12 +51,12 @@ export function TabsList({ className, children, ...props }: Slotted<ComponentPro
         className={cn(
           "pointer-events-none absolute z-0 rounded-[9px] opacity-0 data-visible:opacity-100",
           "top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width)",
-          "bg-linear-to-b from-white/10 to-white/5.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.09),inset_0_0_0_0.75px_var(--line-2),0_1px_2px_rgb(0_0_0/0.5)]",
+          "bg-ink-4 shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.035)]",
           "[transition:left_var(--duration-slow)_var(--ease-spring),width_var(--duration-slow)_var(--ease-spring),top_var(--duration-slow)_var(--ease-spring),height_var(--duration-slow)_var(--ease-spring),opacity_var(--duration-fast)]",
           "data-[activation-direction=none]:transition-none",
           "group-data-[variant=underline]/tabs:top-[calc(var(--active-tab-top)+var(--active-tab-height)-1.5px)] group-data-[variant=underline]/tabs:h-[1.5px]",
-          "group-data-[variant=underline]/tabs:rounded-xs group-data-[variant=underline]/tabs:bg-fg-1 group-data-[variant=underline]/tabs:bg-none",
-          "group-data-[variant=underline]/tabs:shadow-[0_0_12px_rgb(255_255_255/0.55),0_0_2px_rgb(255_255_255/0.8)]"
+          "group-data-[variant=underline]/tabs:rounded-xs group-data-[variant=underline]/tabs:bg-fg-1",
+          "group-data-[variant=underline]/tabs:shadow-none"
         )}
       />
     </UITabsList>
@@ -72,7 +72,7 @@ export function TabsTab({ className, ...props }: Styled<ComponentProps<typeof UI
         "font-sans text-[13px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-fg-3 [&_svg]:size-3.5",
         "transition-[color,scale] duration-(--duration-fast) ease-glide hover:not-data-disabled:text-fg-2",
         "active:not-data-disabled:scale-97 active:duration-75 data-selected:text-fg-1 data-disabled:cursor-not-allowed data-disabled:opacity-35",
-        "focus-visible:outline-none focus-visible:focus-ring",
+        "focus-visible:focus-ring",
         "data-[orientation=vertical]:h-[34px] data-[orientation=vertical]:justify-start",
         "group-data-[variant=underline]/tabs:h-[42px] group-data-[variant=underline]/tabs:rounded-md group-data-[variant=underline]/tabs:px-px",
         "group-data-[variant=underline]/tabs:text-sm group-data-[variant=underline]/tabs:font-normal",

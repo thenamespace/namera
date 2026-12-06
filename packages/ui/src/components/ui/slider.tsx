@@ -41,22 +41,22 @@ export function SliderTrack({ className, ...props }: Styled<ComponentProps<typeo
       {...props}
       className={cn(
         "relative h-1 w-full rounded-full bg-ink-4",
-        "shadow-[inset_0_1px_1px_rgb(0_0_0/0.6),0_1px_0_rgb(255_255_255/0.04),inset_0_0_0_0.5px_var(--line-1)]",
+        "shadow-[inset_0_0_0_1px_var(--line-1)]",
         className
       )}
     />
   )
 }
 
-/** The lit fill: white light, or warn amber with `data-tone="warn"` on the slider. */
+/** The fill: solid white, or warn amber with `data-tone="warn"` on the slider. */
 export function SliderIndicator({ className, ...props }: Styled<ComponentProps<typeof UISliderIndicator>>) {
   return (
     <UISliderIndicator
       {...props}
       className={cn(
-        "h-full rounded-[inherit] bg-[linear-gradient(90deg,rgb(255_255_255/0.35),#fff)] shadow-[0_0_10px_rgb(255_255_255/0.28),0_0_2px_rgb(255_255_255/0.5)]",
-        "group-data-[tone=warn]/slider:bg-[linear-gradient(90deg,rgb(245_183_78/0.4),var(--warn))] group-data-[tone=warn]/slider:shadow-[0_0_12px_rgb(245_183_78/0.4)]",
-        "data-disabled:bg-none data-disabled:bg-fg-4 data-disabled:shadow-none",
+        "h-full rounded-[inherit] bg-fg-1",
+        "group-data-[tone=warn]/slider:bg-warn",
+        "data-disabled:bg-fg-4",
         className
       )}
     />
@@ -69,20 +69,18 @@ export interface SliderThumbProps extends Omit<Styled<ComponentProps<typeof UISl
   readonly tip?: ReactNode
 }
 
-/** The glass thumb. Name it with `aria-label`, or a `FieldLabel` for a single-thumb slider. */
+/** The solid white thumb. Name it with `aria-label`, or a `FieldLabel` for a single-thumb slider. */
 export function SliderThumb({ className, tip, children, ...props }: SliderThumbProps) {
   return (
     <UISliderThumb
       {...props}
       className={cn(
-        "group/thumb top-1/2 size-5 -translate-y-1/2 cursor-grab rounded-full",
-        "bg-[radial-gradient(circle_at_50%_50%,#fff_0_3px,rgb(255_255_255/0)_3.6px),linear-gradient(180deg,rgb(255_255_255/0.32),rgb(255_255_255/0.1))]",
-        "backdrop-blur-[6px] backdrop-saturate-160",
-        "shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.4),inset_0_1px_0_rgb(255_255_255/0.45),0_4px_12px_rgb(0_0_0/0.6),0_1px_2px_rgb(0_0_0/0.6)]",
+        "group/thumb top-1/2 size-4 -translate-y-1/2 cursor-grab rounded-full",
+        "bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_3px_rgb(0_0_0/0.5)]",
         "transition-[scale,box-shadow] duration-(--duration-base) ease-spring",
         "hover:not-data-disabled:scale-110 data-dragging:scale-118 data-dragging:cursor-grabbing",
-        "has-focus-visible:shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.5),0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55),0_4px_12px_rgb(0_0_0/0.6)]",
-        "data-disabled:cursor-not-allowed data-disabled:bg-none data-disabled:bg-ink-5 data-disabled:shadow-[inset_0_0_0_0.75px_var(--line-2)] data-disabled:backdrop-blur-none",
+        "has-focus-visible:shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_0_0_4px_rgb(202_236_255/0.22)]",
+        "data-disabled:cursor-not-allowed data-disabled:bg-ink-5 data-disabled:shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
     >
@@ -91,8 +89,8 @@ export function SliderThumb({ className, tip, children, ...props }: SliderThumbP
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 translate-y-1 scale-92 opacity-0",
-            "rounded-lg bg-[linear-gradient(180deg,rgb(40_40_44/0.96),rgb(24_24_27/0.96))] px-2 py-[5px] font-sans text-xs leading-none font-medium whitespace-nowrap text-fg-1 tabular-nums",
-            "shadow-[var(--shadow-lift-2),inset_0_1px_0_rgb(255_255_255/0.07)]",
+            "rounded-lg bg-ink-3 px-2 py-[5px] font-sans text-xs leading-none font-medium whitespace-nowrap text-fg-1 tabular-nums",
+            "shadow-[var(--shadow-lift-2)]",
             "transition-[opacity,translate,scale] duration-(--duration-base) ease-spring",
             "group-hover/thumb:translate-y-0 group-hover/thumb:scale-100 group-hover/thumb:opacity-100",
             "group-data-dragging/thumb:translate-y-0 group-data-dragging/thumb:scale-100 group-data-dragging/thumb:opacity-100",
@@ -117,7 +115,7 @@ export interface SliderProps extends Styled<ComponentProps<typeof UISlider>> {
 }
 
 /**
- * Namera's slider, on ui-sdk's Slider: a lit fill, a glass thumb and an optional value tooltip. Pass an array value
+ * Namera's slider, on ui-sdk's Slider: a solid fill, a white thumb and an optional value tooltip. Pass an array value
  * (`[20, 80]`) for a range. Compose `SliderRoot` and the parts for more.
  */
 export function Slider({ thumbLabels, tip, tone, value, defaultValue, onValueChange, ...props }: SliderProps) {

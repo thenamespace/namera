@@ -36,7 +36,7 @@ export function Tooltip(props: ComponentProps<typeof UITooltip>) {
   return <UITooltip delay={timing.delay} closeDelay={timing.closeDelay} {...props} />
 }
 
-/** Small dark glass, 6px off the trigger. A tip that opens at once (`data-instant`) skips its entrance. */
+/** A small opaque tip, 6px off the trigger. A tip that opens at once (`data-instant`) skips its entrance. */
 export function TooltipContent(
   { className, sideOffset = 6, ...props }: Styled<ComponentProps<typeof UITooltipContent>>
 ) {
@@ -47,8 +47,7 @@ export function TooltipContent(
       className={cn(
         "m-0 inline-flex max-w-[260px] items-center gap-2 overflow-visible rounded-lg border-0 px-[9px] py-[5px]",
         "font-sans text-[12.5px] leading-[1.35] font-[450] tracking-[-0.005em] text-fg-1",
-        "bg-[rgb(20_20_24/0.86)] backdrop-blur-[14px] backdrop-saturate-140",
-        "shadow-[0_6px_20px_-6px_rgb(0_0_0/0.8),0_0_0_0.75px_var(--line-3),inset_0_1px_0_rgb(255_255_255/0.06)]",
+        "bg-ink-3 shadow-[0_0_0_1px_var(--line-2),0_6px_16px_-6px_rgb(0_0_0/0.7)]",
         "origin-(--transform-origin)",
         "[transition:opacity_var(--duration-fast)_var(--ease-glide),scale_var(--duration-base)_var(--ease-spring),translate_var(--duration-base)_var(--ease-glide)]",
         "data-starting-style:scale-96 data-starting-style:opacity-0",
@@ -67,7 +66,7 @@ export function TooltipArrow({ className, ...props }: Styled<ComponentProps<type
     <UITooltipArrow
       {...props}
       className={cn(
-        "size-2 rounded-[2px] bg-[rgb(20_20_24)] shadow-[0.75px_0.75px_0_0_var(--line-3)]",
+        "size-2 rounded-[2px] bg-ink-3 shadow-[1px_1px_0_0_var(--line-2)]",
         "data-[side=top]:-bottom-1 data-[side=top]:rotate-45 data-[side=bottom]:-top-1 data-[side=bottom]:rotate-[225deg]",
         "data-[side=left]:-right-1 data-[side=left]:-rotate-45 data-[side=right]:-left-1 data-[side=right]:rotate-[135deg]",
         className

@@ -85,8 +85,8 @@ export function MeterTrack({ className, size = 6, tick, style, children, ...prop
   return (
     <UIMeterTrack
       className={cn(
-        "relative col-span-full h-(--meter-track) rounded-full bg-white/6",
-        "shadow-[inset_0_1px_1px_rgb(0_0_0/0.5),inset_0_0_0_0.75px_var(--line-1)]",
+        "relative col-span-full h-(--meter-track) rounded-full bg-ink-4",
+        "shadow-[inset_0_0_0_1px_var(--line-1)]",
         className
       )}
       style={{ "--meter-track": `${size}px`, ...(typeof style === "object" ? style : {}) } as CSSProperties}
@@ -110,12 +110,10 @@ export function MeterIndicator(
   return (
     <UIMeterIndicator
       className={cn(
-        "block h-full rounded-[inherit] bg-linear-to-r from-white/55 to-white shadow-[0_0_10px_rgb(255_255_255/0.35)]",
+        "block h-full rounded-[inherit] bg-fg-1",
         "transition-[width] duration-(--duration-slow) ease-glide",
-        "group-data-[tone=warn]/meter:from-warn/50 group-data-[tone=warn]/meter:to-warn",
-        "group-data-[tone=warn]/meter:shadow-[0_0_10px_rgb(245_183_78/0.45)]",
-        "group-data-[tone=deny]/meter:from-deny/50 group-data-[tone=deny]/meter:to-deny",
-        "group-data-[tone=deny]/meter:shadow-[0_0_10px_rgb(255_97_102/0.5)]",
+        "group-data-[tone=warn]/meter:bg-warn",
+        "group-data-[tone=deny]/meter:bg-deny",
         className
       )}
       {...props}
@@ -166,9 +164,8 @@ export function MeterRing({ label, valueText, caption, size = 112, className, st
         aria-hidden="true"
         className={cn(
           "absolute inset-0 rounded-full [--ring:#fff] group-data-[tone=warn]/meter:[--ring:var(--warn)] group-data-[tone=deny]/meter:[--ring:var(--deny)]",
-          "bg-[conic-gradient(from_210deg,var(--ring)_0_calc(var(--meter-value)*0.8333),rgb(255_255_255/0.07)_0_83.33%,transparent_0)]",
-          "mask-[radial-gradient(farthest-side,transparent_calc(100%-7px),#000_calc(100%-6px))]",
-          "drop-shadow-[0_0_6px_color-mix(in_srgb,var(--ring)_45%,transparent)]"
+          "bg-[conic-gradient(from_210deg,var(--ring)_0_calc(var(--meter-value)*0.8333),var(--ink-4)_0_83.33%,transparent_0)]",
+          "mask-[radial-gradient(farthest-side,transparent_calc(100%-7px),#000_calc(100%-6px))]"
         )}
       />
       <span className="relative grid justify-items-center gap-1 text-center">

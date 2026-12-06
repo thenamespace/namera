@@ -5,22 +5,21 @@ import { cn } from "../../lib/cn.ts"
 export const badgeVariants = cva(
   [
     "inline-flex items-center gap-1.5 font-sans leading-none font-medium tracking-[-0.005em] whitespace-nowrap tabular-nums",
-    "bg-(--badge-bg) text-(--badge-fg) shadow-[inset_0_0_0_0.75px_var(--badge-edge)] [&>svg]:size-3 [&>svg]:shrink-0"
+    "bg-(--badge-bg) text-(--badge-fg) shadow-[inset_0_0_0_1px_var(--badge-edge)] [&>svg]:size-3 [&>svg]:shrink-0"
   ],
   {
     variants: {
       tone: {
-        muted: "[--badge-bg:rgb(255_255_255/0.05)] [--badge-edge:var(--line-2)] [--badge-fg:var(--fg-2)]",
-        allow: "[--badge-bg:rgb(61_220_151/0.1)] [--badge-edge:rgb(61_220_151/0.22)] [--badge-fg:var(--allow)]",
-        deny: "[--badge-bg:rgb(255_97_102/0.1)] [--badge-edge:rgb(255_97_102/0.22)] [--badge-fg:var(--deny)]",
-        active: "[--badge-bg:rgb(74_163_255/0.1)] [--badge-edge:rgb(74_163_255/0.24)] [--badge-fg:var(--active)]",
-        warn: "[--badge-bg:rgb(245_183_78/0.1)] [--badge-edge:rgb(245_183_78/0.22)] [--badge-fg:var(--warn)]"
+        muted: "[--badge-bg:var(--ink-3)] [--badge-edge:var(--line-2)] [--badge-fg:var(--fg-2)]",
+        allow: "[--badge-bg:#0c2219] [--badge-edge:#16452f] [--badge-fg:var(--allow)]",
+        deny: "[--badge-bg:#2a1214] [--badge-edge:#52222a] [--badge-fg:var(--deny)]",
+        active: "[--badge-bg:#0d1d30] [--badge-edge:#1b3a5e] [--badge-fg:var(--active)]",
+        warn: "[--badge-bg:#2a1f0c] [--badge-edge:#4f3a17] [--badge-fg:var(--warn)]"
       },
       variant: {
         soft: "",
         outline: "[--badge-bg:transparent]",
-        solid:
-          "bg-(--badge-fg) text-[#0a0a0b] shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_0_12px_-3px_var(--badge-fg)]"
+        solid: "bg-(--badge-fg) text-[#0a0a0b] shadow-none"
       },
       size: {
         sm: "h-[18px] gap-[5px] rounded-md px-1.5 text-[11px]",
@@ -33,7 +32,7 @@ export const badgeVariants = cva(
       {
         tone: "muted",
         variant: "solid",
-        className: "bg-[linear-gradient(180deg,#fff,#dcdcdf)] shadow-[inset_0_1px_0_#fff]"
+        className: "bg-white"
       }
     ],
     defaultVariants: { tone: "muted", variant: "soft", size: "md" }
@@ -41,7 +40,7 @@ export const badgeVariants = cva(
 )
 
 export interface BadgeProps extends ComponentProps<"span">, VariantProps<typeof badgeVariants> {
-  /** A glowing status dot before the text. */
+  /** A solid status dot before the text. */
   readonly dot?: boolean
   /** The dot pulses, for something live (an agent running, a session open). */
   readonly pulse?: boolean
@@ -72,7 +71,7 @@ export function Badge(
         <span
           aria-hidden="true"
           className={cn(
-            "relative size-1.5 shrink-0 rounded-full bg-current shadow-[0_0_8px_currentColor]",
+            "relative size-1.5 shrink-0 rounded-full bg-current",
             (tone === undefined || tone === null || tone === "muted") && "bg-fg-3 shadow-none",
             pulse &&
               "after:absolute after:inset-0 after:animate-ping after:rounded-full after:bg-current after:content-['']"

@@ -26,11 +26,11 @@ export type { MenuData } from "@ui-sdk/react/menu"
 type Styled<T> = Omit<T, "className"> & { readonly className?: string }
 type Slotted<T> = Omit<T, "className" | "children"> & { readonly className?: string; readonly children?: ReactNode }
 
-/** The glass list, for menus and their submenus. On small touch screens with `presentation="auto"`, a sheet. */
+/** The opaque list, for menus and their submenus. On small touch screens with `presentation="auto"`, a sheet. */
 export const menuContentClass = cn(
   popupSurface,
   popupMotion,
-  "max-h-(--available-height) min-w-[220px] overflow-y-auto overscroll-contain p-[5px] font-sans text-[13.5px] leading-none",
+  "max-h-(--available-height) min-w-[220px] overflow-y-auto overscroll-contain p-1 font-sans text-[13.5px] leading-none",
   "data-nested:min-w-[180px]",
   "data-[presentation=sheet]:rounded-t-3xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:p-2",
   "data-[presentation=sheet]:pb-[max(8px,env(safe-area-inset-bottom))]"
@@ -55,8 +55,8 @@ export function MenuItem({ className, ...props }: Styled<ComponentProps<typeof U
       className={cn(
         listItem,
         "data-destructive:text-[#ff8a8e] data-destructive:[&_svg]:text-current",
-        "data-destructive:data-highlighted:bg-deny/12 data-destructive:data-highlighted:text-[#ffb3b6]",
-        "data-destructive:data-highlighted:shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.22)] data-destructive:data-highlighted:[&_svg]:text-current",
+        "data-destructive:data-highlighted:bg-[#2a1214] data-destructive:data-highlighted:text-[#ffb3b6]",
+        "data-destructive:data-highlighted:[&_svg]:text-current",
         className
       )}
     />
@@ -98,7 +98,7 @@ export function MenuRadioItem({ className, children, ...props }: Slotted<Compone
   return (
     <UIMenuRadioItem {...props} className={cn(checkItemClass, className)}>
       <UIMenuItemIndicator className="absolute start-2.5 grid size-3.5 place-items-center">
-        <span className="size-[7px] rounded-full bg-fg-1 shadow-[0_0_6px_rgb(255_255_255/0.5)]" />
+        <span className="size-[7px] rounded-full bg-fg-1" />
       </UIMenuItemIndicator>
       {children}
     </UIMenuRadioItem>
@@ -110,7 +110,7 @@ export function MenuGroupLabel({ className, ...props }: Styled<ComponentProps<ty
 }
 
 export function MenuSeparator({ className, ...props }: Styled<ComponentProps<typeof UIMenuSeparator>>) {
-  return <UIMenuSeparator {...props} className={cn("-mx-[5px] my-[5px] h-[0.75px] bg-line-1", className)} />
+  return <UIMenuSeparator {...props} className={cn("-mx-1 my-1 h-px bg-line-1", className)} />
 }
 
 /** Opens a submenu, with the chevron that says so. */
@@ -120,7 +120,7 @@ export function MenuSubTrigger({ className, children, ...props }: Slotted<Compon
       {...props}
       className={cn(
         listItem,
-        "w-full border-0 bg-transparent text-start data-open:bg-white/6 data-open:text-fg-1 data-open:[&_svg]:text-fg-1",
+        "w-full border-0 bg-transparent text-start data-open:bg-ink-3 data-open:text-fg-1 data-open:[&_svg]:text-fg-1",
         className
       )}
     >
@@ -135,11 +135,11 @@ export function MenuSubTrigger({ className, children, ...props }: Slotted<Compon
 }
 
 const iconTriggerClass = [
-  "inline-grid size-[30px] cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent p-0 text-fg-3",
-  "transition-[color,background-color,transform] duration-(--duration-fast) hover:bg-white/6 hover:text-fg-1",
+  "inline-grid size-[30px] cursor-pointer place-items-center rounded-[10px] border-0 bg-transparent p-0 text-fg-3",
+  "transition-[color,background-color,transform] duration-(--duration-fast) hover:bg-ink-3 hover:text-fg-1",
   "active:scale-94 active:duration-75 not-active:ease-spring",
-  "data-open:bg-white/8 data-open:text-fg-1 data-open:shadow-[inset_0_0_0_0.75px_var(--line-2)]",
-  "focus-visible:outline-none focus-visible:focus-ring [&_svg]:size-4"
+  "data-open:bg-ink-3 data-open:text-fg-1 data-open:shadow-[inset_0_0_0_1px_var(--line-2)]",
+  "focus-visible:focus-ring [&_svg]:size-4"
 ].join(" ")
 
 /** A quiet "⋯" button that opens the menu, for row actions. Give it an `aria-label`. */

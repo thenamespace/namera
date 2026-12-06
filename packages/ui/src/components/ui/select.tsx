@@ -25,23 +25,23 @@ import { inputBoxVariants, type InputSize } from "./input.tsx"
 type Styled<P> = Omit<P, "className"> & { readonly className?: string | undefined }
 
 /**
- * The glass list every picker popup shares (select, combobox, autocomplete, date picker): scales in from its anchor
- * on a spring with a little blur, leaves fast.
+ * The opaque list every picker popup shares (select, combobox, autocomplete, date picker): scales in from its anchor
+ * on a spring, leaves fast.
  */
 export const popupContentClass = cn(
-  "surface-float rounded-[14px] border-0 p-1.5 text-fg-1 outline-none",
+  "surface-float rounded-2xl border-0 p-1 text-fg-1 outline-none",
   "min-w-[max(var(--anchor-width,0px),12rem)] max-h-(--available-height) overflow-y-auto overscroll-contain",
-  "origin-(--transform-origin) transition-[opacity,scale,filter] duration-(--duration-base) ease-spring",
-  "data-starting-style:scale-96 data-starting-style:opacity-0 data-starting-style:blur-[3px]",
-  "data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:blur-[3px]",
+  "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-base) ease-spring",
+  "data-starting-style:scale-96 data-starting-style:opacity-0",
+  "data-ending-style:scale-96 data-ending-style:opacity-0",
   "data-ending-style:duration-(--duration-fast) data-ending-style:ease-exit"
 )
 
-/** A list row in the ⌘K palette style: highlight is white 6% with a hairline. */
+/** A list row in the ⌘K palette style: the highlight is the opaque control fill. */
 export const listItemClass = cn(
-  "relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 select-none",
+  "relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 select-none",
   "font-sans text-sm leading-[1.2] tracking-[-0.005em] text-fg-2 outline-none transition-colors duration-75",
-  "data-highlighted:bg-white/6 data-highlighted:text-fg-1 data-highlighted:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
+  "data-highlighted:bg-ink-3 data-highlighted:text-fg-1",
   "data-selected:text-fg-1 data-disabled:cursor-not-allowed data-disabled:text-fg-4",
   "[&_svg]:size-[15px] [&_svg]:shrink-0"
 )
@@ -49,7 +49,7 @@ export const listItemClass = cn(
 export const listGroupLabelClass =
   "px-2.5 pt-2 pb-1.5 font-mono text-[11px] leading-none font-medium tracking-[0.08em] text-fg-3 uppercase"
 
-export const listSeparatorClass = "-mx-1.5 my-1.5 h-[0.75px] bg-line-1"
+export const listSeparatorClass = "-mx-1 my-1 h-px bg-line-1"
 
 export const listEmptyClass = "px-3 py-5 text-center font-sans text-[13px] leading-[1.4] text-fg-3 empty:hidden"
 
@@ -104,13 +104,12 @@ export function SelectTrigger({ className, size = "md", children, ...props }: Se
       className={cn(
         inputBoxVariants({ size, focus: null }),
         "flex min-w-52 cursor-pointer items-center gap-2 pe-2.5 text-start leading-none",
-        "bg-[linear-gradient(180deg,rgb(255_255_255/0.025),transparent)]",
-        "shadow-[var(--edge),inset_0_1px_0_rgb(255_255_255/0.04),0_1px_2px_rgb(0_0_0/0.4),var(--ring)]",
-        "focus-visible:outline-none focus-visible:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] focus-visible:[--ring:0_0_0_3px_rgb(74_163_255/0.2)]",
-        "data-open:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] data-open:[--ring:0_0_0_0_transparent]",
+        "shadow-[var(--edge),inset_0_1px_0_rgb(255_255_255/0.035),var(--ring)] hover:bg-control-hover",
+        "focus-visible:outline-none focus-visible:[--edge:inset_0_0_0_1px_var(--line-3)] focus-visible:[--ring:0_0_0_3px_rgb(202_236_255/0.1)]",
+        "data-open:[--edge:inset_0_0_0_1px_var(--line-3)] data-open:bg-control-hover data-open:[--ring:0_0_0_0_transparent]",
         "data-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)] data-invalid:focus-visible:[--ring:0_0_0_3px_rgb(255_97_102/0.16)]",
-        "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:bg-none data-disabled:text-fg-4 data-disabled:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-        "data-readonly:cursor-default data-readonly:bg-transparent data-readonly:bg-none data-readonly:shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:text-fg-4 data-disabled:shadow-[inset_0_0_0_1px_var(--line-1)]",
+        "data-readonly:cursor-default data-readonly:bg-ink-1 data-readonly:shadow-[inset_0_0_0_1px_var(--line-2)]",
         "[&>svg:last-child]:size-[15px] [&>svg:last-child]:shrink-0 [&>svg:last-child]:text-fg-3",
         "[&>svg:last-child]:transition-[rotate,color] [&>svg:last-child]:duration-(--duration-base) [&>svg:last-child]:ease-spring",
         "data-open:[&>svg:last-child]:rotate-180 data-open:[&>svg:last-child]:text-fg-1",
@@ -203,8 +202,8 @@ export function SelectInput({ className, ...props }: Styled<ComponentProps<typeo
     <UISelectInput
       {...props}
       className={cn(
-        "mb-1.5 h-9 w-full rounded-[9px] border-0 bg-white/4 px-2.5 font-sans text-sm text-fg-1 caret-active outline-none",
-        "shadow-[inset_0_0_0_0.75px_var(--line-1)] placeholder:text-fg-4 focus-visible:shadow-[inset_0_0_0_1px_rgb(150_200_255/0.5)]",
+        "mb-1 h-9 w-full rounded-[10px] border-0 bg-control px-2.5 font-sans text-sm text-fg-1 caret-fg-1 outline-none",
+        "shadow-[inset_0_0_0_1px_var(--line-1)] placeholder:text-fg-4 focus-visible:shadow-[inset_0_0_0_1px_var(--line-3)]",
         className
       )}
     />
@@ -227,7 +226,7 @@ export function SelectClear(
       className={cn(
         "inline-grid size-6 shrink-0 cursor-pointer place-items-center rounded-[7px] text-fg-3 [&_svg]:size-[13px]",
         "transition-[color,background-color,scale] duration-(--duration-fast) ease-spring",
-        "hover:bg-white/6 hover:text-fg-1 active:scale-90 focus-visible:shadow-[0_0_0_2px_var(--active)] focus-visible:outline-none",
+        "hover:bg-ink-4 hover:text-fg-1 active:scale-90 focus-visible:focus-ring",
         className
       )}
     >

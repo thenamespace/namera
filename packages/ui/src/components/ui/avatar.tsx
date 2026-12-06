@@ -16,7 +16,7 @@ export interface AvatarProps extends Omit<ComponentProps<typeof UIAvatar>, "clas
   readonly size?: AvatarSize
   /** `owner` is a circle (a person or account), `agent` a squircle lit from below. */
   readonly kind?: "owner" | "agent"
-  /** Light under an agent's glyph. White unless the agent has a tint. */
+  /** Colour of an agent's glyph. White unless the agent has a tint. */
   readonly tint?: string
   /** Breathes while its image or identity is still resolving. */
   readonly pending?: boolean
@@ -30,16 +30,14 @@ export function Avatar({ className, size = 32, kind = "owner", tint, pending, st
       data-pending={pending === true ? "" : undefined}
       className={cn(
         "group/avatar relative isolate inline-grid size-(--avatar-size) shrink-0 place-items-center select-none",
-        "rounded-full bg-linear-to-b from-ink-5 to-ink-3 text-fg-1",
+        "rounded-full bg-ink-4 text-fg-1",
         "font-sans text-[calc(var(--avatar-size)*0.38)] leading-none font-medium tracking-[-0.02em]",
-        "shadow-[inset_0_0_0_0.75px_var(--line-3),inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.5)]",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]",
-        "after:shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.12),inset_0_1px_0_rgb(255_255_255/0.1)]",
+        "after:shadow-[inset_0_0_0_1px_var(--line-2)]",
         "data-[loading-status=loading]:animate-pulse data-pending:animate-pulse motion-reduce:animate-none",
         kind === "agent" && [
-          "rounded-[30%] bg-linear-160 from-[#26262c] to-[#0d0d10]",
-          "before:absolute before:inset-0 before:-z-1 before:rounded-[inherit]",
-          "before:bg-[radial-gradient(80%_70%_at_50%_115%,color-mix(in_srgb,var(--avatar-tint)_70%,transparent),transparent_72%)]"
+          "rounded-[30%] bg-ink-3"
         ],
         className
       )}
@@ -59,7 +57,7 @@ export function AvatarImage({ className, ...props }: ComponentProps<typeof UIAva
       className={cn(
         "absolute inset-0 size-full rounded-[inherit] object-cover",
         "transition-[opacity,filter] duration-(--duration-base) ease-glide",
-        "data-[loading-status=loading]:opacity-0 data-[loading-status=loading]:blur-xs",
+        "data-[loading-status=loading]:opacity-0",
         typeof className === "string" ? className : undefined
       )}
       {...props}
@@ -72,8 +70,7 @@ export function AvatarFallback({ className, ...props }: ComponentProps<typeof UI
     <UIAvatarFallback
       className={cn(
         "grid size-full place-items-center overflow-hidden rounded-[inherit] [&_svg]:size-[52%]",
-        "group-data-[kind=agent]/avatar:[&_svg]:size-[46%]",
-        "group-data-[kind=agent]/avatar:[&_svg]:drop-shadow-[0_0_6px_color-mix(in_srgb,var(--avatar-tint)_60%,transparent)]",
+        "group-data-[kind=agent]/avatar:[&_svg]:size-[46%] group-data-[kind=agent]/avatar:[&_svg]:text-(--avatar-tint,var(--fg-1))",
         typeof className === "string" ? className : undefined
       )}
       {...props}
@@ -84,9 +81,9 @@ export function AvatarFallback({ className, ...props }: ComponentProps<typeof UI
 export type AvatarTone = "allow" | "deny" | "active" | "warn" | "idle"
 
 const statusTone: Record<AvatarTone, string> = {
-  allow: "bg-allow shadow-[0_0_0_2px_var(--ink-1),0_0_8px_var(--allow)]",
-  active: "bg-active shadow-[0_0_0_2px_var(--ink-1),0_0_8px_var(--active)]",
-  warn: "bg-warn shadow-[0_0_0_2px_var(--ink-1),0_0_8px_var(--warn)]",
+  allow: "bg-allow shadow-[0_0_0_2px_var(--ink-1)]",
+  active: "bg-active shadow-[0_0_0_2px_var(--ink-1)]",
+  warn: "bg-warn shadow-[0_0_0_2px_var(--ink-1)]",
   deny: "bg-deny shadow-[0_0_0_2px_var(--ink-1)]",
   idle: "bg-fg-3 shadow-[0_0_0_2px_var(--ink-1)]"
 }
@@ -124,7 +121,7 @@ export function AvatarBadge({ className, ...props }: ComponentProps<"span">) {
       data-slot="avatar-badge"
       className={cn(
         "absolute -right-[5px] -bottom-[5px] z-2 grid size-[18px] place-items-center rounded-md bg-ink-4 text-fg-1",
-        "shadow-[0_0_0_2px_var(--ink-1),inset_0_0_0_0.75px_var(--line-3)] [&_svg]:size-[11px]",
+        "shadow-[0_0_0_2px_var(--ink-1),inset_0_0_0_1px_var(--line-3)] [&_svg]:size-[11px]",
         className
       )}
       {...props}
@@ -156,7 +153,7 @@ export function AvatarGroup({ size = 32, max, className, style, children, ...pro
       {rest > 0 && (
         <AvatarGroupSlot index={shown.length}>
           <span
-            className="grid size-(--avatar-size) place-items-center rounded-full bg-ink-3 font-sans text-[11.5px] leading-none font-medium text-fg-2 tabular-nums shadow-[0_0_0_2.5px_var(--ink-1),inset_0_0_0_0.75px_var(--line-3)]"
+            className="grid size-(--avatar-size) place-items-center rounded-full bg-ink-3 font-sans text-[11.5px] leading-none font-medium text-fg-2 tabular-nums shadow-[0_0_0_2.5px_var(--ink-1),inset_0_0_0_1px_var(--line-3)]"
             aria-label={`${rest} more`}
           >
             +{rest}
@@ -173,7 +170,7 @@ function AvatarGroupSlot({ index, children }: { readonly index: number; readonly
       className={cn(
         "flex transition-transform duration-(--duration-base) ease-spring not-first:-ml-[calc(var(--avatar-size)*0.28)]",
         "group-hover/avatars:translate-x-[calc(var(--avatar-index)*4px)] motion-reduce:group-hover/avatars:translate-x-0",
-        "[&>[data-slot=avatar]]:shadow-[0_0_0_2.5px_var(--ink-1),inset_0_0_0_0.75px_var(--line-3)]"
+        "[&>[data-slot=avatar]]:shadow-[0_0_0_2.5px_var(--ink-1),inset_0_0_0_1px_var(--line-3)]"
       )}
       style={{ "--avatar-index": index } as CSSProperties}
     >

@@ -13,11 +13,11 @@ export const segmentedBoxClass = (size: InputSize) =>
     "data-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)] data-invalid:has-focus-visible:[--ring:0_0_0_3px_rgb(255_97_102/0.16)]"
   )
 
-/** One unit of a segmented date or time: blue while focused, muted between units. */
+/** One unit of a segmented date or time: lifted while focused, muted between units. */
 export const segmentClass = cn(
   "h-6 rounded-md border-0 bg-transparent px-[3px] text-center font-sans text-sm leading-none font-medium text-fg-1 tabular-nums",
   "field-sizing-content caret-transparent outline-none transition-colors duration-(--duration-instant) placeholder:text-fg-4",
-  "focus:bg-active/24 focus:text-white focus:shadow-[inset_0_0_0_0.75px_rgb(74_163_255/0.5)] focus:placeholder:text-white/60",
+  "focus:bg-ink-5 focus:text-fg-1 focus:placeholder:text-fg-2",
   "data-[type=literal]:px-px data-[type=literal]:pt-0.5 data-[type=literal]:font-normal data-[type=literal]:text-fg-4 data-[type=dayPeriod]:text-fg-2",
   "data-disabled:text-fg-4 data-readonly:text-fg-2"
 )

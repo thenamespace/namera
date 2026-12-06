@@ -4,20 +4,20 @@ import { cn } from "../../lib/cn.ts"
 
 const emptyVariants = cva(
   [
-    "group/empty grid min-h-[340px] content-center justify-items-center gap-3.5 rounded-[20px] px-6 py-7 text-center",
-    "shadow-[inset_0_0_0_0.75px_var(--line-2)]"
+    "group/empty grid min-h-[340px] content-center justify-items-center gap-3.5 rounded-2xl px-6 py-7 text-center",
+    "shadow-[inset_0_0_0_1px_var(--line-2)]"
   ],
   {
     variants: {
       tone: {
-        default: "bg-[radial-gradient(70%_50%_at_50%_30%,rgb(255_255_255/0.025),transparent_70%),var(--ink-1)]",
+        default: "bg-ink-0",
         /** Something was blocked or failed. */
-        deny: "bg-[radial-gradient(70%_50%_at_50%_30%,rgb(255_97_102/0.04),transparent_70%),var(--ink-1)]",
+        deny: "bg-ink-0 shadow-[inset_0_0_0_1px_#52222a]",
         /** Something needs attention, like an expired session. */
-        warn: "bg-[radial-gradient(70%_50%_at_50%_30%,rgb(245_183_78/0.035),transparent_70%),var(--ink-1)]"
+        warn: "bg-ink-0 shadow-[inset_0_0_0_1px_#4f3a17]"
       },
       /** `plain` drops the frame, for an empty state inside a card or table. */
-      frame: { framed: "", plain: "min-h-0 bg-none shadow-none" }
+      frame: { framed: "", plain: "min-h-0 bg-transparent shadow-none" }
     },
     defaultVariants: { tone: "default", frame: "framed" }
   }
@@ -47,8 +47,8 @@ const mediaVariants = cva("mb-1.5 grid shrink-0 place-items-center", {
       default: "",
       /** A lit tile for a single icon. */
       icon: [
-        "size-12 rounded-[14px] bg-linear-to-b from-ink-5 to-ink-3 text-fg-1 [&_svg]:size-[22px]",
-        "shadow-[inset_0_0_0_0.75px_var(--line-3),inset_0_1px_0_rgb(255_255_255/0.08),0_8px_24px_-8px_rgb(0_0_0/0.7)]",
+        "size-12 rounded-[14px] bg-ink-3 text-fg-1 [&_svg]:size-[22px]",
+        "shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.035)]",
         "group-data-[tone=deny]/empty:text-deny group-data-[tone=warn]/empty:text-warn"
       ]
     }

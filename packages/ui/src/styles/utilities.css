@@ -1,48 +1,28 @@
 /* Brand recipes as Tailwind utilities, so components and apps share one definition. */
 
-/* Resend-style glass, with a lit gradient edge (needs `relative` on the element) */
-@utility glass {
-  background-image: var(--glass);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(255 255 255 / 0.045), 0 1px 2px rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(25px);
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.07));
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  }
+/* The quiet control: opaque fill, one 1px edge. Buttons, toggles, triggers. Hover with `hover:bg-control-hover`. */
+@utility control {
+  background-color: var(--control);
+  box-shadow: inset 0 0 0 1px var(--control-edge), inset 0 1px 0 rgb(255 255 255 / 0.035);
 }
 
-/* Floating surfaces: menus, popovers, selects, dialogs */
+/* The primary action: solid white, black text, nothing lit. */
+@utility control-primary {
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.14);
+}
+
+/* Floating surfaces: menus, popovers, selects, dialogs. Black, one edge, a soft drop. */
 @utility surface-float {
-  background: linear-gradient(180deg, rgb(30 30 34 / 0.94), rgb(18 18 20 / 0.96));
-  backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: var(--shadow-lift-3), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  background-color: var(--ink-0);
+  box-shadow: var(--shadow-lift-3);
 }
 
-/* Cards: hairline edge, faint light pool from the left */
+/* Cards: black with one edge */
 @utility surface-card {
-  background:
-    radial-gradient(30% 36% at 0 60%, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02) 54%, transparent),
-    linear-gradient(180deg, var(--ink-2), rgb(0 0 0 / 0.5));
-  box-shadow: inset 0 0 0 0.75px var(--line-2), inset 0 1px 0 rgb(255 255 255 / 0.04);
-}
-
-/* Serif and sans headings: white fading to half-white */
-@utility text-heading-gradient {
-  background-image: var(--heading);
-  background-clip: text;
-  color: transparent;
-}
-
-/* Lit metal, the primary action */
-@utility metal {
-  background-image: var(--metal);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.6), 0 8px 22px -8px rgb(255 255 255 / 0.28);
+  background-color: var(--ink-0);
+  box-shadow: inset 0 0 0 1px var(--line-1);
 }
 
 /* Film grain over rendered surfaces (needs `relative`) */
@@ -59,19 +39,13 @@
   }
 }
 
-/* Dot grid used behind previews and heroes */
-@utility dot-grid {
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* Hairline that follows the border radius, set with a 0.75px inset shadow */
+/* Edge that follows the border radius, set with a 1px inset shadow */
 @utility hairline {
   box-shadow: var(--shadow-hairline);
 }
 
-/* The blue focus ring with an ink gap, for custom controls */
+/* The keyboard focus ring: a 2px grey outline, 2px off the edge. An outline, so it composes with any box-shadow. */
 @utility focus-ring {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--ink-0), 0 0 0 4px rgb(74 163 255 / 0.55);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }

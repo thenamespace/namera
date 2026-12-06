@@ -24,8 +24,8 @@ export function CollapsibleTrigger({ className, ...props }: Styled<ComponentProp
         "inline-flex h-8 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent px-2.5",
         "font-sans text-[13px] leading-none font-medium tracking-[-0.01em] text-fg-2",
         "transition-[color,background-color,scale] duration-(--duration-fast) ease-press",
-        "hover:not-data-disabled:bg-white/5 hover:not-data-disabled:text-fg-1 active:not-data-disabled:scale-97 active:duration-75",
-        "data-open:text-fg-1 data-disabled:opacity-40 focus-visible:outline-none focus-visible:focus-ring",
+        "hover:not-data-disabled:bg-ink-3 hover:not-data-disabled:text-fg-1 active:not-data-disabled:scale-97 active:duration-75",
+        "data-open:text-fg-1 data-disabled:opacity-40 focus-visible:focus-ring",
         "[&>svg]:size-3.5 [&>svg]:text-fg-3 [&>svg]:transition-[rotate,color] [&>svg]:duration-(--duration-slow) [&>svg]:ease-spring",
         "data-open:[&>svg]:rotate-180 data-open:[&>svg]:text-fg-1",
         className

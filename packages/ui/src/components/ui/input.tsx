@@ -4,41 +4,41 @@ import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../../lib/cn.ts"
 
 /**
- * The text-entry box every field shares: ink fill, a 0.75px hairline, an inner top shadow. Focus brightens the
- * hairline and adds a soft blue ring; invalid turns the hairline red. `focus: "within"` is for boxes that hold a
+ * The text-entry box every field shares: the opaque control fill and its 1px edge. Focus brightens the edge and adds
+ * a soft grey ring; invalid turns the edge red. `focus: "within"` is for boxes that hold a
  * focusable control (groups, segmented date and time inputs), so a focused button inside keeps its own ring.
  */
 export const inputBoxVariants = cva(
   [
-    "[--edge:inset_0_0_0_0.75px_var(--line-2)] [--ring:0_0_0_0_transparent]",
-    "w-full min-w-0 border-0 bg-ink-2 font-sans text-fg-1 tracking-[-0.005em] caret-active outline-none",
-    "shadow-[var(--edge),inset_0_1px_2px_rgb(0_0_0/0.55),inset_0_6px_10px_-8px_rgb(0_0_0/0.6),0_1px_0_rgb(255_255_255/0.035),var(--ring)]",
+    "[--edge:inset_0_0_0_1px_var(--line-2)] [--ring:0_0_0_0_transparent]",
+    "w-full min-w-0 border-0 bg-control font-sans text-fg-1 tracking-[-0.005em] caret-fg-1 outline-none",
+    "shadow-[var(--edge),var(--ring)]",
     "transition-[box-shadow,background-color] duration-(--duration-fast) ease-glide",
     "placeholder:text-fg-4 selection:bg-active/30",
-    "hover:[--edge:inset_0_0_0_0.75px_var(--line-3)]"
+    "hover:[--edge:inset_0_0_0_1px_var(--line-3)]"
   ],
   {
     variants: {
       size: {
-        sm: "h-8 rounded-[10px] px-2.5 text-[13px]",
-        md: "h-[38px] rounded-xl px-3 text-sm",
+        sm: "h-8 rounded-xl px-2.5 text-[13px]",
+        md: "h-9 rounded-xl px-3 text-sm",
         lg: "h-11 rounded-[14px] px-3.5 text-[15px]"
       },
       focus: {
         self: [
-          "focus-visible:outline-none focus-visible:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] focus-visible:[--ring:0_0_0_3px_rgb(74_163_255/0.2)]",
+          "focus-visible:outline-none focus-visible:[--edge:inset_0_0_0_1px_var(--line-3)] focus-visible:[--ring:0_0_0_3px_rgb(202_236_255/0.1)]",
           "aria-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)] data-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)]",
           "aria-invalid:focus-visible:[--ring:0_0_0_3px_rgb(255_97_102/0.16)] data-invalid:focus-visible:[--ring:0_0_0_3px_rgb(255_97_102/0.16)]",
-          "disabled:cursor-not-allowed disabled:bg-ink-1 disabled:text-fg-4 disabled:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-          "read-only:not-disabled:bg-transparent read-only:not-disabled:text-fg-2 read-only:not-disabled:shadow-[inset_0_0_0_0.75px_var(--line-2)]"
+          "disabled:cursor-not-allowed disabled:bg-ink-1 disabled:text-fg-4 disabled:shadow-[inset_0_0_0_1px_var(--line-1)]",
+          "read-only:not-disabled:bg-ink-1 read-only:not-disabled:text-fg-2 read-only:not-disabled:shadow-[inset_0_0_0_1px_var(--line-2)]"
         ],
         within: [
-          "has-focus-visible:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] has-focus-visible:[--ring:0_0_0_3px_rgb(74_163_255/0.2)]",
+          "has-focus-visible:[--edge:inset_0_0_0_1px_var(--line-3)] has-focus-visible:[--ring:0_0_0_3px_rgb(202_236_255/0.1)]",
           "has-aria-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)] data-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)]",
           "has-aria-invalid:has-focus-visible:[--ring:0_0_0_3px_rgb(255_97_102/0.16)]",
-          "has-disabled:cursor-not-allowed has-disabled:bg-ink-1 has-disabled:text-fg-4 has-disabled:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-          "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:text-fg-4 data-disabled:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-          "data-readonly:bg-transparent data-readonly:shadow-[inset_0_0_0_0.75px_var(--line-2)]"
+          "has-disabled:cursor-not-allowed has-disabled:bg-ink-1 has-disabled:text-fg-4 has-disabled:shadow-[inset_0_0_0_1px_var(--line-1)]",
+          "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:text-fg-4 data-disabled:shadow-[inset_0_0_0_1px_var(--line-1)]",
+          "data-readonly:bg-ink-1 data-readonly:shadow-[inset_0_0_0_1px_var(--line-2)]"
         ]
       }
     },

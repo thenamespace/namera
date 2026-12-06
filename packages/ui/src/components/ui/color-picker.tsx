@@ -37,7 +37,7 @@ export function ColorPickerArea({ className, ...props }: Styled<ComponentProps<t
       {...props}
       className={cn(
         "relative h-44 touch-none rounded-xl bg-(image:--color-area-background)",
-        "shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.12),inset_0_-40px_40px_-40px_rgb(0_0_0/0.4)]",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
     />
@@ -53,9 +53,9 @@ export function ColorPickerAreaCanvas({ className, ...props }: Styled<ComponentP
 
 const thumbClass = cn(
   "size-5 -translate-1/2 cursor-grab rounded-full border-[2.5px] border-white bg-(--color-picker-color)",
-  "shadow-[0_0_0_0.75px_rgb(0_0_0/0.35),0_2px_8px_rgb(0_0_0/0.55),inset_0_0_0_0.75px_rgb(0_0_0/0.2)]",
+  "shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_1px_3px_rgb(0_0_0/0.5)]",
   "transition-[scale,box-shadow] duration-(--duration-base) ease-spring hover:scale-112 active:scale-120 active:cursor-grabbing",
-  "focus-visible:shadow-[0_0_0_0.75px_rgb(0_0_0/0.35),0_0_0_3px_rgb(74_163_255/0.7),0_2px_8px_rgb(0_0_0/0.55)] focus-visible:outline-none"
+  "focus-visible:shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_0_0_4px_rgb(202_236_255/0.3)] focus-visible:outline-none"
 )
 
 export function ColorPickerAreaThumb({ className, ...props }: Styled<ComponentProps<typeof UIColorPickerAreaThumb>>) {
@@ -71,7 +71,7 @@ export function ColorPickerSlider({ className, ...props }: Styled<ComponentProps
         "relative h-3.5 touch-none rounded-full data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-3.5",
         // A checkerboard behind the fill, so transparency reads.
         "[background:var(--color-slider-background),repeating-conic-gradient(var(--ink-5)_0_25%,var(--ink-3)_0_50%)_0_0/8px_8px]",
-        "shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.12),inset_0_1px_2px_rgb(0_0_0/0.4)]",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
     />
@@ -90,9 +90,9 @@ export function ColorPickerSwatch({ className, ...props }: Styled<ComponentProps
     <UIColorPickerSwatch
       {...props}
       className={cn(
-        "size-[38px] shrink-0 rounded-xl",
+        "size-9 shrink-0 rounded-xl",
         "[background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(var(--ink-5)_0_25%,var(--ink-3)_0_50%)_0_0/8px_8px]",
-        "shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.14),inset_0_1px_0_rgb(255_255_255/0.15)]",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
     />
@@ -135,8 +135,8 @@ export function ColorPickerEyeDropper(
     <UIColorPickerEyeDropper
       {...props}
       className={cn(
-        "glass relative inline-grid size-[38px] shrink-0 cursor-pointer place-items-center rounded-xl text-fg-2 [&_svg]:size-[15px]",
-        "transition-[color,scale] duration-(--duration-fast) ease-press hover:bg-(image:--glass-hover) hover:text-fg-1 active:scale-95",
+        "control relative inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-fg-2 [&_svg]:size-[15px]",
+        "transition-[color,background-color,scale] duration-(--duration-fast) ease-press hover:bg-control-hover hover:text-fg-1 active:scale-95",
         "focus-visible:focus-ring data-unsupported:hidden",
         className
       )}
@@ -157,10 +157,10 @@ export function ColorPickerSwatchItem({ className, ...props }: Styled<ComponentP
       {...props}
       className={cn(
         "size-6 cursor-pointer rounded-full border-0 bg-(--color-picker-color) p-0",
-        "shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.14),inset_0_1px_0_rgb(255_255_255/0.15)]",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
         "transition-[scale,box-shadow] duration-(--duration-base) ease-spring hover:scale-112",
-        "data-selected:shadow-[inset_0_0_0_0.75px_rgb(255_255_255/0.2),0_0_0_2px_var(--ink-1),0_0_0_3.5px_#fff]",
-        "focus-visible:shadow-[0_0_0_2px_var(--ink-1),0_0_0_4px_rgb(74_163_255/0.7)] focus-visible:outline-none",
+        "data-selected:shadow-[inset_0_0_0_1px_var(--line-2),0_0_0_2px_var(--ink-1),0_0_0_3.5px_#fff]",
+        "focus-visible:shadow-[0_0_0_2px_var(--ink-1),0_0_0_4px_var(--line-3)] focus-visible:outline-none",
         className
       )}
     />

@@ -71,7 +71,7 @@ export function AutocompleteControl({ className, size = "md", ...props }: Autoco
       className={cn(
         inputBoxVariants({ size, focus: "within" }),
         "flex items-center gap-2 pe-1 text-fg-3 [&>svg]:size-[15px] [&>svg]:shrink-0",
-        "has-data-open:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] has-data-open:[--ring:0_0_0_0_transparent]",
+        "has-data-open:[--edge:inset_0_0_0_1px_var(--line-3)] has-data-open:[--ring:0_0_0_0_transparent]",
         className
       )}
     />
@@ -94,7 +94,7 @@ export function AutocompleteInput({ className, ...props }: Styled<ComponentProps
 const boxButtonClass = cn(
   "inline-grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent p-0 text-fg-3",
   "transition-[color,background-color,scale] duration-(--duration-fast) ease-spring [&_svg]:size-[15px]",
-  "hover:bg-white/6 hover:text-fg-1 active:scale-90 focus-visible:shadow-[0_0_0_2px_var(--active)] focus-visible:outline-none"
+  "hover:bg-ink-4 hover:text-fg-1 active:scale-90 focus-visible:focus-ring"
 )
 
 /** Opens the suggestions. Renders a chevron unless given children; label it. */
@@ -126,7 +126,7 @@ export function AutocompleteClear(
   return (
     <UIAutocompleteClear
       {...props}
-      className={cn(boxButtonClass, "size-6 rounded-[7px] [&_svg]:size-[13px]", className)}
+      className={cn(boxButtonClass, "size-6 rounded-lg [&_svg]:size-[13px]", className)}
     >
       {children ?? <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" />}
     </UIAutocompleteClear>
@@ -170,7 +170,7 @@ export function AutocompleteItemText({ className, ...props }: Styled<ComponentPr
     <UIAutocompleteItemText
       {...props}
       className={cn(
-        "min-w-0 truncate [&_mark]:bg-transparent [&_mark]:text-fg-1 [&_mark]:underline [&_mark]:decoration-white/35 [&_mark]:underline-offset-3",
+        "min-w-0 truncate [&_mark]:bg-transparent [&_mark]:text-fg-1 [&_mark]:underline [&_mark]:decoration-fg-3 [&_mark]:underline-offset-3",
         className
       )}
     />

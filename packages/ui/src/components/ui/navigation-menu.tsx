@@ -22,7 +22,7 @@ type Styled<T> = Omit<T, "className"> & { readonly className?: string }
 type Slotted<T> = Omit<T, "className" | "children"> & { readonly className?: string; readonly children?: ReactNode }
 
 /**
- * A site's main links, grouped into panels. Every panel opens in one glass viewport that resizes and slides between
+ * A site's main links, grouped into panels. Every panel opens in one opaque viewport that resizes and slides between
  * sections, Resend-style, and a soft pill follows the pointer along the triggers. Give it an `aria-label`.
  */
 export function NavigationMenu(
@@ -62,7 +62,7 @@ const topLevelClass = [
   "font-sans text-sm leading-none tracking-[-0.01em] whitespace-nowrap text-fg-2 no-underline",
   "transition-colors duration-(--duration-fast) ease-glide",
   "hover:text-fg-1 data-open:text-fg-1 data-current:text-fg-1",
-  "focus-visible:outline-none focus-visible:focus-ring data-disabled:opacity-40"
+  "focus-visible:focus-ring data-disabled:opacity-40"
 ].join(" ")
 
 /** Opens its panel on hover or press, with a chevron that turns. */
@@ -81,7 +81,7 @@ export function NavigationMenuTrigger(
   )
 }
 
-/** A panel. Its own width sets the viewport's; switching panels slides them 36px and resizes the glass. */
+/** A panel. Its own width sets the viewport's; switching panels slides them 36px and resizes the panel. */
 export function NavigationMenuContent(
   { className, ...props }: Styled<ComponentProps<typeof UINavigationMenuContent>>
 ) {
@@ -92,11 +92,11 @@ export function NavigationMenuContent(
         "w-max max-w-[calc(100vw-32px)] p-2 outline-none",
         "in-data-[slot=navigation-menu-viewport]:absolute in-data-[slot=navigation-menu-viewport]:start-0 in-data-[slot=navigation-menu-viewport]:top-0",
         "in-data-[slot=navigation-menu-viewport]:max-h-(--panel-height) in-data-[slot=navigation-menu-viewport]:overflow-y-auto",
-        "[transition:opacity_var(--duration-base)_var(--ease-glide),translate_var(--duration-slow)_var(--ease-swift),filter_var(--duration-base)_var(--ease-glide)]",
+        "[transition:opacity_var(--duration-base)_var(--ease-glide),translate_var(--duration-slow)_var(--ease-swift)]",
         "data-[motion=from-end]:data-starting-style:translate-x-9 data-[motion=to-end]:data-ending-style:translate-x-9",
         "data-[motion=from-start]:data-starting-style:-translate-x-9 data-[motion=to-start]:data-ending-style:-translate-x-9",
-        "data-motion:data-starting-style:opacity-0 data-motion:data-starting-style:blur-[2px]",
-        "data-motion:data-ending-style:opacity-0 data-motion:data-ending-style:blur-[2px]",
+        "data-motion:data-starting-style:opacity-0",
+        "data-motion:data-ending-style:opacity-0",
         "rtl:data-[motion=from-end]:data-starting-style:-translate-x-9 rtl:data-[motion=to-end]:data-ending-style:-translate-x-9",
         "rtl:data-[motion=from-start]:data-starting-style:translate-x-9 rtl:data-[motion=to-start]:data-ending-style:translate-x-9",
         className
@@ -105,7 +105,7 @@ export function NavigationMenuContent(
   )
 }
 
-/** The one glass panel that holds whichever section is open, following its size and position. */
+/** The one panel that holds whichever section is open, following its size and position. */
 export function NavigationMenuViewport(
   { className, sideOffset = 10, ...props }: Styled<ComponentProps<typeof UINavigationMenuViewport>>
 ) {
@@ -115,12 +115,10 @@ export function NavigationMenuViewport(
       {...props}
       className={cn(
         "[--panel-height:var(--available-height)] m-0 h-(--viewport-height) w-(--viewport-width) min-w-0 overflow-hidden",
-        "rounded-[18px] border-0 p-0 text-fg-2 outline-none",
-        "bg-[linear-gradient(180deg,rgb(28_28_32/0.95),rgb(15_15_17/0.97))] backdrop-blur-[24px] backdrop-saturate-150",
-        "shadow-[var(--shadow-lift-3),inset_0_1px_0_rgb(255_255_255/0.06)] origin-(--transform-origin)",
-        "[transition:width_var(--duration-slow)_var(--ease-swift),height_var(--duration-slow)_var(--ease-swift),left_var(--duration-slow)_var(--ease-swift),top_var(--duration-slow)_var(--ease-swift),opacity_var(--duration-base)_var(--ease-glide),scale_var(--duration-slow)_var(--ease-spring),filter_var(--duration-base)_var(--ease-glide)]",
-        "data-starting-style:scale-96 data-starting-style:opacity-0 data-starting-style:blur-[4px]",
-        "data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:blur-[4px]",
+        "surface-float rounded-2xl border-0 p-0 text-fg-2 outline-none origin-(--transform-origin)",
+        "[transition:width_var(--duration-slow)_var(--ease-swift),height_var(--duration-slow)_var(--ease-swift),left_var(--duration-slow)_var(--ease-swift),top_var(--duration-slow)_var(--ease-swift),opacity_var(--duration-base)_var(--ease-glide),scale_var(--duration-slow)_var(--ease-spring)]",
+        "data-starting-style:scale-96 data-starting-style:opacity-0",
+        "data-ending-style:scale-96 data-ending-style:opacity-0",
         "data-ending-style:duration-(--duration-fast) data-ending-style:ease-exit",
         className
       )}
@@ -137,7 +135,7 @@ export function NavigationMenuIndicator(
       followHover={followHover}
       {...props}
       className={cn(
-        "pointer-events-none absolute z-0 rounded-[10px] bg-white/6 opacity-0 shadow-[inset_0_0_0_0.75px_var(--line-1)]",
+        "pointer-events-none absolute z-0 rounded-[10px] bg-ink-3 opacity-0",
         "top-(--active-item-top) left-(--active-item-left) h-(--active-item-height) w-(--active-item-width)",
         "[transition:left_var(--duration-base)_var(--ease-swift),width_var(--duration-base)_var(--ease-swift),top_var(--duration-base)_var(--ease-swift),opacity_var(--duration-fast)]",
         "data-visible:opacity-100",
@@ -168,8 +166,8 @@ export function NavigationMenuCard(
       className={cn(
         "grid grid-cols-[minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 rounded-xl px-2.5 py-[9px] text-fg-1 no-underline outline-none",
         "transition-[background-color,box-shadow] duration-(--duration-fast)",
-        "hover:bg-white/5 hover:shadow-[inset_0_0_0_0.75px_var(--line-1)] data-highlighted:bg-white/5",
-        "focus-visible:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7),0_0_0_3px_rgb(74_163_255/0.18)]",
+        "hover:bg-ink-3 data-highlighted:bg-ink-3",
+        "focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_3px_rgb(202_236_255/0.1)]",
         icon !== undefined && "grid-cols-[34px_minmax(0,1fr)]",
         "group/nav-card",
         className
@@ -180,7 +178,7 @@ export function NavigationMenuCard(
           aria-hidden="true"
           className={cn(
             "row-span-2 grid size-[34px] place-items-center rounded-[10px] text-fg-2 transition-colors [&_svg]:size-4",
-            "bg-linear-to-b from-ink-4 to-ink-2 shadow-[inset_0_0_0_0.75px_var(--line-2),var(--shadow-sheen)]",
+            "control",
             "group-hover/nav-card:text-fg-1"
           )}
         >
@@ -202,7 +200,7 @@ export function NavigationMenuCard(
   )
 }
 
-/** The lit feature tile that opens a product panel: a serif line over a blue light pool. */
+/** The feature tile that opens a product panel: a serif line on an opaque panel. */
 export function NavigationMenuFeature(
   { className, children, ...props }: Styled<ComponentProps<typeof UINavigationMenuLink>>
 ) {
@@ -211,10 +209,9 @@ export function NavigationMenuFeature(
       {...props}
       className={cn(
         "relative grid min-h-[236px] content-end gap-1.5 overflow-hidden rounded-xl p-[18px] text-fg-1 no-underline outline-none",
-        "bg-[radial-gradient(90%_70%_at_30%_0%,rgb(74_163_255/0.22),transparent_70%),radial-gradient(60%_60%_at_100%_100%,rgb(143_125_255/0.14),transparent_70%),linear-gradient(180deg,#121216,#0b0b0d)]",
-        "shadow-[inset_0_0_0_0.75px_var(--line-2),var(--shadow-sheen)] transition-shadow duration-(--duration-base) ease-glide",
-        "hover:shadow-[inset_0_0_0_0.75px_var(--line-3),var(--shadow-sheen),0_0_36px_-8px_rgb(74_163_255/0.35)]",
-        "focus-visible:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7),0_0_0_3px_rgb(74_163_255/0.18)]",
+        "bg-ink-2 shadow-[inset_0_0_0_1px_var(--line-2)] transition-[background-color,box-shadow] duration-(--duration-base) ease-glide",
+        "hover:bg-ink-3 hover:shadow-[inset_0_0_0_1px_var(--line-3)]",
+        "focus-visible:shadow-[inset_0_0_0_1px_var(--line-3),0_0_0_3px_rgb(202_236_255/0.1)]",
         className
       )}
     >

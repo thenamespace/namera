@@ -37,11 +37,11 @@ export function TokenInputEditor({ className, ...props }: Styled<ComponentProps<
       className={cn(
         inputBoxVariants({ size: "md", focus: null }),
         "h-auto min-h-21 px-3 py-2.5 leading-7 break-anywhere whitespace-pre-wrap",
-        "focus-visible:outline-none focus-visible:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] focus-visible:[--ring:0_0_0_3px_rgb(74_163_255/0.2)]",
+        "focus-visible:outline-none focus-visible:[--edge:inset_0_0_0_1px_var(--line-3)] focus-visible:[--ring:0_0_0_3px_rgb(202_236_255/0.1)]",
         "aria-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)] data-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)]",
         "data-empty:before:pointer-events-none data-empty:before:text-fg-4 data-empty:before:content-[attr(aria-placeholder)]",
-        "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:text-fg-4 data-disabled:shadow-[inset_0_0_0_0.75px_var(--line-1)]",
-        "data-readonly:bg-transparent data-readonly:shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        "data-disabled:cursor-not-allowed data-disabled:bg-ink-1 data-disabled:text-fg-4 data-disabled:shadow-[inset_0_0_0_1px_var(--line-1)]",
+        "data-readonly:bg-ink-1 data-readonly:shadow-[inset_0_0_0_1px_var(--line-2)]",
         className
       )}
     />
@@ -55,12 +55,12 @@ export function TokenInputToken({ className, ...props }: Styled<ComponentProps<t
       {...props}
       className={cn(
         "mx-px inline-flex h-6 items-center gap-1.5 rounded-[7px] px-2 align-[1px]",
-        "bg-linear-to-b from-ink-5 to-ink-4 font-mono text-xs leading-none font-[450] tracking-normal text-fg-1",
-        "shadow-[inset_0_0_0_0.75px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.5)]",
-        "transition-shadow duration-(--duration-fast) [&_svg]:size-3 [&_svg]:text-fg-3",
-        "data-selected:shadow-[inset_0_0_0_1px_rgb(74_163_255/0.7),0_0_0_3px_rgb(74_163_255/0.18)]",
+        "bg-ink-4 font-mono text-xs leading-none font-[450] tracking-normal text-fg-1",
+        "shadow-[inset_0_0_0_1px_var(--line-2)]",
+        "transition-[box-shadow,background-color] duration-(--duration-fast) [&_svg]:size-3 [&_svg]:text-fg-3",
+        "data-selected:bg-ink-5 data-selected:shadow-[inset_0_0_0_1px_var(--fg-3)]",
         "data-pending:animate-shimmer data-pending:bg-[linear-gradient(90deg,var(--ink-4),var(--ink-5),var(--ink-4))] data-pending:bg-size-[200%_100%] data-pending:text-fg-3",
-        "data-unresolved:text-warn data-unresolved:shadow-[inset_0_0_0_0.75px_rgb(245_183_78/0.5)]",
+        "data-unresolved:text-warn data-unresolved:shadow-[inset_0_0_0_1px_rgb(245_183_78/0.5)]",
         "data-disabled:opacity-45",
         className
       )}
@@ -79,7 +79,7 @@ export function TokenInputTokenRemove(
       {...props}
       className={cn(
         "-me-0.75 inline-grid size-4 cursor-pointer place-items-center rounded-[5px] text-fg-3 [&_svg]:size-[11px]",
-        "transition-colors duration-(--duration-fast) hover:bg-white/10 hover:text-fg-1",
+        "transition-colors duration-(--duration-fast) hover:bg-ink-5 hover:text-fg-1",
         className
       )}
     >

@@ -33,7 +33,7 @@ export function ImageCropperViewport({ className, ...props }: Part<typeof UIImag
     <UIImageCropperViewport
       className={cn(
         "relative aspect-(--image-cropper-aspect-ratio,4/3) w-full touch-none overflow-hidden rounded-2xl p-4 select-none",
-        "dot-grid bg-ink-1 shadow-[inset_0_0_0_0.75px_var(--line-2)]",
+        "bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-2)]",
         "data-loading:animate-pulse motion-reduce:data-loading:animate-none",
         className
       )}
@@ -66,7 +66,7 @@ export function ImageCropperSelection(
         "cursor-move outline-none data-loading:hidden",
         "shadow-[0_0_0_9999px_rgb(0_0_0/0.62),inset_0_0_0_1px_rgb(255_255_255/0.85)]",
         "data-[shape=circle]:rounded-full",
-        "focus-visible:shadow-[0_0_0_9999px_rgb(0_0_0/0.62),inset_0_0_0_1.5px_var(--active),0_0_0_4px_rgb(74_163_255/0.35)]",
+        "focus-visible:shadow-[0_0_0_9999px_rgb(0_0_0/0.62),inset_0_0_0_2px_#fff]",
         className
       )}
       {...props}
@@ -100,7 +100,7 @@ export function ImageCropperHandle({ className, ...props }: Part<typeof UIImageC
         "transition-[scale,box-shadow] duration-(--duration-fast) ease-spring hover:scale-125 data-dragging:scale-125",
         "size-3 data-[position=n]:h-1 data-[position=n]:w-6 data-[position=s]:h-1 data-[position=s]:w-6",
         "data-[position=e]:h-6 data-[position=e]:w-1 data-[position=w]:h-6 data-[position=w]:w-1",
-        "focus-visible:shadow-[0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.7)]",
+        "focus-visible:shadow-[0_0_0_2px_var(--ink-0),0_0_0_4px_var(--line-3)]",
         className
       )}
       {...props}
@@ -108,20 +108,20 @@ export function ImageCropperHandle({ className, ...props }: Part<typeof UIImageC
   )
 }
 
-/** The zoom range, styled as a thin lit track. */
+/** The zoom range: a thin track and a white thumb. */
 export function ImageCropperZoom({ className, ...props }: Part<typeof UIImageCropperZoom>) {
   return (
     <UIImageCropperZoom
       className={cn(
         "h-5 w-full cursor-pointer appearance-none bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-40",
-        "[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-white/10",
+        "[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-ink-5",
         "[&::-webkit-slider-thumb]:-mt-1.5 [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none",
-        "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[image:var(--metal)]",
-        "[&::-webkit-slider-thumb]:shadow-[0_1px_3px_rgb(0_0_0/0.6)]",
-        "[&::-moz-range-track]:h-1 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-white/10",
+        "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white",
+        "[&::-webkit-slider-thumb]:shadow-[0_1px_3px_rgb(0_0_0/0.5)]",
+        "[&::-moz-range-track]:h-1 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-ink-5",
         "[&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0",
-        "[&::-moz-range-thumb]:bg-[image:var(--metal)]",
-        "focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_2px_var(--ink-0),0_0_0_4px_rgb(74_163_255/0.55)]",
+        "[&::-moz-range-thumb]:bg-white",
+        "focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_4px_rgb(202_236_255/0.22)]",
         className
       )}
       {...props}
@@ -131,8 +131,8 @@ export function ImageCropperZoom({ className, ...props }: Part<typeof UIImageCro
 
 const toolClass = cn(
   "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[10px] text-fg-2 [&_svg]:size-4",
-  "transition-[background,color,transform] duration-(--duration-fast) ease-spring",
-  "hover:bg-white/5 hover:text-fg-1 active:scale-95 focus-visible:focus-ring",
+  "transition-[background-color,color,transform] duration-(--duration-fast) ease-spring",
+  "hover:bg-ink-3 hover:text-fg-1 active:scale-95 focus-visible:focus-ring",
   "disabled:cursor-not-allowed disabled:opacity-40"
 )
 

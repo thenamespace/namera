@@ -53,7 +53,7 @@ export function DatePickerControl({ className, size = "md", ...props }: DatePick
       className={cn(
         inputBoxVariants({ size, focus: "within" }),
         "flex items-center gap-1.5 pe-1 text-fg-3",
-        "has-data-open:[--edge:inset_0_0_0_1px_rgb(150_200_255/0.62)] has-data-open:[--ring:0_0_0_0_transparent]",
+        "has-data-open:[--edge:inset_0_0_0_1px_var(--line-3)] has-data-open:[--ring:0_0_0_0_transparent]",
         "has-data-invalid:[--edge:inset_0_0_0_1px_rgb(255_97_102/0.62)]",
         className
       )}
@@ -82,7 +82,7 @@ export function DatePickerSeparator({ className, ...props }: ComponentProps<"spa
 const boxButtonClass = cn(
   "inline-grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent p-0 text-fg-3",
   "transition-[color,background-color,scale] duration-(--duration-fast) ease-spring [&_svg]:size-[15px]",
-  "hover:bg-white/6 hover:text-fg-1 active:scale-90 focus-visible:shadow-[0_0_0_2px_var(--active)] focus-visible:outline-none"
+  "hover:bg-ink-4 hover:text-fg-1 active:scale-90 focus-visible:focus-ring"
 )
 
 /** Opens the calendar. Renders a calendar icon unless given children. */
@@ -94,7 +94,7 @@ export function DatePickerTrigger(
   return (
     <UIDatePickerTrigger
       {...props}
-      className={cn(boxButtonClass, "data-open:bg-white/6 data-open:text-fg-1", className)}
+      className={cn(boxButtonClass, "data-open:bg-ink-4 data-open:text-fg-1", className)}
     >
       {children ?? <HugeiconsIcon icon={Calendar03Icon} aria-hidden="true" />}
     </UIDatePickerTrigger>
@@ -112,7 +112,7 @@ export function DatePickerClear(
       {...props}
       className={cn(
         boxButtonClass,
-        "size-6 rounded-[7px] [&_svg]:size-[13px] data-empty:pointer-events-none data-empty:scale-70 data-empty:opacity-0",
+        "size-6 rounded-lg [&_svg]:size-[13px] data-empty:pointer-events-none data-empty:scale-70 data-empty:opacity-0",
         className
       )}
     >
@@ -131,7 +131,7 @@ export interface DatePickerContentProps extends Styled<Omit<ComponentProps<typeo
   readonly children?: ReactNode
 }
 
-/** The glass popup holding the calendar (and any presets). */
+/** The popup holding the calendar (and any presets). */
 export function DatePickerContent(
   { className, sideOffset = 6, align = "start", anchor, children, ...props }: DatePickerContentProps
 ) {
@@ -142,7 +142,7 @@ export function DatePickerContent(
       anchor={anchor ?? context.anchor}
       align={align}
       sideOffset={sideOffset}
-      className={cn(popupContentClass, "grid min-w-0 gap-y-2.5 rounded-[18px] p-3", className)}
+      className={cn(popupContentClass, "grid min-w-0 gap-y-2.5 rounded-2xl p-3", className)}
     >
       {children ?? <CalendarBody />}
     </UIDatePickerContent>
@@ -155,21 +155,21 @@ export function DatePickerPresets({ className, ...props }: ComponentProps<"div">
     <div
       data-slot="date-picker-presets"
       {...props}
-      className={cn("flex flex-wrap gap-1.5 border-t-[0.75px] border-line-1 pt-2.5", className)}
+      className={cn("flex flex-wrap gap-1.5 border-t border-line-1 pt-2.5", className)}
     />
   )
 }
 
-/** Picks its `value` and closes. Lit metal while its value is the one selected. */
+/** Picks its `value` and closes. Solid white while its value is the one selected. */
 export function DatePickerPreset({ className, ...props }: Styled<ComponentProps<typeof UIDatePickerPreset>>) {
   return (
     <UIDatePickerPreset
       {...props}
       className={cn(
-        "h-[30px] cursor-pointer rounded-[9px] border-0 bg-white/4 px-2.5 font-sans text-[12.5px] leading-none font-medium text-fg-2",
-        "shadow-[inset_0_0_0_0.75px_var(--line-1)] transition-[background-color,color,scale] duration-(--duration-fast) ease-press",
-        "hover:bg-white/8 hover:text-fg-1 active:scale-96 focus-visible:shadow-[0_0_0_2px_var(--active)] focus-visible:outline-none",
-        "data-selected:bg-linear-to-b data-selected:from-white data-selected:to-[#dcdcdf] data-selected:text-[#0a0a0b] data-selected:shadow-[inset_0_1px_0_#fff]",
+        "h-[30px] cursor-pointer rounded-[10px] border-0 bg-control px-2.5 font-sans text-[12.5px] leading-none font-medium text-fg-2",
+        "shadow-[inset_0_0_0_1px_var(--line-2)] transition-[background-color,color,scale] duration-(--duration-fast) ease-press",
+        "hover:bg-control-hover hover:text-fg-1 active:scale-96 focus-visible:focus-ring",
+        "data-selected:control-primary data-selected:font-semibold data-selected:text-black data-selected:hover:bg-[#e6e6e6]",
         className
       )}
     />

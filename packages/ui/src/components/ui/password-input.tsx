@@ -47,7 +47,7 @@ export function PasswordInputToggle(
       className={cn(
         "group/toggle inline-grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-fg-3",
         "transition-[color,background-color,scale] duration-(--duration-fast) ease-press",
-        "hover:bg-white/6 hover:text-fg-1 active:scale-92 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--active)]",
+        "hover:bg-ink-4 hover:text-fg-1 active:scale-92 focus-visible:focus-ring",
         "[&_svg]:size-[15px] [&_svg]:transition-[scale] [&_svg]:duration-(--duration-base) [&_svg]:ease-spring active:[&_svg]:scale-80",
         className
       )}

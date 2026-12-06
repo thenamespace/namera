@@ -13,11 +13,11 @@ export { createPopoverController, Popover, PopoverClose, PopoverShortcut, Popove
 type Styled<T> = Omit<T, "className"> & { readonly className?: string }
 
 /**
- * A rotated square that shares the glass and its hairline, for popovers and hover cards. ui-sdk places it on the
+ * A rotated square that shares the panel fill and its edge, for popovers and hover cards. ui-sdk places it on the
  * edge facing the trigger; `data-side` turns it to face out.
  */
 export const arrowClass = [
-  "size-2.5 rounded-[2px] bg-[rgb(24_24_28)] shadow-[0.75px_0.75px_0_0_var(--line-3)]",
+  "size-2.5 rounded-[2px] bg-ink-0 shadow-[1px_1px_0_0_var(--line-2)]",
   "data-[side=top]:-bottom-[5px] data-[side=top]:rotate-45",
   "data-[side=bottom]:-top-[5px] data-[side=bottom]:rotate-[225deg]",
   "data-[side=left]:-right-[5px] data-[side=left]:-rotate-45",

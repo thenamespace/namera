@@ -52,11 +52,11 @@ export function NumberInputControl({ className, ...props }: Styled<ComponentProp
 }
 
 const stepButton = cn(
-  "inline-grid size-[30px] shrink-0 cursor-pointer place-items-center rounded-[9px] bg-white/[0.035] text-fg-2",
-  "shadow-[inset_0_0_0_0.75px_var(--line-1),inset_0_1px_0_rgb(255_255_255/0.04)]",
+  "inline-grid size-[30px] shrink-0 cursor-pointer place-items-center rounded-[9px] bg-ink-4 text-fg-2",
+  "shadow-[inset_0_0_0_1px_var(--line-2)]",
   "transition-[background-color,color,scale] duration-(--duration-fast) ease-spring active:scale-90 active:duration-75 active:ease-press",
-  "hover:not-data-disabled:bg-white/8 hover:not-data-disabled:text-fg-1 data-disabled:cursor-not-allowed data-disabled:opacity-35",
-  "focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--active)] [&_svg]:size-3.5",
+  "hover:not-data-disabled:bg-ink-5 hover:not-data-disabled:text-fg-1 data-disabled:cursor-not-allowed data-disabled:opacity-35",
+  "focus-visible:focus-ring [&_svg]:size-3.5",
   "group-data-[size=sm]/number:size-6 group-data-[size=sm]/number:rounded-[7px] group-data-[size=lg]/number:size-9 group-data-[size=lg]/number:rounded-[10px]"
 )
 
@@ -93,7 +93,7 @@ export function NumberInputScrubAreaCursor(
   return (
     <UINumberInputScrubAreaCursor
       {...props}
-      className={cn("text-fg-1 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]", className)}
+      className={cn("text-fg-1", className)}
     />
   )
 }

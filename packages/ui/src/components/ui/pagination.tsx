@@ -28,8 +28,8 @@ const stepClass = [
   "relative isolate inline-flex h-[34px] min-w-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-0 bg-transparent px-[9px]",
   "font-sans text-[13px] leading-none font-medium tracking-[-0.01em] text-fg-3 tabular-nums no-underline [&_svg]:size-[15px]",
   "transition-[color,background-color,scale] duration-(--duration-fast) ease-press",
-  "hover:not-data-disabled:bg-white/5 hover:not-data-disabled:text-fg-1 active:not-data-disabled:scale-96 active:duration-75",
-  "focus-visible:outline-none focus-visible:focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-30"
+  "hover:not-data-disabled:bg-ink-3 hover:not-data-disabled:text-fg-1 active:not-data-disabled:scale-96 active:duration-75",
+  "focus-visible:focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-30"
 ].join(" ")
 
 /** Pages of a list. Give it an `aria-label`; with `getHref` the parts are links, otherwise buttons. */
@@ -55,8 +55,8 @@ export function PaginationLink({ className, ...props }: Styled<ComponentProps<ty
       {...props}
       className={cn(
         stepClass,
-        "data-current:text-fg-1 data-current:bg-linear-to-b data-current:from-white/10 data-current:to-white/5.5",
-        "data-current:shadow-[inset_0_1px_0_rgb(255_255_255/0.09),inset_0_0_0_0.75px_var(--line-2),0_1px_2px_rgb(0_0_0/0.5)]",
+        "data-current:text-fg-1 data-current:bg-control",
+        "data-current:shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.035)]",
         className
       )}
     />
