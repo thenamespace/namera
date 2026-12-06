@@ -59,17 +59,23 @@ interface TileSceneProps {
   readonly still: boolean
   /** Light sweep across the face on hover. */
   readonly sweep: boolean
+  /** Moves on its own: a wider sway, a light sweep every few seconds and a breathing glow. */
+  readonly idle: boolean
   readonly pointer: RefObject<PointerInput>
 }
 
 type SweepMesh = THREE.Mesh<THREE.PlaneGeometry, SweepMaterial>
 
-function TileScene({ bare, kind, pointer, still, sweep: sweepOn, tint }: TileSceneProps) {
+/** Seconds between idle light sweeps. */
+const IDLE_CYCLE = 5.5
+
+function TileScene({ bare, idle, kind, pointer, still, sweep: sweepOn, tint }: TileSceneProps) {
   const Object3D = OBJECTS[kind].component
   const tile = useRef<THREE.Group>(null)
   const group = useRef<THREE.Group>(null)
   const sweepLight = useRef<THREE.PointLight>(null)
   const sweepMesh = useRef<SweepMesh>(null)
+  const underLight = useRef<THREE.PointLight>(null)
   // Motion integrated by the frame loop: damped pointer, spin with momentum, hover sweep start.
   const motion = useRef({ sx: 0, sy: 0, spin: 0, vel: 0, seenDragSpin: 0, sweepAt: null as number | null })
   const sweep = useMemo(() => makeSweepMaterial(tint), [tint])
@@ -79,8 +85,13 @@ function TileScene({ bare, kind, pointer, still, sweep: sweepOn, tint }: TileSce
     const p = pointer.current
     const m = motion.current
     const t = state.clock.elapsedTime
-    if (!p.hovering || !sweepOn) m.sweepAt = null
-    else if (m.sweepAt === null) m.sweepAt = t
+    if (p.hovering && sweepOn) {
+      if (m.sweepAt === null) m.sweepAt = t
+    } else if (idle && !still) {
+      // One sweep every IDLE_CYCLE seconds, offset per object so neighbours don't flash together.
+      const cycle = (t + phase * 0.37) % IDLE_CYCLE
+      m.sweepAt = cycle < 1.1 ? t - cycle : null
+    } else m.sweepAt = null
     m.spin += p.dragSpin - m.seenDragSpin
     m.seenDragSpin = p.dragSpin
     if (p.dragging) {
@@ -93,12 +104,13 @@ function TileScene({ bare, kind, pointer, still, sweep: sweepOn, tint }: TileSce
     }
     m.sx = THREE.MathUtils.damp(m.sx, p.x, 6, dt)
     m.sy = THREE.MathUtils.damp(m.sy, p.y, 6, dt)
-    const sway = still ? 0 : 1
+    const sway = still ? 0 : idle ? 2.2 : 1
     if (group.current) {
       group.current.rotation.y = REST.y + Math.sin(t * 0.5 + phase) * 0.1 * sway + m.sx * 0.45 + m.spin
       group.current.rotation.x = REST.x + Math.sin(t * 0.37 + phase) * 0.05 * sway - m.sy * 0.32 + p.dragX
-      group.current.position.y = Math.sin(t * 0.8 + phase) * 0.03 * sway
+      group.current.position.y = Math.sin(t * 0.8 + phase) * 0.03 * Math.min(sway, 1.5)
     }
+    if (underLight.current) underLight.current.intensity = idle && !still ? 4 + Math.sin(t * 1.3 + phase) * 1.6 : 4
     if (tile.current) {
       tile.current.rotation.y = m.sx * 0.12
       tile.current.rotation.x = -m.sy * 0.1
@@ -120,7 +132,14 @@ function TileScene({ bare, kind, pointer, still, sweep: sweepOn, tint }: TileSce
       <PerspectiveCamera makeDefault position={[0, 0.12, 9]} fov={20} onUpdate={(c) => c.lookAt(0, 0, 0)} />
       <Studio tint={tint} />
       <ambientLight intensity={0.04} />
-      <pointLight position={[0, -1.9, FACE_Z + 0.5]} color={tint} intensity={4} distance={3} decay={2} />
+      <pointLight
+        ref={underLight}
+        position={[0, -1.9, FACE_Z + 0.5]}
+        color={tint}
+        intensity={4}
+        distance={3}
+        decay={2}
+      />
       <pointLight ref={sweepLight} position={[-2.6, 1.6, 2.4]} intensity={0} distance={6} decay={2} />
       <group ref={tile}>
         {bare ? <Glow tint={tint} size={2.4} opacity={0.12} position-z={-0.6} /> : (
@@ -208,6 +227,8 @@ export interface IconTileProps {
   readonly still?: boolean
   /** Override the object's light colour. */
   readonly tint?: string
+  /** Animate on its own (for marketing pages): wider sway, a periodic light sweep, a breathing glow. */
+  readonly idle?: boolean
   readonly className?: string
   readonly style?: CSSProperties
 }
@@ -218,7 +239,7 @@ export interface IconTileProps {
  * the app must mount `<Stage />` once. Decorative: label it in the surrounding UI.
  */
 export function IconTile(
-  { bare = false, className, interactive = false, kind, size = 168, still, style, tint }: IconTileProps
+  { bare = false, className, idle = false, interactive = false, kind, size = 168, still, style, tint }: IconTileProps
 ) {
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)")
   const light = tint ?? OBJECTS[kind].tint
@@ -251,6 +272,7 @@ export function IconTile(
           bare={bare}
           still={still ?? reduce}
           sweep={!reduce}
+          idle={idle}
           pointer={pointer}
         />
       </View>
