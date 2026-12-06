@@ -1,8 +1,10 @@
-import { Stage } from "@namera-ai/ui/three/stage"
-import { type ReactNode, useState } from "react"
+import { lazy, type ReactNode, Suspense, useState } from "react"
 import { MobileBar } from "./mobile-bar.tsx"
 import { Search } from "./search.tsx"
 import { Sidebar } from "./sidebar.tsx"
+
+// The shared 3D canvas pulls in three.js; load it after the shell so the first paint doesn't wait for it.
+const Stage = lazy(() => import("@namera-ai/ui/three/stage").then((module) => ({ default: module.Stage })))
 
 export function AppShell({ children }: { readonly children: ReactNode }) {
   const [search, setSearch] = useState(false)
@@ -15,7 +17,9 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         <main>{children}</main>
       </div>
       <Search open={search} onOpenChange={setSearch} />
-      <Stage />
+      <Suspense fallback={null}>
+        <Stage />
+      </Suspense>
     </div>
   )
 }

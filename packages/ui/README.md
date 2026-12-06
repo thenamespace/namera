@@ -42,7 +42,6 @@ object never loads three.js.
 | `src/charts/`           | TanStack Charts presets                                                            |
 | `src/forms/`            | TanStack Form wired to Effect Schema, and field components                         |
 | `src/code/`             | Code blocks (shiki, Namera theme, magic move)                                      |
-| `playground/`           | Dev-only demos for visual review: `pnpm --filter @namera-ai/ui playground`         |
 
 `src/lib` and `src/hooks` are `.ts`; everything else is `.tsx` (the exports map relies on it).
 
