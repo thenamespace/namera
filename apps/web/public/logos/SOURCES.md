@@ -12,3 +12,4 @@ Official marks only. Each company's trademark rules apply.
 | etherspot.svg             | etherspot.io, `brand-logo-2-white.svg`                                                                     |
 | optimism.svg, circle.svg  | Simple Icons 16.38.0 (CC0), in their brand colours (#FF0420, #8669AE)                                      |
 | ethereum.svg, alchemy.svg | Simple Icons 16.38.0 (CC0); their brand colours are near-black, so white here                              |
+| runtimes/*.svg            | Simple Icons 16.38.0 (CC0), in their brand colours; Bun and Deno (brand black) are white here              |
