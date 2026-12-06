@@ -1,11 +1,11 @@
 import { Calendar } from "@namera-ai/ui/components/ui/calendar"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Lit-metal selected days, ranges joined into one bar, a blue dot on today." }
+export const meta = { description: "A month grid for picking a date or a range." }
 
 export default function CalendarDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <Calendar today="2026-12-06" defaultValue="2026-12-18" />
       </Preview>

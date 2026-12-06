@@ -3,7 +3,9 @@ import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from "@namer
 import { useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "One-time codes: one native input under six slots, so paste and autofill work." }
+export const meta = {
+  description: "A one-time code field: one native input under the slots, so paste and autofill work."
+}
 
 function Slots({ from, to }: { readonly from: number; readonly to: number }) {
   return (
@@ -17,8 +19,8 @@ export default function OtpInputDemo() {
   const [code, setCode] = useState("")
   const [state, setState] = useState<"idle" | "ok" | "bad">("idle")
   return (
-    <div className="grid gap-6">
-      <Preview className="flex-col">
+    <div className="grid gap-16">
+      <Preview className="flex-col items-start">
         <OTPInput
           aria-label="Verification code"
           maxLength={6}
@@ -44,14 +46,14 @@ export default function OtpInputDemo() {
             : "text-[12.5px] text-fg-3"}
         >
           {state === "ok"
-            ? "Passkey device linked."
+            ? "Code verified."
             : state === "bad"
             ? "That code didn't match. Try 482917."
-            : "Enter the code shown on your phone."}
+            : "Enter the 6-digit code we sent to your phone."}
         </p>
         <Button variant="ghost" size="sm" onClick={() => setCode("")}>Clear</Button>
       </Preview>
-      <Preview label="States" className="flex-col">
+      <Preview label="States" className="flex-col items-start">
         <OTPInput aria-label="Filled" maxLength={6} defaultValue="731045">
           <Slots from={0} to={6} />
         </OTPInput>

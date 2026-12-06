@@ -14,20 +14,22 @@ import {
 import { useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Text with chips inside. Each chip moves, copies and deletes as one piece." }
+export const meta = {
+  description: "Text with chips inside, such as mentions. Each chip moves, copies and deletes as one piece."
+}
 
-const contracts = [
-  { value: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", label: "USDC", address: "0x8335…2913" },
-  { value: "0x2626664c2603336e57b271c5c0b26f421741e481", label: "Uniswap Router", address: "0x2626…e481" },
-  { value: "0xa238dd80c259a72e81d7e4664a9801593f98d1c5", label: "Aave Pool", address: "0xa238…d1c5" },
-  { value: "0x4200000000000000000000000000000000000006", label: "WETH", address: "0x4200…0006" }
+const people = [
+  { value: "olivia", label: "Olivia Martin", handle: "@olivia" },
+  { value: "jackson", label: "Jackson Lee", handle: "@jackson" },
+  { value: "isabella", label: "Isabella Nguyen", handle: "@isabella" },
+  { value: "william", label: "William Kim", handle: "@will" }
 ]
-const contractByValue = new Map(contracts.map((contract) => [contract.value, contract]))
+const personByValue = new Map(people.map((person) => [person.value, person]))
 
-const contract = (index: number, status?: "pending" | "unresolved") => ({
-  type: "contract",
-  value: contracts[index]!.value,
-  label: contracts[index]!.label,
+const person = (index: number, status?: "pending" | "unresolved") => ({
+  type: "person",
+  value: people[index]!.value,
+  label: people[index]!.label,
   ...(status === undefined ? {} : { status })
 })
 
@@ -35,70 +37,70 @@ function Chip({ label, value }: { readonly label: string; readonly value: string
   return (
     <TokenInputToken>
       {label}
-      <span className="text-fg-3">{contractByValue.get(value)?.address}</span>
+      <span className="text-fg-3">{personByValue.get(value)?.handle}</span>
       <TokenInputTokenRemove />
     </TokenInputToken>
   )
 }
 
-function AllowedContracts() {
+function Recipients() {
   const [count, setCount] = useState(2)
   return (
     <Field className="w-full max-w-lg">
-      <FieldLabel>Allowed contracts</FieldLabel>
+      <FieldLabel>To</FieldLabel>
       <TokenInput
-        defaultValue={[contract(0), " ", contract(1), " "]}
+        defaultValue={[person(0), " ", person(1), " "]}
         onValueChange={(value) => setCount(value.filter((part) => typeof part !== "string").length)}
         renderToken={(token) => <Chip label={token.label} value={token.value} />}
       >
-        <TokenInputEditor placeholder="Type @ to add a contract…" />
-        <TokenInputMenu triggers={[{ char: "@", type: "contract", items: contracts }]}>
+        <TokenInputEditor placeholder="Type @ to mention someone…" />
+        <TokenInputMenu triggers={[{ char: "@", type: "person", items: people }]}>
           <TokenInputMenuContent>
-            <TokenInputMenuEmpty>No known contract. Paste the address.</TokenInputMenuEmpty>
+            <TokenInputMenuEmpty>No one found.</TokenInputMenuEmpty>
             <TokenInputMenuList>
-              {contracts.map((entry) => (
+              {people.map((entry) => (
                 <TokenInputMenuItem key={entry.value} value={entry.value} label={entry.label}>
                   {entry.label}
-                  <ListItemMeta>{entry.address}</ListItemMeta>
+                  <ListItemMeta>{entry.handle}</ListItemMeta>
                 </TokenInputMenuItem>
               ))}
             </TokenInputMenuList>
           </TokenInputMenuContent>
         </TokenInputMenu>
       </TokenInput>
-      <FieldDescription>{count} allowed. Every other target is denied.</FieldDescription>
+      <FieldDescription>{count} recipients.</FieldDescription>
     </Field>
   )
 }
 
 export default function TokenInputDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview className="min-h-80">
-        <AllowedContracts />
+    <div className="grid gap-16">
+      <Preview>
+        <Recipients />
       </Preview>
       <Preview
         label="Pending · needs review · disabled"
         className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))]"
       >
         <TokenInput
-          defaultValue={[contract(3, "pending"), " "]}
+          defaultValue={[person(3, "pending"), " "]}
           renderToken={(token) => <Chip label={token.label} value={token.value} />}
         >
-          <TokenInputEditor aria-label="Contracts" />
+          <TokenInputEditor aria-label="Recipients" />
         </TokenInput>
         <TokenInput
-          defaultValue={[contract(2, "unresolved"), " "]}
+          defaultValue={[person(2, "unresolved"), " "]}
           renderToken={(token) => <Chip label={token.label} value={token.value} />}
         >
-          <TokenInputEditor aria-label="Contracts" />
+          <TokenInputEditor aria-label="Recipients" />
         </TokenInput>
         <TokenInput
           disabled
-          defaultValue={[contract(0), " "]}
+          defaultValue={[person(0), " "]}
           renderToken={(token) => <Chip label={token.label} value={token.value} />}
         >
-          <TokenInputEditor aria-label="Contracts" />
+          <TokenInputEditor aria-label="Recipients" />
         </TokenInput>
       </Preview>
     </div>

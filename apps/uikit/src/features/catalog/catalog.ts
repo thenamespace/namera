@@ -15,6 +15,8 @@ export interface Section {
   readonly id: string
   readonly title: string
   readonly description: string
+  /** A section with one page: it is that page, linked by its title with no heading above it. */
+  readonly single?: boolean
 }
 
 export interface DemoEntry {
@@ -26,8 +28,8 @@ export interface DemoEntry {
 
 /** Sidebar order. A demo lives at src/demos/<section>/<slug>.tsx and is served at /<section>/<slug>. */
 export const sections: ReadonlyArray<Section> = [
-  { id: "brand", title: "Brand", description: "The mark, lockups and app icons." },
-  { id: "foundations", title: "Foundations", description: "Colour, type, space, icons, motion and surfaces." },
+  { id: "brand", title: "Brand", description: "The mark, lockups and app icons.", single: true },
+  { id: "foundations", title: "Foundations", description: "Icons and generative surfaces." },
   { id: "components", title: "Components", description: "Accessible building blocks on ui-sdk." },
   { id: "data", title: "Data", description: "Forms, tables, charts and code." },
   { id: "3d", title: "3D", description: "The studio, materials and objects." }

@@ -1,53 +1,48 @@
 import { Field, FieldDescription, FieldError, FieldLabel } from "@namera-ai/ui/components/ui/field"
 import { Input, InputAddon, InputClear, InputGroup } from "@namera-ai/ui/components/ui/input"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { CloseIcon, SearchIcon, WalletIcon } from "@namera-ai/ui/icons/set"
+import { CloseIcon, MailIcon, SearchIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "A text box with a hairline edge, a soft blue focus ring and room for adornments." }
+export const meta = { description: "A text box for a single line of input, with room for icons and text beside it." }
 
 export default function InputDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <Field className="w-80">
-          <FieldLabel>Agent signer</FieldLabel>
-          <Input
-            placeholder="0x…"
-            defaultValue="0x7a3f9e21b04c5d8a6f13e0b2c4d7a8e9f10bc91e"
-            className="font-mono text-[13px] tracking-normal"
-            leading={<Icon icon={WalletIcon} />}
-          />
-          <FieldDescription>The key that signs for trader.agent.</FieldDescription>
+          <FieldLabel>Email</FieldLabel>
+          <Input type="email" placeholder="you@example.com" leading={<Icon icon={MailIcon} />} />
+          <FieldDescription>We'll never share your email with anyone.</FieldDescription>
         </Field>
       </Preview>
-      <Preview label="Adornments" className="grid justify-center">
+      <Preview label="Adornments" className="grid justify-items-start">
         <div className="grid w-80 gap-3">
           <InputGroup>
             <InputAddon>
               <Icon icon={SearchIcon} />
             </InputAddon>
-            <Input placeholder="Search grants" />
+            <Input placeholder="Search" />
             <InputClear aria-label="Clear search">
               <Icon icon={CloseIcon} />
             </InputClear>
           </InputGroup>
-          <Input defaultValue="250" leading="$" trailing="USDC / day" inputMode="decimal" />
-          <Input defaultValue="trader" trailing=".agent.eth" />
+          <Input defaultValue="49.00" leading="$" trailing="USD" inputMode="decimal" />
+          <Input defaultValue="acme" leading="https://" trailing=".com" />
         </div>
       </Preview>
-      <Preview label="States" className="grid justify-center">
+      <Preview label="States" className="grid justify-items-start">
         <div className="grid w-80 gap-3">
           <Input placeholder="Default" />
-          <Input defaultValue="Read only: Base · 8453" readOnly />
+          <Input defaultValue="Read only" readOnly />
           <Input placeholder="Disabled" disabled />
           <Field invalid>
-            <Input defaultValue="0x7a3f…c91" />
-            <FieldError match>That address is 12 characters short.</FieldError>
+            <Input defaultValue="olivia@example" />
+            <FieldError match>Enter a valid email address.</FieldError>
           </Field>
         </div>
       </Preview>
-      <Preview label="Sizes" className="grid justify-center">
+      <Preview label="Sizes" className="grid justify-items-start">
         <div className="grid w-80 gap-3">
           <Input size="sm" placeholder="Small" />
           <Input placeholder="Medium" />

@@ -1,30 +1,44 @@
 import { Button } from "@namera-ai/ui/components/ui/button"
 import { createDataTableColumns, DataTable, DataTableMatch } from "@namera-ai/ui/components/ui/data-table"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { AgentIcon, CloseIcon, DeleteIcon } from "@namera-ai/ui/icons/set"
+import { CloseIcon, DeleteIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { useState } from "react"
 
-type Status = "active" | "expiring" | "revoked" | "expired"
+type Status = "active" | "trialing" | "canceled" | "past due"
 
-interface Session {
+interface Customer {
   readonly id: string
-  readonly agent: string
-  readonly account: string
-  readonly grant: string
+  readonly name: string
+  readonly email: string
+  readonly invoice: string
   readonly status: Status
-  readonly chain: string
-  readonly chains: number
-  readonly policy: string
-  readonly spent: number
-  readonly limit: number
-  readonly expires: number
+  readonly country: string
+  readonly seats: number
+  readonly plan: string
+  readonly used: number
+  readonly quota: number
+  readonly renews: number
 }
 
-const AGENTS = ["research-agent", "trader", "checkout-bot", "mcp-server", "rebalancer", "payroll", "scout", "dca-bot"]
-const CHAINS = ["Base", "Sepolia", "Base Sepolia", "Arbitrum Sepolia", "OP Sepolia"]
-const POLICIES = ["Policy.spend", "Policy.call", "Policy.rate", "Policy.spend + call"]
-const LIMITS = [25, 50, 100, 250, 1000]
+const FIRST = [
+  "Olivia",
+  "Jackson",
+  "Isabella",
+  "William",
+  "Sofia",
+  "Liam",
+  "Ava",
+  "Noah",
+  "Mia",
+  "Lucas",
+  "Emma",
+  "Ethan"
+]
+const LAST = ["Martin", "Lee", "Nguyen", "Kim", "Garcia", "Patel", "Brown", "Rossi", "Silva", "Novak"]
+const COUNTRIES = ["United States", "Germany", "India", "Brazil", "Japan", "Canada", "France"]
+const PLANS = ["Hobby", "Pro", "Team", "Enterprise"]
+const QUOTAS = [10, 50, 100, 250, 1000]
 const NOW = Date.UTC(2026, 11, 6, 14, 30)
 
 const random = (seed: number) => {
@@ -42,24 +56,24 @@ function pick<A>(items: ReadonlyArray<A>): A {
 }
 const hex = (n: number) => Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(r() * 16)]).join("")
 
-const SESSIONS: ReadonlyArray<Session> = Array.from({ length: 400 }, (_, i) => {
-  const status: Status = r() < 0.62 ? "active" : r() < 0.45 ? "expiring" : r() < 0.6 ? "revoked" : "expired"
-  const limit = pick(LIMITS)
-  const hours = status === "expiring" ? r() * 20 : status === "expired" ? -r() * 200 : 24 + r() * 400
+const CUSTOMERS: ReadonlyArray<Customer> = Array.from({ length: 400 }, (_, i) => {
+  const status: Status = r() < 0.62 ? "active" : r() < 0.45 ? "trialing" : r() < 0.6 ? "past due" : "canceled"
+  const quota = pick(QUOTAS)
+  const hours = status === "trialing" ? r() * 20 : status === "canceled" ? -r() * 200 : 24 + r() * 400
+  const first = FIRST[i % FIRST.length]!
+  const last = LAST[Math.floor(i / FIRST.length) % LAST.length]!
   return {
-    id: `s${i}`,
-    agent: `${AGENTS[i % AGENTS.length]}${
-      i >= AGENTS.length ? `-${String(Math.floor(i / AGENTS.length)).padStart(2, "0")}` : ""
-    }`,
-    account: `0x${hex(4)}…${hex(4)}`,
-    grant: `nmr1_${hex(3)}…${hex(4)}`,
+    id: `c${i}`,
+    name: `${first} ${last}`,
+    email: `${first.toLowerCase()}.${last.toLowerCase()}${i >= FIRST.length * LAST.length ? i : ""}@example.com`,
+    invoice: `INV-${hex(4).toUpperCase()}`,
     status,
-    chain: pick(CHAINS),
-    chains: 1 + Math.floor(r() * 4),
-    policy: pick(POLICIES),
-    spent: status === "revoked" || status === "expired" ? 0 : Math.round(r() * limit * 100) / 100,
-    limit,
-    expires: NOW + hours * 3600e3
+    country: pick(COUNTRIES),
+    seats: 1 + Math.floor(r() * 4),
+    plan: pick(PLANS),
+    used: status === "canceled" ? 0 : Math.round(r() * quota * 10) / 10,
+    quota,
+    renews: NOW + hours * 3600e3
   }
 })
 
@@ -71,41 +85,43 @@ const expiry = (t: number) => {
 }
 
 const tone: Record<Status, string> = {
-  active: "text-allow bg-allow/10 shadow-[inset_0_0_0_0.75px_rgb(61_220_151/0.22)]",
-  expiring: "text-warn bg-warn/10 shadow-[inset_0_0_0_0.75px_rgb(245_183_78/0.22)]",
-  revoked: "text-deny bg-deny/10 shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.22)]",
-  expired: "text-fg-3 bg-white/5 shadow-[inset_0_0_0_0.75px_var(--line-2)]"
+  active: "text-allow bg-[#0c2219] shadow-[inset_0_0_0_1px_#16452f]",
+  trialing: "text-warn bg-[#2a1f0c] shadow-[inset_0_0_0_1px_#4f3a17]",
+  "past due": "text-deny bg-[#2a1214] shadow-[inset_0_0_0_1px_#52222a]",
+  canceled: "text-fg-3 bg-ink-3 shadow-[inset_0_0_0_1px_var(--line-2)]"
 }
 
-const column = createDataTableColumns<Session>()
+const initials = (name: string) => name.split(" ").map((word) => word[0]).join("")
+
+const column = createDataTableColumns<Customer>()
 const columns = [
-  column.accessor("agent", {
-    header: "Agent",
+  column.accessor("name", {
+    header: "Customer",
     sortFn: "alphanumeric",
-    meta: { width: 220 },
+    meta: { width: 200 },
     cell: ({ row }) => (
       <div className="flex min-w-0 items-center gap-2.5 font-medium tracking-[-0.005em] text-fg-1">
-        <span className="grid size-6 flex-none place-items-center rounded-[30%] bg-linear-160 from-ink-5 to-ink-2 shadow-[inset_0_0_0_0.75px_var(--line-3)]">
-          <Icon icon={AgentIcon} size={12} />
+        <span className="grid size-6 flex-none place-items-center rounded-full bg-ink-3 text-[10px] text-fg-2 shadow-[inset_0_0_0_1px_var(--line-3)]">
+          {initials(row.original.name)}
         </span>
         <span className="truncate">
-          <DataTableMatch text={row.original.agent} />
+          <DataTableMatch text={row.original.name} />
         </span>
       </div>
     )
   }),
-  column.accessor("account", {
-    header: "Account",
+  column.accessor("email", {
+    header: "Email",
     enableSorting: false,
-    meta: { width: 130 },
+    meta: { width: 230 },
     cell: (cell) => (
-      <span className="font-mono text-xs text-fg-3">
+      <span className="truncate text-xs text-fg-3">
         <DataTableMatch text={cell.getValue()} />
       </span>
     )
   }),
-  column.accessor("grant", {
-    header: "Grant",
+  column.accessor("invoice", {
+    header: "Invoice",
     enableSorting: false,
     meta: { width: 140 },
     cell: (cell) => <span className="font-mono text-xs text-fg-3">{cell.getValue()}</span>
@@ -121,47 +137,43 @@ const columns = [
           tone[row.original.status]
         )}
       >
-        {row.original.status !== "expired" && (
-          <i className="size-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" />
-        )}
+        {row.original.status !== "canceled" && <i className="size-1.5 rounded-full bg-current" />}
         {row.original.status}
       </span>
     )
   }),
-  column.accessor("chain", {
-    header: "Chains",
+  column.accessor("country", {
+    header: "Country",
     sortFn: "alphanumeric",
-    meta: { width: 170 },
+    meta: { width: 150 },
     cell: ({ row }) => (
       <span>
-        {row.original.chain}
-        {row.original.chains > 1 && (
-          <span className="ml-1 font-mono text-xs text-fg-3">+{row.original.chains - 1}</span>
-        )}
+        {row.original.country}
+        {row.original.seats > 1 && <span className="ml-1 font-mono text-xs text-fg-3">{row.original.seats} seats</span>}
       </span>
     )
   }),
-  column.accessor("policy", {
-    header: "Policy",
+  column.accessor("plan", {
+    header: "Plan",
     sortFn: "alphanumeric",
-    meta: { width: 170 },
-    cell: (cell) => <span className="font-mono text-xs text-fg-2">{cell.getValue()}</span>
+    meta: { width: 120 },
+    cell: (cell) => <span className="text-fg-2">{cell.getValue()}</span>
   }),
-  column.accessor((session) => session.spent / session.limit, {
-    id: "spent",
-    header: "Spent today",
+  column.accessor((customer) => customer.used / customer.quota, {
+    id: "usage",
+    header: "Storage",
     sortFn: "basic",
     enableGlobalFilter: false,
-    meta: { width: 150, align: "end", label: "Spent today" },
+    meta: { width: 150, align: "end", label: "Storage" },
     cell: ({ row }) => {
-      const { spent, limit } = row.original
-      const used = spent / limit
+      const { used: usedGb, quota } = row.original
+      const used = usedGb / quota
       return (
         <div className="grid justify-items-end gap-1.5">
           <span className="font-mono text-xs text-fg-2">
-            {spent.toFixed(2)} <small className="text-[11px] text-fg-4">/ {limit} USDC</small>
+            {usedGb.toFixed(1)} <small className="text-[11px] text-fg-4">/ {quota} GB</small>
           </span>
-          <div className="h-[3px] w-[72px] overflow-hidden rounded-xs bg-white/7">
+          <div className="h-[3px] w-[72px] overflow-hidden rounded-xs bg-ink-4">
             <i
               className={cn(
                 "block h-full rounded-[inherit] bg-fg-2",
@@ -174,8 +186,8 @@ const columns = [
       )
     }
   }),
-  column.accessor("expires", {
-    header: "Expires",
+  column.accessor("renews", {
+    header: "Renews",
     sortFn: "basic",
     enableGlobalFilter: false,
     meta: { width: 110, align: "end" },
@@ -184,49 +196,50 @@ const columns = [
 ]
 
 export const meta = {
-  description:
-    "Every session an account has granted: sort, search, select and revoke. Four hundred rows, about twenty in the DOM."
+  description: "Sort, search, select and act on rows. Four hundred customers, about twenty rows in the DOM."
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function DataTableDemo() {
-  const [revoked, setRevoked] = useState<ReadonlySet<string>>(() => new Set())
-  const [sessions, setSessions] = useState(SESSIONS)
+  const [canceled, setCanceled] = useState<ReadonlySet<string>>(() => new Set())
+  const [customers, setCustomers] = useState(CUSTOMERS)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <DataTable
-        label="Sessions"
-        noun="sessions"
+        label="Customers"
+        noun="customers"
         columns={columns}
-        data={sessions}
-        getRowId={(session) => session.id}
-        getRowLabel={(session) => session.agent}
-        isRowMuted={(session) => session.status === "revoked" || session.status === "expired"}
-        initialSorting={[{ id: "spent", desc: true }]}
-        initialColumnVisibility={{ grant: false }}
-        searchPlaceholder="Filter agent, account, chain"
+        data={customers}
+        getRowId={(customer) => customer.id}
+        getRowLabel={(customer) => customer.name}
+        isRowMuted={(customer) => customer.status === "canceled"}
+        initialSorting={[{ id: "usage", desc: true }]}
+        initialColumnVisibility={{ invoice: false }}
+        searchPlaceholder="Filter name, email, country"
         renderSelectionActions={({ rows, clear }) => {
-          const revocable = rows.filter((session) => session.status !== "revoked")
+          const cancelable = rows.filter((customer) => customer.status !== "canceled")
           return (
             <>
               <Button
                 size="sm"
                 variant="danger"
-                disabled={revocable.length === 0}
+                disabled={cancelable.length === 0}
                 onClick={async () => {
                   await wait(900)
-                  const ids = new Set(revocable.map((session) => session.id))
-                  setSessions((all) =>
-                    all.map((session) => (ids.has(session.id) ? { ...session, status: "revoked", spent: 0 } : session))
+                  const ids = new Set(cancelable.map((customer) => customer.id))
+                  setCustomers((all) =>
+                    all.map((
+                      customer
+                    ) => (ids.has(customer.id) ? { ...customer, status: "canceled", used: 0 } : customer))
                   )
-                  setRevoked((all) => new Set([...all, ...ids]))
+                  setCanceled((all) => new Set([...all, ...ids]))
                   clear()
                 }}
               >
                 <Icon icon={DeleteIcon} />
-                Revoke {revocable.length > 0 ? revocable.length : ""}
+                Cancel {cancelable.length > 0 ? cancelable.length : ""}
               </Button>
               <Button size="sm" variant="ghost" onClick={clear}>
                 <Icon icon={CloseIcon} />
@@ -237,8 +250,8 @@ export default function DataTableDemo() {
         }}
         footer={
           <>
-            <span>Grant.toAccount · 0x7a3f…c91e</span>
-            <span>{revoked.size > 0 ? `${revoked.size} revoked this session` : "sorted by spend"}</span>
+            <span>Acme Inc. · billing</span>
+            <span>{canceled.size > 0 ? `${canceled.size} canceled` : "sorted by storage"}</span>
           </>
         }
       />

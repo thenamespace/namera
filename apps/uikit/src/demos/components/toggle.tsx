@@ -1,44 +1,44 @@
 import { Toggle, ToggleGroup, ToggleIcon } from "@namera-ai/ui/components/ui/toggle"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { AllowedIcon, BlockedIcon, CodeIcon, NotificationIcon, PasskeyIcon } from "@namera-ai/ui/icons/set"
+import { CodeIcon, MailIcon, NotificationIcon, ShowIcon, UserIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Pressed or not: quiet ink, glass while pressed. Groups share one tab stop." }
+export const meta = { description: "A button that stays pressed or not. Groups share one tab stop." }
 
 export default function ToggleDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
-        <ToggleGroup aria-label="Show events" multiple defaultValue={["allowed", "denied"]}>
-          <Toggle value="allowed">
+        <ToggleGroup aria-label="Show" multiple defaultValue={["mail", "people"]}>
+          <Toggle value="mail">
             <ToggleIcon>
-              <Icon icon={AllowedIcon} />
+              <Icon icon={MailIcon} />
             </ToggleIcon>
-            Allowed
+            Mail
           </Toggle>
-          <Toggle value="denied">
+          <Toggle value="people">
             <ToggleIcon>
-              <Icon icon={BlockedIcon} />
+              <Icon icon={UserIcon} />
             </ToggleIcon>
-            Denied
+            People
           </Toggle>
-          <Toggle value="raw">
+          <Toggle value="code">
             <ToggleIcon>
               <Icon icon={CodeIcon} />
             </ToggleIcon>
-            Calldata
+            Code
           </Toggle>
         </ToggleGroup>
       </Preview>
       <Preview label="Alone" className="gap-4">
-        <Toggle aria-label="Mute alerts" defaultPressed>
+        <Toggle aria-label="Notifications" defaultPressed>
           <ToggleIcon>
             <Icon icon={NotificationIcon} />
           </ToggleIcon>
         </Toggle>
-        <Toggle aria-label="Require passkey">
+        <Toggle aria-label="Show hidden files">
           <ToggleIcon>
-            <Icon icon={PasskeyIcon} />
+            <Icon icon={ShowIcon} />
           </ToggleIcon>
         </Toggle>
         <Toggle tone="warn" defaultPressed>Paused</Toggle>

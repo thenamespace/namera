@@ -13,23 +13,25 @@ import { Icon } from "@namera-ai/ui/icons/icon"
 import {
   ActivityIcon,
   CodeIcon,
-  KeyIcon,
+  GlobeIcon,
   LogIcon,
-  McpIcon,
-  PasskeyIcon,
-  PolicyIcon,
-  SdkIcon
+  MailIcon,
+  NotificationIcon,
+  SearchIcon,
+  SettingsIcon
 } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "The site's mega menu: one glass panel that resizes and slides between sections." }
+export const meta = {
+  description: "A site's main links grouped into panels. One panel resizes and slides between sections."
+}
 
 export default function NavigationMenuDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview className="min-h-[440px] items-start">
-        <header className="flex h-16 w-full items-center gap-5 rounded-2xl bg-black/55 ps-5 pe-4 shadow-[inset_0_0_0_0.75px_var(--line-2),var(--shadow-sheen)]">
-          <span className="font-sans text-[15px] font-medium tracking-[-0.03em] text-fg-1">Namera</span>
+    <div className="grid gap-16">
+      <Preview className="items-start">
+        <header className="flex h-16 w-full items-center gap-5 rounded-2xl bg-ink-0 ps-5 pe-4 shadow-[inset_0_0_0_1px_var(--line-2)]">
+          <span className="font-sans text-[15px] font-medium tracking-[-0.03em] text-fg-1">Acme</span>
           <div className="flex flex-1 justify-center">
             <NavigationMenu aria-label="Main">
               <NavigationMenuList>
@@ -37,38 +39,38 @@ export default function NavigationMenuDemo() {
                   <NavigationMenuTrigger>Product</NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <div className="grid w-[600px] grid-cols-[220px_minmax(0,1fr)] gap-1">
-                      <NavigationMenuFeature href="#sessions">
+                      <NavigationMenuFeature href="#overview">
                         <b className="font-display text-[22px] leading-[1.1] font-normal">
-                          Give agents <em>exact</em> access.
+                          Build <em>faster</em> together.
                         </b>
                         <span className="font-body text-[13px] leading-[1.45] text-fg-2">
-                          Scoped, revocable session keys on Kernel smart accounts.
+                          Everything your team needs to plan, ship and measure.
                         </span>
                       </NavigationMenuFeature>
                       <div className="grid gap-0.5">
                         <NavigationMenuCard
-                          href="#sessions"
-                          icon={<Icon icon={KeyIcon} />}
-                          title="Sessions"
-                          description="Signer, window, policies. Deny by default."
-                        />
-                        <NavigationMenuCard
-                          href="#policies"
-                          icon={<Icon icon={PolicyIcon} />}
-                          title="Policies"
-                          description="Spend, functions, rate and gas limits."
-                        />
-                        <NavigationMenuCard
-                          href="#passkeys"
-                          icon={<Icon icon={PasskeyIcon} />}
-                          title="Passkeys"
-                          description="Own the account with Face ID or Touch ID."
-                        />
-                        <NavigationMenuCard
-                          href="#activity"
+                          href="#analytics"
                           icon={<Icon icon={ActivityIcon} />}
-                          title="Activity"
-                          description="Every call, allowed or denied, per chain."
+                          title="Analytics"
+                          description="See how people use your product."
+                        />
+                        <NavigationMenuCard
+                          href="#search"
+                          icon={<Icon icon={SearchIcon} />}
+                          title="Search"
+                          description="Find anything across your workspace."
+                        />
+                        <NavigationMenuCard
+                          href="#notifications"
+                          icon={<Icon icon={NotificationIcon} />}
+                          title="Notifications"
+                          description="Alerts by email, push or Slack."
+                        />
+                        <NavigationMenuCard
+                          href="#automations"
+                          icon={<Icon icon={SettingsIcon} />}
+                          title="Automations"
+                          description="Run workflows on a schedule."
                         />
                       </div>
                     </div>
@@ -79,28 +81,28 @@ export default function NavigationMenuDemo() {
                   <NavigationMenuContent>
                     <div className="grid w-[540px] grid-cols-2 gap-1">
                       <NavigationMenuCard
-                        href="#sdk"
-                        icon={<Icon icon={SdkIcon} />}
-                        title="SDK"
-                        description="viem-native TypeScript"
-                      />
-                      <NavigationMenuCard
-                        href="#mcp"
-                        icon={<Icon icon={McpIcon} />}
-                        title="MCP server"
-                        description="Grants for Claude and others"
-                      />
-                      <NavigationMenuCard
-                        href="#examples"
+                        href="#docs"
                         icon={<Icon icon={CodeIcon} />}
-                        title="Examples"
-                        description="Agents that spend safely"
+                        title="Documentation"
+                        description="Guides and API reference"
+                      />
+                      <NavigationMenuCard
+                        href="#integrations"
+                        icon={<Icon icon={GlobeIcon} />}
+                        title="Integrations"
+                        description="Connect the tools you use"
+                      />
+                      <NavigationMenuCard
+                        href="#support"
+                        icon={<Icon icon={MailIcon} />}
+                        title="Support"
+                        description="Talk to the team"
                       />
                       <NavigationMenuCard
                         href="#changelog"
                         icon={<Icon icon={LogIcon} />}
                         title="Changelog"
-                        description="What shipped in rc.2"
+                        description="What shipped this month"
                       />
                     </div>
                   </NavigationMenuContent>
@@ -111,7 +113,7 @@ export default function NavigationMenuDemo() {
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-          <Button size="sm" variant="primary">Open console</Button>
+          <Button size="sm" variant="primary">Sign up</Button>
         </header>
       </Preview>
     </div>

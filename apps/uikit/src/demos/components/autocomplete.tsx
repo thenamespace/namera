@@ -14,52 +14,49 @@ import {
 } from "@namera-ai/ui/components/ui/autocomplete"
 import { ListItemMeta } from "@namera-ai/ui/components/ui/select"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { ExpiryIcon, WalletIcon } from "@namera-ai/ui/icons/set"
+import { ExpiryIcon, SearchIcon, UserIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Suggests as you type; the value is still the text. For addresses and names." }
+export const meta = { description: "A text input that suggests matches as you type. The value is still free text." }
 
-const saved = [
-  { name: "payroll.namera.eth", address: "0x19bd…04a2" },
-  { name: "treasury.base.eth", address: "0xa91e…7d22" },
-  { name: "ops-vault.eth", address: "0x4f2a…19c0" }
+const people = [
+  { name: "Olivia Martin", email: "olivia@example.com" },
+  { name: "Jackson Lee", email: "jackson@example.com" },
+  { name: "Isabella Nguyen", email: "isabella@example.com" },
+  { name: "William Kim", email: "will@example.com" }
 ]
 
 export default function AutocompleteDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview className="min-h-96 items-start">
+    <div className="grid gap-16">
+      <Preview className="items-start">
         <Autocomplete>
           <div className="grid w-96 gap-2">
-            <AutocompleteLabel>Recipient</AutocompleteLabel>
+            <AutocompleteLabel>Assignee</AutocompleteLabel>
             <AutocompleteControl>
-              <Icon icon={WalletIcon} size={15} />
-              <AutocompleteInput
-                placeholder="ENS name or 0x address"
-                spellCheck={false}
-                className="font-mono text-[13px]"
-              />
-              <AutocompleteClear aria-label="Clear recipient" />
+              <Icon icon={SearchIcon} size={15} />
+              <AutocompleteInput placeholder="Search people" />
+              <AutocompleteClear aria-label="Clear assignee" />
             </AutocompleteControl>
           </div>
           <AutocompleteContent>
-            <AutocompleteEmpty>Any address works. It's checked against the policy on send.</AutocompleteEmpty>
+            <AutocompleteEmpty>No one found. Press Enter to use the text as typed.</AutocompleteEmpty>
             <AutocompleteList>
               <AutocompleteGroup>
-                <AutocompleteGroupLabel>Saved</AutocompleteGroupLabel>
-                {saved.map((entry) => (
-                  <AutocompleteItem key={entry.name} value={entry.name}>
-                    <Icon icon={WalletIcon} size={15} className="text-fg-3" />
+                <AutocompleteGroupLabel>Team</AutocompleteGroupLabel>
+                {people.map((person) => (
+                  <AutocompleteItem key={person.name} value={person.name}>
+                    <Icon icon={UserIcon} size={15} className="text-fg-3" />
                     <AutocompleteItemText />
-                    <ListItemMeta>{entry.address}</ListItemMeta>
+                    <ListItemMeta>{person.email}</ListItemMeta>
                   </AutocompleteItem>
                 ))}
               </AutocompleteGroup>
               <AutocompleteGroup>
                 <AutocompleteGroupLabel>Recent</AutocompleteGroupLabel>
-                <AutocompleteItem value="0x7a3f9e2b41d8a06c5be2f1c3d9a40e17bb2fc91e">
+                <AutocompleteItem value="Sofia Davis">
                   <Icon icon={ExpiryIcon} size={15} className="text-fg-3" />
-                  <AutocompleteItemText className="font-mono text-[12.5px]" />
+                  <AutocompleteItemText />
                   <ListItemMeta>2h ago</ListItemMeta>
                 </AutocompleteItem>
               </AutocompleteGroup>
@@ -68,10 +65,10 @@ export default function AutocompleteDemo() {
         </Autocomplete>
       </Preview>
       <Preview label="Disabled">
-        <Autocomplete disabled defaultValue="payroll.namera.eth">
+        <Autocomplete disabled defaultValue="Olivia Martin">
           <AutocompleteControl className="w-96">
-            <Icon icon={WalletIcon} size={15} />
-            <AutocompleteInput aria-label="Recipient" className="font-mono text-[13px]" />
+            <Icon icon={UserIcon} size={15} />
+            <AutocompleteInput aria-label="Assignee" />
           </AutocompleteControl>
         </Autocomplete>
       </Preview>

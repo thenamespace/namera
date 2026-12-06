@@ -14,35 +14,35 @@ import { useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "Choose, drop or paste files. The well lights blue for a good drop, red for a bad one."
+  description: "Choose, drop or paste files. The dropzone brightens for a valid drop and turns red for an invalid one."
 }
 
-const policy = new File([JSON.stringify({ spend: { token: "USDC", daily: 250 } })], "trader-policy.json", {
+const sample = new File([JSON.stringify({ name: "Project Alpha", version: 1 })], "project.json", {
   type: "application/json"
 })
 
 export default function FileInputDemo() {
   const [rejected, setRejected] = useState<string | null>(null)
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <FileInput
           multiple
           accept={[".json", "application/json"]}
           maxSize={64_000}
-          defaultValue={[policy]}
+          defaultValue={[sample]}
           onValueChange={() => setRejected(null)}
           onReject={(files) =>
             setRejected(`${files.length} file${files.length === 1 ? "" : "s"} rejected: JSON under 64 KB only.`)}
         >
           <FileInputDropzone>
             <Icon icon={UploadIcon} />
-            <p className="text-sm font-medium text-fg-1">Drop policy files</p>
-            <p>JSON exported by Policy.toJSON, up to 64 KB.</p>
+            <p className="text-sm font-medium text-fg-1">Drop JSON files</p>
+            <p>Up to 64 KB each.</p>
             <FileInputTrigger>Browse files</FileInputTrigger>
           </FileInputDropzone>
           {rejected !== null && <p className="m-0 text-[12.5px] text-deny">{rejected}</p>}
-          <FileInputList aria-label="Policy files">
+          <FileInputList aria-label="Files">
             <FileInputItem>
               {({ file }) => (
                 <>

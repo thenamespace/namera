@@ -9,7 +9,7 @@ import { Brand, SidebarNav } from "./sidebar.tsx"
 export function MobileBar({ onSearch }: { readonly onSearch: () => void }) {
   const [open, setOpen] = useState(false)
   return (
-    <header className="sticky top-0 z-30 flex h-13 items-center gap-2 border-b border-line-1 bg-black/70 px-3 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-30 flex h-13 items-center gap-2 border-b border-line-1 bg-ink-0 px-3 lg:hidden">
       <Sheet side="left" open={open} onOpenChange={setOpen}>
         <SheetTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Open navigation" />}>
           <Icon icon={MenuIcon} />

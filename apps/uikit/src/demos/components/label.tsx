@@ -5,30 +5,30 @@ import { Switch } from "@namera-ai/ui/components/ui/switch"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "Names any control by htmlFor or by wrapping it; a press on it reaches the control."
+  description: "Names a form control, by htmlFor or by wrapping it. Clicking the label reaches the control."
 }
 
 export default function LabelDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <div className="grid w-72 gap-2">
-          <Label htmlFor="label-agent">Agent name</Label>
-          <Input id="label-agent" placeholder="trader.agent" />
+          <Label htmlFor="label-name">Full name</Label>
+          <Input id="label-name" placeholder="Olivia Martin" />
         </div>
       </Preview>
-      <Preview label="Wrapping a control" className="flex-col items-start">
+      <Preview label="Wrapping a control" className="flex-col items-start items-start">
         <Label>
           <Checkbox defaultChecked />
-          Require a passkey for new sessions
+          Accept terms and conditions
         </Label>
         <Label>
           <Switch />
-          Notify me when an agent hits its limit
+          Email me about product updates
         </Label>
         <Label>
           <Checkbox disabled />
-          Allow contract deployment (owner only)
+          Enable beta features (admins only)
         </Label>
       </Preview>
     </div>

@@ -12,50 +12,52 @@ import { Input } from "@namera-ai/ui/components/ui/input"
 import { Switch } from "@namera-ai/ui/components/ui/switch"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Ties a control to its label, description and errors; field sets group them." }
+export const meta = {
+  description: "Ties a control to its label, description and errors. Field sets group related fields."
+}
 
 export default function FieldDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <form className="grid w-80 gap-4" onSubmit={(event) => event.preventDefault()}>
-          <Field name="agent">
-            <FieldLabel>Agent address</FieldLabel>
-            <Input required placeholder="0x…" pattern="0x[0-9a-fA-F]{40}" />
+          <Field name="email">
+            <FieldLabel>Email</FieldLabel>
+            <Input required type="email" placeholder="you@example.com" />
             <FieldDescription>Submit empty to see the error.</FieldDescription>
-            <FieldError match="valueMissing">Enter the agent's address.</FieldError>
-            <FieldError match="patternMismatch">Use a 0x address with 40 hex characters.</FieldError>
+            <FieldError match="valueMissing">Enter your email.</FieldError>
+            <FieldError match="typeMismatch">Enter a valid email address.</FieldError>
           </Field>
         </form>
       </Preview>
       <Preview label="Field set">
         <FieldSet className="w-96">
-          <FieldLegend>Session safeguards</FieldLegend>
-          <FieldDescription>Apply to every session this agent opens.</FieldDescription>
+          <FieldLegend>Notifications</FieldLegend>
+          <FieldDescription>Choose how we contact you.</FieldDescription>
           <FieldGroup>
             <Field>
               <Switch defaultChecked />
-              <FieldLabel>Require a passkey</FieldLabel>
-              <FieldDescription>Ask for Face ID or a security key before signing.</FieldDescription>
+              <FieldLabel>Email notifications</FieldLabel>
+              <FieldDescription>Get an email when someone mentions you.</FieldDescription>
             </Field>
             <Field>
               <Checkbox />
-              <FieldLabel>Pause on policy violation</FieldLabel>
-              <FieldDescription>Stop the session the first time a policy denies a call.</FieldDescription>
+              <FieldLabel>Weekly digest</FieldLabel>
+              <FieldDescription>A summary of activity every Monday.</FieldDescription>
             </Field>
           </FieldGroup>
         </FieldSet>
       </Preview>
       <Preview label="Invalid and disabled" className="items-start gap-8">
         <Field invalid className="w-64">
-          <FieldLabel>Daily limit</FieldLabel>
-          <Input defaultValue="25000" />
-          <FieldError match>A session can spend at most 10,000 USDC a day.</FieldError>
+          <FieldLabel>Username</FieldLabel>
+          <Input defaultValue="olivia" />
+          <FieldError match>That username is taken.</FieldError>
         </Field>
         <Field disabled className="w-64">
-          <FieldLabel>Owner</FieldLabel>
-          <Input defaultValue="0x19bd…04a2" />
-          <FieldDescription>Set when the account was created.</FieldDescription>
+          <FieldLabel>Workspace ID</FieldLabel>
+          <Input defaultValue="ws_3k9d2f" />
+          <FieldDescription>Set when the workspace was created.</FieldDescription>
         </Field>
       </Preview>
     </div>

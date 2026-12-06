@@ -12,27 +12,27 @@ import {
 import { useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "A small panel by its trigger, for a quick edit or a closer look." }
+export const meta = { description: "A small panel beside its trigger, for a quick edit or a closer look." }
 
 export default function PopoverDemo() {
-  const [limit, setLimit] = useState(50)
+  const [guests, setGuests] = useState(2)
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <Popover>
-          <PopoverTrigger render={<Button variant="outline" />}>{limit} USDC / day</PopoverTrigger>
+          <PopoverTrigger render={<Button variant="outline" />}>{guests} guests</PopoverTrigger>
           <PopoverContent className="w-[260px]">
             <PopoverArrow />
             <PopoverHeader>
-              <PopoverTitle>Daily spend limit</PopoverTitle>
-              <PopoverDescription>Policy.spend resets at midnight UTC.</PopoverDescription>
+              <PopoverTitle>Guests</PopoverTitle>
+              <PopoverDescription>How many people are joining?</PopoverDescription>
             </PopoverHeader>
             <div className="grid grid-cols-[36px_1fr_36px] items-center gap-2">
-              <Button size="icon-sm" aria-label="Decrease" onClick={() => setLimit((v) => Math.max(10, v - 10))}>
+              <Button size="icon-sm" aria-label="Decrease" onClick={() => setGuests((v) => Math.max(1, v - 1))}>
                 −
               </Button>
-              <output className="text-center text-[30px] tracking-[-0.04em] text-fg-1">{limit}</output>
-              <Button size="icon-sm" aria-label="Increase" onClick={() => setLimit((v) => v + 10)}>+</Button>
+              <output className="text-center text-[30px] tracking-[-0.04em] text-fg-1">{guests}</output>
+              <Button size="icon-sm" aria-label="Increase" onClick={() => setGuests((v) => v + 1)}>+</Button>
             </div>
             <PopoverClose render={<Button variant="primary" size="sm" />}>Done</PopoverClose>
           </PopoverContent>

@@ -15,7 +15,7 @@ function IconCell({ name, icon }: { readonly name: string; readonly icon: IconSv
       type="button"
       onClick={() => void copy(`<Icon icon={${name}} />`)}
       aria-label={`Copy ${name}`}
-      className="group grid h-[104px] cursor-pointer place-items-center content-center gap-2.5 rounded-xl text-fg-2 transition-[background,color,box-shadow] duration-(--duration-fast) ease-glide hover:bg-white/3 hover:text-fg-1 hover:shadow-hairline focus-visible:focus-ring"
+      className="group grid h-[104px] cursor-pointer place-items-center content-center gap-2.5 rounded-xl text-fg-2 transition-[background,color,box-shadow] duration-(--duration-fast) ease-glide hover:bg-ink-2 hover:text-fg-1 hover:shadow-hairline focus-visible:focus-ring"
     >
       <Icon icon={icon} size={20} />
       <span className="text-[12px] text-fg-1">{copied ? "Copied" : words(name)}</span>
@@ -26,9 +26,9 @@ function IconCell({ name, icon }: { readonly name: string; readonly icon: IconSv
 
 const tones = {
   rest: "text-fg-1",
-  active: "text-active bg-active/10 shadow-[inset_0_0_0_0.75px_rgb(74_163_255/0.4)]",
-  allow: "text-allow bg-allow/10 shadow-[inset_0_0_0_0.75px_rgb(61_220_151/0.4)]",
-  deny: "text-deny bg-deny/10 shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.4)]",
+  active: "text-active bg-[#0d1d30] shadow-[inset_0_0_0_1px_#1b3a5e]",
+  allow: "text-allow bg-[#0c2219] shadow-[inset_0_0_0_1px_#16452f]",
+  deny: "text-deny bg-[#2a1214] shadow-[inset_0_0_0_1px_#52222a]",
   muted: "text-fg-3"
 } as const
 
@@ -41,7 +41,7 @@ function Chip(
 ) {
   return (
     <div className="grid justify-items-center gap-2.5">
-      <span className={`glass relative grid size-10 place-items-center rounded-xl ${tones[tone]}`}>
+      <span className={`control relative grid size-10 place-items-center rounded-xl ${tones[tone]}`}>
         <Icon icon={icon} size={20} />
       </span>
       <span className="text-[12px] text-fg-3">{caption}</span>
@@ -51,15 +51,15 @@ function Chip(
 
 export default function IconsDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview
         label="Interface set · icons/set · click to copy"
-        className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-1 p-2"
+        className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-1"
       >
         {Object.entries(set).map(([name, icon]) => <IconCell key={name} name={name} icon={icon} />)}
       </Preview>
 
-      <Preview label="Namera glyphs · icons/namera" className="grid grid-cols-3 gap-3 p-4">
+      <Preview label="Namera glyphs · icons/namera" className="grid grid-cols-3 gap-3">
         {Object.entries(glyphs).map(([name, icon]) => (
           <div key={name} className="surface-card grid gap-4 rounded-2xl p-4">
             <div className="grid h-32 place-items-center rounded-xl bg-ink-0 text-fg-1 shadow-hairline">

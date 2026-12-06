@@ -2,17 +2,19 @@ import { Button } from "@namera-ai/ui/components/ui/button"
 import { Kbd, KbdGroup, KbdShortcut } from "@namera-ai/ui/components/ui/kbd"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Key caps, and shortcuts formatted for the platform by ui-sdk (⌘K or Ctrl+K)." }
+export const meta = {
+  description: "Keyboard keys and shortcuts, written for the platform (⌘K on Mac, Ctrl+K elsewhere)."
+}
 
 const shortcuts = [
   { keys: "mod+k", label: "Open the command palette" },
-  { keys: "mod+shift+r", label: "Revoke the selected session" },
-  { keys: "mod+enter", label: "Sign and send" }
+  { keys: "mod+shift+p", label: "Open preferences" },
+  { keys: "mod+enter", label: "Send message" }
 ]
 
 export default function KbdDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview className="gap-6">
         <KbdGroup>
           <Kbd size="lg">⌘</Kbd>
@@ -31,7 +33,7 @@ export default function KbdDemo() {
           {shortcuts.map((shortcut) => (
             <div
               key={shortcut.keys}
-              className="flex items-center gap-3 px-3.5 py-2.5 not-first:border-t-[0.75px] not-first:border-line-1"
+              className="flex items-center gap-3 px-3.5 py-2.5 not-first:border-t not-first:border-line-1"
             >
               <span className="flex-1 font-sans text-[13.5px] text-fg-2">{shortcut.label}</span>
               <KbdShortcut keys={shortcut.keys} />

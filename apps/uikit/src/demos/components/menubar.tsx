@@ -13,44 +13,44 @@ import {
 import { Menubar } from "@namera-ai/ui/components/ui/menubar"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "An app's menus behind one tab stop. Arrow keys move between them." }
+export const meta = { description: "A row of app menus behind one tab stop. Arrow keys move between them." }
 
 export default function MenubarDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
-        <Menubar aria-label="Console">
+        <Menubar aria-label="Editor">
           <Menu>
-            <MenuTrigger>Session</MenuTrigger>
+            <MenuTrigger>File</MenuTrigger>
             <MenuContent>
-              <MenuItem value="new" shortcut="mod+shift+n">
-                New session<MenuShortcut />
+              <MenuItem value="new" shortcut="mod+n">
+                New file<MenuShortcut />
               </MenuItem>
-              <MenuItem value="import">Import grant…</MenuItem>
+              <MenuItem value="open">Open…</MenuItem>
               <MenuSub>
                 <MenuSubTrigger>Export</MenuSubTrigger>
                 <MenuSubContent>
-                  <MenuItem value="json">Grant token</MenuItem>
-                  <MenuItem value="ts">Grant.toAccount snippet</MenuItem>
+                  <MenuItem value="pdf">PDF</MenuItem>
+                  <MenuItem value="png">PNG image</MenuItem>
                 </MenuSubContent>
               </MenuSub>
               <MenuSeparator />
-              <MenuItem value="revoke" destructive>Revoke all…</MenuItem>
+              <MenuItem value="delete" destructive>Move to trash…</MenuItem>
             </MenuContent>
           </Menu>
           <Menu>
-            <MenuTrigger>Policy</MenuTrigger>
+            <MenuTrigger>Edit</MenuTrigger>
             <MenuContent>
-              <MenuItem value="spend">Policy.spend</MenuItem>
-              <MenuItem value="function">Policy.function</MenuItem>
-              <MenuItem value="gas">Policy.gas</MenuItem>
+              <MenuItem value="undo">Undo</MenuItem>
+              <MenuItem value="redo">Redo</MenuItem>
+              <MenuItem value="find">Find…</MenuItem>
             </MenuContent>
           </Menu>
           <Menu>
             <MenuTrigger>View</MenuTrigger>
             <MenuContent>
-              <MenuCheckboxItem value="denied" defaultChecked>Denied calls</MenuCheckboxItem>
-              <MenuCheckboxItem value="testnets">Testnets</MenuCheckboxItem>
+              <MenuCheckboxItem value="ruler" defaultChecked>Show ruler</MenuCheckboxItem>
+              <MenuCheckboxItem value="grid">Show grid</MenuCheckboxItem>
             </MenuContent>
           </Menu>
         </Menubar>

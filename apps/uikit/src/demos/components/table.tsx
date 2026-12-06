@@ -12,45 +12,45 @@ import {
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "Plain table parts for small, static data. Reach for the data table when it sorts or grows."
+  description: "Plain table parts for small, static data. Use the data table when it needs sorting or paging."
 }
 
-const POLICIES = [
-  ["Policy.spend", "USDC", "50 / day", "31.25"],
-  ["Policy.spend", "WETH", "0.02 / day", "0.004"],
-  ["Policy.rateLimit", "All calls", "60 / hour", "41"],
-  ["Policy.gas", "ETH", "0.01 / day", "0.0031"]
+const INVOICES = [
+  ["INV001", "Paid", "Credit card", "$250.00"],
+  ["INV002", "Pending", "PayPal", "$150.00"],
+  ["INV003", "Unpaid", "Bank transfer", "$350.00"],
+  ["INV004", "Paid", "Credit card", "$450.00"]
 ] as const
 
 export default function TableDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Policies on a session" className="block p-6">
-        <TableContainer className="mx-auto max-w-3xl">
+    <div className="grid gap-16">
+      <Preview label="Invoices">
+        <TableContainer className="max-w-3xl">
           <Table>
-            <TableCaption>research-agent · Base · expires in 6 days</TableCaption>
+            <TableCaption>A list of your recent invoices.</TableCaption>
             <TableHeader>
               <TableRow>
-                <TableHead>Policy</TableHead>
-                <TableHead>Applies to</TableHead>
-                <TableHead data-align="end">Limit</TableHead>
-                <TableHead data-align="end">Used</TableHead>
+                <TableHead>Invoice</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Method</TableHead>
+                <TableHead data-align="end">Amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {POLICIES.map(([policy, target, limit, used]) => (
-                <TableRow key={`${policy}-${target}`}>
-                  <TableCell className="font-mono text-xs text-fg-1">{policy}</TableCell>
-                  <TableCell>{target}</TableCell>
-                  <TableCell data-align="end" className="font-mono text-xs">{limit}</TableCell>
-                  <TableCell data-align="end" className="font-mono text-xs">{used}</TableCell>
+              {INVOICES.map(([invoice, status, method, amount]) => (
+                <TableRow key={invoice}>
+                  <TableCell className="font-medium text-fg-1">{invoice}</TableCell>
+                  <TableCell>{status}</TableCell>
+                  <TableCell>{method}</TableCell>
+                  <TableCell data-align="end" className="tabular-nums">{amount}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3}>4 policies</TableCell>
-                <TableCell data-align="end" className="font-mono text-xs">Grant.create</TableCell>
+                <TableCell colSpan={3}>Total</TableCell>
+                <TableCell data-align="end" className="tabular-nums">$1,200.00</TableCell>
               </TableRow>
             </TableFooter>
           </Table>

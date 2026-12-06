@@ -9,23 +9,23 @@ import {
 } from "@namera-ai/ui/components/ui/trigger-menu"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Suggestions at the caret: @ for agents, / for commands." }
+export const meta = { description: "Suggestions at the caret: @ to mention someone, / for commands." }
 
-const AGENTS = [
-  { value: "research-agent", label: "research-agent" },
-  { value: "dca-trader", label: "dca-trader" },
-  { value: "support-refunds", label: "support-refunds" },
-  { value: "arb-scout", label: "arb-scout" }
+const PEOPLE = [
+  { value: "olivia", label: "Olivia Martin" },
+  { value: "jackson", label: "Jackson Lee" },
+  { value: "isabella", label: "Isabella Nguyen" },
+  { value: "william", label: "William Kim" }
 ]
-const COMMANDS = ["spend", "revoke", "pause", "describe"]
+const COMMANDS = ["giphy", "remind", "status", "poll"]
 
 export default function TriggerMenuDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <div className="w-[min(440px,100%)]">
-          <TriggerMenu triggers={[{ char: "@", items: AGENTS }, { char: "/", boundary: "start", items: COMMANDS }]}>
-            <TriggerMenuInput aria-label="Ask Namera" placeholder="Type @ for an agent or / for a command…" />
+          <TriggerMenu triggers={[{ char: "@", items: PEOPLE }, { char: "/", boundary: "start", items: COMMANDS }]}>
+            <TriggerMenuInput aria-label="Message" placeholder="Type @ to mention someone or / for a command…" />
             <TriggerMenuContent>
               <TriggerMenuEmpty>No match</TriggerMenuEmpty>
               <TriggerMenuList>

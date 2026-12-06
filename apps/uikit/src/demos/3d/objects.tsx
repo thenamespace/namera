@@ -22,7 +22,7 @@ export default function ObjectsDemo() {
   const index = OBJECT_KINDS.indexOf(kind)
   const object = OBJECTS[kind]
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="grid place-items-center">
           <IconTile kind={kind} size={360} interactive />
@@ -31,7 +31,7 @@ export default function ObjectsDemo() {
           <span className="font-mono text-label text-fg-3 uppercase tabular-nums">
             {String(index + 1).padStart(2, "0")} / {OBJECT_KINDS.length}
           </span>
-          <h2 className="text-heading-gradient m-0 pb-[0.08em] font-display text-[48px] leading-none">{object.name}</h2>
+          <h2 className="text-fg-1 m-0 pb-[0.08em] font-display text-[48px] leading-none">{object.name}</h2>
           <span className="inline-flex items-center gap-2 font-mono text-xs text-fg-2">
             <i
               className="size-2 rounded-full"

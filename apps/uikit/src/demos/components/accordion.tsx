@@ -1,28 +1,19 @@
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@namera-ai/ui/components/ui/accordion"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Questions that open in place, with the height animating on a swift curve." }
+export const meta = { description: "Stacked headings that each reveal a section of content." }
 
 const FAQ = [
-  [
-    "Can I revoke a session on every chain at once?",
-    "Yes. Revoke sends one transaction per chain the session is enabled on, and shows each as it lands."
-  ],
-  [
-    "Where do session keys live?",
-    "With the agent. Namera never holds a key; the account's owner signs the grant once."
-  ],
-  [
-    "What happens to a call the policy doesn't allow?",
-    "The validator rejects it on-chain. Activity shows it as denied, with the rule that stopped it."
-  ]
+  ["Is it accessible?", "Yes. It follows the WAI-ARIA pattern for disclosure and supports the keyboard."],
+  ["Is it styled?", "Yes. It comes with default styles that match the other components."],
+  ["Is it animated?", "Yes. Panels open and close with a height transition, and respect reduced motion."]
 ]
 
 export default function AccordionDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="List" className="block">
-        <Accordion defaultValue={["0"]}>
+    <div className="grid gap-16">
+      <Preview label="List">
+        <Accordion defaultValue={["0"]} className="w-full max-w-xl">
           {FAQ.map(([q, a], index) => (
             <AccordionItem key={q} value={String(index)}>
               <AccordionTrigger>{q}</AccordionTrigger>
@@ -31,8 +22,8 @@ export default function AccordionDemo() {
           ))}
         </Accordion>
       </Preview>
-      <Preview label="Card" className="block">
-        <Accordion variant="card">
+      <Preview label="Card">
+        <Accordion variant="card" className="w-full max-w-xl">
           {FAQ.map(([q, a], index) => (
             <AccordionItem key={q} value={String(index)}>
               <AccordionTrigger>{q}</AccordionTrigger>

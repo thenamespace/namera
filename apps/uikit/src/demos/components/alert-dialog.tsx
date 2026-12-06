@@ -12,33 +12,32 @@ import {
 } from "@namera-ai/ui/components/ui/alert-dialog"
 import { Button } from "@namera-ai/ui/components/ui/button"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { RevokeIcon } from "@namera-ai/ui/icons/set"
+import { DeleteIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Asks before anything that can't be undone. Only an answer closes it." }
+export const meta = { description: "A modal that interrupts to confirm an important action. Only an answer closes it." }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function AlertDialogDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
-        <AlertDialog pendingAnnouncement="Revoking research-agent">
-          <AlertDialogTrigger render={<Button variant="danger" />}>Revoke research-agent</AlertDialogTrigger>
+        <AlertDialog pendingAnnouncement="Deleting account">
+          <AlertDialogTrigger render={<Button variant="danger" />}>Delete account</AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogMedia tone="deny">
-              <Icon icon={RevokeIcon} size={18} />
+              <Icon icon={DeleteIcon} size={18} />
             </AlertDialogMedia>
             <AlertDialogHeader>
-              <AlertDialogTitle>Revoke research-agent on 4 chains?</AlertDialogTitle>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                Base, Base Sepolia, Arbitrum Sepolia and OP Sepolia. The agent loses access at once; this sends 4
-                transactions and can't be undone.
+                This permanently deletes your account and removes your data from our servers. It can't be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Keep access</AlertDialogCancel>
-              <AlertDialogAction variant="danger" action={() => wait(1400)}>Revoke on 4 chains</AlertDialogAction>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction variant="danger" action={() => wait(1400)}>Delete account</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

@@ -5,27 +5,28 @@ export const meta = { description: "A preview of what a link points to, for peop
 
 export default function HoverCardDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <div className="m-0 max-w-[520px] text-[15px] leading-[1.6] text-fg-2">
+          Designed by{" "}
           <HoverCard>
-            <HoverCardTrigger href="#research-agent">research-agent</HoverCardTrigger>
+            <HoverCardTrigger href="#olivia">@olivia</HoverCardTrigger>
             <HoverCardContent>
               <div className="grid gap-1">
-                <span className="font-sans text-sm font-medium text-fg-1">research-agent</span>
-                <span className="font-mono text-xs text-fg-3">0x41b9…0d2a · Base</span>
+                <span className="font-sans text-sm font-medium text-fg-1">Olivia Martin</span>
+                <span className="text-xs text-fg-3">Product designer at Acme. Joined March 2021.</span>
               </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-lg tracking-[-0.03em] text-fg-1">
-                  32.40 <em className="text-xs not-italic text-fg-3">/ 50 USDC today</em>
+              <div className="flex items-baseline gap-4 text-xs text-fg-3">
+                <span>
+                  <strong className="font-medium text-fg-1">1,284</strong> followers
                 </span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-[3px] bg-white/6">
-                <i className="block h-full w-[65%] bg-white" />
+                <span>
+                  <strong className="font-medium text-fg-1">312</strong> following
+                </span>
               </div>
             </HoverCardContent>
           </HoverCard>{" "}
-          sent 12.50 USDC to <span className="font-mono text-[13.5px]">0x91c4…0b7e</span> on Base.
+          and shipped to everyone last week.
         </div>
       </Preview>
     </div>

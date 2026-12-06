@@ -23,12 +23,12 @@ function Overview() {
             key={section.id}
             to="/$section"
             params={{ section: section.id }}
-            className="group relative grid gap-2 rounded-2xl p-5 surface-card transition-shadow duration-(--duration-base) ease-glide hover:shadow-[inset_0_0_0_0.75px_var(--line-3)]"
+            className="group relative grid gap-2 rounded-2xl p-5 surface-card transition-shadow duration-(--duration-base) ease-glide hover:shadow-[inset_0_0_0_1px_var(--line-3)]"
           >
             <span className="font-sans text-title text-fg-1">{section.title}</span>
             <span className="text-sm text-fg-3">{section.description}</span>
             <span className="font-mono text-label text-fg-4 uppercase tabular-nums">
-              {demosIn(section.id).length} pages
+              {section.single === true ? "1 page" : `${demosIn(section.id).length} pages`}
             </span>
           </Link>
         ))}

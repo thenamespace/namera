@@ -12,18 +12,19 @@ import {
 } from "@namera-ai/ui/components/ui/select"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "A glass list that opens from its trigger. Items light up like the ⌘K palette." }
+export const meta = { description: "Choose one value from a list that opens from its trigger." }
 
-const chains = [
-  { value: "base", label: "Base", id: 8453 },
-  { value: "sepolia", label: "Sepolia", id: 11155111 },
-  { value: "base-sepolia", label: "Base Sepolia", id: 84532 },
-  { value: "arbitrum-sepolia", label: "Arbitrum Sepolia", id: 421614 },
-  { value: "op-sepolia", label: "OP Sepolia", id: 11155420 }
+const timezones = [
+  { value: "utc", label: "Coordinated Universal Time", offset: "UTC" },
+  { value: "est", label: "Eastern Standard Time", offset: "UTC−5" },
+  { value: "cst", label: "Central Standard Time", offset: "UTC−6" },
+  { value: "pst", label: "Pacific Standard Time", offset: "UTC−8" },
+  { value: "cet", label: "Central European Time", offset: "UTC+1" },
+  { value: "ist", label: "India Standard Time", offset: "UTC+5:30" }
 ]
 
-function ChainSelect(
-  { size, defaultValue, disabled, label = "Chain" }: {
+function TimezoneSelect(
+  { size, defaultValue, disabled, label = "Timezone" }: {
     readonly size?: "sm" | "md" | "lg"
     readonly defaultValue?: string
     readonly disabled?: boolean
@@ -32,8 +33,8 @@ function ChainSelect(
 ) {
   return (
     <Select
-      items={chains}
-      placeholder="Select a chain"
+      items={timezones}
+      placeholder="Select a timezone"
       {...(defaultValue === undefined ? {} : { defaultValue })}
       {...(disabled === undefined ? {} : { disabled })}
     >
@@ -42,18 +43,18 @@ function ChainSelect(
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectGroupLabel>Mainnet</SelectGroupLabel>
-          <SelectItem value="base">
-            Base<ListItemMeta>8453</ListItemMeta>
+          <SelectGroupLabel>Universal</SelectGroupLabel>
+          <SelectItem value="utc">
+            Coordinated Universal Time<ListItemMeta>UTC</ListItemMeta>
           </SelectItem>
         </SelectGroup>
         <SelectSeparator />
         <SelectGroup>
-          <SelectGroupLabel>Testnets</SelectGroupLabel>
-          {chains.slice(1).map((chain) => (
-            <SelectItem key={chain.value} value={chain.value}>
-              {chain.label}
-              <ListItemMeta>{chain.id}</ListItemMeta>
+          <SelectGroupLabel>Regional</SelectGroupLabel>
+          {timezones.slice(1).map((zone) => (
+            <SelectItem key={zone.value} value={zone.value}>
+              {zone.label}
+              <ListItemMeta>{zone.offset}</ListItemMeta>
             </SelectItem>
           ))}
         </SelectGroup>
@@ -64,31 +65,31 @@ function ChainSelect(
 
 export default function SelectDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview className="min-h-80 items-start">
+    <div className="grid gap-16">
+      <Preview className="items-start">
         <Field className="w-72">
-          <FieldLabel>Network</FieldLabel>
-          <ChainSelect defaultValue="base" />
-          <FieldDescription>Revoke still runs on every chain.</FieldDescription>
+          <FieldLabel>Timezone</FieldLabel>
+          <TimezoneSelect defaultValue="utc" />
+          <FieldDescription>Used for dates in emails and reports.</FieldDescription>
         </Field>
       </Preview>
       <Preview label="States" className="items-start gap-6">
         <div className="w-56">
-          <ChainSelect />
+          <TimezoneSelect />
         </div>
         <div className="w-56">
-          <ChainSelect defaultValue="sepolia" disabled />
+          <TimezoneSelect defaultValue="est" disabled />
         </div>
         <Field invalid className="w-56">
-          <ChainSelect />
-          <FieldError match>Choose where the session lives.</FieldError>
+          <TimezoneSelect />
+          <FieldError match>Please select a timezone.</FieldError>
         </Field>
       </Preview>
-      <Preview label="Sizes" className="grid justify-center">
+      <Preview label="Sizes" className="grid justify-items-start">
         <div className="grid w-60 gap-3">
-          <ChainSelect size="sm" defaultValue="base-sepolia" label="Small" />
-          <ChainSelect defaultValue="base" label="Medium" />
-          <ChainSelect size="lg" defaultValue="op-sepolia" label="Large" />
+          <TimezoneSelect size="sm" defaultValue="pst" label="Small" />
+          <TimezoneSelect defaultValue="utc" label="Medium" />
+          <TimezoneSelect size="lg" defaultValue="cet" label="Large" />
         </div>
       </Preview>
     </div>

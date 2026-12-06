@@ -13,14 +13,16 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@namera-ai/ui/components/ui/field"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Type a date or pick one. Ranges take a start and an end, with presets." }
+export const meta = {
+  description: "Type a date or pick one from a calendar. Ranges take a start and an end, with presets."
+}
 
 export default function DatePickerDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview className="min-h-[460px] items-start">
+    <div className="grid gap-16">
+      <Preview className="items-start">
         <Field className="w-64">
-          <FieldLabel>Grant expires</FieldLabel>
+          <FieldLabel>Due date</FieldLabel>
           <DatePicker defaultValue="2026-12-31" today="2026-12-06" min="2026-12-06">
             <DatePickerControl>
               <DatePickerInput />
@@ -29,12 +31,12 @@ export default function DatePickerDemo() {
             </DatePickerControl>
             <DatePickerContent />
           </DatePicker>
-          <FieldDescription>The session key stops signing at midnight UTC.</FieldDescription>
+          <FieldDescription>The invoice is sent on this day.</FieldDescription>
         </Field>
       </Preview>
-      <Preview label="Range with presets" className="min-h-[520px] items-start">
+      <Preview label="Range with presets" className="items-start">
         <Field className="w-80">
-          <FieldLabel>Activity window</FieldLabel>
+          <FieldLabel>Date range</FieldLabel>
           <DatePicker mode="range" today="2026-12-06" className="max-w-none">
             <DatePickerControl>
               <DatePickerInput aria-label="From" placeholder="From" />

@@ -8,72 +8,67 @@ import {
   TreeItemMeta
 } from "@namera-ai/ui/components/ui/tree"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { CodeIcon, PolicyIcon } from "@namera-ai/ui/icons/set"
+import { CodeIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "What a session may call: each contract, then its functions. Arrow keys open and close."
+  description: "Nested items that expand and collapse, with optional checkboxes. Arrow keys open and close."
 }
 
-const CONTRACTS = [
+const FOLDERS = [
   {
-    value: "usdc",
-    name: "USDC",
-    address: "0x8335…2913",
-    functions: [["transfer", "address to, uint256 amount", "≤ 50 / day"], [
-      "approve",
-      "address spender, uint256 amount",
-      "router only"
-    ]]
+    value: "app",
+    name: "app",
+    size: "2 files",
+    files: [["layout", "tsx", "2 KB"], ["page", "tsx", "4 KB"]]
   },
   {
-    value: "router",
-    name: "Uniswap router",
-    address: "0x2626…e481",
-    functions: [["exactInputSingle", "ExactInputSingleParams params", "60 / hour"]]
+    value: "components",
+    name: "components",
+    size: "1 file",
+    files: [["button", "tsx", "3 KB"]]
   },
   {
-    value: "weth",
-    name: "WETH",
-    address: "0x4200…0006",
-    functions: [["deposit", "", ""], ["withdraw", "uint256 wad", ""]]
+    value: "lib",
+    name: "lib",
+    size: "2 files",
+    files: [["utils", "ts", ""], ["fetcher", "ts", ""]]
   }
 ] as const
 
-function FunctionName({ name, args }: { readonly name: string; readonly args: string }) {
+function FileName({ name, ext }: { readonly name: string; readonly ext: string }) {
   return (
     <span className="font-mono text-[13px]">
       {name}
-      <i className="text-fg-4 not-italic">({args})</i>
+      <i className="text-fg-4 not-italic">.{ext}</i>
     </span>
   )
 }
 
 export default function TreeDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Policies per contract" className="block p-6">
+    <div className="grid gap-16">
+      <Preview label="Files">
         <Tree
-          aria-label="Policies"
-          defaultExpanded={["usdc"]}
-          defaultValue="usdc.transfer"
-          className="mx-auto max-w-xl"
+          aria-label="Files"
+          defaultExpanded={["app"]}
+          defaultValue="app.page"
+          className="max-w-xl"
         >
-          {CONTRACTS.map((contract) => (
-            <TreeItem key={contract.value} value={contract.value} label={contract.name}>
+          {FOLDERS.map((folder) => (
+            <TreeItem key={folder.value} value={folder.value} label={folder.name}>
               <TreeItemLabel>
                 <TreeItemIndicator />
-                <Icon icon={PolicyIcon} />
-                {contract.name}
-                <TreeItemMeta>{contract.address}</TreeItemMeta>
+                {folder.name}
+                <TreeItemMeta>{folder.size}</TreeItemMeta>
               </TreeItemLabel>
               <TreeGroup>
-                {contract.functions.map(([name, args, limit]) => (
-                  <TreeItem key={name} value={`${contract.value}.${name}`} label={name}>
+                {folder.files.map(([name, ext, size]) => (
+                  <TreeItem key={name} value={`${folder.value}.${name}`} label={name}>
                     <TreeItemLabel>
                       <Icon icon={CodeIcon} />
-                      <FunctionName name={name} args={args} />
-                      {limit !== "" && <TreeItemMeta>{limit}</TreeItemMeta>}
+                      <FileName name={name} ext={ext} />
+                      {size !== "" && <TreeItemMeta>{size}</TreeItemMeta>}
                     </TreeItemLabel>
                   </TreeItem>
                 ))}
@@ -82,28 +77,28 @@ export default function TreeDemo() {
           ))}
         </Tree>
       </Preview>
-      <Preview label="Checkable · grant a subset" className="block p-6">
+      <Preview label="Checkable · pick files">
         <Tree
-          aria-label="Functions to grant"
+          aria-label="Files to include"
           checkable
           mode="none"
-          defaultExpanded={["router", "usdc"]}
-          defaultChecked={["usdc.transfer", "router"]}
-          className="mx-auto max-w-xl"
+          defaultExpanded={["components", "app"]}
+          defaultChecked={["app.layout", "components"]}
+          className="max-w-xl"
         >
-          {CONTRACTS.slice(0, 2).map((contract) => (
-            <TreeItem key={contract.value} value={contract.value} label={contract.name}>
+          {FOLDERS.slice(0, 2).map((folder) => (
+            <TreeItem key={folder.value} value={folder.value} label={folder.name}>
               <TreeItemLabel>
                 <TreeItemIndicator />
                 <TreeItemCheckbox />
-                {contract.name}
+                {folder.name}
               </TreeItemLabel>
               <TreeGroup>
-                {contract.functions.map(([name, args]) => (
-                  <TreeItem key={name} value={`${contract.value}.${name}`} label={name}>
+                {folder.files.map(([name, ext]) => (
+                  <TreeItem key={name} value={`${folder.value}.${name}`} label={name}>
                     <TreeItemLabel>
                       <TreeItemCheckbox />
-                      <FunctionName name={name} args={args} />
+                      <FileName name={name} ext={ext} />
                     </TreeItemLabel>
                   </TreeItem>
                 ))}

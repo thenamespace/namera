@@ -1,41 +1,41 @@
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@namera-ai/ui/components/ui/tabs"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "One view at a time. The indicator slides on a spring to the selected tab." }
+export const meta = { description: "Show one panel at a time. The indicator slides to the selected tab." }
 
 const count =
-  "inline-grid h-[18px] min-w-[18px] place-items-center rounded-md bg-white/6 px-[5px] font-mono text-[11px] tabular-nums"
+  "inline-grid h-[18px] min-w-[18px] place-items-center rounded-md bg-ink-4 px-[5px] font-mono text-[11px] tabular-nums"
 
 export default function TabsDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview label="Pill">
-        <Tabs defaultValue="sessions" className="w-[min(520px,100%)]">
-          <TabsList aria-label="Account">
-            <TabsTab value="sessions">
-              Sessions <span className={count}>12</span>
+        <Tabs defaultValue="overview" className="w-[min(520px,100%)]">
+          <TabsList aria-label="Dashboard">
+            <TabsTab value="overview">
+              Overview <span className={count}>12</span>
             </TabsTab>
-            <TabsTab value="policies">Policies</TabsTab>
-            <TabsTab value="activity">Activity</TabsTab>
-            <TabsTab value="owners" disabled>Owners</TabsTab>
+            <TabsTab value="analytics">Analytics</TabsTab>
+            <TabsTab value="reports">Reports</TabsTab>
+            <TabsTab value="notifications" disabled>Notifications</TabsTab>
           </TabsList>
-          <TabsPanel value="sessions">12 sessions across Base and 3 testnets.</TabsPanel>
-          <TabsPanel value="policies">Spend, function, rate and gas limits, deny by default.</TabsPanel>
-          <TabsPanel value="activity">218 calls today, 3 denied.</TabsPanel>
+          <TabsPanel value="overview">12 new messages since your last visit.</TabsPanel>
+          <TabsPanel value="analytics">Page views are up 20% on last month.</TabsPanel>
+          <TabsPanel value="reports">3 reports are ready to download.</TabsPanel>
         </Tabs>
       </Preview>
       <Preview label="Underline">
-        <Tabs defaultValue="base" variant="underline" className="w-[min(520px,100%)]">
-          <TabsList aria-label="Chain">
-            <TabsTab value="base">Base</TabsTab>
-            <TabsTab value="sepolia">Sepolia</TabsTab>
-            <TabsTab value="base-sepolia">Base Sepolia</TabsTab>
-            <TabsTab value="op-sepolia">OP Sepolia</TabsTab>
+        <Tabs defaultValue="account" variant="underline" className="w-[min(520px,100%)]">
+          <TabsList aria-label="Settings">
+            <TabsTab value="account">Account</TabsTab>
+            <TabsTab value="password">Password</TabsTab>
+            <TabsTab value="billing">Billing</TabsTab>
+            <TabsTab value="team">Team</TabsTab>
           </TabsList>
-          <TabsPanel value="base">Kernel 3.3 at 0x7a3f…c91e.</TabsPanel>
-          <TabsPanel value="sepolia">Not deployed yet.</TabsPanel>
-          <TabsPanel value="base-sepolia">Kernel 3.3 at 0x7a3f…c91e.</TabsPanel>
-          <TabsPanel value="op-sepolia">Deployed through EIP-7702.</TabsPanel>
+          <TabsPanel value="account">Make changes to your account here.</TabsPanel>
+          <TabsPanel value="password">Change your password here.</TabsPanel>
+          <TabsPanel value="billing">Manage your plan and payment methods.</TabsPanel>
+          <TabsPanel value="team">Invite people and manage their roles.</TabsPanel>
         </Tabs>
       </Preview>
     </div>

@@ -18,43 +18,45 @@ import { ListItemMeta } from "@namera-ai/ui/components/ui/select"
 import { type AsyncOptionsContext, useAsyncOptions } from "@namera-ai/ui/hooks/use-async-options"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Type to narrow, Enter to pick. Matches underline as you type." }
+export const meta = { description: "An input with a filtered list of options. Type to narrow, Enter to pick." }
 
-const tokens = [
-  { value: "usdc", label: "USDC", name: "USD Coin", address: "0x8335…2913" },
-  { value: "eth", label: "ETH", name: "Ether", address: "native" },
-  { value: "weth", label: "WETH", name: "Wrapped Ether", address: "0x4200…0006" },
-  { value: "usdt", label: "USDT", name: "Tether USD", address: "0xfde4…0bb2" },
-  { value: "cbbtc", label: "cbBTC", name: "Coinbase Wrapped BTC", address: "0xcbb7…33bf" }
+const frameworks = [
+  { value: "next", label: "Next.js", name: "React", version: "15.2" },
+  { value: "remix", label: "Remix", name: "React", version: "2.16" },
+  { value: "astro", label: "Astro", name: "Islands", version: "5.4" },
+  { value: "nuxt", label: "Nuxt", name: "Vue", version: "3.16" },
+  { value: "sveltekit", label: "SvelteKit", name: "Svelte", version: "2.20" }
 ]
 
-const chains = [
-  { value: "base", label: "Base", id: 8453 },
-  { value: "sepolia", label: "Sepolia", id: 11155111 },
-  { value: "base-sepolia", label: "Base Sepolia", id: 84532 },
-  { value: "arbitrum-sepolia", label: "Arbitrum Sepolia", id: 421614 },
-  { value: "op-sepolia", label: "OP Sepolia", id: 11155420 }
+const countries = [
+  { value: "us", label: "United States", code: "US" },
+  { value: "gb", label: "United Kingdom", code: "GB" },
+  { value: "de", label: "Germany", code: "DE" },
+  { value: "jp", label: "Japan", code: "JP" },
+  { value: "br", label: "Brazil", code: "BR" }
 ]
 
-interface Agent {
+interface Person {
   readonly value: string
   readonly label: string
-  readonly signer: string
+  readonly email: string
 }
 
-const agents: ReadonlyArray<Agent> = [
-  { value: "trader", label: "trader.agent", signer: "0x7a3f…c91e" },
-  { value: "payroll", label: "payroll.agent", signer: "0x19bd…04a2" },
-  { value: "research", label: "research.agent", signer: "0xe2c0…7f13" },
-  { value: "rebalancer", label: "rebalancer.agent", signer: "0x5d71…b8e9" }
+const people: ReadonlyArray<Person> = [
+  { value: "olivia", label: "Olivia Martin", email: "olivia@example.com" },
+  { value: "jackson", label: "Jackson Lee", email: "jackson@example.com" },
+  { value: "isabella", label: "Isabella Nguyen", email: "isabella@example.com" },
+  { value: "william", label: "William Kim", email: "will@example.com" }
 ]
 
-// Stands in for the registry API: answers after a short delay and stops when the query changes.
-const searchAgents = (query: string, { signal }: AsyncOptionsContext) =>
-  new Promise<Array<Agent>>((resolve, reject) => {
+// Stands in for a search API: answers after a short delay and stops when the query changes.
+const searchPeople = (query: string, { signal }: AsyncOptionsContext) =>
+  new Promise<Array<Person>>((resolve, reject) => {
     const timer = setTimeout(() => {
       const needle = query.trim().toLowerCase()
-      resolve(agents.filter((agent) => agent.label.includes(needle) || agent.signer.includes(needle)))
+      resolve(
+        people.filter((person) => person.label.toLowerCase().includes(needle) || person.email.includes(needle))
+      )
     }, 400)
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
@@ -62,8 +64,8 @@ const searchAgents = (query: string, { signal }: AsyncOptionsContext) =>
     })
   })
 
-function AgentSearch() {
-  const results = useAsyncOptions(searchAgents, { debounce: 200, immediate: true })
+function PeopleSearch() {
+  const results = useAsyncOptions(searchPeople, { debounce: 200, immediate: true })
   return (
     <Combobox
       items={results.items}
@@ -72,25 +74,25 @@ function AgentSearch() {
       onQueryChange={(query) => results.setQuery(query)}
     >
       <div className="grid w-80 gap-2">
-        <ComboboxLabel>Agent</ComboboxLabel>
+        <ComboboxLabel>Person</ComboboxLabel>
         <ComboboxControl>
-          <ComboboxInput placeholder="Search the registry" />
-          <ComboboxTrigger aria-label="Show agents" />
+          <ComboboxInput placeholder="Search people" />
+          <ComboboxTrigger aria-label="Show people" />
         </ComboboxControl>
       </div>
       <ComboboxContent>
         <ComboboxStatus>
-          {(state) => (state.loading ? "Searching…" : `${state.count} ${state.count === 1 ? "agent" : "agents"}`)}
+          {(state) => (state.loading ? "Searching…" : `${state.count} ${state.count === 1 ? "person" : "people"}`)}
         </ComboboxStatus>
         <ComboboxEmpty>
-          {(state) => (state.empty && !state.loading ? `No agent matches “${state.query}”.` : null)}
+          {(state) => (state.empty && !state.loading ? `No one matches “${state.query}”.` : null)}
         </ComboboxEmpty>
         <ComboboxList>
           {(state) =>
-            (state.items as Array<Agent>).map((agent) => (
-              <ComboboxItem key={agent.value} value={agent.value} label={agent.label}>
-                {agent.label}
-                <ListItemMeta>{agent.signer}</ListItemMeta>
+            (state.items as Array<Person>).map((person) => (
+              <ComboboxItem key={person.value} value={person.value} label={person.label}>
+                {person.label}
+                <ListItemMeta>{person.email}</ListItemMeta>
               </ComboboxItem>
             ))}
         </ComboboxList>
@@ -101,60 +103,65 @@ function AgentSearch() {
 
 export default function ComboboxDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview className="min-h-96 items-start">
-        <Combobox items={tokens} defaultValue="usdc">
+    <div className="grid gap-16">
+      <Preview className="items-start">
+        <Combobox items={frameworks} defaultValue="next">
           <div className="grid w-80 gap-2">
-            <ComboboxLabel>Token</ComboboxLabel>
+            <ComboboxLabel>Framework</ComboboxLabel>
             <ComboboxControl>
-              <ComboboxInput placeholder="Search tokens" />
-              <ComboboxClear aria-label="Clear token" />
-              <ComboboxTrigger aria-label="Show tokens" />
+              <ComboboxInput placeholder="Search frameworks" />
+              <ComboboxClear aria-label="Clear framework" />
+              <ComboboxTrigger aria-label="Show frameworks" />
             </ComboboxControl>
           </div>
           <ComboboxContent>
-            <ComboboxEmpty>No token by that name. Paste a contract address.</ComboboxEmpty>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
             <ComboboxList>
-              {tokens.map((token) => (
-                <ComboboxItem key={token.value} value={token.value} label={token.label} keywords={[token.name]}>
+              {frameworks.map((framework) => (
+                <ComboboxItem
+                  key={framework.value}
+                  value={framework.value}
+                  label={framework.label}
+                  keywords={[framework.name]}
+                >
                   <span className="flex min-w-0 items-baseline gap-2">
                     <ComboboxItemText />
-                    <span className="truncate text-[12.5px] text-fg-4">{token.name}</span>
+                    <span className="truncate text-[12.5px] text-fg-4">{framework.name}</span>
                   </span>
-                  <ListItemMeta>{token.address}</ListItemMeta>
+                  <ListItemMeta>{framework.version}</ListItemMeta>
                 </ComboboxItem>
               ))}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
       </Preview>
-      <Preview label="Multiple" className="min-h-96 items-start">
-        <Combobox items={chains} multiple defaultValue={["base", "base-sepolia"]}>
+      <Preview label="Multiple" className="items-start">
+        <Combobox items={countries} multiple defaultValue={["us", "de"]}>
           <div className="grid w-96 gap-2">
-            <ComboboxLabel>Chains</ComboboxLabel>
+            <ComboboxLabel>Countries</ComboboxLabel>
             <ComboboxControl>
               <ComboboxChips>
                 <ComboboxValueChips />
-                <ComboboxInput placeholder="Add a chain…" />
+                <ComboboxInput placeholder="Add a country…" />
               </ComboboxChips>
-              <ComboboxTrigger aria-label="Show chains" />
+              <ComboboxTrigger aria-label="Show countries" />
             </ComboboxControl>
           </div>
           <ComboboxContent>
-            <ComboboxEmpty>No chain matches.</ComboboxEmpty>
+            <ComboboxEmpty>No country matches.</ComboboxEmpty>
             <ComboboxList>
-              {chains.map((chain) => (
-                <ComboboxItem key={chain.value} value={chain.value} label={chain.label}>
+              {countries.map((country) => (
+                <ComboboxItem key={country.value} value={country.value} label={country.label}>
                   <ComboboxItemText />
-                  <ListItemMeta>{chain.id}</ListItemMeta>
+                  <ListItemMeta>{country.code}</ListItemMeta>
                 </ComboboxItem>
               ))}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
       </Preview>
-      <Preview label="Async search" className="min-h-80 items-start">
-        <AgentSearch />
+      <Preview label="Async search" className="items-start">
+        <PeopleSearch />
       </Preview>
     </div>
   )

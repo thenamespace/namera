@@ -9,11 +9,11 @@ import {
   type TimelineTone
 } from "@namera-ai/ui/components/ui/timeline"
 import { Icon, type IconSvgElement } from "@namera-ai/ui/icons/icon"
-import { AllowedIcon, BlockedIcon, ExecuteIcon, KeyIcon, RevokeIcon } from "@namera-ai/ui/icons/set"
+import { CheckIcon, CloseIcon, EditIcon, MailIcon, UserIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "What an agent did, in order: allowed, blocked, revoked. Arrow keys move between events."
+  description: "Events in order, with a tone for each. Vertical or horizontal; arrow keys move between items."
 }
 
 const EVENTS: ReadonlyArray<{
@@ -26,59 +26,59 @@ const EVENTS: ReadonlyArray<{
 }> = [
   {
     tone: "active",
-    icon: ExecuteIcon,
-    title: "Swapping 12.5 USDC for WETH",
+    icon: EditIcon,
+    title: "Olivia is editing the proposal",
     time: "now",
     dateTime: "2026-12-06T14:32",
-    body: "exactInputSingle on the Uniswap router, Base"
+    body: "Q1 roadmap · 3 sections changed"
   },
   {
     tone: "allow",
-    icon: AllowedIcon,
-    title: "Transfer allowed",
+    icon: CheckIcon,
+    title: "Payment received",
     time: "14:20",
     dateTime: "2026-12-06T14:20",
-    body: "transfer(0x52c9…78aa, 18.75) · 31.25 of 50 USDC today"
+    body: "Invoice INV002 paid by card · $150.00"
   },
   {
     tone: "deny",
-    icon: BlockedIcon,
-    title: "Approve blocked",
+    icon: CloseIcon,
+    title: "Deploy failed",
     time: "13:58",
     dateTime: "2026-12-06T13:58",
-    body: "approve(0x9f1e…, max) names a spender the policy doesn't allow"
+    body: "Build step exited with code 1 on main"
   },
   {
     tone: "warn",
-    icon: RevokeIcon,
-    title: "Session revoked on OP Sepolia",
+    icon: MailIcon,
+    title: "Email bounced",
     time: "Yesterday",
     dateTime: "2026-12-05T17:05",
-    body: "Ada revoked checkout-bot's key with a passkey"
+    body: "jackson.lee@email.com could not be reached"
   },
   {
     tone: "neutral",
-    icon: KeyIcon,
-    title: "Grant created",
+    icon: UserIcon,
+    title: "Account created",
     time: "Dec 1",
     dateTime: "2026-12-01T09:12",
-    body: "Grant.create · 50 USDC a day, 60 calls an hour, 7 days"
+    body: "Isabella Nguyen joined the team"
   }
 ]
 
 const STEPS = [
-  ["complete", "Session key", "Generated on device"],
-  ["complete", "Policies", "Spend, rate limit"],
-  ["current", "Sign", "Passkey on 0x7a3f…c91e"],
-  ["upcoming", "Enable", "First user operation"],
-  ["upcoming", "Hand off", "Grant.toAccount"]
+  ["complete", "Cart", "3 items"],
+  ["complete", "Shipping", "Standard, 3–5 days"],
+  ["current", "Payment", "Card ending 4242"],
+  ["upcoming", "Review", "Check your order"],
+  ["upcoming", "Done", "Order placed"]
 ] as const
 
 export default function TimelineDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Activity · research-agent" className="block p-6">
-        <div className="mx-auto max-w-[620px] rounded-[18px] bg-ink-2 px-4 pt-[22px] pb-1 shadow-lift-2">
+    <div className="grid gap-16">
+      <Preview label="Activity">
+        <div className="max-w-[620px] rounded-2xl bg-ink-0 px-4 pt-[22px] pb-1 shadow-hairline">
           <Timeline aria-label="Activity">
             {EVENTS.map((event) => (
               <TimelineItem key={event.dateTime} tone={event.tone}>
@@ -94,8 +94,8 @@ export default function TimelineDemo() {
           </Timeline>
         </div>
       </Preview>
-      <Preview label="Lifecycle · horizontal" className="block p-8">
-        <Timeline aria-label="Granting a session" orientation="horizontal" className="[--timeline-ring:var(--ink-1)]">
+      <Preview label="Steps · horizontal">
+        <Timeline aria-label="Checkout" orientation="horizontal" className="[--timeline-ring:var(--ink-1)]">
           {STEPS.map(([status, title, body]) => (
             <TimelineItem key={title} status={status}>
               <TimelineMarker />

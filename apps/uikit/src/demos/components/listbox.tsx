@@ -11,43 +11,43 @@ import { Fragment } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "Choices that stay in view: one chain, several agents, a period. Arrow keys and typeahead."
+  description: "A list of options that stays in view, for one choice or several. Arrow keys and typeahead."
 }
 
-const CHAINS = [
-  { value: "base", name: "Base", id: "8453" },
-  { value: "sepolia", name: "Sepolia", id: "11155111" },
-  { value: "base-sepolia", name: "Base Sepolia", id: "84532" },
-  { value: "arb-sepolia", name: "Arbitrum Sepolia", id: "421614" },
-  { value: "op-sepolia", name: "OP Sepolia", id: "11155420" }
+const FRAMEWORKS = [
+  { value: "next", name: "Next.js", note: "React framework" },
+  { value: "remix", name: "Remix", note: "Web standards" },
+  { value: "astro", name: "Astro", note: "Content sites" },
+  { value: "nuxt", name: "Nuxt", note: "Vue framework" },
+  { value: "sveltekit", name: "SvelteKit", note: "Svelte framework" }
 ]
 
 const GROUPS = [
-  { label: "Trading", agents: ["trader", "rebalancer", "dca-bot"] },
-  { label: "Operations", agents: ["payroll", "checkout-bot"] }
+  { label: "Fruits", items: ["Apple", "Banana", "Blueberry"] },
+  { label: "Vegetables", items: ["Carrot", "Spinach"] }
 ]
 
 export default function ListboxDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview label="Single · multiple with groups" className="items-start gap-6">
-        <Listbox aria-label="Chain" defaultValue="base">
-          {CHAINS.map((chain) => (
-            <ListboxItem key={chain.value} value={chain.value} label={chain.name}>
-              <ListboxItemText title={chain.name} description={`chain ${chain.id}`} />
+        <Listbox aria-label="Framework" defaultValue="next">
+          {FRAMEWORKS.map((framework) => (
+            <ListboxItem key={framework.value} value={framework.value} label={framework.name}>
+              <ListboxItemText title={framework.name} description={framework.note} />
               <ListboxItemIndicator />
             </ListboxItem>
           ))}
         </Listbox>
-        <Listbox aria-label="Agents" multiple defaultValue={["trader", "payroll"]}>
+        <Listbox aria-label="Groceries" multiple defaultValue={["Apple", "Carrot"]}>
           {GROUPS.map((group, index) => (
             <Fragment key={group.label}>
               {index > 0 && <ListboxSeparator />}
               <ListboxGroup>
                 <ListboxGroupLabel>{group.label}</ListboxGroupLabel>
-                {group.agents.map((agent) => (
-                  <ListboxItem key={agent} value={agent} disabled={agent === "dca-bot"}>
-                    {agent}
+                {group.items.map((item) => (
+                  <ListboxItem key={item} value={item} disabled={item === "Blueberry"}>
+                    {item}
                     <ListboxItemIndicator checkbox />
                   </ListboxItem>
                 ))}

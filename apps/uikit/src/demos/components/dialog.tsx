@@ -18,16 +18,16 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function DialogDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <Dialog>
-          <DialogTrigger render={<Button />}>Rename session</DialogTrigger>
+          <DialogTrigger render={<Button />}>Edit profile</DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Rename research-agent</DialogTitle>
-              <DialogDescription>The name shows in Activity and on every grant this session holds.</DialogDescription>
+              <DialogTitle>Edit profile</DialogTitle>
+              <DialogDescription>Make changes to your profile here. Save when you're done.</DialogDescription>
             </DialogHeader>
-            <Input aria-label="Session name" defaultValue="research-agent" />
+            <Input aria-label="Name" defaultValue="Olivia Martin" />
             <DialogFooter>
               <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
               <DialogClose render={<Button variant="primary" />} action={() => wait(900)}>Save</DialogClose>
@@ -37,36 +37,36 @@ export default function DialogDemo() {
       </Preview>
       <Preview label="Nested">
         <Dialog>
-          <DialogTrigger render={<Button variant="outline" />}>Review grant</DialogTrigger>
+          <DialogTrigger render={<Button variant="outline" />}>View order</DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Grant for dca-trader</DialogTitle>
+              <DialogTitle>Order #3210</DialogTitle>
               <DialogDescription>
-                Spend up to 50 USDC a day on Base until Dec 13. Everything else is denied.
+                Placed on March 4. Ships in 2–3 business days.
               </DialogDescription>
             </DialogHeader>
             <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[13px]">
-              <dt className="text-fg-3">Account</dt>
-              <dd className="m-0 text-right font-mono text-fg-1">0x7a3f…c91e</dd>
-              <dt className="text-fg-3">Policy</dt>
-              <dd className="m-0 text-right font-mono text-fg-1">Policy.spend</dd>
-              <dt className="text-fg-3">Chains</dt>
-              <dd className="m-0 text-right text-fg-1">Base, Base Sepolia</dd>
+              <dt className="text-fg-3">Customer</dt>
+              <dd className="m-0 text-right text-fg-1">Olivia Martin</dd>
+              <dt className="text-fg-3">Items</dt>
+              <dd className="m-0 text-right text-fg-1">2 × Desk lamp</dd>
+              <dt className="text-fg-3">Total</dt>
+              <dd className="m-0 text-right text-fg-1 tabular-nums">$129.00</dd>
             </dl>
             <DialogFooter>
               <Dialog>
-                <DialogTrigger render={<Button variant="ghost" className="mr-auto" />}>Show code</DialogTrigger>
+                <DialogTrigger render={<Button variant="ghost" className="mr-auto" />}>Shipping address</DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Grant.create</DialogTitle>
+                    <DialogTitle>Shipping address</DialogTitle>
                     <DialogDescription>The dialog behind steps back while this one is open.</DialogDescription>
                   </DialogHeader>
-                  <code className="block rounded-[10px] bg-black/45 px-3 py-2.5 font-mono text-[11.5px] text-[#b9c4d0] shadow-hairline">
-                    Grant.create(&#123; policies: [Policy.spend(&#123; amount: 50_000000n &#125;)] &#125;)
-                  </code>
+                  <address className="rounded-[10px] bg-ink-1 px-3 py-2.5 text-[13px] leading-[1.6] not-italic text-fg-2 shadow-hairline">
+                    Olivia Martin<br />1234 Main Street<br />Springfield, IL 62704
+                  </address>
                 </DialogContent>
               </Dialog>
-              <DialogClose render={<Button variant="primary" />}>Approve</DialogClose>
+              <DialogClose render={<Button variant="primary" />}>Done</DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>

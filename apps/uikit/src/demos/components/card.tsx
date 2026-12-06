@@ -1,5 +1,4 @@
-import { Mark } from "@namera-ai/ui/components/brand/mark"
-import { AgentAvatar, AvatarGroup, OwnerAvatar } from "@namera-ai/ui/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarGroup, AvatarStatus } from "@namera-ai/ui/components/ui/avatar"
 import { Button } from "@namera-ai/ui/components/ui/button"
 import {
   Card,
@@ -12,27 +11,31 @@ import {
   CardTitle
 } from "@namera-ai/ui/components/ui/card"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { CheckIcon } from "@namera-ai/ui/icons/set"
+import { CheckIcon, CodeIcon, GlobeIcon, SettingsIcon } from "@namera-ai/ui/icons/set"
 import { useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "A surface that holds light: a pool on the left edge and a halo instead of a border."
+  description: "A black surface with one 1px edge. Interactive cards brighten their edge on hover."
 }
 
 const label = "font-mono text-[11px] leading-none font-medium tracking-[0.08em] text-fg-3 uppercase"
 
 const FEATURES = [
-  ["var(--tint-green)", "Spend limits", "50 USDC a day. The account refuses the 51st."],
-  ["var(--tint-violet)", "Deny by default", "Name the contract and function, or it can't be called."],
-  ["var(--tint-red)", "Revoke everywhere", "One signature removes the key on every chain."]
+  [CodeIcon, "Developer first", "Typed APIs and clear errors, so you ship faster."],
+  [GlobeIcon, "Global by default", "Served from the edge, close to every user."],
+  [SettingsIcon, "Configurable", "Sensible defaults you can change when you need to."]
 ] as const
 
 const PLANS = [
-  { id: "read", name: "Read only", note: "No transfers", rows: ["balanceOf, allowance", "No gas sponsorship"] },
-  { id: "spend", name: "Daily spend", note: "Most agents", rows: ["50 USDC / day", "60 calls / hour"] },
-  { id: "custom", name: "Custom", note: "Soon", rows: ["Any function, any args", "Your limits"] }
+  { id: "free", name: "Free", note: "$0", rows: ["1 project", "Community support"] },
+  { id: "pro", name: "Pro", note: "$20 / mo", rows: ["Unlimited projects", "Email support"] },
+  { id: "team", name: "Team", note: "Soon", rows: ["Shared workspaces", "Priority support"] }
 ] as const
+
+const TEAM = ["Olivia Martin", "Jackson Lee", "Isabella Nguyen", "William Kim", "Sofia Davis"]
+
+const initials = (name: string) => name.split(" ").map((word) => word[0]).join("")
 
 function Kv({ rows }: { readonly rows: ReadonlyArray<readonly [string, string]> }) {
   return (
@@ -46,20 +49,20 @@ function Kv({ rows }: { readonly rows: ReadonlyArray<readonly [string, string]> 
 }
 
 function Templates() {
-  const [selected, setSelected] = useState("spend")
+  const [selected, setSelected] = useState("pro")
   return (
     <fieldset className="m-0 grid grid-cols-3 gap-4 border-0 p-0">
-      <legend className="sr-only">Session template</legend>
+      <legend className="sr-only">Plan</legend>
       {PLANS.map((plan) => {
         const checked = selected === plan.id
         return (
           <label key={plan.id} className="grid" aria-label={plan.name}>
             <input
               type="radio"
-              name="template"
+              name="plan"
               value={plan.id}
               checked={checked}
-              disabled={plan.id === "custom"}
+              disabled={plan.id === "team"}
               onChange={() => setSelected(plan.id)}
               className="peer sr-only"
             />
@@ -85,12 +88,14 @@ function Templates() {
 
 export default function CardDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Glow" className="grid grid-cols-3 gap-4 p-6">
-        {FEATURES.map(([tint, title, body]) => (
-          <Card key={title} variant="glow" tint={tint}>
+    <div className="grid gap-16">
+      <Preview label="Media" className="grid grid-cols-3 gap-4">
+        {FEATURES.map(([icon, title, body]) => (
+          <Card key={title} variant="media">
             <CardMedia>
-              <Mark size={84} className="text-fg-1 drop-shadow-[0_0_24px_rgb(255_255_255/0.25)]" />
+              <span className="grid size-20 place-items-center rounded-[22px] bg-ink-3 text-fg-1 shadow-hairline">
+                <Icon icon={icon} size={32} />
+              </span>
             </CardMedia>
             <CardHeader>
               <CardTitle>{title}</CardTitle>
@@ -101,64 +106,69 @@ export default function CardDemo() {
         ))}
       </Preview>
 
-      <Preview label="Default · live · inset" className="grid grid-cols-2 items-start gap-4 p-6">
+      <Preview label="Default · live · inset" className="grid grid-cols-2 items-start gap-4">
         <Card>
-          <span className={label}>Spent today</span>
+          <span className={label}>Total revenue</span>
           <div className="font-sans text-[34px] leading-none tracking-[-0.04em] text-fg-1 tabular-nums">
-            31.25<small className="ml-1 text-[15px] tracking-[-0.01em] text-fg-3">/ 50 USDC</small>
+            $45,231<small className="ml-1 text-[15px] tracking-[-0.01em] text-fg-3">.89</small>
           </div>
           <CardFooter>
-            <span>research-agent</span>
-            <span className="font-mono">Base</span>
+            <span>+20.1% from last month</span>
+            <span className="font-mono">March</span>
           </CardFooter>
         </Card>
 
         <Card variant="live">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <AgentAvatar name="research-agent" tint="var(--tint-blue)" status="active" live />
+              <Avatar kind="agent">
+                <AvatarFallback>
+                  <Icon icon={CodeIcon} />
+                </AvatarFallback>
+                <AvatarStatus tone="active" live />
+              </Avatar>
               <div className="grid gap-1">
-                <CardTitle className="text-sm">research-agent</CardTitle>
-                <span className="font-mono text-xs text-fg-3">acting now</span>
+                <CardTitle className="text-sm">web-app</CardTitle>
+                <span className="font-mono text-xs text-fg-3">deploying now</span>
               </div>
             </div>
             <CardAction>
-              <span className="inline-flex h-[22px] items-center gap-1.5 rounded-[7px] bg-active/10 px-2 text-xs font-medium text-active shadow-[inset_0_0_0_0.75px_rgb(74_163_255/0.24)]">
-                <i className="size-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" />Live
+              <span className="inline-flex h-[22px] items-center gap-1.5 rounded-[7px] bg-[#0d1d30] px-2 text-xs font-medium text-active shadow-[inset_0_0_0_1px_#1b3a5e]">
+                <i className="size-1.5 rounded-full bg-current" />Building
               </span>
             </CardAction>
           </CardHeader>
-          <Kv rows={[["Call", "transfer(0x52c9…, 12.5)"], ["Policy", "spend · 31.25 / 50"]]} />
+          <Kv rows={[["Branch", "main"], ["Commit", "a1b2c3d · Fix header"]]} />
         </Card>
 
         <Card variant="inset">
-          <span className={label}>Account</span>
-          <Kv rows={[["Account", "0x7a3f…c91e"], ["Validator", "WebAuthnValidator"], ["EntryPoint", "0.7"]]} />
+          <span className={label}>Order</span>
+          <Kv rows={[["Order", "#3210"], ["Status", "Shipped"], ["Total", "$129.00"]]} />
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Grant.toAccount</CardTitle>
+            <CardTitle>Project Alpha</CardTitle>
             <CardDescription>
-              The agent signs with its own key. The account checks every call against the session.
+              A shared workspace for the design team. Five members, three open tasks.
             </CardDescription>
             <CardAction>
               <AvatarGroup max={3}>
-                <OwnerAvatar address="0x7a3f9b21c0d4e5f6a7b8c9d0e1f2a3b4c5d6c91e" name="Ada Okafor" />
-                <OwnerAvatar address="0x52c9e4b1a2f3d4c5b6a7980112233445566778aa" />
-                <AgentAvatar name="trader" />
-                <AgentAvatar name="payroll" />
-                <AgentAvatar name="scout" />
+                {TEAM.map((name) => (
+                  <Avatar key={name}>
+                    <AvatarFallback>{initials(name)}</AvatarFallback>
+                  </Avatar>
+                ))}
               </AvatarGroup>
             </CardAction>
           </CardHeader>
           <CardContent>
-            <Button size="sm" variant="outline">Read the API</Button>
+            <Button size="sm" variant="outline">Open project</Button>
           </CardContent>
         </Card>
       </Preview>
 
-      <Preview label="Selectable · hover, press, focus, selected, disabled" className="block p-6">
+      <Preview label="Selectable · hover, press, focus, selected, disabled">
         <Templates />
       </Preview>
     </div>

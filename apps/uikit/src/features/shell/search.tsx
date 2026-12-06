@@ -12,7 +12,7 @@ import {
   CommandList
 } from "@namera-ai/ui/components/ui/command"
 import { useNavigate } from "@tanstack/react-router"
-import { demosIn, sections } from "../catalog/catalog.ts"
+import { demosIn, sectionById, sections } from "../catalog/catalog.ts"
 
 export interface SearchProps {
   readonly open: boolean
@@ -28,7 +28,8 @@ export function Search({ open, onOpenChange }: SearchProps) {
         onAction={(value) => {
           const [section = "", slug = ""] = value.split("/")
           onOpenChange(false)
-          void navigate({ to: "/$section/$slug", params: { section, slug } })
+          if (sectionById(section)?.single === true) void navigate({ to: "/$section", params: { section } })
+          else void navigate({ to: "/$section/$slug", params: { section, slug } })
         }}
       >
         <CommandInput aria-label="Search pages" placeholder="Search the kit…" />

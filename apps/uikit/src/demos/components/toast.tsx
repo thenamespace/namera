@@ -2,33 +2,33 @@ import { Button } from "@namera-ai/ui/components/ui/button"
 import { toast, Toaster } from "@namera-ai/ui/components/ui/toast"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "A Sonner stack that spreads on hover. Swipe one away, or let it time out." }
+export const meta = { description: "Brief notifications that stack, spread on hover and can be swiped away." }
 
 const wait = (ms: number, fail = false) =>
-  new Promise<void>((resolve, reject) => setTimeout(() => (fail ? reject(new Error("rpc")) : resolve()), ms))
+  new Promise<void>((resolve, reject) => setTimeout(() => (fail ? reject(new Error("network")) : resolve()), ms))
 
 let attempts = 0
 
 export default function ToastDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Toaster />
       <Preview label="Types">
-        <Button onClick={() => void toast("Grant copied", { description: "Paste it into Grant.toAccount" })}>
+        <Button onClick={() => void toast("Event created", { description: "Sunday, December 3 at 9:00 AM" })}>
           Default
         </Button>
         <Button
-          onClick={() => void toast.success("Session created", { description: "research-agent · 50 USDC/day on Base" })}
+          onClick={() => void toast.success("Profile updated", { description: "Your changes have been saved." })}
         >
           Success
         </Button>
         <Button
-          onClick={() => void toast.error("Call denied", { description: "approve(0x91c4…0b7e) isn't in the policy" })}
+          onClick={() => void toast.error("Upload failed", { description: "The file is larger than 10 MB." })}
         >
           Error
         </Button>
         <Button
-          onClick={() => void toast.warning("Limit nearly used", { description: "46.20 of 50 USDC spent today" })}
+          onClick={() => void toast.warning("Storage almost full", { description: "9.2 of 10 GB used." })}
         >
           Warning
         </Button>
@@ -38,19 +38,19 @@ export default function ToastDemo() {
           variant="primary"
           onClick={() =>
             void toast.promise(() => wait(1600, attempts++ % 2 === 1), {
-              loading: "Revoking on 4 chains…",
-              success: { title: "Revoked on 4 chains", description: "research-agent has no access left" },
-              error: { title: "Couldn't revoke on OP Sepolia", description: "The RPC timed out. 3 of 4 done." }
+              loading: "Publishing…",
+              success: { title: "Published", description: "Your post is live." },
+              error: { title: "Couldn't publish", description: "The request timed out. Try again." }
             })}
         >
-          Revoke research-agent
+          Publish post
         </Button>
         <Button
           variant="outline"
           onClick={() =>
-            void toast("Policy removed", {
-              description: "Policy.gas on dca-trader",
-              action: { label: "Undo", onAction: () => void toast.success("Policy restored") }
+            void toast("Message archived", {
+              description: "Weekly team sync",
+              action: { label: "Undo", onAction: () => void toast.success("Message restored") }
             })}
         >
           With undo

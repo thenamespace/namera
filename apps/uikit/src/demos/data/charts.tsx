@@ -14,9 +14,9 @@ import { Sparkline } from "@namera-ai/ui/charts/sparkline"
 import { Card } from "@namera-ai/ui/components/ui/card"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "TanStack Charts in white light. Colour only for allowed and blocked." }
+export const meta = { description: "Area, bar, donut and sparkline charts in greyscale, with colour only for status." }
 
-const LIMIT = 50
+const TARGET = 5_000
 const noise = (i: number) => {
   const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453
   return x - Math.floor(x)
@@ -25,25 +25,25 @@ const DAY0 = Date.UTC(2026, 10, 7)
 const day = (i: number) =>
   new Date(DAY0 + i * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
 
-const SPEND = Array.from({ length: 30 }, (_, i) => ({
+const REVENUE = Array.from({ length: 30 }, (_, i) => ({
   label: day(i),
-  value: Number(Math.min(LIMIT, 18 + i * 0.75 + Math.sin(i / 2.6) * 7 + noise(i) * 9).toFixed(2))
+  value: Math.round(Math.min(TARGET, 1_800 + i * 75 + Math.sin(i / 2.6) * 700 + noise(i) * 900))
 }))
-const CALLS = Array.from({ length: 14 }, (_, i) => ({
+const REQUESTS = Array.from({ length: 14 }, (_, i) => ({
   label: day(i + 16),
   allowed: Math.round(60 + noise(i + 40) * 50 + i * 3),
   blocked: Math.round(noise(i + 90) * 9 + (i === 9 ? 14 : 0))
 }))
-const TOKENS = [
-  { label: "USDC", value: 1184.2 },
-  { label: "ETH", value: 296.4 },
-  { label: "DAI", value: 162.9 },
-  { label: "Other", value: 41.5 }
+const BROWSERS = [
+  { label: "Chrome", value: 1184 },
+  { label: "Safari", value: 296 },
+  { label: "Firefox", value: 163 },
+  { label: "Other", value: 42 }
 ]
 
-const spent = SPEND.reduce((sum, point) => sum + point.value, 0)
-const allowed = CALLS.reduce((sum, point) => sum + point.allowed, 0)
-const blocked = CALLS.reduce((sum, point) => sum + point.blocked, 0)
+const revenue = REVENUE.reduce((sum, point) => sum + point.value, 0)
+const allowed = REQUESTS.reduce((sum, point) => sum + point.allowed, 0)
+const blocked = REQUESTS.reduce((sum, point) => sum + point.blocked, 0)
 
 function Kpi(
   { title, value, unit, delta, tone, data }: {
@@ -75,91 +75,91 @@ function Kpi(
 
 export default function ChartsDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Area · spend against the limit" className="block min-h-0 p-6">
+    <div className="grid gap-16">
+      <Preview label="Area · revenue against a target">
         <Card className="p-0">
           <ChartContainer surface="card">
             <ChartHeader>
               <div>
-                <ChartTitle>Spent · 30 days</ChartTitle>
-                <ChartValue unit="USDC">{formatAmount(spent)}</ChartValue>
+                <ChartTitle>Revenue · 30 days</ChartTitle>
+                <ChartValue unit="USD">{formatAmount(revenue)}</ChartValue>
               </div>
               <ChartLegend>
-                <ChartLegendItem swatch="line">research-agent</ChartLegendItem>
-                <ChartLegendItem swatch="dash">Daily limit</ChartLegendItem>
+                <ChartLegendItem swatch="line">Revenue</ChartLegendItem>
+                <ChartLegendItem swatch="dash">Daily target</ChartLegendItem>
                 <ChartLegendItem swatch="hatch">Headroom</ChartLegendItem>
               </ChartLegend>
             </ChartHeader>
             <AreaChart
-              data={SPEND}
-              limit={LIMIT}
-              valueLabel="Spent"
-              ariaLabel={`Daily spend over 30 days, ${
-                formatAmount(spent)
-              } USDC in total, against a ${LIMIT} USDC daily limit`}
+              data={REVENUE}
+              limit={TARGET}
+              valueLabel="Revenue"
+              ariaLabel={`Daily revenue over 30 days, ${
+                formatAmount(revenue)
+              } USD in total, against a ${TARGET} USD daily target`}
             />
           </ChartContainer>
         </Card>
       </Preview>
 
-      <Preview label="Stacked bars · allowed and blocked" className="block min-h-0 p-6">
+      <Preview label="Stacked bars · successful and failed">
         <Card className="p-0">
           <ChartContainer surface="card">
             <ChartHeader>
               <div>
-                <ChartTitle>Calls · 14 days</ChartTitle>
+                <ChartTitle>Requests · 14 days</ChartTitle>
                 <ChartValue>
                   {allowed.toLocaleString("en-US")}{" "}
-                  <span className="text-[13px] tracking-normal text-fg-3">allowed</span> {blocked}{" "}
-                  <span className="text-[13px] tracking-normal text-fg-3">blocked</span>
+                  <span className="text-[13px] tracking-normal text-fg-3">successful</span> {blocked}{" "}
+                  <span className="text-[13px] tracking-normal text-fg-3">failed</span>
                 </ChartValue>
               </div>
               <ChartLegend>
-                <ChartLegendItem swatch="allow">Allowed</ChartLegendItem>
-                <ChartLegendItem swatch="deny">Blocked</ChartLegendItem>
+                <ChartLegendItem swatch="allow">Successful</ChartLegendItem>
+                <ChartLegendItem swatch="deny">Failed</ChartLegendItem>
               </ChartLegend>
             </ChartHeader>
             <BarChart
-              data={CALLS}
-              ariaLabel={`Calls per day over 14 days: ${allowed} allowed, ${blocked} blocked`}
+              data={REQUESTS}
+              ariaLabel={`Requests per day over 14 days: ${allowed} successful, ${blocked} failed`}
             />
           </ChartContainer>
         </Card>
       </Preview>
 
-      <Preview label="KPI tiles" className="block min-h-0 p-6">
+      <Preview label="KPI tiles">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <Kpi
-            title="Spent today"
-            value="82.40"
-            unit="USDC"
+            title="Revenue today"
+            value="4,231.89"
+            unit="USD"
             delta="+12.4% vs yesterday"
-            data={SPEND.slice(-14).map((point) => point.value)}
+            data={REVENUE.slice(-14).map((point) => point.value)}
           />
           <Kpi
-            title="Calls · 14 days"
+            title="Requests · 14 days"
             value={allowed.toLocaleString("en-US")}
             delta="+8.1%"
             tone="allow"
-            data={CALLS.map((point) => point.allowed)}
+            data={REQUESTS.map((point) => point.allowed)}
           />
           <Kpi
-            title="Blocked · 14 days"
+            title="Errors · 14 days"
             value={String(blocked)}
             delta="3 today"
             tone="deny"
-            data={CALLS.map((point) => point.blocked)}
+            data={REQUESTS.map((point) => point.blocked)}
           />
         </div>
       </Preview>
 
-      <Preview label="Donut · spend by token" className="block min-h-0 p-6">
+      <Preview label="Donut · visitors by browser">
         <Card className="p-0">
           <ChartContainer surface="card">
             <ChartHeader>
-              <ChartTitle>Spend by token · 30 days</ChartTitle>
+              <ChartTitle>Visitors by browser · 30 days</ChartTitle>
             </ChartHeader>
-            <DonutChart data={TOKENS} caption="4 tokens" />
+            <DonutChart data={BROWSERS} caption="4 browsers" />
           </ChartContainer>
         </Card>
       </Preview>

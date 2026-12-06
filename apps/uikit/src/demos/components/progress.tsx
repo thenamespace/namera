@@ -1,25 +1,27 @@
 import { ProgressBar } from "@namera-ai/ui/components/ui/progress"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "A task under way: a lit bar that turns green when done, a sweep while unknown." }
+export const meta = {
+  description: "Shows how far a task has got: a bar that turns green when done, and a sweep when the length is unknown."
+}
 
-const CHAINS = [["Base", 100], ["Sepolia", 100], ["Base Sepolia", 64], ["Arbitrum Sepolia", 12], [
-  "OP Sepolia",
+const FILES = [["photo-01.jpg", 100], ["photo-02.jpg", 100], ["video.mp4", 64], ["slides.pdf", 12], [
+  "notes.txt",
   0
 ]] as const
 
 export default function ProgressDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Deploying the account on five chains">
+    <div className="grid gap-16">
+      <Preview label="Uploading five files">
         <div className="grid w-full max-w-md gap-5">
-          {CHAINS.map(([chain, value]) => <ProgressBar key={chain} label={chain} value={value} size={4} />)}
+          {FILES.map(([file, value]) => <ProgressBar key={file} label={file} value={value} size={4} />)}
         </div>
       </Preview>
       <Preview label="Indeterminate · failed">
         <div className="grid w-full max-w-md gap-5">
-          <ProgressBar label="Waiting for the bundler" value={null} showValue={false} />
-          <ProgressBar label="Arbitrum Sepolia · reverted" value={40} tone="deny" />
+          <ProgressBar label="Preparing download" value={null} showValue={false} />
+          <ProgressBar label="archive.zip · upload failed" value={40} tone="deny" />
         </div>
       </Preview>
     </div>

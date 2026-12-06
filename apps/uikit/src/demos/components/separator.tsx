@@ -1,30 +1,30 @@
 import { LabeledSeparator, Separator } from "@namera-ai/ui/components/ui/separator"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "A 0.75px hairline. Fades at the ends when it divides open space." }
+export const meta = { description: "A thin line that divides content, horizontally or vertically." }
 
 export default function SeparatorDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview label="Horizontal">
         <div className="grid w-full max-w-md gap-4">
           <div className="grid gap-1">
-            <b className="text-sm font-medium text-fg-1">research-agent</b>
-            <span className="font-mono text-xs text-fg-3">0x7a3f…c91e · Base</span>
+            <b className="text-sm font-medium text-fg-1">Radix Primitives</b>
+            <span className="text-xs text-fg-3">An open-source UI component library.</span>
           </div>
           <Separator />
-          <p className="m-0 text-sm text-fg-3">Spends up to 50 USDC a day on the Uniswap router.</p>
+          <p className="m-0 text-sm text-fg-3">Unstyled, accessible components for building design systems.</p>
           <Separator fade />
           <LabeledSeparator>or</LabeledSeparator>
         </div>
       </Preview>
       <Preview label="Vertical">
-        <nav aria-label="Session" className="flex h-5 items-center gap-4 text-sm text-fg-2">
-          <span>Policies</span>
+        <nav aria-label="Links" className="flex h-5 items-center gap-4 text-sm text-fg-2">
+          <span>Blog</span>
           <Separator orientation="vertical" />
-          <span>Activity</span>
+          <span>Docs</span>
           <Separator orientation="vertical" fade />
-          <span>Chains</span>
+          <span>Source</span>
         </nav>
       </Preview>
     </div>

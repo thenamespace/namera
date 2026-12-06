@@ -21,63 +21,72 @@ import {
 } from "@namera-ai/ui/components/ui/menu"
 import { toast, Toaster } from "@namera-ai/ui/components/ui/toast"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { ChainsIcon, CopyIcon, ExternalLinkIcon, MoreIcon, RevokeIcon } from "@namera-ai/ui/icons/set"
+import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, SignOutIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Actions for a row or a page: shortcuts, checks, submenus, and a red Revoke." }
+export const meta = {
+  description: "A list of actions for a row or a page, with shortcuts, checks, submenus and destructive items."
+}
 
-const CHAINS = ["Base", "Base Sepolia", "Arbitrum Sepolia", "OP Sepolia"]
+const PEOPLE = ["Olivia Martin", "Jackson Lee", "Isabella Nguyen", "William Kim"]
+const SORTS = ["Name", "Date modified", "Size", "Kind"]
 
-function SessionMenuItems() {
+function FileMenuItems() {
   return (
     <>
       <MenuItem value="copy" shortcut="mod+c">
         <MenuItemIcon>
           <Icon icon={CopyIcon} />
         </MenuItemIcon>
-        Copy token
+        Copy link
         <MenuShortcut />
       </MenuItem>
       <MenuSub>
         <MenuSubTrigger>
           <MenuItemIcon>
-            <Icon icon={ExternalLinkIcon} />
+            <Icon icon={SignOutIcon} />
           </MenuItemIcon>
-          View on explorer
+          Share with
         </MenuSubTrigger>
         <MenuSubContent>
-          {CHAINS.map((chain) => <MenuItem key={chain} value={`explorer:${chain}`}>{chain}</MenuItem>)}
+          {PEOPLE.map((person) => <MenuItem key={person} value={`share:${person}`}>{person}</MenuItem>)}
         </MenuSubContent>
       </MenuSub>
-      <MenuSeparator />
-      <MenuItem value="revoke" destructive>
+      <MenuItem value="rename">
         <MenuItemIcon>
-          <Icon icon={RevokeIcon} />
+          <Icon icon={EditIcon} />
         </MenuItemIcon>
-        Revoke…
+        Rename
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem value="delete" destructive>
+        <MenuItemIcon>
+          <Icon icon={DeleteIcon} />
+        </MenuItemIcon>
+        Delete…
       </MenuItem>
     </>
   )
 }
 
-const run = (value: string) => void toast(value === "copy" ? "Session token copied" : value)
+const run = (value: string) => void toast(value === "copy" ? "Link copied" : value)
 
 export default function MenuDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Toaster />
-      <Preview label="Session row">
-        <div className="flex w-[min(480px,100%)] items-center gap-3 rounded-2xl bg-white/2 px-4 py-3 shadow-[inset_0_0_0_0.75px_var(--line-2)]">
+      <Preview label="Row actions">
+        <div className="flex w-[min(480px,100%)] items-center gap-3 rounded-2xl bg-ink-1 px-4 py-3 shadow-[inset_0_0_0_1px_var(--line-2)]">
           <span className="grid flex-1 gap-1">
-            <span className="font-sans text-sm font-medium text-fg-1">research-agent</span>
-            <span className="font-mono text-xs text-fg-3">0x7a3f…c91e · 4 chains</span>
+            <span className="font-sans text-sm font-medium text-fg-1">Quarterly report.pdf</span>
+            <span className="text-xs text-fg-3">2.4 MB · Edited 3 days ago</span>
           </span>
           <Menu onAction={run}>
-            <MenuIconTrigger aria-label="Session actions">
+            <MenuIconTrigger aria-label="File actions">
               <Icon icon={MoreIcon} />
             </MenuIconTrigger>
             <MenuContent align="end">
-              <SessionMenuItems />
+              <FileMenuItems />
             </MenuContent>
           </Menu>
         </div>
@@ -88,17 +97,16 @@ export default function MenuDemo() {
           <MenuContent>
             <MenuGroup>
               <MenuGroupLabel>Show</MenuGroupLabel>
-              <MenuCheckboxItem value="allowed" defaultChecked>Allowed calls</MenuCheckboxItem>
-              <MenuCheckboxItem value="denied" defaultChecked>Denied calls</MenuCheckboxItem>
-              <MenuCheckboxItem value="gas">Gas used</MenuCheckboxItem>
+              <MenuCheckboxItem value="toolbar" defaultChecked>Toolbar</MenuCheckboxItem>
+              <MenuCheckboxItem value="sidebar" defaultChecked>Sidebar</MenuCheckboxItem>
+              <MenuCheckboxItem value="hidden">Hidden files</MenuCheckboxItem>
             </MenuGroup>
             <MenuSeparator />
-            <MenuRadioGroup defaultValue="Base">
-              <MenuGroupLabel>Chain</MenuGroupLabel>
-              {CHAINS.map((chain) => (
-                <MenuRadioItem key={chain} value={chain}>
-                  <Icon icon={ChainsIcon} />
-                  {chain}
+            <MenuRadioGroup defaultValue="Name">
+              <MenuGroupLabel>Sort by</MenuGroupLabel>
+              {SORTS.map((sort) => (
+                <MenuRadioItem key={sort} value={sort}>
+                  {sort}
                 </MenuRadioItem>
               ))}
             </MenuRadioGroup>
@@ -109,12 +117,12 @@ export default function MenuDemo() {
         <ContextMenu onAction={run}>
           <ContextMenuTrigger
             tabIndex={0}
-            className="grid h-36 w-[min(480px,100%)] cursor-context-menu place-items-center rounded-2xl text-[13px] text-fg-3 shadow-[inset_0_0_0_0.75px_var(--line-2)] outline-none focus-visible:focus-ring data-open:shadow-[inset_0_0_0_0.75px_var(--line-3)]"
+            className="grid h-36 w-[min(480px,100%)] cursor-context-menu place-items-center rounded-2xl text-[13px] text-fg-3 shadow-[inset_0_0_0_1px_var(--line-2)] outline-none focus-visible:focus-ring data-open:shadow-[inset_0_0_0_1px_var(--line-3)]"
           >
-            Right-click research-agent, or focus and press Shift+F10
+            Right-click here, or focus and press Shift+F10
           </ContextMenuTrigger>
           <MenuContent>
-            <SessionMenuItems />
+            <FileMenuItems />
           </MenuContent>
         </ContextMenu>
       </Preview>

@@ -3,40 +3,36 @@ import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = { description: "Step through code as it grows: tokens glide to their new places between states." }
 
-const signer = `const session = Session.from({
-  signer: SessionKey.ecdsa(agent)
-})`
-const expiry = `const session = Session.from({
-  signer: SessionKey.ecdsa(agent),
-  validUntil: Session.expiresIn({ days: 7 })
-})`
-const policies = `const session = Session.from({
-  signer: SessionKey.ecdsa(agent),
-  validUntil: Session.expiresIn({ days: 7 }),
-  policies: [
-    Policy.spend({ token: USDC, amount: 50_000_000n, period: "day" }),
-    Policy.rateLimit({ count: 60, period: "hour" })
-  ]
-})`
+const signature = `function debounce(fn, wait) {
+}`
+const typed = `function debounce<T extends (...args: any[]) => void>(fn: T, wait: number) {
+}`
+const body = `function debounce<T extends (...args: any[]) => void>(fn: T, wait: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  return (...args: Parameters<T>) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => fn(...args), wait)
+  }
+}`
 
 const steps = [
-  { label: "Signer", code: signer },
-  { label: "Expiry", code: expiry },
-  { label: "Policies", code: policies },
+  { label: "Signature", code: signature },
+  { label: "Types", code: typed },
+  { label: "Body", code: body },
   {
-    label: "Grant",
-    code: `${policies}
+    label: "Usage",
+    code: `${body}
 
-const grant = await Grant.create({ account, session, chain: base })
-const token = Grant.serialize(grant, { format: "token" })`
+const onResize = debounce(() => console.log(window.innerWidth), 200)
+window.addEventListener("resize", onResize)`
   }
 ]
 
 export default function MagicMoveDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Building a session" className="block min-h-0 p-6">
-        <MagicMove title="session.ts" steps={steps} />
+    <div className="grid gap-16">
+      <Preview label="Writing a debounce">
+        <MagicMove title="debounce.ts" steps={steps} />
       </Preview>
     </div>
   )

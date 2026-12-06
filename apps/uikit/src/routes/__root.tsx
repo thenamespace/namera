@@ -18,7 +18,7 @@ export const Route = createRootRoute({
       }
       lede="That page isn't part of the kit."
     >
-      <Link to="/" className="font-sans text-fg-1 underline decoration-white/35 underline-offset-4">
+      <Link to="/" className="font-sans text-fg-1 underline decoration-fg-3 underline-offset-4">
         Back to the overview
       </Link>
     </DocPage>

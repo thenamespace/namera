@@ -3,23 +3,30 @@ import { Icon } from "@namera-ai/ui/icons/icon"
 import { ChevronDownIcon } from "@namera-ai/ui/icons/set"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Shows and hides one panel, like a call's raw calldata." }
+export const meta = { description: "Shows and hides one panel of content." }
 
 export default function CollapsibleDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <Collapsible className="grid w-[min(460px,100%)] gap-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[13px] text-fg-1">transfer 12.50 USDC</span>
+            <span className="text-[13px] text-fg-1">@olivia starred 3 repositories</span>
             <CollapsibleTrigger>
-              Calldata<Icon icon={ChevronDownIcon} />
+              Show all<Icon icon={ChevronDownIcon} />
             </CollapsibleTrigger>
           </div>
           <CollapsiblePanel>
-            <code className="block rounded-[10px] bg-black/45 px-3 py-2.5 font-mono text-[11.5px] break-all text-[#b9c4d0] shadow-hairline">
-              0xa9059cbb00000000000000000000000091c4a7e2f0b7e0000000000000000000000000000000000000000000000000000000000bebc20
-            </code>
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {["radix-ui/primitives", "tailwindlabs/tailwindcss", "vercel/next.js"].map((repo) => (
+                <li
+                  key={repo}
+                  className="rounded-[10px] bg-ink-1 px-3 py-2.5 font-mono text-[12.5px] text-fg-2 shadow-hairline"
+                >
+                  {repo}
+                </li>
+              ))}
+            </ul>
           </CollapsiblePanel>
         </Collapsible>
       </Preview>

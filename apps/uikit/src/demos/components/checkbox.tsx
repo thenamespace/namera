@@ -3,34 +3,34 @@ import { Label } from "@namera-ai/ui/components/ui/label"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "Lit metal when checked; the tick draws itself in. Groups get a parent with mixed state."
+  description: "A box that toggles an option on or off. Groups can have a parent with a mixed state."
 }
 
-const chains = [
-  { value: "base", label: "Base" },
-  { value: "base-sepolia", label: "Base Sepolia" },
-  { value: "arbitrum-sepolia", label: "Arbitrum Sepolia" },
-  { value: "op-sepolia", label: "OP Sepolia" }
+const toppings = [
+  { value: "cheese", label: "Cheese" },
+  { value: "mushrooms", label: "Mushrooms" },
+  { value: "olives", label: "Olives" },
+  { value: "peppers", label: "Peppers" }
 ]
 
 export default function CheckboxDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <CheckboxGroup
-          aria-label="Chains"
-          defaultValue={["base", "op-sepolia"]}
-          allValues={chains.map((chain) => chain.value)}
+          aria-label="Toppings"
+          defaultValue={["cheese", "peppers"]}
+          allValues={toppings.map((topping) => topping.value)}
         >
           <Label>
             <Checkbox parent />
-            All chains
+            All toppings
           </Label>
           <div className="grid gap-3 ps-7">
-            {chains.map((chain) => (
-              <Label key={chain.value}>
-                <Checkbox value={chain.value} />
-                {chain.label}
+            {toppings.map((topping) => (
+              <Label key={topping.value}>
+                <Checkbox value={topping.value} />
+                {topping.label}
               </Label>
             ))}
           </div>

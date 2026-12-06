@@ -3,56 +3,54 @@ import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = { description: "Native scrolling with thin scrollbars that show on hover, and edges that fade." }
 
-const CALLS = Array.from({ length: 40 }, (_, i) => ({
+const TAGS = Array.from({ length: 40 }, (_, i) => ({
   id: i,
-  call: ["transfer", "approve", "exactInputSingle", "balanceOf"][i % 4],
-  amount: ((i * 7.31) % 48).toFixed(2),
-  blocked: i % 9 === 4
+  name: `v1.2.0-beta.${40 - i}`,
+  date: `Mar ${(i % 28) + 1}`,
+  failed: i % 9 === 4
 }))
-const CHAINS = [
-  "Base",
-  "Sepolia",
-  "Base Sepolia",
-  "Arbitrum Sepolia",
-  "OP Sepolia",
-  "Optimism",
-  "Arbitrum One",
-  "Polygon"
+const ARTWORKS = [
+  "Ornella Binni",
+  "Tom Byrom",
+  "Vladimir Malyavko",
+  "Sarah Dorweiler",
+  "Pawel Czerwinski",
+  "Rodion Kutsaev",
+  "Simon Lee",
+  "Joel Filipe"
 ]
 
 export default function ScrollAreaDemo() {
   return (
-    <div className="grid gap-6">
-      <Preview label="Activity log · fades, jump to latest" className="grid grid-cols-2 gap-6 p-6">
+    <div className="grid gap-16">
+      <Preview label="Vertical · fades, jump to latest" className="grid grid-cols-2 gap-6">
         <ScrollArea
-          label="Calls by research-agent"
+          label="Tags"
           fade
           className="h-72"
           overlay={<ScrollAreaScrollToEnd>Latest</ScrollAreaScrollToEnd>}
         >
           <ul className="m-0 grid list-none p-2">
-            {CALLS.map((entry) => (
+            {TAGS.map((tag) => (
               <li
-                key={entry.id}
-                className="flex items-center justify-between rounded-lg px-3 py-2.5 font-mono text-xs text-fg-2 hover:bg-white/3"
+                key={tag.id}
+                className="flex items-center justify-between rounded-lg px-3 py-2.5 font-mono text-xs text-fg-2 hover:bg-ink-2"
               >
-                <span>{entry.call}()</span>
-                <span className={entry.blocked ? "text-deny" : "text-fg-3"}>
-                  {entry.blocked ? "blocked" : `${entry.amount} USDC`}
-                </span>
+                <span>{tag.name}</span>
+                <span className={tag.failed ? "text-deny" : "text-fg-3"}>{tag.failed ? "failed" : tag.date}</span>
               </li>
             ))}
           </ul>
         </ScrollArea>
-        <ScrollArea label="Chains" orientation="horizontal" fade className="self-start">
+        <ScrollArea label="Artworks" orientation="horizontal" fade className="self-start">
           <div className="flex w-max gap-3 p-4">
-            {CHAINS.map((chain) => (
+            {ARTWORKS.map((artist) => (
               <div
-                key={chain}
+                key={artist}
                 className="grid h-24 w-40 content-end rounded-xl bg-ink-2 p-3 text-sm text-fg-1 shadow-hairline"
               >
-                {chain}
-                <span className="font-mono text-xs text-fg-3">0x7a3f…c91e</span>
+                Photo
+                <span className="text-xs text-fg-3">by {artist}</span>
               </div>
             ))}
           </div>

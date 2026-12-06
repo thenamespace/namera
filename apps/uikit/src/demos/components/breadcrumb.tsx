@@ -9,24 +9,24 @@ import {
 } from "@namera-ai/ui/components/ui/breadcrumb"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "Where you are, one quiet slash at a time." }
+export const meta = { description: "Shows where the current page sits in a hierarchy." }
 
 export default function BreadcrumbDemo() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-16">
       <Preview>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#treasury">Treasury</BreadcrumbLink>
+              <BreadcrumbLink href="#home">Home</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink href="#sessions">Sessions</BreadcrumbLink>
+              <BreadcrumbLink href="#components">Components</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>research-agent</BreadcrumbPage>
+              <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -40,15 +40,15 @@ export default function BreadcrumbDemo() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbCollapsed
-                items={[{ label: "SDK", href: "#sdk" }, { label: "Grant", href: "#grant" }, {
-                  label: "Methods",
-                  href: "#methods"
+                items={[{ label: "Guides", href: "#guides" }, { label: "Installation", href: "#installation" }, {
+                  label: "Theming",
+                  href: "#theming"
                 }]}
               />
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>toAccount</BreadcrumbPage>
+              <BreadcrumbPage>Dark mode</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>

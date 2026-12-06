@@ -1,57 +1,60 @@
-import { AgentAvatar } from "@namera-ai/ui/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@namera-ai/ui/components/ui/avatar"
 import { Button } from "@namera-ai/ui/components/ui/button"
 import { Skeleton, SkeletonBox } from "@namera-ai/ui/components/ui/skeleton"
 import { useEffect, useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  description: "skullet measures what will render and draws its shape, so nothing moves when data lands."
+  description: "A placeholder shaped like the content that is loading, so nothing shifts when it arrives."
 }
 
-interface Session {
-  readonly agent: string
-  readonly account: string
-  readonly spent: string
+interface Customer {
+  readonly name: string
+  readonly email: string
+  readonly amount: string
 }
 
-const SAMPLE: Session = { agent: "research-agent", account: "0x7a3f…c91e", spent: "31.25 / 50 USDC" }
-const SESSIONS: ReadonlyArray<Session> = [
-  SAMPLE,
-  { agent: "trader", account: "0x52c9…78aa", spent: "12.50 / 50 USDC" },
-  { agent: "payroll", account: "0x7a3f…c91e", spent: "0.00 / 200 USDC" }
+const CUSTOMERS: ReadonlyArray<Customer> = [
+  { name: "Olivia Martin", email: "olivia.martin@email.com", amount: "+$1,999.00" },
+  { name: "Jackson Lee", email: "jackson.lee@email.com", amount: "+$39.00" },
+  { name: "Isabella Nguyen", email: "isabella.nguyen@email.com", amount: "+$299.00" }
 ]
 
-function SessionRow({ session }: { readonly session: Session }) {
+const initials = (name: string) => name.split(" ").map((word) => word[0]).join("")
+
+function CustomerRow({ customer }: { readonly customer: Customer }) {
   return (
     <div className="flex items-center gap-3 px-3 py-2.5">
-      <AgentAvatar name={session.agent} />
+      <Avatar>
+        <AvatarFallback>{initials(customer.name)}</AvatarFallback>
+      </Avatar>
       <div className="grid min-w-0 flex-1 gap-1">
-        <b className="text-[13.5px] font-medium text-fg-1">{session.agent}</b>
-        <span className="font-mono text-xs text-fg-3">{session.account}</span>
+        <b className="text-[13.5px] font-medium text-fg-1">{customer.name}</b>
+        <span className="text-xs text-fg-3">{customer.email}</span>
       </div>
-      <em className="font-mono text-[12.5px] text-fg-2 not-italic tabular-nums">{session.spent}</em>
+      <em className="text-[13px] text-fg-1 not-italic tabular-nums">{customer.amount}</em>
     </div>
   )
 }
 
 export default function SkeletonDemo() {
-  const [sessions, setSessions] = useState<ReadonlyArray<Session> | null>(null)
+  const [customers, setCustomers] = useState<ReadonlyArray<Customer> | null>(null)
   useEffect(() => {
-    if (sessions !== null) return
-    const id = setTimeout(() => setSessions(SESSIONS), 2000)
+    if (customers !== null) return
+    const id = setTimeout(() => setCustomers(CUSTOMERS), 2000)
     return () => clearTimeout(id)
-  }, [sessions])
+  }, [customers])
 
   return (
-    <div className="grid gap-6">
-      <Preview label="Sessions · measured from a sample">
+    <div className="grid gap-16">
+      <Preview label="List · measured from a sample">
         <div className="grid w-full max-w-lg gap-3">
           <div className="flex justify-end">
-            <Button size="sm" variant="ghost" onClick={() => setSessions(null)}>Reload</Button>
+            <Button size="sm" variant="ghost" onClick={() => setCustomers(null)}>Reload</Button>
           </div>
-          <div className="grid rounded-[18px] bg-ink-2 p-1.5 shadow-lift-2">
-            <Skeleton data={sessions} sample={SESSIONS} label="Loading sessions">
-              {(loaded) => loaded.map((session) => <SessionRow key={session.agent} session={session} />)}
+          <div className="grid rounded-2xl bg-ink-0 p-1.5 shadow-hairline">
+            <Skeleton data={customers} sample={CUSTOMERS} label="Loading customers">
+              {(loaded) => loaded.map((customer) => <CustomerRow key={customer.name} customer={customer} />)}
             </Skeleton>
           </div>
         </div>
