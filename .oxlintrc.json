@@ -201,6 +201,20 @@
         "jsx-a11y/role-has-required-aria-props": "error",
         "react/react-in-jsx-scope": "off"
       }
+    },
+    {
+      "files": [
+        "apps/uikit/**"
+      ],
+      "plugins": [
+        "react",
+        "jsx-a11y"
+      ],
+      "rules": {
+        "react/react-in-jsx-scope": "off",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error"
+      }
     }
   ]
 }
