@@ -38,8 +38,7 @@ export function Footer() {
         <div className="grid content-start gap-4">
           <Wordmark size={18} className="text-fg-1" />
           <p className="max-w-xs text-sm leading-relaxed text-fg-3">
-            Permissions for AI agents. Open source under Apache-2.0. Unaudited: read the security notes before you hold
-            real value.
+            Permissions for AI agents. Apache-2.0. Unaudited release candidate: use small amounts.
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-3 gap-10 sm:gap-16">

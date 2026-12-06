@@ -4,6 +4,4 @@
 .vercel
 .tanstack
 .source
-# Licensed font files: provisioned locally and in CI, never committed (the repo is public).
-public/fonts/*
 

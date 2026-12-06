@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { ImageResponse } from "takumi-js/response"
-import { ogFonts } from "../../features/og/fonts.ts"
+import { ogRenderer } from "../../features/og/fonts.ts"
 import { ogContentFor } from "../../features/og/og-content.ts"
 import { OgImage } from "../../features/og/og-image.tsx"
 
@@ -14,13 +14,12 @@ export const Route = createFileRoute("/og/$")({
         const path = splat === "index" ? "/" : `/${splat}`
         const content = ogContentFor(path)
         if (content === undefined) return new Response("Not found", { status: 404 })
-        const { renderer, sans, serif } = await ogFonts()
-        return new ImageResponse(<OgImage {...content} fonts={{ sans, serif }} />, {
+        return new ImageResponse(<OgImage {...content} />, {
           width: 1200,
           height: 630,
           format: "webp",
           quality: 90,
-          renderer,
+          renderer: await ogRenderer(),
           headers: { "Cache-Control": "public, max-age=86400, immutable" }
         })
       }
