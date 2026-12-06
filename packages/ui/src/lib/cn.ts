@@ -1,5 +1,13 @@
 import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// The theme's own text sizes (theme.css `--text-*`). Without them tailwind-merge reads `text-label` as a colour and
+// drops it when a `text-fg-*` follows.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: { text: ["display-xl", "display", "section", "heading", "title", "label"] }
+  }
+})
 
 /**
  * Joins class names and resolves Tailwind conflicts, the last class winning.
