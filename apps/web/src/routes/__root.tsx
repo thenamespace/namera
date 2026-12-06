@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { Header } from "../features/shell/header.tsx"
 import { seo } from "../lib/seo.ts"
 import appCss from "../styles/app.css?url"
+import trialFontsCss from "../styles/trial-fonts.css?url"
 
 export const Route = createRootRoute({
   head: () => {
@@ -18,6 +19,7 @@ export const Route = createRootRoute({
       ],
       links: [
         { rel: "stylesheet", href: appCss },
+        ...(import.meta.env.DEV ? [{ rel: "stylesheet", href: trialFontsCss }] : []),
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         { rel: "alternate", type: "application/rss+xml", title: "Namera blog", href: "/rss.xml" }
       ]

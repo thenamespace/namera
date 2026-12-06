@@ -7,11 +7,12 @@
 @source "../";
 @source "../../content";
 
-/* The site's faces: Instrument Serif for display, Inter for headings and text, JetBrains Mono for code. */
+/* The site's faces: Instrument Serif for display, Inter for headings and text, JetBrains Mono for code. Domaine Display
+   and ABC Favorit lead the stacks but only load in dev (trial-fonts.css) until they are licensed. */
 @theme inline {
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Domaine Display", "Instrument Serif", Georgia, serif;
+  --font-sans: "ABC Favorit", "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "ABC Favorit", "Inter Variable", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
