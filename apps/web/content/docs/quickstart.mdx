@@ -1,0 +1,76 @@
+---
+title: Quickstart
+description: Create a session, sign a grant, and send the agent's first operation on Base Sepolia.
+---
+
+## Install
+
+```sh
+pnpm add @namera-ai/sdk@rc viem effect
+```
+
+The release candidate is published under the `rc` tag.
+
+## 1. The owner's account
+
+The account is a Kernel 3.3 smart account. New accounts install Smart Sessions in their deploying operation.
+
+```ts
+import { KernelAccount } from "@namera-ai/sdk"
+import { createPublicClient, http } from "viem"
+import { privateKeyToAccount } from "viem/accounts"
+import { baseSepolia } from "viem/chains"
+
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const owner = privateKeyToAccount(process.env.OWNER_KEY as `0x${string}`)
+const account = await KernelAccount.from({ client, owner })
+```
+
+## 2. The session
+
+A session is deny by default: the agent may only make the calls a call policy allows, and every limit must have room.
+
+```ts
+import { Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { parseEther } from "viem"
+
+const session = Session.from({
+  signer: SessionKey.ecdsa(agentAddress),
+  validUntil: Session.expiresIn({ days: 7 }),
+  policies: [
+    Policy.erc20Transfer({ token: USDC, to: [merchant], amount: { lte: 50_000000n } }),
+    Policy.spend({ token: USDC, amount: 200_000000n, period: "day" }),
+    Policy.rateLimit({ count: 20, period: "hour" }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+```
+
+## 3. The grant
+
+The owner signs; nothing is sent.
+
+```ts
+import { Grant } from "@namera-ai/sdk"
+
+const grant = await Grant.create({ account, session })
+const token = Grant.serialize(grant, { format: "token" }) // "nmr1_…"
+```
+
+## 4. The agent
+
+The agent turns the grant into a viem smart account signed by its session key. Its first operation enables the
+session on chain.
+
+```ts
+import { Grant } from "@namera-ai/sdk"
+import { createBundlerClient } from "viem/account-abstraction"
+
+const agent = await Grant.toAccount(client, { grant: Grant.parse(token), signer: sessionKey })
+const bundler = createBundlerClient({ account: agent, client, transport: http(bundlerUrl) })
+
+const hash = await bundler.sendUserOperation({ calls })
+await bundler.waitForUserOperationReceipt({ hash })
+```
+
+A call outside the session fails, on chain, with a `PolicyViolationError` naming the policy.

@@ -1,0 +1,23 @@
+---
+title: bluechip
+tagline: You and AI agents trading tokenized US stocks on Base, from your own smart account, inside limits Base enforces.
+category: trading
+url: https://bluechip.markets
+chains: [Base]
+policies: [call, gas, rate-limit, sign-typed-data, execution, custom]
+status: live
+---
+
+## What it is
+
+bluechip is a trading app for Coinbase's tokenized US stocks on Base, priced by Chainlink and traded against USDC on
+Aerodrome. You can trade yourself, or hand the work to agents that trade for you.
+
+## Why Namera
+
+An agent in bluechip is a session key on your account carrying its rules: the stocks it may trade, whether it buys,
+sells or both, the most it spends at once and in a day, a weekly loss limit, the cash it must leave, and how many
+trades it makes. Base checks every operation it sends against them, so nothing bluechip's server does can take an
+agent past them. An agent can never send money out of your account or change its own rules.
+
+Each agent sends on a lane of its own, so two agents of one account never wait on each other's nonce.

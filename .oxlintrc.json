@@ -204,7 +204,8 @@
     },
     {
       "files": [
-        "apps/uikit/**"
+        "apps/uikit/**",
+        "apps/web/**"
       ],
       "plugins": [
         "react",

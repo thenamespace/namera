@@ -1,0 +1,50 @@
+import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router"
+import { TanstackProvider } from "fumadocs-core/framework/tanstack"
+import type { ReactNode } from "react"
+import { Header } from "../features/shell/header.tsx"
+import { seo } from "../lib/seo.ts"
+import appCss from "../styles/app.css?url"
+
+export const Route = createRootRoute({
+  head: () => {
+    const base = seo({ path: "/" })
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "theme-color", content: "#000000" },
+        { name: "color-scheme", content: "dark" },
+        ...base.meta
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "alternate", type: "application/rss+xml", title: "Namera blog", href: "/rss.xml" }
+      ]
+    }
+  },
+  shellComponent: RootDocument
+})
+
+function RootDocument({ children }: { readonly children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body className="min-h-dvh bg-ink-0 text-fg-2">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-black"
+        >
+          Skip to content
+        </a>
+        <TanstackProvider>
+          <Header />
+          {children}
+        </TanstackProvider>
+        <Scripts />
+      </body>
+    </html>
+  )
+}

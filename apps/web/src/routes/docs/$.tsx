@@ -1,0 +1,38 @@
+import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createServerFn } from "@tanstack/react-start"
+import { useFumadocsLoader } from "fumadocs-core/source/client"
+import { docsContent } from "../../features/docs/docs-content.tsx"
+import { seo } from "../../lib/seo.ts"
+import { docsSource } from "../../lib/source.ts"
+
+const loadDocsPage = createServerFn({ method: "GET" })
+  .validator((slugs: Array<string>) => slugs)
+  .handler(async ({ data: slugs }) => {
+    const page = docsSource.getPage(slugs)
+    if (page === undefined) throw notFound()
+    return {
+      path: page.path,
+      url: page.url,
+      title: page.data.title,
+      description: page.data.description,
+      pageTree: await docsSource.serializePageTree(docsSource.getPageTree())
+    }
+  })
+
+export const Route = createFileRoute("/docs/$")({
+  loader: async ({ params }) => {
+    const data = await loadDocsPage({ data: (params._splat ?? "").split("/").filter(Boolean) })
+    await docsContent.preload(data.path)
+    return data
+  },
+  head: ({ loaderData }) =>
+    loaderData === undefined
+      ? {}
+      : seo({ title: loaderData.title, description: loaderData.description, path: loaderData.url }),
+  component: DocsPage
+})
+
+function DocsPage() {
+  const { path, url, pageTree } = useFumadocsLoader(Route.useLoaderData())
+  return docsContent.useContent(path, { tree: pageTree, url, path })
+}

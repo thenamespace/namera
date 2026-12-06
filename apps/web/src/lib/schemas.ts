@@ -1,0 +1,41 @@
+import { pageSchema } from "fumadocs-core/source/schema"
+import { z } from "zod"
+import { ecosystemCategories, policyKinds } from "./taxonomy.ts"
+
+/**
+ * A policy page. `contract` names the export in `@namera-ai/contracts` whose deployments render as the address table;
+ * `community` policies are written by others and reviewed by us before they're merged.
+ */
+export const policySchema = pageSchema.extend({
+  builder: z.string().regex(/^Policy\.\w+$/),
+  kind: z.enum(policyKinds),
+  source: z.enum(["official", "community"]).default("official"),
+  contract: z.string().optional(),
+  summary: z.string(),
+  since: z.string().default("2.0.0"),
+  related: z.array(z.string()).default([]),
+  author: z.object({ name: z.string(), url: z.url().optional() }).optional()
+})
+export type PolicyFrontmatter = z.infer<typeof policySchema>
+
+/** A product built on Namera. `policies` are policy slugs; each policy page lists the projects that use it. */
+export const ecosystemSchema = pageSchema.extend({
+  tagline: z.string(),
+  category: z.enum(ecosystemCategories),
+  url: z.url(),
+  repo: z.url().optional(),
+  chains: z.array(z.string()).min(1),
+  policies: z.array(z.string()).default([]),
+  status: z.enum(["live", "beta", "hackathon"]),
+  logo: z.string().optional()
+})
+export type EcosystemFrontmatter = z.infer<typeof ecosystemSchema>
+
+/** A blog post. Drafts build in development only. */
+export const blogSchema = pageSchema.extend({
+  date: z.iso.date(),
+  authors: z.array(z.string()).min(1),
+  tags: z.array(z.string()).default([]),
+  draft: z.boolean().default(false)
+})
+export type BlogFrontmatter = z.infer<typeof blogSchema>

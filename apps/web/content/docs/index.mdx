@@ -1,0 +1,30 @@
+---
+title: Introduction
+description: Namera gives AI agents session keys that can only do what you allow, enforced by your smart account.
+---
+
+An AI agent that moves money needs a key. Handing it your own key gives it everything. Namera gives it a **session
+key** instead: a key your smart account accepts only for the calls, amounts and time you allow, and that you can
+revoke on every chain in one signature.
+
+## How it works
+
+1. **You describe a session.** A session is a signer (the agent's key), a time window and a list of
+   [policies](/policies): which calls the agent may make, how much it may spend, how often, and what it may sign.
+2. **You sign a grant.** The grant binds the session to your account. Nothing is sent on chain yet.
+3. **The agent acts.** Its first operation on each chain enables the session there. From then on, your account checks
+   every operation against the session's policies before it runs. A call the session doesn't allow fails on chain.
+
+## What Namera runs on
+
+- **Account:** Kernel 3.3 (ERC-7579, EntryPoint 0.7), deployed through its factory or on an EOA through EIP-7702.
+- **Chains:** Base, and the Sepolia, Base Sepolia, Arbitrum Sepolia and OP Sepolia testnets.
+- **SDK:** `@namera-ai/sdk`, built on viem, with an Effect API for programs written in Effect.
+
+<Callout tone="warn" title="Unaudited">
+  Version 2 has had internal security reviews only, no external audit. Use small amounts.
+</Callout>
+
+## Next
+
+Start with the [quickstart](/docs/quickstart): a session, a grant and the agent's first operation on Base Sepolia.

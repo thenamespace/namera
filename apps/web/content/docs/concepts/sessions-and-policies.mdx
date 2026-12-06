@@ -1,0 +1,25 @@
+---
+title: Sessions and policies
+description: What a session is, and the three rules every session follows.
+---
+
+A session is a signer, a time window and a list of policies. Building one does no I/O: it's a plain value that
+`Session.from` checks and the SDK compiles to Namera's policy contracts.
+
+## Three rules
+
+- **Deny by default.** The agent may only make calls a call policy allows.
+- **Every policy must pass.** A call must be allowed, and every limit must still have room.
+- **Limits apply to everything they are about.** `Policy.spend({ token })` counts every transfer and approval of that
+  token in the session.
+
+## Kinds of policy
+
+| Kind | Builders |
+| --- | --- |
+| Calls | `function`, `erc20Transfer`, `erc20Approve`, `nativeTransfer`, `call`, `anyCall` |
+| Limits | `spend`, `value`, `rateLimit`, `gas`, `approvals` |
+| Signing | `signTypedData` |
+| Execution | `execution`, `custom` |
+
+Each has its own page in the [policy registry](/policies).

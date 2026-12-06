@@ -1,0 +1,48 @@
+@import "@namera-ai/ui/styles.css";
+/* Free faces, self-hosted: Inter (body), Commit Mono (code), and the stand-ins for the licensed brand faces. A browser
+   downloads a stand-in only when the licensed face before it in the stack is missing. */
+@import "@fontsource-variable/inter";
+@import "@fontsource/commit-mono/400.css";
+@import "@fontsource/commit-mono/500.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@source "../";
+@source "../../content";
+
+/* Licensed brand faces (public/fonts, never committed; see apps/web/fonts.md). */
+@font-face {
+  font-family: "ABC Favorit";
+  src: url("/fonts/favorit-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Favorit";
+  src: url("/fonts/favorit-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Favorit";
+  src: url("/fonts/favorit-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Domaine Display";
+  src: url("/fonts/domaine-display-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Domaine Display";
+  src: url("/fonts/domaine-display-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
