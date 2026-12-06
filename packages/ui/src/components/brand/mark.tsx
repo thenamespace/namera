@@ -48,22 +48,23 @@ export function Mark({ size = 24, title, className, ...props }: MarkProps) {
 }
 
 export interface WordmarkProps extends ComponentProps<"span"> {
-  /** Cap size of the wordmark in px. */
+  /** Font size of the word in px. The mark is exactly as tall as the word's capitals. */
   readonly size?: number
 }
 
-/** Mark + "Namera" lockup. The mark is 1.12× the wordmark size, with a 0.45× gap. */
+/** Mark + "Namera", the horizontal lockup. The mark's height is the word's cap height (`1cap`). */
 export function Wordmark({ size = 20, className, style, ...props }: WordmarkProps) {
   return (
     <span
-      className={cn("inline-flex items-center text-fg-1", className)}
-      style={{ gap: size * 0.45, ...style }}
+      className={cn(
+        "inline-flex items-center gap-[0.36em] font-sans font-medium leading-none tracking-[-0.045em] text-fg-1",
+        className
+      )}
+      style={{ fontSize: size, ...style }}
       {...props}
     >
-      <Mark size={size * 1.12} />
-      <span className="font-sans font-medium leading-none tracking-[-0.045em]" style={{ fontSize: size }}>
-        Namera
-      </span>
+      <Mark size={size} style={{ height: "1cap", width: "auto" }} />
+      <span className="[text-box:trim-both_cap_alphabetic]">Namera</span>
     </span>
   )
 }
