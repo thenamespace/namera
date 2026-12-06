@@ -35,7 +35,7 @@ function ProjectPage() {
   const project = Route.useLoaderData()
   return (
     <ArticleShell
-      eyebrow={`Ecosystem · ${project.category}`}
+      eyebrow={project.category}
       title={project.title}
       lede={project.tagline}
       meta={

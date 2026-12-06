@@ -44,7 +44,7 @@ function PostPage() {
       lede={post.description}
       meta={
         <p className="m-0 font-mono text-[12px] text-fg-4">
-          <time dateTime={post.date}>{dateFormat.format(new Date(post.date))}</time> · {post.authors.join(", ")}
+          <time dateTime={post.date}>{dateFormat.format(new Date(post.date))}</time>, by {post.authors.join(", ")}
         </p>
       }
     >

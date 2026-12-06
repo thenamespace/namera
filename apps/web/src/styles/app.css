@@ -19,28 +19,25 @@ html {
   scroll-padding-top: 5rem;
 }
 
-/* Landing motion. Each respects reduced motion where it's used (motion-reduce:animate-none). */
-@keyframes hero-in {
-  from {
-    opacity: 0;
-  }
+/* The iso stack's packets, moved in SVG user units (screen y = -height). The allowed operation falls out of the agent
+   plate, through the policies, onto the account; then a blocked one falls and stops on the policies. */
+@keyframes packet-allow-high {
+  0% { transform: translateY(-370px); opacity: 0; }
+  4% { opacity: 1; }
+  24% { transform: translateY(-145px); opacity: 1; }
+  24.01%, 100% { transform: translateY(-145px); opacity: 0; }
 }
-@keyframes line-in {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
+@keyframes packet-allow-low {
+  0%, 24% { transform: translateY(-145px); opacity: 0; }
+  24.01% { opacity: 1; }
+  36% { transform: translateY(0); opacity: 1; }
+  46% { transform: translateY(0); opacity: 1; }
+  50%, 100% { transform: translateY(0); opacity: 0; }
 }
-/* A session row on one chain: active, then revoked, then active again for the next loop. */
-@keyframes revoke {
-  0%, 40% {
-    color: var(--fg-3);
-  }
-  50%, 85% {
-    color: var(--deny);
-    text-decoration: line-through;
-  }
-  100% {
-    color: var(--fg-3);
-  }
+@keyframes packet-deny {
+  0%, 52% { transform: translateY(-370px); opacity: 0; }
+  56% { opacity: 1; }
+  74% { transform: translateY(-145px); opacity: 1; }
+  92% { transform: translateY(-145px); opacity: 1; }
+  100% { transform: translateY(-145px); opacity: 0; }
 }

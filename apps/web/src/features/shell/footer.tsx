@@ -31,9 +31,14 @@ const columns = [
 // The build year: pages are prerendered, so this is fixed at build.
 const year = new Date().getFullYear()
 
-export function Footer() {
+export function Footer({ wordmark = false }: { readonly wordmark?: boolean }) {
   return (
     <footer className="border-t border-line-1">
+      {wordmark && (
+        <div aria-hidden="true" className="mx-auto flex max-w-7xl justify-center overflow-hidden px-5 pt-16 sm:px-8">
+          <Wordmark size={240} className="text-ink-3 [font-size:clamp(64px,16vw,240px)]!" />
+        </div>
+      )}
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1fr_auto]">
         <div className="grid content-start gap-4">
           <Wordmark size={18} className="text-fg-1" />

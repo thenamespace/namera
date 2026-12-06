@@ -13,7 +13,7 @@ export interface PageSeo {
 
 /** Title, description, canonical link, Open Graph and X card tags for a route's `head()`. */
 export function seo({ title, description = site.description, path, type = "website", publishedTime }: PageSeo) {
-  const fullTitle = title === undefined ? `${site.name}: permissions for AI agents` : `${title} · ${site.name}`
+  const fullTitle = title === undefined ? `${site.name}: permissions for AI agents` : `${title} | ${site.name}`
   const url = absoluteUrl(path)
   const image = absoluteUrl(ogImagePath(path))
   return {

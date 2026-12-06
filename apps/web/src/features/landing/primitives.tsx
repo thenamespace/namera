@@ -4,7 +4,12 @@ import type { ComponentProps, ReactNode } from "react"
 
 /** A landing section: the page's measure, vertical rhythm, and an optional `id` for in-page links. */
 export function Section({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 md:py-32", className)} {...props} />
+  return (
+    <section
+      className={cn("mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-28 [&>*]:min-w-0", className)}
+      {...props}
+    />
+  )
 }
 
 /** Small mono caps over a heading. */
@@ -81,6 +86,33 @@ export function SectionHeader(
       {eyebrow !== undefined && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading>{title}</Heading>
       {lede !== undefined && <Lede>{lede}</Lede>}
+    </div>
+  )
+}
+
+/** A section opener in Resend's manner: one short heading, one or two plain lines under it. */
+export function SectionTitle(
+  { title, lede, align = "center", className }: {
+    readonly title: ReactNode
+    readonly lede?: ReactNode
+    readonly align?: "center" | "start"
+    readonly className?: string
+  }
+) {
+  return (
+    <div
+      className={cn(
+        "grid gap-4",
+        align === "center" && "mx-auto max-w-2xl justify-items-center text-center",
+        className
+      )}
+    >
+      <h2 className="m-0 font-sans text-[clamp(32px,4.2vw,48px)] leading-[1.08] font-medium tracking-[-0.04em] text-balance text-fg-1">
+        {title}
+      </h2>
+      {lede !== undefined && (
+        <p className="m-0 max-w-[52ch] text-[17px] leading-relaxed text-pretty text-fg-2">{lede}</p>
+      )}
     </div>
   )
 }

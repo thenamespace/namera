@@ -1,15 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Agents } from "../features/landing/sections/agents.tsx"
 import { Code } from "../features/landing/sections/code.tsx"
+import { Control } from "../features/landing/sections/control.tsx"
 import { ClosingCta } from "../features/landing/sections/cta.tsx"
 import { Ecosystem } from "../features/landing/sections/ecosystem.tsx"
-import { Guarantees } from "../features/landing/sections/guarantees.tsx"
+import { Features } from "../features/landing/sections/features.tsx"
 import { Hero } from "../features/landing/sections/hero.tsx"
-import { HowItWorks } from "../features/landing/sections/how-it-works.tsx"
-import { LivePolicy } from "../features/landing/sections/live-policy.tsx"
-import { Registry } from "../features/landing/sections/registry.tsx"
+import { Policies } from "../features/landing/sections/policies.tsx"
 import { RunsOn } from "../features/landing/sections/runs-on.tsx"
-import { Security } from "../features/landing/sections/security.tsx"
+import { Steps } from "../features/landing/sections/steps.tsx"
 import { Footer } from "../features/shell/footer.tsx"
 import { seo } from "../lib/seo.ts"
 
@@ -24,17 +23,16 @@ function Home() {
       <main id="main">
         <Hero />
         <RunsOn />
-        <HowItWorks />
+        <Steps />
+        <Policies />
         <Code />
-        <LivePolicy />
-        <Registry />
-        <Guarantees />
-        <Security />
+        <Control />
+        <Features />
         <Ecosystem />
         <Agents />
         <ClosingCta />
       </main>
-      <Footer />
+      <Footer wordmark />
     </>
   )
 }
