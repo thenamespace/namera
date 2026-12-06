@@ -38,11 +38,6 @@ export function Spinner({ size = 14, label = "Loading", delay = 300, className, 
       style={{ animationDelay: `${delay}ms`, ...style }}
       {...props}
     >
-      {delay > 0 && (
-        <style href="namera-spinner" precedence="default">
-          {"@keyframes spinner-in{from{opacity:0;filter:blur(2px)}}"}
-        </style>
-      )}
       <Bars size={size} className={barScale[size]} />
       <span className="sr-only">{label}</span>
     </output>

@@ -185,3 +185,23 @@
     to { background-position: -100% 0; }
   }
 }
+
+/* Component keyframes, outside @theme so they ship whether or not a matching --animate-* token is used. */
+@property --card-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes card-turn {
+  to { --card-angle: 360deg; }
+}
+@keyframes progress-sweep {
+  from { left: -40%; }
+  to { left: 100%; }
+}
+@keyframes spinner-in {
+  from { opacity: 0; filter: blur(2px); }
+}
+@keyframes carousel-fill {
+  to { transform: scaleX(1); }
+}

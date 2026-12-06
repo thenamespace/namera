@@ -140,9 +140,6 @@ export function CarouselProgress({ className, ...props }: ComponentProps<"span">
           "group-data-paused/carousel:[animation-play-state:paused]"
         )}
       />
-      <style href="namera-carousel" precedence="default">
-        {"@keyframes carousel-fill{to{transform:scaleX(1)}}"}
-      </style>
     </span>
   )
 }

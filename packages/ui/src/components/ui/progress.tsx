@@ -95,9 +95,6 @@ export function ProgressIndicator(
       )}
       {...props}
     >
-      <style href="namera-progress" precedence="default">
-        {"@keyframes progress-sweep{from{left:-40%}to{left:100%}}"}
-      </style>
     </UIProgressIndicator>
   )
 }

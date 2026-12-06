@@ -57,10 +57,6 @@ export const cardVariants = cva(
   }
 )
 
-// The live edge turns a registered angle; React hoists and dedupes this sheet.
-const liveKeyframes =
-  "@property --card-angle{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes card-turn{to{--card-angle:360deg}}"
-
 export interface CardProps extends ComponentProps<"div">, VariantProps<typeof cardVariants> {
   /** Light colour of the `glow` variant, e.g. `var(--tint-green)`. */
   readonly tint?: string
@@ -79,11 +75,6 @@ export function Card({ className, variant, tint, style, children, ...props }: Ca
       style={tint === undefined ? style : ({ "--tint": tint, ...style } as CSSProperties)}
       {...props}
     >
-      {variant === "live" && (
-        <style href="namera-card-live" precedence="default">
-          {liveKeyframes}
-        </style>
-      )}
       {children}
     </div>
   )
