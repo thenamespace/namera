@@ -42,7 +42,7 @@
           "^@effect/[^/]+$",
           "^@effect/[^/]+/(.+/)?[a-z][a-z0-9]*$",
           "^@namera-ai/[^/]+$",
-          "^@namera-ai/[^/]+/(.+/)?[a-z][a-z0-9]*$"
+          "^@namera-ai/(?!ui/)[^/]+/(.+/)?[a-z][a-z0-9]*$"
         ],
         "checkRelativeIndexImports": true
       }
@@ -179,6 +179,27 @@
       ],
       "rules": {
         "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/ui/**"
+      ],
+      "plugins": [
+        "react",
+        "jsx-a11y"
+      ],
+      "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "react/jsx-key": "error",
+        "react/no-children-prop": "error",
+        "jsx-a11y/alt-text": "error",
+        "jsx-a11y/anchor-is-valid": "error",
+        "jsx-a11y/aria-props": "error",
+        "jsx-a11y/aria-role": "error",
+        "jsx-a11y/role-has-required-aria-props": "error",
+        "react/react-in-jsx-scope": "off"
       }
     }
   ]

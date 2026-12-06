@@ -30,6 +30,11 @@
     "types": [
       "node"
     ],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "paths": {
       "@namera-ai/contracts": [
         "./packages/contracts/src/index.ts"
@@ -45,6 +50,15 @@
       ],
       "@namera-ai/sdk/*": [
         "./packages/sdk/src/*.ts"
+      ],
+      "@namera-ai/ui/lib/*": [
+        "./packages/ui/src/lib/*.ts"
+      ],
+      "@namera-ai/ui/hooks/*": [
+        "./packages/ui/src/hooks/*.ts"
+      ],
+      "@namera-ai/ui/*": [
+        "./packages/ui/src/*.tsx"
       ]
     },
     "plugins": [

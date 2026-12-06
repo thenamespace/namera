@@ -94,6 +94,14 @@ export default defineConfig({
       project("scripts", "scripts"),
       project("@namera-ai/contracts", "packages/contracts"),
       project("@namera-ai/devnet", "packages/devnet", { test: { globalSetup: ["test/setup/devnet.ts"] } }),
+      project("@namera-ai/ui", "packages/ui", {
+        // Components render into one shared document, so a file's tests run one after another.
+        test: {
+          environment: "jsdom",
+          sequence: { concurrent: false },
+          setupFiles: [path.join(import.meta.dirname, "packages/ui/test/setup.ts")]
+        }
+      }),
       // The SDK's unit tests need no chain; `*.chain.test.ts` run against the devnet.
       // `test/browser/` needs a browser (IndexedDB) and runs in the Chromium project of the runtime matrix; `test/live/`
       // runs only in the live project.

@@ -1,0 +1,15 @@
+/*
+ * @namera-ai/ui stylesheet. An app imports it once from its own Tailwind entry:
+ *
+ *   @import "@namera-ai/ui/styles.css";
+ *   @source "../src";            (the app's own files)
+ *
+ * It brings Tailwind, the Namera theme, and scans this package's components for class names.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./theme.css";
+@import "./utilities.css";
+@import "./base.css";
+
+@source "../";
