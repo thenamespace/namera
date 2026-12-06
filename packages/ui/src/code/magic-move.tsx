@@ -26,14 +26,20 @@ export interface MagicMoveProps extends Omit<ComponentProps<"div">, "children" |
   /** File name in the title bar. */
   readonly title?: ReactNode
   readonly defaultStep?: number
+  /** Called when the reader moves to another step, e.g. to sync an output panel. */
+  readonly onStepChange?: (step: number) => void
 }
 
 /**
  * Code that builds up step by step: tokens glide to their new places between states (shiki-magic-move). Steps are
  * numbered in the footer, with previous and next; reduced motion swaps them without animating.
  */
-export function MagicMove({ steps, lang = "ts", title, defaultStep = 0, className, ...props }: MagicMoveProps) {
+export function MagicMove(
+  { steps, lang = "ts", title, defaultStep = 0, onStepChange, className, ...props }: MagicMoveProps
+) {
   const [step, setStep] = useState(defaultStep)
+  // Pass a stable callback (a state setter): it runs after each step change.
+  useEffect(() => onStepChange?.(step), [step, onStepChange])
   const [highlighter, setHighlighter] = useState<HighlighterCore>()
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
 

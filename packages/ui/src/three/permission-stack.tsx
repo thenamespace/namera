@@ -431,9 +431,9 @@ const OPERATIONS: Readonly<
 }
 
 const TONE_CLASS: Readonly<Record<Tone, string>> = {
-  allow: "text-allow bg-allow/10 shadow-[inset_0_0_0_0.75px_rgb(61_220_151/0.22)]",
-  deny: "text-deny bg-deny/10 shadow-[inset_0_0_0_0.75px_rgb(255_97_102/0.22)]",
-  active: "text-active bg-active/10 shadow-[inset_0_0_0_0.75px_rgb(74_163_255/0.24)]"
+  allow: "text-allow bg-[#0c2219] shadow-[inset_0_0_0_1px_#16452f]",
+  deny: "text-deny bg-[#2a1214] shadow-[inset_0_0_0_1px_#52222a]",
+  active: "text-active bg-[#0d1d30] shadow-[inset_0_0_0_1px_#1b3a5e]"
 }
 
 export interface PermissionStackProps {
@@ -465,14 +465,14 @@ export function PermissionStack({ className }: PermissionStackProps) {
           {STACK_LAYERS.map((layer, i) => (
             <g key={layer.id}>
               <path
-                className="fill-none stroke-white/28 [stroke-width:0.75]"
+                className="fill-none stroke-fg-4 [stroke-width:1]"
                 ref={(el) => {
                   labels.current.lines[i] = el
                 }}
               />
               <circle
                 r="2.5"
-                className="fill-white drop-shadow-[0_0_4px_rgb(255_255_255/0.8)]"
+                className="fill-white"
                 ref={(el) => {
                   labels.current.dots[i] = el
                 }}
@@ -487,7 +487,7 @@ export function PermissionStack({ className }: PermissionStackProps) {
               data-state="idle"
               style={{ "--tint": layer.tint } as CSSProperties}
               className={cn(
-                "group absolute top-0 left-0 grid gap-1 border-l-[1.5px] border-white/14 pl-3 will-change-transform",
+                "group absolute top-0 left-0 grid gap-1 border-l-[1.5px] border-line-2 pl-3 will-change-transform",
                 "transition-[border-color] duration-(--duration-base) ease-glide",
                 "data-[state=active]:border-(--tint) data-[state=allow]:border-allow data-[state=deny]:border-deny"
               )}
@@ -513,7 +513,7 @@ export function PermissionStack({ className }: PermissionStackProps) {
         </ol>
         <div
           aria-live="polite"
-          className="absolute top-6 left-6 grid min-w-[260px] justify-items-start gap-2.5 rounded-2xl bg-linear-to-b from-[rgb(28_28_32/0.7)] to-[rgb(14_14_16/0.7)] px-[18px] py-4 shadow-lift-2 backdrop-blur-[18px] max-sm:inset-x-3 max-sm:top-3 max-sm:min-w-0 max-sm:px-3.5 max-sm:py-3"
+          className="absolute top-6 left-6 grid min-w-[260px] justify-items-start gap-2.5 rounded-2xl bg-ink-1 px-[18px] py-4 shadow-[inset_0_0_0_1px_var(--line-2)] max-sm:inset-x-3 max-sm:top-3 max-sm:min-w-0 max-sm:px-3.5 max-sm:py-3"
         >
           <span className="text-label font-mono text-fg-3 uppercase">Operation</span>
           <span className="flex items-baseline gap-2 text-[13px]">
