@@ -33,12 +33,12 @@ describe("Button", () => {
     )
     const button = screen.getByRole("button", { name: /Sign/ })
     await user.click(button)
-    expect(button.getAttribute("aria-busy")).toBe("true")
+    expect(button.hasAttribute("data-pending")).toBe(true)
     await user.click(button)
     expect(presses).toBe(1)
     settle()
     await screen.findByRole("button", { name: "Sign" })
-    expect(button.hasAttribute("aria-busy")).toBe(false)
+    expect(button.hasAttribute("data-pending")).toBe(false)
   })
 
   it("does not run when disabled", async () => {

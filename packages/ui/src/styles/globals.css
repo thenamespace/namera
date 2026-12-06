@@ -6,6 +6,7 @@
  *
  * It brings Tailwind, the Namera theme, and scans this package's components for class names.
  */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./theme.css";

@@ -2,7 +2,7 @@
   "name": "@namera-ai/ui",
   "version": "0.0.0",
   "private": true,
-  "description": "Namera's internal design system: tokens, accessible React components on Base UI, icons, motion, shaders, 3D objects, charts and forms.",
+  "description": "Namera's internal design system: tokens, accessible React components on ui-sdk, icons, motion, shaders, 3D objects, charts and forms.",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -24,7 +24,6 @@
     "tailwindcss": "^4.1.0"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
     "@hugeicons/core-free-icons": "4.4.0",
     "@hugeicons/react": "1.1.10",
     "@paper-design/shaders-react": "0.0.84",
@@ -37,6 +36,8 @@
     "@tanstack/react-pacer": "0.24.1",
     "@tanstack/react-table": "9.3.1",
     "@tanstack/react-virtual": "3.14.32",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",

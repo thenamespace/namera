@@ -33,7 +33,7 @@ object never loads three.js.
 | `src/styles/`           | `globals.css` (entry), `theme.css` (tokens), `utilities.css` (recipes), `base.css` |
 | `src/lib/`              | Plain TypeScript helpers (`cn`, motion constants)                                  |
 | `src/hooks/`            | React hooks shared by components                                                   |
-| `src/components/ui/`    | Accessible components on Base UI, one per file, shadcn names                       |
+| `src/components/ui/`    | Accessible components on ui-sdk, one per file, shadcn names                        |
 | `src/components/brand/` | `Mark`, `Wordmark`, `Bars` and lockups                                             |
 | `src/icons/`            | Hugeicons (free set) wrapper, the curated Namera icon set, custom glyphs           |
 | `src/motion/`           | Motion presets, text morphing (torph), milestone light sweep (glimm)               |
@@ -51,9 +51,9 @@ object never loads three.js.
 - **Tokens, not values.** Colours, radii, shadows, easings and durations come from `theme.css` (`bg-ink-2`,
   `text-fg-3`, `shadow-lift-2`, `ease-glide`, `duration-(--duration-base)`). Never `ease-in-out` or raw greys.
 - **Colour means state.** `allow`, `deny`, `active`, `warn` report what happened. Tints are light in renders only.
-- **Accessible first.** Base UI handles focus, keyboard and ARIA; keep its parts, give icon-only controls a label,
+- **Accessible first.** ui-sdk handles focus, keyboard and ARIA; keep its parts, give icon-only controls a label,
   and test behaviour that matters (keyboard, pending, validation) in `test/`.
 - **Motion has a job.** Press: scale 0.97 in, spring out. Enter: `ease-glide`. Exit: fast `ease-exit`. Everything
   respects `prefers-reduced-motion`.
-- **Libraries over hand-rolled code**: Base UI, TanStack (Form, Table, Virtual, Hotkeys, Pacer, Charts), usehooks-ts,
+- **Libraries over hand-rolled code**: ui-sdk (`@ui-sdk/react`, Vercel), TanStack (Form, Table, Virtual, Hotkeys, Pacer, Charts), usehooks-ts,
   motion, torph, skullet, glimm, Paper shaders, shiki.

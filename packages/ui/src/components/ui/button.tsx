@@ -1,6 +1,6 @@
-import { Button as BaseButton } from "@base-ui/react/button"
+import { Button as UIButton } from "@ui-sdk/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { type MouseEvent, type ReactNode, useState } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../../lib/cn.ts"
 import { Bars } from "../brand/mark.tsx"
 
@@ -11,7 +11,7 @@ export const buttonVariants = cva(
     "transition-[transform,background,box-shadow,color] duration-(--duration-fast) ease-glide",
     "active:scale-[0.97] active:duration-75 not-active:ease-spring",
     "focus-visible:outline-none focus-visible:focus-ring",
-    "data-disabled:pointer-events-none data-disabled:opacity-40",
+    "data-disabled:cursor-not-allowed data-disabled:opacity-40",
     "[&_svg]:size-[15px] [&_svg]:shrink-0"
   ],
   {
@@ -44,45 +44,29 @@ export const buttonVariants = cva(
 )
 
 export interface ButtonProps
-  extends Omit<BaseButton.Props, "className" | "onClick">, VariantProps<typeof buttonVariants>
+  extends Omit<ComponentProps<typeof UIButton>, "className" | "children">, VariantProps<typeof buttonVariants>
 {
   readonly className?: string
-  /** Returning a promise keeps the button pending, with the bar loader, until it settles. */
-  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>
+  readonly children?: ReactNode
   /** Shortcut hint shown after the label, e.g. "⌘K". */
   readonly kbd?: ReactNode
-  /** Announced to screen readers while pending. */
-  readonly pendingLabel?: string
 }
 
+const face =
+  "col-start-1 row-start-1 inline-flex items-center gap-2 transition-[opacity,translate,filter] duration-(--duration-base) ease-glide"
+
 /**
- * Namera's button, on Base UI's Button. Variants: primary, glass (default), outline, ghost, danger, link.
+ * Namera's button, on ui-sdk's Button. Variants: primary, glass (default), outline, ghost, danger, link.
+ * Returning a promise from `onClick` keeps it pending, with the bar loader, until the promise settles; ui-sdk
+ * ignores presses meanwhile and announces slow actions.
  */
-export function Button(
-  { className, variant, size, onClick, kbd, children, pendingLabel = "Working", disabled, ...props }: ButtonProps
-) {
-  const [pending, setPending] = useState(false)
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (pending) return
-    const result = onClick?.(event)
-    if (result instanceof Promise) {
-      setPending(true)
-      result.finally(() => setPending(false)).catch(() => undefined)
-    }
-  }
+export function Button({ className, variant, size, kbd, children, ...props }: ButtonProps) {
   return (
-    <BaseButton
-      {...props}
-      disabled={disabled ?? false}
-      aria-busy={pending || undefined}
-      data-pending={pending ? "" : undefined}
-      onClick={handleClick}
-      className={cn(buttonVariants({ variant, size }), className)}
-    >
+    <UIButton {...props} className={cn(buttonVariants({ variant, size }), "group/button", className)}>
       <span
         className={cn(
-          "col-start-1 row-start-1 inline-flex items-center gap-2 transition-[opacity,transform,filter] duration-(--duration-base) ease-glide",
-          pending && "-translate-y-1.5 opacity-0 blur-[2px]"
+          face,
+          "group-data-pending/button:-translate-y-1.5 group-data-pending/button:opacity-0 group-data-pending/button:blur-[2px]"
         )}
       >
         {children}
@@ -93,14 +77,14 @@ export function Button(
         )}
       </span>
       <span
+        aria-hidden="true"
         className={cn(
-          "col-start-1 row-start-1 inline-flex items-center transition-[opacity,transform,filter] duration-(--duration-base) ease-glide",
-          pending ? "opacity-100" : "translate-y-1.5 opacity-0 blur-[2px]"
+          face,
+          "translate-y-1.5 opacity-0 blur-[2px] group-data-pending/button:translate-y-0 group-data-pending/button:opacity-100 group-data-pending/button:blur-none"
         )}
       >
         <Bars size={size === "sm" ? 12 : 14} />
-        {pending && <span className="sr-only">{pendingLabel}</span>}
       </span>
-    </BaseButton>
+    </UIButton>
   )
 }
