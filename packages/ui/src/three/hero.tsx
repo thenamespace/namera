@@ -83,8 +83,8 @@ function MarkParts({ reduce }: { readonly reduce: boolean }) {
         </Part>
       ))}
       <Part from={[1.8, 0, 0.3]} delay={0.85} start={start}>
-        <LitGlyph shapes={dot} tint={TINT} intensity={3.4} depth={DEPTH} bevel={BEVEL} center={false} />
-        <Glow tint={TINT} size={0.9} opacity={0.6} position={[0.54, 0, 0.14]} />
+        <LitGlyph shapes={dot} tint={TINT} intensity={2.2} depth={DEPTH} bevel={BEVEL} center={false} />
+        <Glow tint={TINT} size={0.7} opacity={0.3} position={[0.54, 0, 0.14]} />
       </Part>
     </group>
   )
