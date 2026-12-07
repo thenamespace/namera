@@ -2,7 +2,7 @@ import { Icon } from "@namera-ai/ui/icons/icon"
 import { AgentIcon, CheckIcon, CopyIcon } from "@namera-ai/ui/icons/set"
 import { buttonVariants } from "fumadocs-ui/components/ui/button"
 import { useState } from "react"
-import { absoluteUrl } from "../../lib/site.ts"
+import { absoluteUrl, site } from "../../lib/site.ts"
 
 /** Shows a check on a copy button for a moment after it copies. */
 function useCopied() {
@@ -36,7 +36,8 @@ const button = buttonVariants({
 export function PageActions({ description, markdownUrl, prompt, title }: PageActionsProps) {
   const [promptCopied, flashPrompt] = useCopied()
   const [markdownCopied, flashMarkdown] = useCopied()
-  const text = prompt ??
+  // Prompts name the production docs; on another deployment (a preview) they point at that deployment instead.
+  const text = prompt?.replaceAll("https://namera.ai", site.url) ??
     `Read ${absoluteUrl(markdownUrl)} (Namera docs: ${title}). ${
       description ?? ""
     } Apply it to this project and show me the changes.`.replace(/\s+/g, " ")
