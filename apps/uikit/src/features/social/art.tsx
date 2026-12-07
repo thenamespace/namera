@@ -208,3 +208,56 @@ export function squirclePath(size: number, n = 5, steps = 96): string {
   }
   return `M${points.join("L")}Z`
 }
+
+const PILL_TONES = {
+  warn: "bg-warn/10 text-warn shadow-[inset_0_0_0_1px_rgb(245_183_78/0.25)]",
+  allow: "bg-allow/10 text-allow shadow-[inset_0_0_0_1px_rgb(61_220_151/0.25)]",
+  active: "bg-active/10 text-active shadow-[inset_0_0_0_1px_rgb(74_163_255/0.25)]"
+} as const
+
+/** A status chip with a lit dot: "Release candidate". Sizes are artboard px. */
+export function Pill(
+  { children, tone, className, style }: {
+    readonly children: ReactNode
+    readonly tone: keyof typeof PILL_TONES
+    readonly className?: string
+    readonly style?: CSSProperties
+  }
+) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-10 items-center gap-2.5 rounded-xl px-4 font-mono text-[18px] leading-none font-medium",
+        PILL_TONES[tone],
+        className
+      )}
+      style={style}
+    >
+      <i className="size-[9px] rounded-full bg-current" />
+      {children}
+    </span>
+  )
+}
+
+/** A hairline that fades out at both ends; place it with `className` or `style`. */
+export function Rule(
+  { vertical = false, className, style }: {
+    readonly vertical?: boolean
+    readonly className?: string
+    readonly style?: CSSProperties
+  }
+) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "absolute",
+        vertical
+          ? "w-px bg-[linear-gradient(180deg,transparent,rgb(255_255_255/0.14)_20%,rgb(255_255_255/0.14)_80%,transparent)]"
+          : "h-px bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.16)_20%,rgb(255_255_255/0.16)_80%,transparent)]",
+        className
+      )}
+      style={style}
+    />
+  )
+}

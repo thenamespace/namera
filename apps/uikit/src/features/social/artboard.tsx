@@ -35,6 +35,10 @@ export interface ArtboardProps {
   /** Caps the shown width, in px. */
   readonly max?: number
   readonly className?: string
+  /** Drawn over the preview but left out of exports, e.g. safe-area zones. */
+  readonly overlay?: ReactNode
+  /** Exports with a transparent background instead of black, for shaped assets like icons. */
+  readonly clear?: boolean
   readonly children: ReactNode
 }
 
@@ -43,7 +47,9 @@ export interface ArtboardProps {
  * Download (SVG or PNG at full size). Exports capture the artboard's DOM, so shaders inside must keep their drawing
  * buffer (`webGlContextAttributes={{ preserveDrawingBuffer: true }}`) and 3D objects come in as stills (`TileStill`).
  */
-export function Artboard({ name, file, w, h, note, shape, max, className, children }: ArtboardProps) {
+export function Artboard(
+  { name, file, w, h, note, shape, max, className, overlay, clear = false, children }: ArtboardProps
+) {
   const [fit, scale] = useFitScale(w)
   const art = useRef<HTMLDivElement>(null)
   const node = () => {
@@ -70,8 +76,9 @@ export function Artboard({ name, file, w, h, note, shape, max, className, childr
           className="absolute top-0 left-0 origin-top-left"
           style={{ width: w, height: h, transform: `scale(${scale})`, visibility: scale === 0 ? "hidden" : undefined }}
         >
-          <div ref={art} className="relative size-full overflow-hidden bg-ink-0">{children}</div>
+          <div ref={art} className={cn("relative size-full overflow-hidden", !clear && "bg-ink-0")}>{children}</div>
         </div>
+        {overlay}
       </div>
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5">
         <span className="text-[13.5px] font-medium text-fg-1">{name}</span>
@@ -82,6 +89,28 @@ export function Artboard({ name, file, w, h, note, shape, max, className, childr
         </span>
       </figcaption>
     </figure>
+  )
+}
+
+/** A frame-less, non-exporting artboard scaled to fill its container's width, for mock-ups of a whole asset. */
+export function Fit(
+  { w, h, children, className }: {
+    readonly w: number
+    readonly h: number
+    readonly children: ReactNode
+    readonly className?: string
+  }
+) {
+  const [ref, scale] = useFitScale(w)
+  return (
+    <div ref={ref} className={cn("relative w-full overflow-hidden", className)} style={{ aspectRatio: `${w} / ${h}` }}>
+      <div
+        className="absolute top-0 left-0 origin-top-left"
+        style={{ width: w, height: h, transform: `scale(${scale})`, visibility: scale === 0 ? "hidden" : undefined }}
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 
