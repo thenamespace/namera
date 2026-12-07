@@ -263,8 +263,8 @@ function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefi
     // On wide screens it stays about as wide as the headline (at most 1040 px), so it never runs under the buttons.
     const share = aspect > 1.3 ? Math.min(0.72, 1040 / size.width) : 0.96
     const fitWidth = (NAMERA.width + 1.5) / (perUnit * aspect * share)
-    const distance = THREE.MathUtils.clamp(fitWidth, 12, 90)
-    camera.position.set(0, STACK_CENTER_Y + distance * 0.52, distance)
+    const distance = THREE.MathUtils.clamp(fitWidth, 12, 200)
+    camera.position.set(0, STACK_CENTER_Y + distance * 0.7, distance)
     camera.lookAt(0, STACK_CENTER_Y, 0)
     camera.clearViewOffset()
     camera.updateMatrixWorld()
@@ -353,7 +353,7 @@ export function LayerHero(
       <Canvas
         dpr={[1, 2]}
         frameloop={!visible ? "never" : still ? "demand" : "always"}
-        camera={{ fov: 30, position: [0, 6, 15], near: 0.1, far: 90 }}
+        camera={{ fov: 16, position: [0, 6, 15], near: 0.1, far: 300 }}
         gl={{ antialias: false, powerPreference: "high-performance" }}
       >
         <Scene reduce={still} agents={agents} events={events} logos={chainLogos} origins={origins} stage={stage} />
