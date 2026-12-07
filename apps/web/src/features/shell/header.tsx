@@ -5,8 +5,9 @@ import { MenuIcon, SearchIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { Link } from "@tanstack/react-router"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import { mainNav, site } from "../../lib/site.ts"
+import { site } from "../../lib/site.ts"
 import { GitHubMark } from "./github-mark.tsx"
+import { MainNav } from "./main-nav.tsx"
 
 // The search dialog and its index engine load on first use (⌘K or the search button), not with the page.
 const loadSearch = () => import("./search.tsx")
@@ -40,9 +41,6 @@ function useScrolled() {
   return scrolled
 }
 
-const navLink =
-  "rounded-lg px-3 py-1.5 font-sans text-[13.5px] text-fg-2 transition-colors duration-(--duration-fast) hover:text-fg-1"
-
 export function Header() {
   const scrolled = useScrolled()
   const [search, setSearch] = useState(false)
@@ -62,38 +60,26 @@ export function Header() {
         scrolled ? "border-line-1 bg-ink-0" : "border-transparent bg-transparent"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:px-8">
-        <Link to="/" aria-label="Namera home" className="mr-4 flex items-center text-fg-1">
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:px-8">
+        <Link to="/" aria-label="Namera home" className="flex items-center text-fg-1">
           <Wordmark size={18} />
         </Link>
-        <nav aria-label="Main" className="hidden items-center md:flex">
-          {mainNav.map((item) => (
-            <Link key={item.label} {...item.link} className={navLink} activeProps={{ className: "text-fg-1!" }}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Centred on the page, whatever sits either side. */}
+        <div className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+          <MainNav />
+        </div>
         <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            onClick={openSearch}
-            onPointerEnter={() => void loadSearch()}
-            className="hidden h-8 w-52 cursor-pointer items-center gap-2 rounded-xl bg-control px-2.5 text-left font-sans text-[13px] text-fg-3 shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors duration-(--duration-fast) hover:bg-control-hover hover:text-fg-2 focus-visible:focus-ring lg:flex"
-          >
-            <Icon icon={SearchIcon} size={14} />
-            Search docs
-            <kbd className="ml-auto rounded-md bg-ink-4 px-1.5 font-sans text-[11px] text-fg-3">⌘K</kbd>
-          </button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
             aria-label="Search docs"
-            className="lg:hidden"
+            aria-keyshortcuts="Meta+K Control+K"
             onClick={openSearch}
             onPointerEnter={() => void loadSearch()}
+            className="flex h-8 cursor-pointer items-center gap-2 rounded-full px-2.5 font-sans text-[13px] text-fg-2 transition-colors duration-(--duration-fast) hover:bg-ink-3 hover:text-fg-1 focus-visible:focus-ring"
           >
-            <Icon icon={SearchIcon} />
-          </Button>
+            <Icon icon={SearchIcon} size={15} />
+            <kbd className="hidden rounded-md bg-ink-3 px-1.5 font-sans text-[11px] text-fg-3 lg:inline">⌘K</kbd>
+          </button>
           <a
             href={site.github}
             aria-label="Namera on GitHub"
@@ -101,14 +87,13 @@ export function Header() {
           >
             <GitHubMark className="size-4" />
           </a>
-          <Button
-            variant="primary"
-            size="sm"
-            className="hidden sm:inline-grid"
-            render={<Link to="/docs/$" params={{ _splat: "quickstart" }} />}
+          <Link
+            to="/docs/$"
+            params={{ _splat: "quickstart" }}
+            className="ms-1 hidden h-9 items-center rounded-full bg-[#1a1b1e] px-4 font-sans text-[14px] font-medium text-fg-1 no-underline shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors duration-(--duration-fast) hover:bg-[#222327] focus-visible:focus-ring sm:inline-flex"
           >
             Get started
-          </Button>
+          </Link>
           <Button
             variant="ghost"
             size="icon-sm"
