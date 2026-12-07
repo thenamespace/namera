@@ -18,8 +18,16 @@ const readFirst = async (paths: ReadonlyArray<string>) => {
   return undefined
 }
 
-const files: ReadonlyArray<readonly [name: string, paths: ReadonlyArray<string>, weight: number]> = [
+const files: ReadonlyArray<
+  readonly [name: string, paths: ReadonlyArray<string>, weight: number, style?: "italic"]
+> = [
   ["Instrument Serif", fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff2"), 400],
+  [
+    "Instrument Serif",
+    fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-italic.woff2"),
+    400,
+    "italic"
+  ],
   ["Inter", fontsource("@fontsource-variable/inter", "inter-latin-wght-normal.woff2"), 500],
   ["JetBrains Mono", fontsource("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2"), 400]
 ]
@@ -31,9 +39,9 @@ export function ogRenderer(): Promise<Renderer> {
   renderer ??= (async () => {
     const instance = new Renderer()
     await Promise.all(
-      files.map(async ([name, paths, weight]) => {
+      files.map(async ([name, paths, weight, style]) => {
         const data = await readFirst(paths)
-        if (data !== undefined) await instance.registerFont({ name, data, weight })
+        if (data !== undefined) await instance.registerFont({ name, data, weight, ...(style ? { style } : {}) })
       })
     )
     return instance

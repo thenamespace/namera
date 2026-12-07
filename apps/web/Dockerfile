@@ -23,6 +23,7 @@ RUN VITE_SITE_URL="$SITE_URL" pnpm --filter @namera-ai/web build
 # The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.
 RUN mkdir -p /app/og-fonts \
     && cp -L apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2 \
+      apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2 \
       apps/web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 \
       apps/web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2 \
       /app/og-fonts/

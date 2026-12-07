@@ -1,22 +1,23 @@
 import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "@namera-ai/ui/components/brand/mark"
+import type { TileKind } from "./og-tiles.ts"
+
+/* The brand kit's OG template (Social, OG images): black with an off-centre pool of light, the wordmark, a mono
+   section, a serif headline with one italic word, the page's 3D tile on the right, and its path at the bottom. */
 
 export interface OgContent {
-  /** Mono caps in the top right: the section ("Docs", "Policy"). */
-  readonly eyebrow: string
+  /** Mono capitals above the headline: "Docs / SDK". */
+  readonly section: string
   readonly title: string
-  readonly description?: string | undefined
-  /** Set the title in the serif display face (the home page and section indexes); otherwise the sans. */
-  readonly serif?: boolean
-  /** Set the title in the mono face (policy builders such as `Policy.spend`). */
-  readonly mono?: boolean
+  /** The word set in italic; the title's last word when unset. */
+  readonly emphasis?: string | undefined
+  /** The page's tile, drawn on the right. */
+  readonly tile: TileKind
   /** The page's path, printed at the bottom as `namera.ai/…`. */
   readonly path: string
 }
 
-const ink = "#000000"
 const fg1 = "#f0f0f0"
 const fg3 = "#6e7679"
-const line = "#1c2023"
 
 function Mark({ size, color }: { readonly size: number; readonly color: string }) {
   return (
@@ -26,87 +27,85 @@ function Mark({ size, color }: { readonly size: number; readonly color: string }
   )
 }
 
-/** The 1200×630 card every page shares: wordmark, section, title, one line of description, the URL. */
-export function OgImage({ eyebrow, title, description, serif = false, mono = false, path }: OgContent) {
-  const titleFont = serif ? "Instrument Serif" : mono ? "JetBrains Mono" : "Inter"
+/**
+ * The headline around its one italic word: `emphasis` when given, else the last word ("Create a *grant*"), or for a
+ * code name the part after its last dot ("Policy.*spend*"). Other one-word titles stay upright.
+ */
+function splitTitle(title: string, emphasis: string | undefined): readonly [string, string, string] {
+  if (emphasis !== undefined) {
+    const at = title.indexOf(emphasis)
+    if (at >= 0) return [title.slice(0, at), emphasis, title.slice(at + emphasis.length)]
+  }
+  const match = /^(.*[\s.])([^\s.]+?)([.?!:]*)$/.exec(title)
+  return match === null ? [title, "", ""] : [match[1] ?? "", match[2] ?? "", match[3] ?? ""]
+}
+
+const headlineSize = (title: string) => (title.length <= 22 ? 84 : title.length <= 40 ? 72 : 60)
+
+export function OgImage(
+  { emphasis, image, path, section, title }: OgContent & { readonly image: string | undefined }
+) {
+  const [before, em, after] = splitTitle(title, emphasis)
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        backgroundColor: ink,
-        padding: 72,
-        position: "relative"
+        position: "relative",
+        backgroundColor: "#000000",
+        backgroundImage:
+          "radial-gradient(46% 62% at 20% 45%, rgba(255,255,255,0.055), rgba(255,255,255,0.015) 55%, rgba(255,255,255,0) 100%)"
       }}
     >
-      <div style={{ position: "absolute", right: -110, bottom: -70, display: "flex", opacity: 0.045 }}>
-        <Mark size={420} color={fg1} />
-      </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <Mark size={30} color={fg1} />
-          <span
-            style={{ fontFamily: "Inter", fontSize: 34, fontWeight: 500, letterSpacing: "-0.045em", color: fg1 }}
-          >
-            Namera
-          </span>
-        </div>
-        <span
-          style={{
-            fontFamily: "JetBrains Mono",
-            fontSize: 20,
-            letterSpacing: "0.08em",
-            color: fg3,
-            textTransform: "uppercase"
-          }}
-        >
-          {eyebrow}
+      <div style={{ position: "absolute", left: 72, top: 64, display: "flex", alignItems: "center", gap: 12 }}>
+        <Mark size={30} color={fg1} />
+        <span style={{ fontFamily: "Inter", fontSize: 34, fontWeight: 500, letterSpacing: "-0.045em", color: fg1 }}>
+          Namera
         </span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", gap: 22, maxWidth: 940 }}>
-        <span
-          style={{
-            fontFamily: titleFont,
-            fontSize: serif ? 104 : mono ? 72 : 76,
-            lineHeight: serif ? 1 : 1.06,
-            letterSpacing: serif ? "-0.01em" : mono ? "-0.03em" : "-0.04em",
-            fontWeight: serif ? 400 : 500,
-            color: fg1,
-            textWrap: "balance"
-          }}
-        >
-          {title}
-        </span>
-        {description !== undefined && (
-          <span
-            style={{
-              fontFamily: "Inter",
-              fontSize: 28,
-              lineHeight: 1.4,
-              color: "#a1a4a5",
-              lineClamp: 2,
-              textWrap: "pretty"
-            }}
-          >
-            {description}
-          </span>
-        )}
-      </div>
-      <div
+      <span
         style={{
-          display: "flex",
-          marginTop: 44,
-          paddingTop: 24,
-          borderTop: `1px solid ${line}`,
+          position: "absolute",
+          left: 72,
+          top: 176,
           fontFamily: "JetBrains Mono",
-          fontSize: 20,
+          fontSize: 18,
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
           color: fg3
         }}
       >
-        namera.ai{path === "/" ? "" : path}
+        {section}
+      </span>
+      <div
+        style={{
+          position: "absolute",
+          left: 72,
+          top: 228,
+          width: 640,
+          display: "block",
+          fontFamily: "Instrument Serif",
+          fontSize: headlineSize(title),
+          lineHeight: 1,
+          letterSpacing: "-0.012em",
+          // The kit fades headlines with a clipped gradient; Takumi can't clip a background to text, so a solid white.
+          color: "#f4f4f5",
+          textWrap: "balance"
+        }}
+      >
+        {before}
+        {em !== "" && <span style={{ fontStyle: "italic", paddingRight: "0.04em" }}>{em}</span>}
+        {after}
       </div>
+      {image !== undefined && (
+        <img src={image} alt="" width={300} height={300} style={{ position: "absolute", right: 84, top: 160 }} />
+      )}
+      <span
+        style={{ position: "absolute", left: 72, bottom: 56, fontFamily: "JetBrains Mono", fontSize: 20, color: fg3 }}
+      >
+        namera.ai{path === "/" ? "" : path}
+      </span>
     </div>
   )
 }

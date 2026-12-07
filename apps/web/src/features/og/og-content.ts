@@ -1,35 +1,28 @@
 import { publishedPosts } from "../../lib/blog.ts"
-import { site } from "../../lib/site.ts"
 import { docsSource, ecosystemSource, policySource } from "../../lib/source.ts"
 import type { OgContent } from "./og-image.tsx"
+import { docsTile, type TileKind } from "./og-tiles.ts"
 
 const fixed: Record<string, Omit<OgContent, "path">> = {
-  "/": { eyebrow: "namera.ai", title: "Permissions for agents.", description: site.description, serif: true },
-  "/docs": {
-    eyebrow: "Docs",
-    title: "Documentation",
-    description: "Guides, concepts and the API reference.",
-    serif: true
-  },
-  "/policies": {
-    eyebrow: "Policies",
-    title: "What an agent may do.",
-    description: "Every rule a Namera session can enforce.",
-    serif: true
-  },
-  "/ecosystem": {
-    eyebrow: "Ecosystem",
-    title: "Built with Namera.",
-    description: "Products whose agents act inside Namera permissions.",
-    serif: true
-  },
-  "/blog": {
-    eyebrow: "Blog",
-    title: "Notes from the build.",
-    description: "Agent permissions, smart accounts, and how Namera is made.",
-    serif: true
-  }
+  "/": { section: "Agent permissions", title: "Give agents a budget, not your keys.", emphasis: "not", tile: "key" },
+  "/policies": { section: "Policies", title: "What an agent may do.", emphasis: "may", tile: "policy" },
+  "/ecosystem": { section: "Ecosystem", title: "Built with Namera.", tile: "agent" },
+  "/blog": { section: "Blog", title: "Notes from the build.", tile: "mark" }
 }
+
+const PACKAGE_NAMES: Record<string, string> = { sdk: "SDK", contracts: "Contracts" }
+
+/** A policy builder's tile, from its name (`Policy.rateLimit`). */
+const policyTile = (builder: string): TileKind =>
+  /spend|value|native/i.test(builder)
+    ? "spend"
+    : /rate/i.test(builder)
+    ? "rate"
+    : /gas/i.test(builder)
+    ? "gas"
+    : /sign/i.test(builder)
+    ? "sign"
+    : "policy"
 
 /** What the OG image of a page path shows, or `undefined` when there is no such page. */
 export function ogContentFor(path: string): OgContent | undefined {
@@ -38,26 +31,33 @@ export function ogContentFor(path: string): OgContent | undefined {
   const [section, ...rest] = path.split("/").filter(Boolean)
   if (section === "docs") {
     const page = docsSource.getPage(rest)
-    return page && { eyebrow: "Docs", title: page.data.title, description: page.data.description, path }
+    if (page === undefined) return undefined
+    const reference = rest[0] === "reference"
+    const pkg = PACKAGE_NAMES[(reference ? rest[1] : rest[0]) ?? ""]
+    const area = reference ? "Reference" : "Docs"
+    return {
+      section: pkg === undefined ? area : `${area} / ${pkg}`,
+      title: page.data.title,
+      tile: reference && rest[1] === "sdk" ? "sdk" : docsTile(rest.join("/")),
+      path
+    }
   }
   if (section === "policies") {
     const page = policySource.getPage(rest)
-    return page &&
-      {
-        eyebrow: `${page.data.kind} policy`,
-        title: page.data.builder,
-        description: page.data.summary,
-        mono: true,
-        path
-      }
+    return page && {
+      section: `${page.data.kind} policy`,
+      title: page.data.builder,
+      tile: policyTile(page.data.builder),
+      path
+    }
   }
   if (section === "ecosystem") {
     const page = ecosystemSource.getPage(rest)
-    return page && { eyebrow: "Ecosystem", title: page.data.title, description: page.data.tagline, path }
+    return page && { section: "Ecosystem", title: page.data.title, tile: "agent", path }
   }
   if (section === "blog") {
     const page = publishedPosts().find((post) => post.url === path)
-    return page && { eyebrow: "Blog", title: page.data.title, description: page.data.description, path }
+    return page && { section: "Blog", title: page.data.title, tile: "mark", path }
   }
   return undefined
 }
