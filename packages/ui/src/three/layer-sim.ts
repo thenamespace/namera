@@ -32,6 +32,8 @@ export const ORIGIN_Z = 2
 export const ORIGIN_MIN_Y = 0.8
 /** The stack's centre in world units, where the camera looks. */
 export const STACK_CENTER_Y = -0.95
+/** Operations in the air at once, at most. */
+export const MAX_IN_FLIGHT = 2
 export const MAX_AGENTS = 5
 export const STREAKS = 24
 export const STREAK_LENGTH = 1.2
@@ -72,7 +74,10 @@ export interface Sim {
   ripple: number
   nextBlock: number
   prerolled: boolean
-  readonly nextShot: Float64Array
+  /** When the next operation may be sent. */
+  nextShot: number
+  /** The agent that sent last, so the next one is someone else. */
+  lastAgent: number
   readonly streaks: ReadonlyArray<Streak>
   /** Per chain tile, how lit it is after a landing (0..1). */
   readonly heat: Float32Array
@@ -88,7 +93,8 @@ export const makeSim = (): Sim => ({
   nextBlock: 0,
   prerolled: false,
   // Staggered so the agents don't fire together.
-  nextShot: Float64Array.from({ length: MAX_AGENTS }, (_, i) => 0.4 + i * 0.55),
+  nextShot: 0.6,
+  lastAgent: -1,
   streaks: Array.from({ length: STREAKS }, () => ({
     agent: 0,
     allowed: true,
@@ -163,9 +169,13 @@ export function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: 
     sim.lift[tile] = Math.max(sim.lift[tile] ?? 0, 0.3)
   }
 
-  for (let agent = 0; agent < agents; agent++) {
-    if (sim.t < (sim.nextShot[agent] ?? 0)) continue
-    sim.nextShot[agent] = sim.t + 3.6 + Math.random() * 2.6
+  // One operation at a time, from a random agent other than the last, and never more than two in flight.
+  const inFlight = sim.streaks.reduce((n, streak) => n + (streak.state === 1 || streak.state === 2 ? 1 : 0), 0)
+  if (sim.t >= sim.nextShot && inFlight < MAX_IN_FLIGHT && agents > 0) {
+    sim.nextShot = sim.t + 1.6 + Math.random() * 1.6
+    const pick = Math.floor(Math.random() * (agents > 1 ? agents - 1 : 1))
+    const agent = agents > 1 && pick >= sim.lastAgent && sim.lastAgent >= 0 ? pick + 1 : pick
+    sim.lastAgent = agent
     fire(sim, agent, origin, events)
   }
 
