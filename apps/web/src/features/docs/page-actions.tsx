@@ -1,6 +1,6 @@
-import { Button } from "@namera-ai/ui/components/ui/button"
 import { Icon } from "@namera-ai/ui/icons/icon"
 import { AgentIcon, CheckIcon, CopyIcon } from "@namera-ai/ui/icons/set"
+import { buttonVariants } from "fumadocs-ui/components/ui/button"
 import { useState } from "react"
 import { absoluteUrl } from "../../lib/site.ts"
 
@@ -23,6 +23,12 @@ interface PageActionsProps {
   readonly prompt: string | undefined
 }
 
+const button = buttonVariants({
+  variant: "secondary",
+  size: "sm",
+  className: "gap-2 [&_svg]:size-3.5 [&_svg]:text-fd-muted-foreground"
+})
+
 /**
  * Two ways to take a page into an agent: copy a prompt written for the page (what to build, with the page's Markdown
  * as the source), or copy the page itself as Markdown.
@@ -30,35 +36,32 @@ interface PageActionsProps {
 export function PageActions({ description, markdownUrl, prompt, title }: PageActionsProps) {
   const [promptCopied, flashPrompt] = useCopied()
   const [markdownCopied, flashMarkdown] = useCopied()
-  const source = absoluteUrl(markdownUrl)
   const text = prompt ??
-    `Read ${source} (Namera docs: ${title}). ${description ?? ""} Apply it to this project and show me the changes.`
-      .replace(
-        /\s+/g,
-        " "
-      )
+    `Read ${absoluteUrl(markdownUrl)} (Namera docs: ${title}). ${
+      description ?? ""
+    } Apply it to this project and show me the changes.`.replace(/\s+/g, " ")
   return (
-    <div className="flex flex-wrap gap-1.5">
-      <Button
-        variant="secondary"
-        size="sm"
+    <div className="flex flex-row flex-wrap items-center gap-2 border-b pb-6">
+      <button
+        type="button"
+        className={button}
         onClick={() => void navigator.clipboard.writeText(text).then(flashPrompt)}
       >
-        <Icon icon={promptCopied ? CheckIcon : AgentIcon} size={14} />
+        <Icon icon={promptCopied ? CheckIcon : AgentIcon} />
         {promptCopied ? "Prompt copied" : "Copy prompt for your agent"}
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
+      </button>
+      <button
+        type="button"
+        className={button}
         onClick={() =>
           void fetch(markdownUrl)
             .then((response) => response.text())
             .then((markdown) => navigator.clipboard.writeText(markdown))
             .then(flashMarkdown)}
       >
-        <Icon icon={markdownCopied ? CheckIcon : CopyIcon} size={14} />
-        {markdownCopied ? "Copied" : "Copy as Markdown"}
-      </Button>
+        <Icon icon={markdownCopied ? CheckIcon : CopyIcon} />
+        {markdownCopied ? "Copied" : "Copy Markdown"}
+      </button>
     </div>
   )
 }

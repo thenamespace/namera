@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useFumadocsLoader } from "fumadocs-core/source/client"
 import { docsContent } from "../../features/docs/docs-content.tsx"
+import { DocsShell } from "../../features/docs/docs-shell.tsx"
 import { seo } from "../../lib/seo.ts"
 import { docsSource } from "../../lib/source.ts"
 
@@ -34,5 +35,5 @@ export const Route = createFileRoute("/docs/$")({
 
 function DocsPage() {
   const { path, url, pageTree } = useFumadocsLoader(Route.useLoaderData())
-  return docsContent.useContent(path, { tree: pageTree, url })
+  return <DocsShell tree={pageTree}>{docsContent.useContent(path, { url })}</DocsShell>
 }

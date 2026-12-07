@@ -46,7 +46,9 @@ function textOf(node: ReactNode): string {
 }
 
 /** Shiki's highlighted `<pre>` (built at compile time in the Namera theme) in the kit's code frame, with copy. */
-function Pre({ className, title, children, ...props }: ComponentProps<"pre"> & { readonly title?: string }) {
+function Pre(
+  { className, title, children, ...props }: ComponentProps<"pre"> & { readonly title?: string | undefined }
+) {
   return (
     <figure className="group/code relative my-6 overflow-hidden rounded-2xl bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]">
       {title !== undefined && (
