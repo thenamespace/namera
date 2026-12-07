@@ -108,7 +108,8 @@ function TileScene({ bare, idle, kind, pointer, still, sweep: sweepOn, tint }: T
     if (group.current) {
       group.current.rotation.y = REST.y + Math.sin(t * 0.5 + phase) * 0.1 * sway + m.sx * 0.45 + m.spin
       group.current.rotation.x = REST.x + Math.sin(t * 0.37 + phase) * 0.05 * sway - m.sy * 0.32 + p.dragX
-      group.current.position.y = Math.sin(t * 0.8 + phase) * 0.03 * Math.min(sway, 1.5)
+      // Idle tiles stay put: they turn in place rather than bob up and down.
+      group.current.position.y = idle ? 0 : Math.sin(t * 0.8 + phase) * 0.03 * sway
     }
     if (underLight.current) underLight.current.intensity = idle && !still ? 4 + Math.sin(t * 1.3 + phase) * 1.6 : 4
     if (tile.current) {
