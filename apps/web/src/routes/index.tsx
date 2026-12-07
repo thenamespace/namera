@@ -7,7 +7,6 @@ import { HowItWorks } from "../features/landing/sections/how-it-works.tsx"
 import { Integrate } from "../features/landing/sections/integrate.tsx"
 import { Logos } from "../features/landing/sections/logos.tsx"
 import { Requests } from "../features/landing/sections/requests.tsx"
-import { Rules } from "../features/landing/sections/rules.tsx"
 import { Security } from "../features/landing/sections/security.tsx"
 import { Footer } from "../features/shell/footer.tsx"
 import { seo } from "../lib/seo.ts"
@@ -28,11 +27,10 @@ function Home() {
         <Developer />
         <Requests />
         <Security />
-        <Rules />
         <BuiltWith />
         <ClosingCta />
       </main>
-      <Footer wordmark />
+      <Footer />
     </>
   )
 }

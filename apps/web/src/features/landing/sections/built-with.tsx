@@ -1,16 +1,35 @@
 import { Link } from "@tanstack/react-router"
-import { GlowCard, Section, SectionTitle } from "../primitives.tsx"
+import { GlowCard, Section } from "../primitives.tsx"
+
+const FACTS = [
+  ["Live on", "Base"],
+  ["Agents trade", "Tokenized US stocks"],
+  ["Limits", "Locked with Face ID"]
+] as const
 
 export function BuiltWith() {
   return (
-    <Section className="grid gap-12">
-      <SectionTitle
-        title="Built with Namera"
-        lede="Products where agents move real money, inside limits their users set."
-      />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Link to="/ecosystem/$slug" params={{ slug: "bluechip" }} className="group block">
-          <GlowCard className="grid h-full transition-transform duration-(--duration-base) ease-glide group-hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <Section className="grid gap-10">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="grid gap-3">
+          <h2 className="m-0 text-[clamp(30px,3.4vw,44px)] leading-[1.06] font-medium tracking-[-0.045em] text-fg-1">
+            Built with Namera
+          </h2>
+          <p className="m-0 max-w-[48ch] text-[16px] leading-relaxed text-fg-3">
+            Products where agents move real money, inside limits their users set.
+          </p>
+        </div>
+        <Link
+          to="/ecosystem"
+          className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-fg-2 transition-colors hover:text-fg-1"
+        >
+          See all projects
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">›</span>
+        </Link>
+      </div>
+      <Link to="/ecosystem/$slug" params={{ slug: "bluechip" }} className="group block rounded-[20px] focus-ring">
+        <GlowCard className="grid transition-colors duration-(--duration-base) group-hover:bg-[#0c0c0f] md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="grid place-items-center overflow-hidden bg-white">
             <img
               src="/ecosystem/bluechip/cover.webp"
               alt="bluechip: agents trade stocks, you set the limits"
@@ -18,33 +37,37 @@ export function BuiltWith() {
               decoding="async"
               width={1200}
               height={630}
-              className="aspect-[1200/630] h-full w-full object-cover"
+              className="aspect-[1200/630] w-full object-contain transition-transform duration-700 ease-(--ease-glide) group-hover:scale-[1.015]"
             />
-            <div className="grid content-center gap-3 p-7">
-              <span className="font-mono text-label text-fg-4 uppercase">Trading, live on Base</span>
-              <span className="text-[22px] font-medium tracking-[-0.03em] text-fg-1">bluechip</span>
-              <p className="m-0 text-[14.5px] leading-relaxed text-fg-3">
-                Agents trade tokenized US stocks from your own account, each with its own limits.
+          </div>
+          <div className="grid content-between gap-8 p-8">
+            <div className="grid gap-3">
+              <span className="text-[24px] font-medium tracking-[-0.03em] text-fg-1">bluechip</span>
+              <p className="m-0 text-[15px] leading-relaxed text-fg-3">
+                AI agents trade tokenized US stocks from your own account. Each agent works inside limits you set, and
+                nothing moves outside them.
               </p>
             </div>
-          </GlowCard>
-        </Link>
-        <a
-          href="https://github.com/thenamespace/namera-core"
-          aria-label="Add your project to the ecosystem"
-          className="group block"
-        >
-          <GlowCard className="grid h-full content-center justify-items-start gap-3 p-7 transition-transform duration-(--duration-base) ease-glide group-hover:-translate-y-0.5">
-            <span className="grid size-10 place-items-center rounded-xl bg-ink-3 text-[20px] text-fg-2 shadow-[inset_0_0_0_1px_var(--line-2)]">
-              +
+            <dl className="m-0 grid">
+              {FACTS.map(([label, value], i) => (
+                <div
+                  key={label}
+                  className={i > 0
+                    ? "flex justify-between gap-4 border-t border-line-1 py-2.5"
+                    : "flex justify-between gap-4 py-2.5"}
+                >
+                  <dt className="text-[13.5px] text-fg-3">{label}</dt>
+                  <dd className="m-0 text-[13.5px] text-fg-1">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-fg-1">
+              Read the story
+              <span aria-hidden="true" className="text-fg-3 transition-transform group-hover:translate-x-0.5">›</span>
             </span>
-            <span className="text-[18px] font-medium tracking-[-0.02em] text-fg-1">Your project here</span>
-            <p className="m-0 text-[14.5px] leading-relaxed text-fg-3">
-              Building with Namera? Open a pull request to add it to the ecosystem.
-            </p>
-          </GlowCard>
-        </a>
-      </div>
+          </div>
+        </GlowCard>
+      </Link>
     </Section>
   )
 }

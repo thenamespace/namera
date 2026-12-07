@@ -51,7 +51,7 @@ function Cursor() {
 function Prompt() {
   return (
     <span className="text-fg-4">
-      <span className="text-fg-3">~/agents/morpho</span> <span className="text-allow">❯</span>
+      <span className="text-fg-3">~/</span> <span className="text-allow">❯</span>
       {" "}
     </span>
   )
