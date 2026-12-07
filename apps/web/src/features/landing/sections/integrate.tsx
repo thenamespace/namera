@@ -14,33 +14,54 @@ const runtimes = [
   ["Browsers", "googlechrome"]
 ] as const
 
+// The whole lifecycle, in order: the owner's account, the session, the grant, the agent's first operation, revoke.
 const files = [
   {
-    name: "owner.ts",
-    code: `import { Grant, Policy, Session, SessionKey } from "@namera-ai/sdk"
+    name: "account.ts",
+    code: `import { KernelAccount } from "@namera-ai/sdk"
+import { createPublicClient, http } from "viem"
+import { base } from "viem/chains"
 
+const client = createPublicClient({ chain: base, transport: http() })
+
+// A Kernel 3.3 smart account, owned by your key or passkey.
+const account = await KernelAccount.from({ client, owner })`
+  },
+  {
+    name: "session.ts",
+    code: `import { Policy, Session, SessionKey } from "@namera-ai/sdk"
+
+// Deny by default: the agent may only do what these policies allow.
 const session = Session.from({
   signer: SessionKey.ecdsa(agentAddress),
   validUntil: Session.expiresIn({ days: 7 }),
   policies: [
     Policy.erc20Transfer({ token: USDC, to: [merchant] }),
     Policy.spend({ token: USDC, amount: 200_000000n, period: "day" }),
-    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+    Policy.rateLimit({ count: 20, period: "hour" })
   ]
-})
+})`
+  },
+  {
+    name: "grant.ts",
+    code: `import { Grant } from "@namera-ai/sdk"
 
 // One signature from the owner. Nothing is sent on chain yet.
-const grant = await Grant.create({ account, session })`
+const grant = await Grant.create({ account, session })
+
+// Hand the agent a token: it carries the session, never your key.
+const token = Grant.serialize(grant, { format: "token" }) // "nmr1_…"`
   },
   {
     name: "agent.ts",
     code: `import { Grant } from "@namera-ai/sdk"
 import { createBundlerClient } from "viem/account-abstraction"
 
-// A viem smart account that can only do what the grant allows.
-const agent = await Grant.toAccount(client, { grant, signer: agentKey })
+// The agent's own viem account, limited to what the grant allows.
+const agent = await Grant.toAccount(client, { grant: Grant.parse(token), signer: agentKey })
 const bundler = createBundlerClient({ account: agent, client, transport: http(bundlerUrl) })
 
+// Within the rules, it goes through. Outside them, it fails on chain.
 await bundler.sendUserOperation({ calls: [pay(merchant, 25_000000n)] })`
   },
   {
@@ -54,7 +75,7 @@ await Grant.getStatus(client, { grant }) // { state: "revoked", … }`
   }
 ]
 
-const frame = "h-[430px] rounded-[20px] bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]"
+const frame = "h-[364px] rounded-[20px] bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-1)]"
 
 export function Integrate() {
   return (
@@ -66,7 +87,7 @@ export function Integrate() {
             Integrate <Highlight>in minutes</Highlight>
           </>
         }
-        lede="A TypeScript SDK built on viem. Define what an agent may do, sign once, and hand it a key that can't do more."
+        lede="A TypeScript SDK built on viem. Create an account, define a session, sign once, and hand the agent a key that can't do more."
       />
       <ul className="m-0 flex list-none flex-wrap justify-center gap-2.5 p-0">
         {runtimes.map(([name, file]) => (
@@ -82,7 +103,7 @@ export function Integrate() {
       <div className="mx-auto w-full max-w-4xl">
         <LazyMount margin="400px" fallback={<div className={frame} />}>
           <Suspense fallback={<div className={frame} />}>
-            <CodeTabs files={files} label="Files" className="h-[430px]" />
+            <CodeTabs files={files} label="Files" className="h-[364px]" />
           </Suspense>
         </LazyMount>
       </div>

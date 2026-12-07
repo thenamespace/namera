@@ -16,6 +16,11 @@ export const project = (x: number, y: number, z: number): readonly [number, numb
 export const points = (...corners: ReadonlyArray<readonly [number, number, number]>) =>
   corners.map(([x, y, z]) => project(x, y, z).join(",")).join(" ")
 
+/** The centre of a plate at height z: where the camera looks when it is in focus. */
+export const plateCentre = (z: number) => project(W / 2, D / 2, z)
+/** The rings' centre: just under the account plate's centre. */
+export const ORBIT_CENTRE = [plateCentre(0)[0], plateCentre(0)[1] + 10] as const
+
 export const mono = "JetBrains Mono Variable, ui-monospace, monospace"
 export const sans = "Inter Variable, sans-serif"
 
@@ -94,16 +99,18 @@ interface CalloutProps {
   readonly title: string
   readonly body: string
   readonly shown: boolean
-  /** Where the text starts, as an x in drawing units; defaults to a short leader. */
+  /** How far the leader runs out, in drawing units. */
+  readonly reach?: number
+  /** Where the text starts, as an x in drawing units; overrides `reach`. */
   readonly textX?: number
   /** Title size in drawing units; the body is set smaller. */
   readonly size?: number
 }
 
 /** A pointer: a dot on the part, a hairline out to the side, a title and one quieter line. */
-export function Callout({ at: [x, y], body, shown, side, size = 13, textX, title }: CalloutProps) {
+export function Callout({ at: [x, y], body, reach = 48, shown, side, size = 13, textX, title }: CalloutProps) {
   const dir = side === "left" ? -1 : 1
-  const end = textX ?? x + dir * 48
+  const end = textX ?? x + dir * reach
   const anchor = side === "left" ? "end" : "start"
   return (
     <g
@@ -130,7 +137,7 @@ export function Callout({ at: [x, y], body, shown, side, size = 13, textX, title
         y={y + size * 0.95}
         textAnchor={anchor}
         fontFamily={sans}
-        fontSize={size * 0.64}
+        fontSize={size * 0.7}
         fill="#8b9096"
       >
         {body}

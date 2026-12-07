@@ -1,19 +1,30 @@
 import { cn } from "@namera-ai/ui/lib/cn"
 import type { Ref } from "react"
 import { CHAINS } from "../chains.ts"
-import { ACCOUNT_ZONES, AccountFace, AgentFace, Packet, PolicyFace, SEGMENT_W, ZONE_W } from "./iso-faces.tsx"
+import { ACCOUNT_ZONES, AccountFace, AgentFace, PolicyFace, SEGMENT_W, ZONE_W } from "./iso-faces.tsx"
 import { Callout, D, ink, project, silver, Slab, W, Z } from "./iso-geometry.tsx"
-import { INNER, ORBIT_CENTRE, OrbitHalf, OUTER, useOrbits } from "./iso-orbit.tsx"
+import { CHIPS, INNER, onRing, ORBIT_CENTRE, OrbitPart, OUTER, useOrbits } from "./iso-orbit.tsx"
 
 // Namera, drawn as a machine in isometric layers: your agents on top, Namera's policies in the middle, your account
-// underneath, with its infrastructure and chains on rings around it. `stage` tells a scroll-driven story: 1 the agents
-// alone, 2 Namera's policies (the agents fade back), 3 the account and its rings (the rest fades back), 4 everything.
-// Pointers name what is in focus.
+// underneath, with its infrastructure and its chains on two rings around it. `stage` tells a scroll-driven story, one
+// part at a time: 1 the agents, 2 Namera's policies, 3 the account, 4 its infrastructure ring, 5 the chains ring,
+// 6 everything. Parts out of the story are hidden; pointers name what is in focus.
 
-export type MachineStage = 1 | 2 | 3 | 4
+export type MachineStage = 1 | 2 | 3 | 4 | 5 | 6
 
 /** The whole drawing, for a fixed frame (small screens); the scroll scene moves its own camera. */
-export const FULL_VIEW = "-600 -300 1450 720"
+export const FULL_VIEW = "-620 -330 1440 760"
+
+type Levels = readonly [number, number, number, number, number, number]
+
+/** Opacity per stage (1 to 6) for each part. */
+const LEVELS: Readonly<Record<"agents" | "policy" | "account" | "inner" | "outer", Levels>> = {
+  agents: [1, 0, 0, 0, 0, 1],
+  policy: [0, 1, 0, 0, 0, 1],
+  account: [0, 0, 1, 0.45, 0.3, 1],
+  inner: [0, 0, 0, 1, 0.35, 1],
+  outer: [0, 0, 0, 0, 1, 1]
+}
 
 const POLICY_NOTES: ReadonlyArray<readonly [title: string, body: string]> = [
   ["Spend limits", "Caps per transaction, day or week."],
@@ -22,38 +33,44 @@ const POLICY_NOTES: ReadonlyArray<readonly [title: string, body: string]> = [
   ["Signing", "Which messages it may sign."],
   ["Custom", "Your own validation or execution policy."]
 ]
+/** Leader lengths for the policy pointers, varied so the labels don't line up in a column. */
+const POLICY_REACH = [70, 110, 90, 60, 50] as const
 
-/** Opacity per stage (1 to 4) for each part: in focus, faded back, or not yet there. */
-const LEVELS = {
-  agents: [1, 0.16, 0.05, 1],
-  policy: [0, 1, 0.08, 1],
-  account: [0, 0, 1, 1],
-  rings: [0, 0, 1, 1]
-} as const
+const CHIP_NOTES: Readonly<Record<string, readonly [title: string, body: string]>> = {
+  PASSKEY: ["Passkeys", "Own the account with Face ID or Touch ID."],
+  BUNDLER: ["Bundlers", "Any ERC-4337 bundler sends its operations."],
+  PAYMASTER: ["Paymasters", "Any paymaster can cover the gas."]
+}
 
 export interface IsoMachineProps {
   readonly stage?: MachineStage
-  /** Turn the rings while they are shown. */
+  /** Turn the rings while the chains are shown. */
   readonly spin?: boolean
   readonly className?: string
   /** The svg, for a camera that moves its viewBox. */
   readonly ref?: Ref<SVGSVGElement>
 }
 
-export function IsoMachine({ className, ref, spin = false, stage = 4 }: IsoMachineProps) {
-  const rings = useOrbits(spin && stage >= 3)
-  // A part not yet in the story waits a little lower and fades in as it slides up into place.
-  const part = (levels: readonly [number, number, number, number], rise: number) => {
-    const opacity = levels[stage - 1] ?? 1
+export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachineProps) {
+  const rings = useOrbits(spin && stage >= 5)
+  // A plate fades in as it slides up into place, and fades out when the story moves on.
+  const plate = (levels: Levels, rise: number) => {
     const arrived = levels.slice(0, stage).some((level) => level > 0)
     return {
       className: "transition-[opacity,translate] duration-[900ms] ease-(--ease-glide)",
-      opacity,
+      opacity: levels[stage - 1],
       style: { translate: arrived ? "0 0" : `0 ${rise}px` }
     }
   }
-  const outerLeft = ORBIT_CENTRE[0] - OUTER.rx - 24
-  const outerRight = ORBIT_CENTRE[0] + OUTER.rx + 24
+  // A ring grows out from the account as it appears.
+  const ring = (levels: Levels) => ({
+    className: "transition-[opacity,scale] duration-[1100ms] ease-(--ease-glide)",
+    opacity: levels[stage - 1],
+    style: {
+      scale: levels.slice(0, stage).some((level) => level > 0) ? "1" : "0.82",
+      transformOrigin: `${ORBIT_CENTRE[0]}px ${ORBIT_CENTRE[1]}px`
+    }
+  })
   return (
     <svg
       ref={ref}
@@ -62,123 +79,143 @@ export function IsoMachine({ className, ref, spin = false, stage = 4 }: IsoMachi
       aria-label="Your agents on top, Namera's policies in the middle, your smart account underneath, with passkeys, bundlers and paymasters on a ring around it and every chain it targets on an outer ring. Operations from an agent pass through the policies before they reach the account."
       className={cn("h-auto w-full", className)}
     >
-      <g {...part(LEVELS.rings, 0)}>
-        <OrbitHalf half="back" rings={rings} />
+      <g {...ring(LEVELS.outer)}>
+        <OrbitPart half="back" ring="outer" rings={rings} />
       </g>
-      <g {...part(LEVELS.account, 70)}>
+      <g {...ring(LEVELS.inner)}>
+        <OrbitPart half="back" ring="inner" rings={rings} />
+      </g>
+      <g {...plate(LEVELS.account, 70)}>
         <Slab z={Z.account} skin={ink}>
           <AccountFace />
         </Slab>
       </g>
-      <g {...part([0, 0, 0.4, 1], 0)} className="motion-reduce:hidden">
-        <g className="animate-[machine-allow-low_8s_linear_infinite]">
-          <Packet tone="allow" />
-        </g>
-      </g>
-      <g {...part(LEVELS.policy, 60)}>
+      <g {...plate(LEVELS.policy, 60)}>
         <Slab z={Z.policy} skin={silver}>
           <PolicyFace />
         </Slab>
       </g>
-      <g {...part([0, 1, 0.3, 1], 0)} className="motion-reduce:hidden">
-        <g className="animate-[machine-allow-high_8s_linear_infinite]">
-          <Packet tone="allow" />
-        </g>
-        <g className="animate-[machine-deny_8s_linear_infinite]">
-          <Packet tone="deny" />
-        </g>
-      </g>
-      <g {...part(LEVELS.agents, 0)}>
+      <g {...plate(LEVELS.agents, 50)}>
         <Slab z={Z.agent} skin={ink}>
           <AgentFace />
         </Slab>
       </g>
-      <g {...part(LEVELS.rings, 0)}>
-        <OrbitHalf half="front" rings={rings} />
+      <g {...ring(LEVELS.inner)}>
+        <OrbitPart half="front" ring="inner" rings={rings} />
+      </g>
+      <g {...ring(LEVELS.outer)}>
+        <OrbitPart half="front" ring="outer" rings={rings} />
       </g>
 
       {/* 1: the agents. */}
       <Callout
         at={project(0, D, Z.agent)}
         side="left"
+        reach={40}
         title="Your agents"
         body="Each gets its own key, never yours."
         shown={stage === 1}
-        size={15}
+        size={10}
       />
 
-      {/* 2: Namera, and a pointer per policy. */}
+      {/* 2: Namera, and a pointer per policy, alternating sides: front-edge points go left, back-edge points right. */}
       <Callout
-        at={project(W, 0, Z.policy)}
-        side="right"
+        at={project(0, D / 2, Z.policy)}
+        side="left"
+        reach={90}
         title="Namera"
-        body="Deny by default."
+        body="Checks every operation. Deny by default."
         shown={stage === 2}
-        size={15}
+        size={10}
       />
-      {POLICY_NOTES.map(([title, body], i) => (
-        <Callout
-          key={title}
-          at={project((i + 1) * SEGMENT_W + SEGMENT_W / 2, D, Z.policy)}
-          side="left"
-          textX={project(0, D, Z.policy)[0] - 40}
-          title={title}
-          body={body}
-          shown={stage === 2}
-          size={11}
-        />
-      ))}
+      {POLICY_NOTES.map(([title, body], i) => {
+        const x = (i + 1) * SEGMENT_W + SEGMENT_W / 2
+        const left = i % 2 === 1
+        return (
+          <Callout
+            key={title}
+            at={left ? project(x, D, Z.policy) : project(x, 0, Z.policy)}
+            side={left ? "left" : "right"}
+            reach={POLICY_REACH[i] ?? 60}
+            title={title}
+            body={body}
+            shown={stage === 2}
+            size={8}
+          />
+        )
+      })}
 
-      {/* 3: the account and its rings. */}
+      {/* 3: the account. */}
       {ACCOUNT_ZONES.map(([label, , x], i) => (
         <Callout
           key={label}
           at={project(x + ZONE_W / 2, D / 2, Z.account)}
           side={i === 0 ? "left" : "right"}
-          textX={i === 0 ? outerLeft : outerRight}
+          reach={i === 0 ? 150 : 120}
           title={i === 0 ? "Smart account" : "Smart sessions"}
           body={i === 0 ? "Kernel 3.3, owned by your passkeys or keys." : "Holds each agent's key and its policies."}
           shown={stage === 3}
-          size={15}
+          size={10}
         />
       ))}
+
+      {/* 4: its infrastructure, a pointer per chip (the rings hold still until the chains arrive). */}
+      {CHIPS.map(([label, , angle]) => {
+        const [x, y] = onRing(INNER, angle)
+        const [title, body] = CHIP_NOTES[label] ?? [label, ""]
+        const left = x < ORBIT_CENTRE[0]
+        return (
+          <Callout
+            key={label}
+            at={[x, y - 14]}
+            side={left ? "left" : "right"}
+            reach={left ? 60 : 80}
+            title={title}
+            body={body}
+            shown={stage === 4}
+            size={11}
+          />
+        )
+      })}
+
+      {/* 5: the chains. */}
       <Callout
-        at={[ORBIT_CENTRE[0] + INNER.rx * 0.2, ORBIT_CENTRE[1] - OUTER.ry]}
+        at={onRing(OUTER, -62)}
         side="right"
-        textX={outerRight - 60}
+        reach={90}
         title={`${CHAINS.length} EVM chains`}
-        body="Launching on six, with the rest to follow."
-        shown={stage === 3}
-        size={15}
+        body="From Ethereum and Base to Monad and Sonic."
+        shown={stage === 5}
+        size={14}
       />
 
-      {/* 4: everything, named once. */}
+      {/* 6: everything, named once, sides alternating. */}
       <Callout
         at={project(0, D, Z.agent)}
         side="left"
-        textX={outerLeft + 120}
+        reach={160}
         title="Your agents"
         body="Act with their own keys."
-        shown={stage === 4}
-        size={20}
+        shown={stage === 6}
+        size={14}
       />
       <Callout
         at={project(W, 0, Z.policy)}
         side="right"
-        textX={outerRight}
+        reach={230}
         title="Namera"
         body="Checks every operation."
-        shown={stage === 4}
-        size={20}
+        shown={stage === 6}
+        size={14}
       />
       <Callout
         at={project(0, D, Z.account)}
         side="left"
-        textX={outerLeft}
+        reach={250}
         title="Your account"
         body="Enforces it on-chain."
-        shown={stage === 4}
-        size={20}
+        shown={stage === 6}
+        size={14}
       />
     </svg>
   )

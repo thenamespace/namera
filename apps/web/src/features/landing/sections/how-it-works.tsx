@@ -1,55 +1,64 @@
 import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
 import { cn } from "@namera-ai/ui/lib/cn"
-import { type RefObject, useEffect, useRef, useState } from "react"
+import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { LazyMount } from "../lazy-mount.tsx"
 import { gradientText } from "../primitives.tsx"
-import { IsoMachine, type MachineStage } from "../visuals/iso-machine.tsx"
+import { ORBIT_CENTRE, plateCentre, Z } from "../visuals/iso-geometry.tsx"
+import type { MachineStage } from "../visuals/iso-machine.tsx"
 
-/* How it works, as one full-screen scene the page scrolls through. The camera frames one layer at a time, large: the
-   agents, then Namera's policies (the agents fade back), then the account with its rings of infrastructure and
-   chains, and finally pulls back to show the whole machine. It moves by animating the drawing's viewBox, so text
+// The drawing loads as the section nears; the pinned frame holds its space meanwhile.
+const IsoMachine = lazy(() => import("../visuals/iso-machine.tsx").then((module) => ({ default: module.IsoMachine })))
+
+/* How it works, as one full-screen scene the page scrolls through. The camera frames one part at a time, centred and
+   large: the agents, Namera's policies, the account, its infrastructure ring, its chains ring, and finally the whole
+   machine. It moves by animating the drawing's viewBox, so text
    stays sharp at every zoom. */
 
 /** A camera shot: the drawing-space point at the centre of the frame, and how wide the frame is. */
 type Shot = readonly [x: number, y: number, width: number]
 
-const AGENTS: Shot = [0, -140, 760]
-const POLICIES: Shot = [75, -10, 820]
-const ACCOUNT: Shot = [115, 70, 1480]
-const WHOLE: Shot = [115, 40, 1480]
-/** The frame's height over its width, matching the drawing's own frame. */
-const ASPECT = 720 / 1450
+const centre = (z: number, width: number): Shot => [plateCentre(z)[0], plateCentre(z)[1], width]
 
-/** Camera keys over the track's progress; between keys it eases. */
-const KEYS: ReadonlyArray<readonly [at: number, shot: Shot]> = [
-  [0, AGENTS],
-  [0.16, AGENTS],
-  [0.3, POLICIES],
-  [0.44, POLICIES],
-  [0.58, ACCOUNT],
-  [0.7, ACCOUNT],
-  [0.86, WHOLE],
-  [1, WHOLE]
+/** One framed shot per stage, each centred on what is in focus. */
+const SHOTS: ReadonlyArray<Shot> = [
+  centre(Z.agent, 820),
+  centre(Z.policy, 820),
+  centre(Z.account, 900),
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1], 1060],
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1320],
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 70, 1460]
 ]
+const STAGES = SHOTS.length
+
+/** The frame's height over its width, matching the drawing's own frame. */
+const ASPECT = 760 / 1440
 
 const smooth = (k: number) => k * k * (3 - 2 * k)
 
+/** Each stage holds its shot through most of its slice of the track, then eases into the next as the slice ends. */
 function shotAt(progress: number): Shot {
-  const next = KEYS.findIndex(([at]) => at >= progress)
-  if (next <= 0) return (KEYS[next === 0 ? 0 : KEYS.length - 1] ?? KEYS[0]!)[1]
-  const [fromAt, from] = KEYS[next - 1]!
-  const [toAt, to] = KEYS[next]!
-  const k = smooth((progress - fromAt) / (toAt - fromAt))
+  const position = Math.min(STAGES - 1, Math.max(0, progress * STAGES))
+  const index = Math.floor(position)
+  const from = SHOTS[index] ?? SHOTS[0]!
+  const to = SHOTS[Math.min(STAGES - 1, index + 1)] ?? from
+  const k = smooth(Math.min(1, Math.max(0, (position - index - 0.55) / 0.45)))
   return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k]
 }
 
-const stageAt = (progress: number): MachineStage => progress < 0.23 ? 1 : progress < 0.51 ? 2 : progress < 0.78 ? 3 : 4
+const stageAt = (progress: number) => Math.min(STAGES, Math.floor(progress * STAGES) + 1) as MachineStage
 
 /**
- * Follows the pinned track: writes the camera onto the returned svg's viewBox every frame (no re-render), and
- * returns the stage, which changes only at its boundaries, and whether the track is on screen.
+ * Follows the pinned track: writes the camera into the viewBox of the svg given to the returned ref, every frame (no
+ * re-render), and returns the stage, which changes only at its boundaries, and whether the track is on screen.
  */
 function useScrollScene(track: RefObject<HTMLDivElement | null>) {
-  const drawing = useRef<SVGSVGElement>(null)
+  const drawing = useRef<SVGSVGElement | null>(null)
+  const refresh = useRef<(() => void) | undefined>(undefined)
+  // The drawing loads lazily: frame it as soon as it mounts, not at the next scroll.
+  const attach = useCallback((svg: SVGSVGElement | null) => {
+    drawing.current = svg
+    refresh.current?.()
+  }, [])
   const [stage, setStage] = useState<MachineStage>(1)
   const [onScreen, setOnScreen] = useState(false)
   useEffect(() => {
@@ -69,6 +78,7 @@ function useScrollScene(track: RefObject<HTMLDivElement | null>) {
     const schedule = () => {
       if (frame === 0) frame = requestAnimationFrame(update)
     }
+    refresh.current = update
     update()
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
@@ -78,7 +88,7 @@ function useScrollScene(track: RefObject<HTMLDivElement | null>) {
       window.removeEventListener("resize", schedule)
     }
   }, [track])
-  return [drawing, stage, onScreen] as const
+  return [attach, stage, onScreen] as const
 }
 
 function Heading({ className }: { readonly className?: string }) {
@@ -99,22 +109,30 @@ export function HowItWorks() {
   const track = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const [drawing, scrolled, onScreen] = useScrollScene(track)
-  const stage = reduce ? 4 : scrolled
+  const stage = reduce ? 6 : scrolled
   return (
     <section id="how-it-works" aria-label="How it works">
       {/* Desktop: a pinned, full-screen scene the page scrolls through. */}
-      <div ref={track} className="relative hidden h-[420vh] lg:block">
+      <div ref={track} className="relative hidden h-[600vh] lg:block">
         <div className="sticky top-16 grid h-[calc(100dvh-4rem)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden pt-10">
           <Heading className="relative z-1 px-8" />
           <div className="grid min-h-0 place-items-center overflow-hidden px-6">
-            <IsoMachine ref={drawing} stage={stage} spin={onScreen && !reduce} className="h-full max-h-full" />
+            <LazyMount margin="600px" className="grid size-full min-h-0 place-items-center">
+              <Suspense fallback={null}>
+                <IsoMachine ref={drawing} stage={stage} spin={onScreen && !reduce} className="h-full max-h-full" />
+              </Suspense>
+            </LazyMount>
           </div>
         </div>
       </div>
       {/* Small screens: the whole machine with its pointers. */}
       <div className="mx-auto grid max-w-3xl gap-10 px-5 py-24 sm:px-8 lg:hidden">
         <Heading />
-        <IsoMachine spin={!reduce} />
+        <LazyMount margin="600px" className="aspect-[1440/760] w-full">
+          <Suspense fallback={null}>
+            <IsoMachine spin={!reduce} />
+          </Suspense>
+        </LazyMount>
       </div>
     </section>
   )

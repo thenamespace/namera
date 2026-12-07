@@ -18,3 +18,4 @@ Official marks only. Each company's trademark rules apply.
 | chains/*.svg              | web3icons 4.0.62 (MIT), `@web3icons/core` mono network set, filled white                                   |
 | candide-mono.svg          | candide.svg with its gradient square filled white, for one-colour logo rows                                |
 | etherspot-mono.svg        | etherspot.svg without its drop-shadow filter, for one-colour logo rows                                     |
+| protocols/ (more)         | web3icons 4.0.62 (MIT): Euler, Compound, Curve, Pendle, GMX (tokens) and 1inch, CoW Swap (exchanges)       |

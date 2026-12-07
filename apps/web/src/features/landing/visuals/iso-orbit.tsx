@@ -1,18 +1,17 @@
 import { useEffect, useRef } from "react"
 import { chainLogo, CHAINS } from "../chains.ts"
-import { D, mono, Pixels, project, Slab, W } from "./iso-geometry.tsx"
+import { mono, ORBIT_CENTRE, Pixels, project, Slab } from "./iso-geometry.tsx"
 import type { PixelIconName } from "./pixel-icons.ts"
 
 /* The account's orbits: the infrastructure it talks to on an inner ring, every chain it targets on an outer one. Both
    turn while shown. Each item is drawn twice, behind and in front of the account plate, and only the copy on its side
    of the ellipse is visible, so the rings pass behind the plate and in front of it. */
 
-const [centreX, centreY] = project(W / 2, D / 2, 0)
-export const ORBIT_CENTRE = [centreX, centreY + 10] as const
+export { ORBIT_CENTRE }
 export const INNER = { rx: 330, ry: 176 } as const
 export const OUTER = { rx: 480, ry: 254 } as const
 
-const CHIPS: ReadonlyArray<readonly [label: string, icon: PixelIconName, angle: number]> = [
+export const CHIPS: ReadonlyArray<readonly [label: string, icon: PixelIconName, angle: number]> = [
   ["PASSKEY", "key", 200],
   ["BUNDLER", "bundle", 80],
   ["PAYMASTER", "gas", 320]
@@ -21,7 +20,7 @@ const CHIP_W = 54
 const CHIP_D = 24
 const CHAIN_STEP = 360 / CHAINS.length
 
-const onRing = (ring: { readonly rx: number; readonly ry: number }, degrees: number) => {
+export const onRing = (ring: { readonly rx: number; readonly ry: number }, degrees: number) => {
   const a = (degrees * Math.PI) / 180
   // Rounded, so the server and the browser write the same transform (they differ in the last float digit).
   const round = (value: number) => Math.round(value * 100) / 100
@@ -83,7 +82,15 @@ export function useOrbits(spinning: boolean): Rings {
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(frame)
+      // Back to the resting positions, where the chips' pointers expect them.
+      inner = 0
+      outer = 0
+      last = performance.now()
+      tick(last)
+      cancelAnimationFrame(frame)
+    }
   }, [spinning])
   return { chipBack, chipFront, spokes, chainBack, chainFront }
 }
@@ -122,14 +129,45 @@ function ChainCoin({ src }: { readonly src: string }) {
   )
 }
 
-/** One half of both rings: `back` (drawn before the account plate, with the rings' paths) or `front`. */
-export function OrbitHalf({ half, rings }: { readonly half: "back" | "front"; readonly rings: Rings }) {
+interface OrbitPartProps {
+  /** `back` is drawn before the account plate, with the ring's path; `front` after it. */
+  readonly half: "back" | "front"
+  readonly ring: "inner" | "outer"
+  readonly rings: Rings
+}
+
+/** One half of one ring. */
+export function OrbitPart({ half, ring, rings }: OrbitPartProps) {
   const back = half === "back"
+  if (ring === "outer") {
+    return (
+      <g>
+        {back && (
+          <ellipse cx={ORBIT_CENTRE[0]} cy={ORBIT_CENTRE[1]} rx={OUTER.rx} ry={OUTER.ry} fill="none" stroke="#1c1f23" />
+        )}
+        {CHAINS.map((chain, i) => {
+          const degrees = i * CHAIN_STEP
+          const [x, y] = onRing(OUTER, degrees)
+          return (
+            <g
+              key={chain}
+              ref={(coin) => {
+                ;(back ? rings.chainBack : rings.chainFront).current[i] = coin
+              }}
+              transform={`translate(${x} ${y})`}
+              opacity={far(degrees) === back ? (back ? 0.5 : 1) : 0}
+            >
+              <ChainCoin src={chainLogo(chain)} />
+            </g>
+          )
+        })}
+      </g>
+    )
+  }
   return (
     <g>
       {back && (
         <>
-          <ellipse cx={ORBIT_CENTRE[0]} cy={ORBIT_CENTRE[1]} rx={OUTER.rx} ry={OUTER.ry} fill="none" stroke="#1c1f23" />
           <ellipse
             cx={ORBIT_CENTRE[0]}
             cy={ORBIT_CENTRE[1]}
@@ -158,23 +196,6 @@ export function OrbitHalf({ half, rings }: { readonly half: "back" | "front"; re
           })}
         </>
       )}
-      {CHAINS.map((chain, i) => {
-        const degrees = i * CHAIN_STEP
-        const [x, y] = onRing(OUTER, degrees)
-        const shown = far(degrees) === back
-        return (
-          <g
-            key={chain}
-            ref={(coin) => {
-              ;(back ? rings.chainBack : rings.chainFront).current[i] = coin
-            }}
-            transform={`translate(${x} ${y})`}
-            opacity={shown ? (back ? 0.5 : 1) : 0}
-          >
-            <ChainCoin src={chainLogo(chain)} />
-          </g>
-        )
-      })}
       {CHIPS.map(([label, icon, angle], i) => {
         const [x, y] = onRing(INNER, angle)
         return (

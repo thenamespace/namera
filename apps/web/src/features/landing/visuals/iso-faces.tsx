@@ -1,5 +1,5 @@
 import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "@namera-ai/ui/components/brand/mark"
-import { D, mono, Pixels, points, sans, W } from "./iso-geometry.tsx"
+import { D, mono, Pixels, sans, W } from "./iso-geometry.tsx"
 import type { PixelIconName } from "./pixel-icons.ts"
 
 /* What each plate carries: running agents, Namera's policies laid out like a rule, and the account. */
@@ -10,13 +10,32 @@ const AGENT_GAP = 5
 const TILE_W = (W - AGENT_GAP * (AGENT_COLS + 1)) / AGENT_COLS
 const TILE_D = (D - AGENT_GAP * (AGENT_ROWS + 1)) / AGENT_ROWS
 
-/** Agents at work, by tile (column, row): named for their protocol, with its logo. */
-const AGENT_TAGS: ReadonlyArray<readonly [name: string, logo: string, col: number, row: number]> = [
-  ["Uniswap Agent", "uniswap", 1, 0],
-  ["Aave Agent", "aave", 4, 1],
-  ["Morpho Agent", "morpho", 2, 2],
-  ["Lido Agent", "lido", 6, 2]
+/** Agents at work, one row of pills per tile row: named for the protocol they use, with its logo. The logo sits on a
+    white coin when its mark is dark-on-light (Uniswap's pink reads poorly on black). */
+const AGENT_ROWS_OF_TAGS: ReadonlyArray<ReadonlyArray<readonly [name: string, logo: string, light?: boolean]>> = [
+  [["Uniswap Agent", "uniswap", true], ["Aave Agent", "aave"], ["Pendle Agent", "pendle"]],
+  [["Morpho Agent", "morpho"], ["Euler Agent", "euler"], ["Curve Agent", "curve"]],
+  [["Lido Agent", "lido"], ["Compound Agent", "compound"], ["1inch Agent", "1inch"]]
 ]
+const TAG_H = 16
+// Inter at 7 units averages about 3.7 units per character.
+const tagWidth = (name: string) => Math.round(21 + name.length * 3.7)
+
+function AgentTag(
+  { light = false, logo, name }: { readonly name: string; readonly logo: string; readonly light?: boolean | undefined }
+) {
+  const width = tagWidth(name)
+  return (
+    <>
+      <rect width={width} height={TAG_H} rx={TAG_H / 2} fill="#060607" stroke="#5c636a" strokeWidth={0.6} />
+      <circle cx={8.5} cy={8} r={5.5} fill={light ? "#ffffff" : "#16171b"} />
+      <image href={`/logos/protocols/${logo}.svg`} x={4.5} y={4} width={8} height={8} />
+      <text x={17.5} y={10.6} fontFamily={sans} fontSize={7} fontWeight={500} fill="#e6e7ea">
+        {name}
+      </text>
+    </>
+  )
+}
 
 export function AgentFace() {
   const lights = new Set([3, 10, 15, 21])
@@ -34,19 +53,21 @@ export function AgentFace() {
           </g>
         )
       })}
-      {AGENT_TAGS.map(([name, logo, col, row]) => {
-        const x = AGENT_GAP + col * (TILE_W + AGENT_GAP) + 2
-        const y = AGENT_GAP + row * (TILE_D + AGENT_GAP) + TILE_D / 2 - 8
-        return (
-          <g key={name} transform={`translate(${x} ${y})`}>
-            <rect width={78} height={16} rx={3} fill="#060607" stroke="#5c636a" strokeWidth={0.6} />
-            <circle cx={9} cy={8} r={5.5} fill="#141418" />
-            <image href={`/logos/protocols/${logo}.svg`} x={4.5} y={3.5} width={9} height={9} />
-            <text x={18} y={10.8} fontFamily={sans} fontSize={7} fontWeight={500} fill="#e6e7ea">
-              {name}
-            </text>
-          </g>
-        )
+      {AGENT_ROWS_OF_TAGS.map((tags, row) => {
+        // Spread each row's pills evenly, offset row by row so they don't stack in columns.
+        const total = tags.reduce((sum, [name]) => sum + tagWidth(name), 0)
+        const gap = (W - 24 - total) / tags.length
+        let x = 12 + gap * (row === 1 ? 0.15 : row === 2 ? 0.75 : 0.45)
+        const y = AGENT_GAP + row * (TILE_D + AGENT_GAP) + TILE_D / 2 - TAG_H / 2
+        return tags.map(([name, logo, light]) => {
+          const at = x
+          x += tagWidth(name) + gap
+          return (
+            <g key={name} transform={`translate(${at} ${y})`}>
+              <AgentTag name={name} logo={logo} light={light} />
+            </g>
+          )
+        })
       })}
     </>
   )
@@ -132,20 +153,5 @@ export function AccountFace() {
         </g>
       ))}
     </>
-  )
-}
-
-/** A small cube at the plates' centre, drawn at height 0; its group is moved up and down by CSS. */
-export function Packet({ tone }: { readonly tone: "allow" | "deny" }) {
-  const s = 14
-  const x = W / 2 - s / 2
-  const y = D / 2 - s / 2
-  const [top, right, front] = tone === "allow" ? ["#f0f0f0", "#9ea3a8", "#c9cbce"] : ["#ff6166", "#b33a3e", "#d9474c"]
-  return (
-    <g>
-      <polygon points={points([x + s, y, s], [x + s, y + s, s], [x + s, y + s, 0], [x + s, y, 0])} fill={right} />
-      <polygon points={points([x, y + s, s], [x + s, y + s, s], [x + s, y + s, 0], [x, y + s, 0])} fill={front} />
-      <polygon points={points([x, y, s], [x + s, y, s], [x + s, y + s, s], [x, y + s, s])} fill={top} />
-    </g>
   )
 }
