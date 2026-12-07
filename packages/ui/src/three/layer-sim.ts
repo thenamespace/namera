@@ -1,8 +1,9 @@
 import * as THREE from "three"
 import { type LayerMaterial, RIPPLES } from "./layer-materials.ts"
 
-/* The permission-layer render's world and simulation: agents fire operations at Namera's layer, allowed ones fall
-   through to the chain below and land on a chain's tile, refused ones stop at the layer. Pure state, no React. */
+/* The permission-layer render's world and simulation: each operation is a thread drawn from its agent's cursor onto
+   Namera's layer. An allowed one runs on through the layer to a chain's tile; a refused one is pulled back into the
+   layer. Each thread's tail follows its head, so a thread is drawn in and then absorbed. Pure state, no React. */
 
 /** Neutral light for the layers; red only for refusals. */
 export const TINT = "#d8dbe4"
@@ -36,9 +37,12 @@ export const STACK_CENTER_Y = -0.95
 export const MAX_IN_FLIGHT = 2
 export const MAX_AGENTS = 5
 export const STREAKS = 24
-export const STREAK_LENGTH = 1.2
-/** Shot speed, units per second. */
-export const SHOT_SPEED = 3
+/** Points along each drawn thread. */
+export const THREAD_POINTS = 40
+/** How far, as a share of its path, a thread's tail trails its head. */
+export const THREAD_LENGTH = 0.5
+/** Thread speed along its path, units per second. */
+export const SHOT_SPEED = 3.4
 
 /** One operation from an agent: fired, then decided when it reaches the layer. */
 export interface LayerShot {
@@ -55,16 +59,26 @@ export type LayerLanding = number | undefined
 export interface Streak {
   agent: number
   allowed: boolean
-  /** 0 free, 1 flying to the layer, 2 falling through to the chain, 3 refused. */
+  /** 0 free, 1 drawing onto the layer, 2 running on to the chain, 3 refused. */
   state: 0 | 1 | 2 | 3
-  /** Flight progress, 0..1. */
+  /** Head and tail along the thread to the layer, 0..1. */
   k: number
+  tail: number
+  /** Head and tail along the thread from the layer to the chain tile, 0..1. */
+  drop: number
+  dropTail: number
+  /** Seconds since the layer decided. */
   age: number
+  /** The thread to the layer is a curve from the cursor (`from`) via `bend` to the layer (`to`). */
   readonly from: THREE.Vector3
+  readonly bend: THREE.Vector3
   readonly to: THREE.Vector3
-  readonly at: THREE.Vector3
-  /** Travel direction. */
-  readonly dir: THREE.Vector3
+  /** The thread on to the chain: from `to` via `dropBend` to the tile's top (`tileAt`). */
+  readonly dropBend: THREE.Vector3
+  readonly tileAt: THREE.Vector3
+  /** Path lengths, for even speed. */
+  arcLength: number
+  dropLength: number
   /** The chain tile an allowed shot lands on. */
   tile: number
 }
@@ -100,11 +114,17 @@ export const makeSim = (): Sim => ({
     allowed: true,
     state: 0,
     k: 0,
+    tail: 0,
+    drop: 0,
+    dropTail: 0,
     age: 0,
     from: new THREE.Vector3(),
+    bend: new THREE.Vector3(),
     to: new THREE.Vector3(),
-    at: new THREE.Vector3(),
-    dir: new THREE.Vector3(),
+    dropBend: new THREE.Vector3(),
+    tileAt: new THREE.Vector3(),
+    arcLength: 1,
+    dropLength: 1,
     tile: 0
   })),
   heat: new Float32Array(TILES),
@@ -140,18 +160,57 @@ function fire(sim: Sim, agent: number, origin: Origin, events: Events) {
   streak.allowed = Math.random() < 0.62
   streak.state = 1
   streak.k = 0
+  streak.tail = 0
+  streak.drop = 0
+  streak.dropTail = 0
   streak.age = 0
   // Aim at the layer below and inwards of the agent.
-  const x = THREE.MathUtils.clamp(ax * 0.4 + (Math.random() - 0.5) * 3, -NAMERA.width / 2 + 1.2, NAMERA.width / 2 - 1.2)
+  const x = THREE.MathUtils.clamp(
+    ax * 0.65 + (Math.random() - 0.5) * 2,
+    -NAMERA.width / 2 + 1.2,
+    NAMERA.width / 2 - 1.2
+  )
   const z = THREE.MathUtils.clamp(az * 0.3 + (Math.random() - 0.5) * 2.4, -NAMERA.depth / 2 + 1, NAMERA.depth / 2 - 1)
   streak.to.set(x, 0, z)
-  streak.dir.subVectors(streak.to, streak.from).normalize()
-  streak.at.copy(streak.from)
+  // Like a connector: it drops from the cursor down the side, clear of the headline, then turns in onto the layer.
+  streak.bend.set(
+    THREE.MathUtils.lerp(streak.from.x, x, 0.15),
+    THREE.MathUtils.lerp(streak.from.y, 0, 0.9),
+    THREE.MathUtils.lerp(streak.from.z, z, 0.15)
+  )
+  streak.arcLength = curveLength(streak.from, streak.bend, streak.to)
   const landing = events.onFire?.({ agent, allowed: streak.allowed })
   streak.tile = landing !== undefined && landing >= 0 && landing < TILES ? landing : Math.floor(Math.random() * TILES)
+  const [tx, tz] = tileCentre(streak.tile)
+  const floor = CHAIN_Y + TILE_H / 2
+  // Straight down through the glass, then over to the tile.
+  streak.tileAt.set(tx, floor, tz)
+  streak.dropBend.set(x, floor * 0.75, z)
+  streak.dropLength = curveLength(streak.to, streak.dropBend, streak.tileAt)
 }
 
-const ease = (k: number) => k * k * (3 - 2 * k)
+/** The point at `t` on the quadratic curve from `a` via `b` to `c`, written into `out`. */
+export const curveAt = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, t: number, out: THREE.Vector3) => {
+  const u = 1 - t
+  return out.set(
+    u * u * a.x + 2 * u * t * b.x + t * t * c.x,
+    u * u * a.y + 2 * u * t * b.y + t * t * c.y,
+    u * u * a.z + 2 * u * t * b.z + t * t * c.z
+  )
+}
+
+const LENGTH_A = new THREE.Vector3()
+const LENGTH_B = new THREE.Vector3()
+const curveLength = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
+  let length = 0
+  curveAt(a, b, c, 0, LENGTH_A)
+  for (let i = 1; i <= 16; i++) {
+    curveAt(a, b, c, i / 16, LENGTH_B)
+    length += LENGTH_A.distanceTo(LENGTH_B)
+    LENGTH_A.copy(LENGTH_B)
+  }
+  return Math.max(length, 0.01)
+}
 
 export function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: Origin, dt: number, events: Events) {
   sim.t += dt
@@ -180,37 +239,34 @@ export function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: 
   }
 
   for (const streak of sim.streaks) {
+    if (streak.state === 0) continue
+    const arc = (SHOT_SPEED * dt) / streak.arcLength
     if (streak.state === 1) {
-      streak.k = Math.min(1, streak.k + (SHOT_SPEED * dt) / streak.from.distanceTo(streak.to))
-      streak.at.lerpVectors(streak.from, streak.to, streak.k)
+      streak.k = Math.min(1, streak.k + arc)
+      streak.tail = Math.max(0, streak.k - THREAD_LENGTH)
       if (streak.k < 1) continue
       layer?.material.uniforms.uRipples.value[sim.ripple]?.set(streak.to.x, streak.to.z, sim.t, streak.allowed ? 0 : 1)
       sim.ripple = (sim.ripple + 1) % RIPPLES
       streak.state = streak.allowed ? 2 : 3
-      if (streak.allowed) {
-        streak.dir.set(0, -1, 0)
-        sim.mark = 1
-      }
+      if (streak.allowed) sim.mark = 1
       events.onDecision?.({ agent: streak.agent, allowed: streak.allowed })
-    } else if (streak.state === 2) {
-      // Fall through the glass and curve onto the chain's tile.
-      const floor = CHAIN_Y + TILE_H / 2
-      const y = Math.max(floor, streak.at.y - SHOT_SPEED * 0.75 * dt)
-      const k = ease(Math.min(1, y / floor))
-      const [tx, tz] = tileCentre(streak.tile)
-      const x = THREE.MathUtils.lerp(streak.to.x, tx, k)
-      const z = THREE.MathUtils.lerp(streak.to.z, tz, k)
-      streak.dir.set(x - streak.at.x, y - streak.at.y, z - streak.at.z)
-      if (streak.dir.lengthSq() < 1e-10) streak.dir.set(0, -1, 0)
-      streak.dir.normalize()
-      streak.at.set(x, y, z)
-      if (y > floor) continue
+      continue
+    }
+    streak.age += dt
+    // The tail catches up with the head, so the thread is absorbed into the layer.
+    streak.tail = Math.min(1, streak.tail + arc * (streak.state === 3 ? 0.6 : 1))
+    if (streak.state === 3) {
+      if (streak.tail >= 1) streak.state = 0
+      continue
+    }
+    const wasLanded = streak.drop >= 1
+    streak.drop = Math.min(1, streak.drop + (SHOT_SPEED * 0.8 * dt) / streak.dropLength)
+    streak.dropTail = Math.max(streak.dropTail, streak.drop - THREAD_LENGTH)
+    if (streak.drop >= 1) streak.dropTail = Math.min(1, streak.dropTail + (SHOT_SPEED * 0.8 * dt) / streak.dropLength)
+    if (streak.drop >= 1 && !wasLanded) {
       sim.heat[streak.tile] = 1
       sim.lift[streak.tile] = 1
-      streak.state = 0
-    } else if (streak.state === 3) {
-      streak.age += dt
-      if (streak.age > 0.5) streak.state = 0
     }
+    if (streak.dropTail >= 1 && streak.tail >= 1) streak.state = 0
   }
 }

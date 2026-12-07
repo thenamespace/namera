@@ -96,23 +96,6 @@ export function makeLayerMaterial({ alpha, deny, depth, grid, tint, width }: Lay
 
 /* ---------- Canvas textures ---------- */
 
-/** A light streak: transparent tail at the top, a bright head at the bottom. */
-export function streakTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas")
-  canvas.width = 8
-  canvas.height = 128
-  const g = canvas.getContext("2d")
-  if (g !== null) {
-    const grd = g.createLinearGradient(0, 0, 0, 128)
-    grd.addColorStop(0, "rgba(255,255,255,0)")
-    grd.addColorStop(0.85, "rgba(255,255,255,0.55)")
-    grd.addColorStop(1, "rgba(255,255,255,1)")
-    g.fillStyle = grd
-    g.fillRect(0, 0, 8, 128)
-  }
-  return new THREE.CanvasTexture(canvas)
-}
-
 /** A label printed onto a plate, in spaced monospace capitals. Width over height is 8. */
 export function labelTexture(text: string): THREE.CanvasTexture {
   const canvas = document.createElement("canvas")

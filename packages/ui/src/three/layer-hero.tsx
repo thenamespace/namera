@@ -4,11 +4,12 @@ import * as THREE from "three"
 import { useMediaQuery } from "usehooks-ts"
 import { cn } from "../lib/cn.ts"
 import { BlendFunction, Bloom, EffectComposer, Noise, ToneMapping, ToneMappingMode, Vignette } from "./effects.tsx"
-import { makeLayerMaterial, streakTexture } from "./layer-materials.ts"
+import { makeLayerMaterial } from "./layer-materials.ts"
 import { Chain, NameraBody, NameraMark, PlateLabel } from "./layer-plates.tsx"
 import {
   CHAIN_Y,
   COLS,
+  curveAt,
   DENY,
   type Events,
   FALLBACK_ORIGINS,
@@ -25,8 +26,9 @@ import {
   ROWS,
   STACK_CENTER_Y,
   step,
-  STREAK_LENGTH,
+  type Streak,
   STREAKS,
+  THREAD_POINTS,
   TILE,
   TILE_H,
   TINT
@@ -34,15 +36,63 @@ import {
 import { ADDITIVE } from "./sprites.tsx"
 import { Studio } from "./studio.tsx"
 
-const FALLING = new THREE.Color("#eef0f4")
-const PASSING = new THREE.Color("#ffffff")
+const THREAD = new THREE.Color("#eef0f4")
 const REFUSED = new THREE.Color(DENY)
-const UP = new THREE.Vector3(0, 1, 0)
-// Scratch objects for writing instance matrices and colours each frame.
+// Scratch objects for writing instance matrices, colours and points each frame.
 const DUMMY = new THREE.Object3D()
 const SCRATCH = new THREE.Color()
-const BACK = new THREE.Vector3()
+const POINT = new THREE.Vector3()
 const PROBE = new THREE.Vector3()
+
+/** A thread's line: THREAD_POINTS points whose colours fade from the tail to the head. */
+const makeThread = () => {
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(THREAD_POINTS * 3), 3))
+  geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(THREAD_POINTS * 3), 3))
+  const line = new THREE.Line(
+    geometry,
+    new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      ...ADDITIVE
+    })
+  )
+  line.frustumCulled = false
+  line.renderOrder = 3
+  line.visible = false
+  return line
+}
+
+/** Draws the part of a curve between `tail` and `head` into `line`, brightest at the head. */
+const drawThread = (
+  line: THREE.Line,
+  curve: readonly [THREE.Vector3, THREE.Vector3, THREE.Vector3],
+  tail: number,
+  head: number,
+  color: THREE.Color
+) => {
+  line.visible = head - tail > 0.002
+  if (!line.visible) return
+  const positions = line.geometry.getAttribute("position") as THREE.BufferAttribute
+  const colors = line.geometry.getAttribute("color") as THREE.BufferAttribute
+  for (let i = 0; i < THREAD_POINTS; i++) {
+    const share = i / (THREAD_POINTS - 1)
+    curveAt(curve[0], curve[1], curve[2], THREE.MathUtils.lerp(tail, head, share), POINT)
+    positions.setXYZ(i, POINT.x, POINT.y, POINT.z)
+    const glow = share * share
+    colors.setXYZ(i, color.r * glow, color.g * glow, color.b * glow)
+  }
+  positions.needsUpdate = true
+  colors.needsUpdate = true
+}
+
+/** The head's spot: the end of whichever thread is still being drawn. */
+const headOf = (streak: Streak, out: THREE.Vector3) =>
+  streak.state === 2 && streak.drop > 0
+    ? curveAt(streak.to, streak.dropBend, streak.tileAt, streak.drop, out)
+    : curveAt(streak.from, streak.bend, streak.to, streak.k, out)
 /** Room left under the chain plate, in px. */
 const STAGE_GAP = 44
 
@@ -65,9 +115,15 @@ function Stack({ agents, events, logos, origins, reduce }: SceneProps) {
     () => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 0.22, grid: 0.8 }),
     []
   )
-  const texture = useMemo(() => streakTexture(), [])
+  // Two lines per operation: the thread to the layer, and the one on to the chain.
+  const threads = useMemo(() => Array.from({ length: STREAKS * 2 }, makeThread), [])
+  useEffect(() => () => {
+    for (const line of threads) {
+      line.geometry.dispose()
+      ;(line.material as THREE.Material).dispose()
+    }
+  }, [threads])
   const layers = useRef<Array<LayerMesh | null>>([])
-  const streaks = useRef<THREE.InstancedMesh>(null)
   const heads = useRef<THREE.InstancedMesh>(null)
   const sim = useRef(makeSim())
   const count = Math.min(agents, MAX_AGENTS) || MAX_AGENTS
@@ -91,10 +147,7 @@ function Stack({ agents, events, logos, origins, reduce }: SceneProps) {
   }
 
   useEffect(() => {
-    for (let i = 0; i < STREAKS; i++) {
-      streaks.current?.setColorAt(i, SCRATCH.setRGB(0, 0, 0))
-      heads.current?.setColorAt(i, SCRATCH)
-    }
+    for (let i = 0; i < STREAKS; i++) heads.current?.setColorAt(i, SCRATCH.setRGB(0, 0, 0))
   }, [])
 
   useFrame((_, delta) => {
@@ -112,43 +165,36 @@ function Stack({ agents, events, logos, origins, reduce }: SceneProps) {
     // The underside shows the same ripples, fainter.
     if (under && top) under.material.uniforms.uRipples.value = top.material.uniforms.uRipples.value
 
-    const trails = streaks.current
     const cores = heads.current
-    if (!trails || !cores) return
-    // Each operation is a comet: a bright core with a tapered trail behind it.
+    if (!cores) return
     s.streaks.forEach((streak, i) => {
+      const toLayer = threads[i * 2]!
+      const toChain = threads[i * 2 + 1]!
       if (streak.state === 0) {
+        toLayer.visible = toChain.visible = false
         DUMMY.scale.setScalar(0)
         DUMMY.updateMatrix()
-        trails.setMatrixAt(i, DUMMY.matrix)
         cores.setMatrixAt(i, DUMMY.matrix)
         return
       }
-      const fade = streak.state === 3 ? 1 - streak.age / 0.5 : 1
-      const length = STREAK_LENGTH * fade
-      if (streak.state === 1) SCRATCH.copy(FALLING).multiplyScalar(Math.min(1, streak.k * 6) * 1.3)
-      else if (streak.state === 2) SCRATCH.copy(PASSING).multiplyScalar(1.4)
-      else SCRATCH.copy(REFUSED).multiplyScalar(1.6 * fade)
+      // A refused thread turns red as it is pulled back into the layer.
+      const refused = streak.state === 3 ? Math.min(1, streak.age / 0.15) : 0
+      SCRATCH.copy(THREAD).lerp(REFUSED, refused).multiplyScalar(1.5 + refused * 0.6)
+      drawThread(toLayer, [streak.from, streak.bend, streak.to], streak.tail, streak.k, SCRATCH)
+      if (streak.state === 2) {
+        drawThread(toChain, [streak.to, streak.dropBend, streak.tileAt], streak.dropTail, streak.drop, SCRATCH)
+      } else toChain.visible = false
 
-      BACK.copy(streak.dir).negate()
-      DUMMY.quaternion.setFromUnitVectors(UP, BACK)
-      DUMMY.position.copy(streak.at).addScaledVector(BACK, length / 2)
-      DUMMY.scale.set(1, Math.max(length, 0.001) / STREAK_LENGTH, 1)
-      DUMMY.updateMatrix()
-      trails.setMatrixAt(i, DUMMY.matrix)
-      trails.setColorAt(i, SCRATCH)
-
-      DUMMY.quaternion.identity()
-      DUMMY.position.copy(streak.at)
-      DUMMY.scale.setScalar(Math.max(fade, 0.001))
+      // The head is a small bead, gone once its thread is absorbed.
+      const live = streak.state === 1 || (streak.state === 2 && streak.drop < 1)
+      headOf(streak, DUMMY.position)
+      DUMMY.scale.setScalar(live ? 1 : 0.001)
       DUMMY.updateMatrix()
       cores.setMatrixAt(i, DUMMY.matrix)
-      cores.setColorAt(i, SCRATCH.multiplyScalar(1.6))
+      cores.setColorAt(i, SCRATCH.multiplyScalar(1.4))
     })
-    for (const instanced of [trails, cores]) {
-      instanced.instanceMatrix.needsUpdate = true
-      if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true
-    }
+    cores.instanceMatrix.needsUpdate = true
+    if (cores.instanceColor) cores.instanceColor.needsUpdate = true
   })
 
   return (
@@ -188,12 +234,9 @@ function Stack({ agents, events, logos, origins, reduce }: SceneProps) {
         z={(ROWS * (TILE + GAP)) / 2 + 0.25}
       />
 
-      <instancedMesh ref={streaks} args={[undefined, undefined, STREAKS]} renderOrder={3} frustumCulled={false}>
-        <cylinderGeometry args={[0, 0.05, STREAK_LENGTH, 12, 1, true]} />
-        <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} {...ADDITIVE} />
-      </instancedMesh>
+      {threads.map((line) => <primitive key={line.uuid} object={line} />)}
       <instancedMesh ref={heads} args={[undefined, undefined, STREAKS]} renderOrder={4} frustumCulled={false}>
-        <icosahedronGeometry args={[0.07, 2]} />
+        <icosahedronGeometry args={[0.045, 2]} />
         <meshBasicMaterial transparent depthWrite={false} toneMapped={false} {...ADDITIVE} />
       </instancedMesh>
     </>
