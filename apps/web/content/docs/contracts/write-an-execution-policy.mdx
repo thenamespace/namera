@@ -1,6 +1,7 @@
 ---
 title: Write an execution policy
-description: Build an execution policy on ExecutionPolicyBase that checks what an operation did, then add it to a session.
+description: "Write a Solidity execution policy on Namera's ExecutionPolicyBase that checks what an AI agent's operation did, such as a balance loss, for a session."
+prompt: "Read https://namera.ai/docs/contracts/write-an-execution-policy.md. Write the execution policy I describe in this project's Foundry setup by inheriting ExecutionPolicyBase, with state keyed by id, multiplexer and account, and tests. Measure outcomes rather than trusting calldata, keep gas bounded, then add it to the session with Policy.execution plus Policy.rateLimit and Policy.gas."
 type: guide
 ---
 
@@ -23,7 +24,7 @@ namera/=lib/namera/contracts/src/
 solady/=lib/solady/src/
 ```
 
-## 1. Inherit ExecutionPolicyBase
+## Inherit ExecutionPolicyBase
 
 `ExecutionPolicyBase` implements `IExecutionPolicy` and ERC-165 for you, emits `PolicySet`, and passes every call on
 with the multiplexer, `SessionHook`. You implement three hooks:
@@ -96,7 +97,7 @@ validation that runs `_configure`.
 `_preCheck` and `_postCheck` run during execution, where reading balances, oracles and the clock is allowed.
 `execData` in `_preCheck` is the account's `execute` calldata, with the stated time and the tag at its end.
 
-## 2. Deploy it
+## Deploy it
 
 Deploy the policy like any contract, once per chain. One deployment serves every account and session, since the state
 is keyed by both.
@@ -105,7 +106,7 @@ is keyed by both.
 forge create src/MaxLossPolicy.sol:MaxLossPolicy --rpc-url "$BASE_SEPOLIA_RPC_URL" --account deployer --broadcast
 ```
 
-## 3. Add it to a session
+## Add it to a session
 
 `Policy.execution` adds an execution policy to a session. The SDK lists it in `SessionHook`'s configuration and tags
 every operation of the session, so the hook runs it.

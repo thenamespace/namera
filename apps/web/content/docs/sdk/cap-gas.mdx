@@ -1,6 +1,7 @@
 ---
 title: Cap gas
-description: Cap the gas a session's operations may cost per period with Policy.gas, the one limit every session needs.
+description: "Cap what an AI agent's operations may cost in gas per period with Namera's Policy.gas, the limit every session needs, counted at each operation's worst case."
+prompt: "Read https://namera.ai/docs/sdk/cap-gas.md. Make sure the Namera session in this project has exactly one Policy.gas, sized from our bundler's gas limits and maxFeePerGas times the operations the agent sends per period. Show me how you sized the budget and the diff."
 type: guide
 ---
 
@@ -22,7 +23,7 @@ the operation. A session without `Policy.gas` is refused by `Session.validate` w
 needs one `Policy.gas`, sized to the operations the agent sends.
 </Callout>
 
-## 1. Size the budget
+## Size the budget
 
 The policy counts each operation at its worst case: `maxFeePerGas` times every gas limit the operation sets. That is
 its verification, call and pre-verification gas, and a paymaster's verification and post-operation gas when it has
@@ -41,7 +42,7 @@ export const daily = perOperation * 50n // => 15000000000000000n (0.015 ETH)
 An operation's real cost is lower than its worst case, but validation can't know the real cost yet. Size the budget
 from the limits and fees your bundler sets, not from what operations end up costing.
 
-## 2. Add the gas limit
+## Add the gas limit
 
 `Policy.gas` takes the most the session's operations may cost per period, in wei.
 
@@ -68,7 +69,7 @@ Session.describe(session)[3] // => "May use at most 0.015 native of gas per day 
 The agent's operations may cost at most 0.015 ETH, counted at their worst case, per UTC day. An operation that
 doesn't fit what is left fails with `GasLimitExceeded`.
 
-`period` takes the same values as every limit. See [Limit spending](/docs/sdk/limit-spending#2-choose-a-period) for
+`period` takes the same values as every limit. See [Limit spending](/docs/sdk/limit-spending#choose-a-period) for
 how periods align and reset.
 
 A session takes one `Policy.gas`. A second one is refused with `CONFLICTING_LIMITS`.

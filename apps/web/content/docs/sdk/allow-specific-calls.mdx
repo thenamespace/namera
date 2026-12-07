@@ -1,6 +1,7 @@
 ---
 title: Allow specific calls
-description: Allow the agent to call chosen contract functions with Policy.function, Policy.erc20Transfer, Policy.call or Policy.anyCall.
+description: "Allow an AI agent's Namera session to call only chosen contract functions with Policy.function, Policy.erc20Transfer or Policy.call, deny by default."
+prompt: "Read https://namera.ai/docs/sdk/allow-specific-calls.md. Add call policies to the Namera session in this project so the agent may call only the contract functions it needs, preferring Policy.function or Policy.erc20Transfer with argument conditions. Follow least privilege: don't use Policy.anyCall, keep one policy per call, and show me the diff."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ This guide allows the calls a session's agent may make, from one function of one
 A session is deny by default: the agent may only make the calls a call policy allows. Every call of an operation is
 checked, including each call of a batch. A call no policy allows fails with `CallNotAllowed`.
 
-## 1. Allow one function
+## Allow one function
 
 `Policy.function` takes a contract viem-style, `{ address, abi, functionName }`, and conditions on the arguments
 (`args`) and on the native value sent (`value`).
@@ -56,7 +57,7 @@ argument is a type error. An argument left out of `args` may be anything. See
 An overloaded function is named by its signature, such as `"safeTransferFrom(address,address,uint256)"`. A bare name
 that matches several functions fails with `AMBIGUOUS_FUNCTION`.
 
-## 2. Allow ERC-20 transfers
+## Allow ERC-20 transfers
 
 `Policy.erc20Transfer` allows `transfer(to, amount)` on one token, with conditions on the recipient and the amount.
 
@@ -82,7 +83,7 @@ the agent spends per period.
 To allow `approve`, see [Allow token approvals](/docs/sdk/allow-token-approvals). To send native currency, see
 [Send native value](/docs/sdk/send-native-value).
 
-## 3. Allow a function by selector
+## Allow a function by selector
 
 `Policy.call` allows one function by its 4-byte selector, with any arguments. Use it when you don't have the ABI.
 
@@ -101,7 +102,7 @@ the function takes arguments.
 
 `to`, `selector` and an optional `value` condition are the only options.
 
-## 4. Allow any call
+## Allow any call
 
 `Policy.anyCall` allows any call to any contract, with any arguments. It needs `unsafe: true`, and
 `Session.validate` warns with `ANY_CALL`.

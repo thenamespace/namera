@@ -1,6 +1,7 @@
 ---
 title: Run operations in parallel
-description: Send an agent's operations at the same time on separate nonce lanes, and tell which lane an operation used.
+description: "Send an AI agent's ERC-4337 operations in parallel on separate nonce lanes with Grant.toAccount's lane option, and find an operation's lane with Grant.laneOf."
+prompt: "Read https://namera.ai/docs/sdk/run-operations-in-parallel.md. Let this project's agent send operations in parallel by giving each worker its own lane in Grant.toAccount. Enable the session with one operation on a single lane first, then send one operation at a time per lane, waiting for each receipt."
 type: guide
 ---
 
@@ -13,7 +14,7 @@ nonce sequence: operations on different lanes don't wait for each other.
 
 - The agent's account. See [Act as the agent](/docs/sdk/act-as-the-agent).
 
-## 1. Enable the session on one lane
+## Enable the session on one lane
 
 Send the first operation, which enables the session, on one lane. Wait for it before using other lanes.
 
@@ -33,7 +34,7 @@ await bundler.waitForUserOperationReceipt({ hash })
 
 The agent's account from [Act as the agent](/docs/sdk/act-as-the-agent) uses lane 0, the default.
 
-## 2. Send on several lanes
+## Send on several lanes
 
 Build one agent account per lane with `lane`, and one bundler client each.
 

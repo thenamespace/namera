@@ -1,6 +1,7 @@
 ---
 title: Create an account
-description: Build a Kernel 3.3 account for an owner key or a passkey, learn when it deploys, and connect to an account that already exists.
+description: "Build a Kernel 3.3 smart account for Namera with KernelAccount.from, owned by a key or passkeys, read its counterfactual address, or connect to one."
+prompt: "Read https://namera.ai/docs/sdk/create-an-account.md. Build the owner's Kernel 3.3 account in this project with KernelAccount.from on Base Sepolia, or connect to our existing account with SmartAccount.fromAddress after checking it with SmartAccount.detect. Read the owner's key from the environment, keep the account options the same every time so the address doesn't change, and print the address to fund."
 type: guide
 ---
 
@@ -15,7 +16,7 @@ elsewhere.
 - An owner private key in `OWNER_KEY`, or a passkey for the passkey owner.
 - A bundler API key in `PIMLICO_API_KEY` to send the first operation. See [Choose a bundler](/docs/sdk/choose-a-bundler).
 
-## 1. Build an account owned by a key
+## Build an account owned by a key
 
 ```ts title="account.ts"
 import { KernelAccount } from "@namera-ai/sdk"
@@ -39,7 +40,7 @@ account, such as `{ type: "json-rpc", address }`, which signs through the client
 
 The client must name a chain. A client without one fails with `AccountError` (`InvalidOptions`).
 
-## 2. Read the counterfactual address
+## Read the counterfactual address
 
 `account.address` exists before anything is on chain. The SDK computes it offline from three inputs: the owner, `index`
 and `sessions`.
@@ -67,7 +68,7 @@ operation, or pay its gas with a paymaster.
   you will send to an address nobody deploys.
 </Callout>
 
-## 3. Deploy it with the first operation
+## Deploy it with the first operation
 
 The account deploys in its first operation. The operation carries the factory call, and Kernel's factory deploys the
 account before running your calls.
@@ -100,7 +101,7 @@ agent's first operation deploys it.
 The account signs messages and typed data before and after deployment. viem's `verifyMessage` and `verifyTypedData`
 accept both.
 
-## 4. Use a passkey as the owner
+## Use a passkey as the owner
 
 A passkey owner is viem's WebAuthn account. The account verifies it through Namera's `WebAuthnValidator`, with the P-256
 precompile where the chain has one.
@@ -151,7 +152,7 @@ every operation the owner sends.
 The account signs with the passkeys you pass. To sign with a subset later, rebuild it with
 `SmartAccount.fromAddress`, as in step 5.
 
-## 5. Connect to an existing account
+## Connect to an existing account
 
 `SmartAccount.fromAddress` connects to a Kernel 3.3 account that is already deployed, by its address and its owner. It
 works for accounts other SDKs created, such as ZeroDev's.

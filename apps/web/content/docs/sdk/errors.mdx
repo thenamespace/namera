@@ -1,6 +1,7 @@
 ---
 title: Errors
-description: How the SDK's errors are organized, what PolicyViolationError reports, and how both APIs surface and match errors by tag.
+description: "How Namera SDK errors work: one error class per family, such as GrantError or PolicyViolationError, with a tagged reason you match in the Promise or Effect API."
+prompt: "Read https://namera.ai/docs/sdk/errors.md. Explain how the Namera errors this project can hit are organized, and review our error handling: match each family with its guard and switch on error.reason._tag instead of parsing messages. List the changes you would make before making them."
 type: concept
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Require several keys
-description: Make a session key of several keys or passkeys with a threshold, so one stolen key can't act alone.
+description: "Make a Namera session key that needs several keys or passkeys to sign each operation with SessionKey.ecdsaThreshold, so one stolen agent key can't act alone."
+prompt: "Read https://namera.ai/docs/sdk/require-several-keys.md. Change the agent's session key in this project to a threshold session key with SessionKey.ecdsaThreshold, or SessionKey.passkeyThreshold for passkeys, using the keys and threshold I give you. Keep each key in its own store, pass at least the threshold of signers to Grant.toAccount, and show me the diff."
 type: guide
 ---
 
@@ -23,7 +24,7 @@ key plus a reviewer's key.
 
 All the signatures go in one operation, so the keys that sign must be at hand where the operation is sent.
 
-## 1. Make the session key
+## Make the session key
 
 ```ts title="session-key.ts"
 import { SessionKey } from "@namera-ai/sdk"
@@ -49,7 +50,7 @@ a validator's config fits.
 
 Put the session key in a session as its `signer`, then sign the grant. See [Create a grant](/docs/sdk/create-a-grant).
 
-## 2. Sign with enough keys
+## Sign with enough keys
 
 ```ts title="agent.ts"
 import { Bundler, Grant, Keystore } from "@namera-ai/sdk"

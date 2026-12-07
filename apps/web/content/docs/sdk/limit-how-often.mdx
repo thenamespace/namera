@@ -1,6 +1,7 @@
 ---
 title: Limit how often
-description: Cap how many operations a session may send per period with Policy.rateLimit, and share the count across sessions with a usage key.
+description: "Cap how many operations an AI agent's session may send per hour, day or other period with Namera's Policy.rateLimit, and share the count with a usage key."
+prompt: "Read https://namera.ai/docs/sdk/limit-how-often.md. Add one Policy.rateLimit to the Namera session in this project so the agent can send at most the number of operations I give you per period. Add a usageKey if renewed agents should share the count, keep the other policies as they are, and show me the diff."
 type: guide
 ---
 
@@ -12,7 +13,7 @@ This guide caps how many operations an agent may send per period with `Policy.ra
 
 - A session: [Define a session](/docs/sdk/define-a-session).
 
-## 1. Add a rate limit
+## Add a rate limit
 
 `Policy.rateLimit` takes how many operations the session may send, and the period the count lasts.
 
@@ -36,7 +37,7 @@ Session.describe(session)[2] // => "May send at most 20 operations per hour."
 The agent may send 20 operations in each UTC hour. The 21st in the same hour fails with `RateLimited`.
 
 `count` is a positive whole number. `period` takes the same values as every limit: `"hour"`, `"day"`, `"week"`,
-`"month"`, `"lifetime"` or `{ seconds }`. See [Limit spending](/docs/sdk/limit-spending#2-choose-a-period) for
+`"month"`, `"lifetime"` or `{ seconds }`. See [Limit spending](/docs/sdk/limit-spending#choose-a-period) for
 how periods align and reset.
 
 A session takes one `Policy.rateLimit`. A second one is refused with `CONFLICTING_LIMITS`.

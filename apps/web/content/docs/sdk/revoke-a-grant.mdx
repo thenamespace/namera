@@ -1,6 +1,7 @@
 ---
 title: Revoke a grant
-description: End a grant on every chain it covers, revoke every session of an account, or batch a revocation with other calls.
+description: "Revoke a Namera grant on every chain it covers with Grant.revoke, end every session of a smart account with Grant.revokeAll, or batch it with other owner calls."
+prompt: "Read https://namera.ai/docs/sdk/revoke-a-grant.md. Add an owner-side revoke to this project that calls Grant.revokeSync with one owner bundler client per chain the grant covers, plus a Grant.revokeAll panic path that passes every grant we issued. Confirm the result with Grant.getStatus, and keep the owner's key out of the agent's code."
 type: guide
 ---
 
@@ -13,7 +14,7 @@ This guide revokes a grant on every chain it covers, and every session of an acc
 - The owner's account, and the grant to revoke. See [Create a grant](/docs/sdk/create-a-grant).
 - A bundler for the owner's account. This guide uses Pimlico with its API key in `PIMLICO_API_KEY`.
 
-## 1. Build the owner's bundler client
+## Build the owner's bundler client
 
 The revocation is an owner operation, sent from the owner's account.
 
@@ -32,7 +33,7 @@ export const ownerClient = createBundlerClient({
 
 The bundler client's account must be the grant's account. The agent's account can't revoke its own grant.
 
-## 2. Revoke the grant
+## Revoke the grant
 
 `Grant.revokeSync` sends the owner operation and waits for its receipt.
 

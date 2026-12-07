@@ -1,6 +1,7 @@
 ---
 title: Check compatibility
-description: Find out before signing whether an account, a bundler and a paymaster work together on a chain.
+description: "Check whether a smart account, an ERC-4337 bundler and a paymaster work together on a chain with Namera's Compat.check, and read the full Compat.matrix table."
+prompt: "Read https://namera.ai/docs/sdk/check-compatibility.md. Run Compat.check on the account or session, bundler, paymaster and chain this project uses, and fix every problem it reports before anything is signed. Report the warnings too, and don't set strict: false unless I confirm we tested that combination."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ can change before the stable release.
 - The bundler and paymaster you plan to use. See [Choose a bundler](/docs/sdk/choose-a-bundler) and
   [Sponsor gas with a paymaster](/docs/sdk/sponsor-gas-with-a-paymaster).
 
-## 1. Check a combination
+## Check a combination
 
 `Compat.check` takes the bundler, the paymaster and the chain, as helper results or vendor names. It does no I/O.
 
@@ -46,7 +47,7 @@ Compat.check({ bundler: "etherspot", paymaster: "circle", chainId: baseSepolia.i
 
 A bundler's own sponsorship goes in `paymaster` as `"alchemy-bso"` or `"ultra-relay"`.
 
-## 2. Check the agent's account
+## Check the agent's account
 
 Pass the agent's account from `Grant.toAccount`. It carries its grant, so the rules about sessions apply too.
 

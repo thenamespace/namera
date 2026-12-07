@@ -1,6 +1,7 @@
 ---
 title: Write a custom policy
-description: Add your own policy contract to a session with Policy.custom, or check what each operation did with Policy.execution.
+description: "Add your own policy contract to a Namera session with Policy.custom for calls, limits or signatures, or check what each operation did with Policy.execution."
+prompt: "Read https://namera.ai/docs/sdk/write-a-custom-policy.md. Add our deployed policy contract to the Namera session in this project with Policy.custom of the right kind, or with Policy.execution for an execution policy, encoding its initData. Keep Namera's built-in limits as a backstop, add Policy.rateLimit and Policy.gas, and show me the diff."
 type: guide
 ---
 
@@ -28,7 +29,7 @@ policy with `Policy.execution`.
 Validation policies run before the calls, under ERC-7562's rules: no clock, no oracles, no other accounts' state.
 Execution policies run around the calls, so they can read balances and prices and check what the operation did.
 
-## 1. Add a validation policy
+## Add a validation policy
 
 `Policy.custom` takes your contract's `address`, its `initData` for this session, and its `kind`. A call policy also
 names the call it allows, by `to` and `selector`.
@@ -72,7 +73,7 @@ Your contract needs, on chain:
 The SDK can't evaluate your contract. `Grant.check`, and the check the agent's account runs before signing, leave
 custom and execution policies to the chain.
 
-## 2. Add an execution policy
+## Add an execution policy
 
 `Policy.execution` takes your contract's `address` and its `initData` for this session. SessionHook calls its
 `preCheck` before the operation's calls and its `postCheck` after them.

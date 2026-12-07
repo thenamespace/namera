@@ -1,6 +1,7 @@
 ---
 title: Check call arguments
-description: Put conditions on a call's arguments and value, so the agent may call a function only with the recipients, amounts and fields you allow.
+description: "Restrict an AI agent's allowed calls by their arguments and value with Namera policy conditions, such as fixed recipients and capped amounts, checked on chain."
+prompt: "Read https://namera.ai/docs/sdk/check-call-arguments.md. Add conditions to the call policies of the Namera session in this project so every recipient address is fixed or listed, amounts are bounded, and payable calls have a value condition. Use a const ABI so conditions are typed, fix every Session.validate warning, and show me the diff."
 type: guide
 ---
 
@@ -15,7 +16,7 @@ call.
 - The contract's ABI, ideally as a `const` value so conditions are typed:
   [Allow specific calls](/docs/sdk/allow-specific-calls).
 
-## 1. Write a condition
+## Write a condition
 
 A **condition** (`Policy.Condition`) is one of these forms:
 
@@ -30,7 +31,7 @@ A **condition** (`Policy.Condition`) is one of these forms:
 `Policy.Equality` is the first two forms only. Bounds compare unsigned integers only, so addresses, booleans and
 `bytesN` take a value or a list.
 
-## 2. Put conditions on arguments
+## Put conditions on arguments
 
 `args` maps argument names to conditions. This session lets the agent swap at most 50 USDC for WETH on Uniswap's
 SwapRouter02, at two fee tiers, with the account as the recipient.

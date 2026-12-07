@@ -1,6 +1,7 @@
 ---
 title: Choose a bundler
-description: Pick a bundler helper, spread it into viem's bundler client, and send the agent's operations through it.
+description: "Pick an ERC-4337 bundler for a Namera AI agent, such as Pimlico, Alchemy, Candide or ZeroDev, and spread a Bundler helper into viem's createBundlerClient."
+prompt: "Read https://namera.ai/docs/sdk/choose-a-bundler.md. Set up the agent's bundler client in this project by spreading the right Bundler helper into viem's createBundlerClient, passing the client so it knows the chain. Pick the bundler together with any paymaster we use, read API keys from the environment, and test on Base Sepolia."
 type: guide
 ---
 
@@ -15,7 +16,7 @@ module is experimental, so its API can change before the stable release.
 - A grant and the agent's session key. See [Hand a grant to an agent](/docs/sdk/hand-a-grant-to-an-agent).
 - An API key from the bundler vendor you pick. Candide's public endpoint needs none.
 
-## 1. Build the agent's account
+## Build the agent's account
 
 The agent's account is a viem smart account at the owner's account address, signed by the session key. Keep it in
 its own file so the other steps can import it.
@@ -32,7 +33,7 @@ export const sessionKey = privateKeyToAccount(process.env.SESSION_KEY as Hex)
 export const agent = await Grant.toAccount(client, { grant, signer: sessionKey })
 ```
 
-## 2. Spread a helper into the bundler client
+## Spread a helper into the bundler client
 
 Each helper builds the vendor's endpoint for the client's chain. Pass `client` so the bundler client knows the chain.
 
@@ -69,7 +70,7 @@ combination that can't work fails with `CompatError`. See [Check compatibility](
 
 API keys never appear in errors. Bundler failures become `BundlerError` with the endpoint's credentials removed.
 
-## 3. Pick a vendor
+## Pick a vendor
 
 Every helper serves EntryPoint 0.7, which Namera's accounts use. All five vendors sent owner operations and agent
 operations in Namera's live tests on Base Sepolia and Sepolia.

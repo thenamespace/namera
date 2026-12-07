@@ -1,6 +1,7 @@
 ---
 title: Hand a grant to an agent
-description: Serialize a grant as a token or JSON, send it to the agent, and parse it back on the agent's side.
+description: "Serialize a Namera grant as JSON or an nmr1_ token with Grant.serialize, send it to the AI agent, and parse it back with Grant.parse on the agent's side."
+prompt: "Read https://namera.ai/docs/sdk/hand-a-grant-to-an-agent.md. Pass the grant from the owner's side of this project to the agent as an nmr1_ token, and parse it on the agent's side with Grant.parse, then run Grant.verify before relying on it. Send only the grant, never the session key."
 type: guide
 ---
 
@@ -10,7 +11,7 @@ This guide serializes a grant on the owner's side and parses it on the agent's s
 
 - A grant. See [Create a grant](/docs/sdk/create-a-grant).
 
-## 1. Serialize the grant
+## Serialize the grant
 
 `Grant.serialize` writes a grant as canonical JSON, or as a compact `nmr1_` token.
 
@@ -33,7 +34,7 @@ always gives the same text, so you can store it and compare it.
 
 `format` defaults to `"json"`.
 
-## 2. Parse it on the agent's side
+## Parse it on the agent's side
 
 `Grant.parse` reads the JSON, the token, or a grant value, and checks its shape, version and session.
 

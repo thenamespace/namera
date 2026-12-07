@@ -1,6 +1,7 @@
 ---
 title: Quickstart
-description: Build an account, define a session, sign a grant and send the agent's first operation on Base Sepolia.
+description: "Build a Kernel smart account, define a session with USDC and gas limits, sign a Namera grant and send an AI agent's first ERC-4337 operation on Base Sepolia."
+prompt: "Read https://namera.ai/docs/sdk/quickstart.md and follow it in this project on Base Sepolia. Install @namera-ai/sdk@rc, build the owner's account, define a session with a USDC transfer limit, a daily spend limit and a gas limit, sign the grant, and send the agent's first operation. Load OWNER_KEY, AGENT_KEY and PIMLICO_API_KEY from the environment and never print them."
 type: tutorial
 ---
 
@@ -11,9 +12,8 @@ runs on Base Sepolia.
 You need Node 22.19 or later, a [Pimlico](https://dashboard.pimlico.io) API key for the bundler, and access to a Base
 Sepolia faucet for test ETH and test USDC.
 
-<Steps>
 
-### Set up the project
+## Set up the project
 
 Create a folder with a `package.json` that marks it as an ES module.
 
@@ -74,7 +74,7 @@ echo "PIMLICO_API_KEY=pim_your_api_key" >> .env
 The command prints nothing. `.env` now holds `OWNER_KEY`, `AGENT_KEY` and `PIMLICO_API_KEY`. Node 22.19 runs
 TypeScript files directly, so there is no build step.
 
-### Build the owner's account
+## Build the owner's account
 
 The **account** is a Kernel 3.3 smart account controlled by the owner's key. `KernelAccount.from` computes its
 address offline. The account is deployed later, by the agent's first operation.
@@ -114,7 +114,7 @@ node --env-file=.env address.ts
 Your address is different: it depends on the owner's key. Send it 0.01 test ETH for gas and 50 test USDC from Base
 Sepolia faucets. Without a paymaster, the account pays for its own operations.
 
-### Define the session
+## Define the session
 
 A **session** is the agent's session key, a time window and a list of policies. This one allows USDC transfers of
 at most 25 USDC to one merchant, 100 USDC a day in total, 20 operations an hour, and 0.01 ETH of gas a day.
@@ -173,7 +173,7 @@ node --env-file=.env describe.ts
 The session is deny by default: the agent may make only the transfer the call policy allows. The gas limit is
 required in every session, because the agent sets each operation's fees.
 
-### Sign the grant
+## Sign the grant
 
 A **grant** is the session bound to the account by the owner's signature. `Grant.create` checks the session, reads
 the chain, and has the owner sign. Nothing is sent on chain.
@@ -206,7 +206,7 @@ nmr1_H3siYWNjb3V
 The token in `grant.txt` is what you hand to the agent. It holds the session, the agent's public address and the
 owner's signature, never a private key.
 
-### Send the agent's first operation
+## Send the agent's first operation
 
 The agent parses the token and turns the grant into a viem smart account at the owner's address, signed by its
 session key. Then it sends a 10 USDC transfer through Pimlico.
@@ -257,7 +257,7 @@ true
 The agent's address is the owner's account address. This first **operation** deployed the account, enabled the
 session on Base Sepolia and made the transfer, all in one user operation. Later operations use the enabled session.
 
-### Read the result
+## Read the result
 
 Anyone can read a grant's status without a key. The spend limit now shows the 10 USDC the agent sent.
 
@@ -296,7 +296,7 @@ active
 Amounts are in USDC's base units (6 decimals), so 90000000n is 90 USDC. `resetsAt` is the next UTC midnight, in
 seconds.
 
-### Watch the session refuse a call
+## Watch the session refuse a call
 
 Ask the agent for a 30 USDC transfer, over the 25 USDC the session allows per transfer.
 
@@ -346,7 +346,6 @@ Call 0 (0xa9059cbb on 0x036CbD53842c5426634e7929541eC2318f3dCF7e) breaks the ses
 The SDK checks every operation against the session's policies before the session key signs, so nothing was sent.
 The check is a convenience: if the agent skipped it, the contracts on chain would refuse the operation anyway.
 
-</Steps>
 
 ## What you built
 

@@ -1,6 +1,7 @@
 ---
 title: Send native value
-description: Let the agent send ETH to listed addresses with Policy.nativeTransfer, and cap what it sends per period with Policy.value.
+description: "Let an AI agent send ETH to listed addresses with Namera's Policy.nativeTransfer, and cap the native value its session sends per period with Policy.value."
+prompt: "Read https://namera.ai/docs/sdk/send-native-value.md. Let the agent in this project send native currency only to the addresses I list, with Policy.nativeTransfer and a value condition per transfer, and cap the total per period with one Policy.value. Add a value condition to any payable call policy too, and show me the diff."
 type: guide
 ---
 
@@ -12,7 +13,7 @@ This guide lets an agent send native currency, such as ETH on Base Sepolia, and 
 
 - A session: [Define a session](/docs/sdk/define-a-session).
 
-## 1. Allow transfers and cap them
+## Allow transfers and cap them
 
 `Policy.nativeTransfer` allows sending native currency, without calldata, to the listed addresses. `Policy.value`
 caps the native currency the session sends per period, across all calls.
@@ -53,7 +54,7 @@ A plain transfer has empty calldata. A call with calldata to a payee needs its o
 
 `Policy.value` adds up the value of every call in the operation, contract calls included, and charges it to the
 period. Its `period` takes the same values as every limit: see
-[Limit spending](/docs/sdk/limit-spending#2-choose-a-period).
+[Limit spending](/docs/sdk/limit-spending#choose-a-period).
 
 It counts the value calls send, not gas. Fees are capped by [`Policy.gas`](/docs/sdk/cap-gas).
 

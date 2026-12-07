@@ -1,6 +1,7 @@
 ---
 title: Test your integration
-description: Test sessions offline, dry-run calls against a grant with Grant.check, and run end to end on Base Sepolia.
+description: "Test a Namera integration at three levels: sessions offline with Session.validate, calls against a grant with Grant.check, and real operations on Base Sepolia."
+prompt: "Read https://namera.ai/docs/sdk/test-against-a-devnet.md. Add tests to this project with its test runner: offline tests of the session with Session.validate and Compat.check, Grant.check tests for an allowed and a refused call, and an end-to-end test on Base Sepolia. Read the grant, session key and bundler API key from the environment, and give each suite its own grant."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ tests use is a private package of the repository, not something you can install.
 - For the chain tests: an owner account on Base Sepolia with testnet ETH and USDC, a grant, and a bundler API key. See
   [Create a grant](/docs/sdk/create-a-grant).
 
-## 1. Test sessions without a chain
+## Test sessions without a chain
 
 Building a session does no I/O, and neither do `Session.validate`, `Session.describe` and `Compat.check`. Test them as
 plain functions.
@@ -60,7 +61,7 @@ describe("the checkout session", () => {
 `Session.describe(session)` returns the session in plain language, one line per part. A snapshot of it catches a
 policy that changed by accident.
 
-## 2. Dry-run calls with `Grant.check`
+## Dry-run calls with `Grant.check`
 
 `Grant.check` checks calls against a grant's session without the session key. It reads the limits' usage from the
 chain, and simulates the calls from the EntryPoint when the account is deployed.
@@ -105,7 +106,7 @@ reason, as `PolicyViolationError` reasons.
 `Grant.check` leaves some things to the chain. It doesn't charge a gas budget, since the operation's gas limits aren't
 known yet, and custom and execution policies are decided on chain only.
 
-## 3. Run end to end on Base Sepolia
+## Run end to end on Base Sepolia
 
 Send real operations from the agent, then read what they used with `Grant.getStatus`.
 

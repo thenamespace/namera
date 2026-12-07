@@ -1,6 +1,7 @@
 ---
 title: Import an ERC-7715 request
-description: Turn an app's ERC-7715 permission request into a Namera session with Session.fromErc7715, then have the owner grant it.
+description: "Turn an app's ERC-7715 wallet_requestExecutionPermissions request into a Namera session with Session.fromErc7715, add a gas limit and recipients, then grant it."
+prompt: "Read https://namera.ai/docs/sdk/import-an-erc-7715-request.md. Read the ERC-7715 permission requests this project receives with Session.fromErc7715, passing a Policy.gas and the recipients the app needs, and check the request's account is the owner's before granting. Tighten the session when the request allows adjustments, then create the grant."
 type: guide
 ---
 
@@ -14,7 +15,7 @@ speaks the standard can ask a Namera account for permissions.
 - The owner's account: [Create an account](/docs/sdk/create-an-account).
 - The request, as the app sent it, in the EIP's shape or MetaMask's Advanced Permissions shape.
 
-## 1. Read the request
+## Read the request
 
 `Session.fromErc7715` takes the request and what the request doesn't say: a gas limit, which every session needs, and
 the recipients of transfers.
@@ -95,7 +96,7 @@ too. Without them, the transfer policy has no condition on the recipient.
 `Session.validate` warns with `UNRESTRICTED_ADDRESS_ARG`. Pass the recipients the app needs whenever you know them.
 </Callout>
 
-## 2. Grant the session
+## Grant the session
 
 The owner grants the session with `Grant.create`, on the chain the request names. When the request allows
 adjustments, the owner may grant a tighter session instead, such as a shorter one.

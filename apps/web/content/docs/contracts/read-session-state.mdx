@@ -1,6 +1,7 @@
 ---
 title: Read session state
-description: Read a session's status, window, policies and usage from the chain, with the SDK or with viem and @namera-ai/contracts.
+description: "Read a Namera session's status, window, policies and limit usage from the chain, with Grant.getStatus or with viem and the ABIs in @namera-ai/contracts."
+prompt: "Read https://namera.ai/docs/contracts/read-session-state.md. Add code to this project that reads the agent's session from the chain: Grant.getStatus for the state and budgets, or viem readContract calls on SmartSession and the limit policies with ABIs from @namera-ai/contracts. Use each limit's own tag and period when reading usage, and test on Base Sepolia."
 type: guide
 ---
 
@@ -44,7 +45,7 @@ bun add @namera-ai/sdk@rc @namera-ai/contracts@rc viem
 </Tab>
 </Tabs>
 
-## 1. Read it with the SDK
+## Read it with the SDK
 
 `Grant.getStatus` reads everything in one call: the state on each chain, the window, and each limit's usage in its
 current period.
@@ -74,7 +75,7 @@ period starts, and is absent for a lifetime limit.
 `Grant.getStatus` is `@stability experimental`. See [Track a grant](/docs/sdk/track-a-grant) and the
 [`Grant` reference](/docs/reference/sdk/grant).
 
-## 2. Read the session from Smart Sessions
+## Read the session from Smart Sessions
 
 To read the contracts directly, use the ABIs and addresses from `@namera-ai/contracts`. Every Smart Sessions view
 takes the account and the session's permission id.
@@ -134,7 +135,7 @@ executionPolicies // => []
 A `validUntil` of 0 means the session never expires. The window read from the chain is the one in force: an update
 may have changed it since the grant was signed.
 
-## 3. Read a limit's usage
+## Read a limit's usage
 
 A limit policy's `usage` returns what the session has used in the period that contains `time`. It takes:
 

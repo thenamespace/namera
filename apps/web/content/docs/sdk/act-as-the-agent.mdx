@@ -1,6 +1,7 @@
 ---
 title: Act as the agent
-description: Turn a grant into a viem smart account signed by the session key, and send operations through a bundler.
+description: "Turn a Namera grant into a viem smart account with Grant.toAccount, sign with the AI agent's session key, and send ERC-4337 operations through a bundler."
+prompt: "Read https://namera.ai/docs/sdk/act-as-the-agent.md. On the agent's side of this project, parse the grant, build the agent's account with Grant.toAccount and its session key, and send operations through a viem bundler client. Load the grant and the session key from the environment, keep the pre-send policy check on, and handle PolicyViolationError."
 type: guide
 ---
 
@@ -14,7 +15,7 @@ This guide turns a grant into the agent's account and sends its first operation,
   [Choose a bundler](/docs/sdk/choose-a-bundler).
 - USDC in the account on Base Sepolia, and native currency for gas.
 
-## 1. Build the agent's account
+## Build the agent's account
 
 `Grant.toAccount` returns a viem smart account at the owner's account address. It signs with the session key.
 
@@ -48,7 +49,7 @@ The account acts on the client's chain, which the grant must cover. The bundler 
 The signer is a viem local account for an ECDSA session key, or a viem WebAuthn account for a passkey. For a session
 key with a threshold, pass an array of signers, as many as the threshold.
 
-## 2. Send the first operation
+## Send the first operation
 
 Send calls with viem's `sendUserOperation`.
 
@@ -76,7 +77,7 @@ If the account isn't deployed, the same operation deploys it, from the factory c
 Before the session key signs, the account checks the operation against the session's policies, with the limits'
 usage read from the chain. The contracts still decide: the check is advisory.
 
-## 3. Handle a refused call
+## Handle a refused call
 
 A call the session doesn't allow is refused before anything is signed, with a `PolicyViolationError`.
 

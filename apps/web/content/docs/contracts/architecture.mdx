@@ -1,6 +1,7 @@
 ---
 title: Architecture
-description: How Smart Sessions, the session validators, the policies and SessionHook check every operation an agent sends.
+description: "How Namera's contracts check an AI agent's ERC-4337 operation: the SmartSession ERC-7579 validator, session validators, policies and SessionHook."
+prompt: "Read https://namera.ai/docs/contracts/architecture.md. Explain how SmartSession, the session validators, the policies and SessionHook would check one of the operations this project's agent sends, step by step, and where it could be refused. Don't change any code."
 type: concept
 ---
 
@@ -8,21 +9,24 @@ Namera's on-chain architecture is one validator module on the account, `SmartSes
 operation with stateless contracts it calls: a session validator for the session key's signature, and policies for
 everything else. `SessionHook` adds checks that run around the operation's calls.
 
-```text title="One session operation"
-Validation
-  EntryPoint 0.7 ──validateUserOp──▶ Kernel 3.3 account
-  Kernel ──validateUserOp──▶ SmartSession
-    ├─ ENABLE mode: checks the owner's signature over the session (first use on a chain)
-    ├─ checkUserOpPolicy ──▶ SpendPolicy, ValuePolicy, GasPolicy, RateLimitPolicy, SessionHook
-    ├─ checkAction, per call ──▶ AllowPolicy, ArgPolicy, ApprovalPolicy
-    └─ validateSignatureWithData ──▶ ECDSASessionValidator or WebAuthnValidator
-  SmartSession ──validation data──▶ EntryPoint
-
-Execution
-  EntryPoint ──executeUserOp──▶ Kernel
-  Kernel ──preCheck──▶ SessionHook ──▶ execution policies
-  Kernel ──the calls──▶ targets
-  Kernel ──postCheck──▶ SessionHook ──▶ execution policies
+```mermaid
+sequenceDiagram
+  participant E as EntryPoint
+  participant K as Kernel account
+  participant S as SmartSession
+  participant P as Policies
+  participant V as Session validator
+  participant H as SessionHook
+  E->>K: validateUserOp
+  K->>S: validateUserOp
+  Note over S: First use: check the owner's signature
+  S->>P: user operation and per-call policies
+  S->>V: check the session key's signature
+  S-->>E: validation data
+  E->>K: executeUserOp
+  K->>H: preCheck
+  K->>K: the calls
+  K->>H: postCheck
 ```
 
 ## The modules

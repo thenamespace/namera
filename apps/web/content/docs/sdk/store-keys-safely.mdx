@@ -1,6 +1,7 @@
 ---
 title: Store keys safely
-description: Keep an agent's keys in a Keystore, in memory, an encrypted file, the OS keychain or the browser, and sign without exposing them.
+description: "Keep an AI agent's session keys in a Namera Keystore: in memory, an encrypted file, the OS keychain or the browser, and sign with Keystore.toAccount."
+prompt: "Read https://namera.ai/docs/sdk/store-keys-safely.md. Move this project's agent key into the Keystore that fits where it runs, such as Keystore.file on a server or Keystore.encryptedJson on the edge, and sign through Keystore.toAccount. Read the store's password from the environment, and remove any private key from source code, config files and logs."
 type: guide
 ---
 
@@ -40,7 +41,7 @@ Every store works with the same functions.
 A session key today is a secp256k1 key or a passkey. `webCrypto` holds only P-256 keys, which sign through a P-256
 session validator that Namera adds after launch. Until then, keep a browser agent's session key in `encryptedJson`.
 
-## 1. Create a key
+## Create a key
 
 ```ts title="store.ts"
 import { Key, Keystore } from "@namera-ai/sdk"
@@ -61,7 +62,7 @@ Key.address(key, "eip155") // => the key's checksummed EVM address
 `file` keeps each key in its own encrypted JSON file (Web3 Secret Storage) in the folder. It creates the folder with mode
 `0700` and each file with `0600`.
 
-## 2. Find keys again
+## Find keys again
 
 ```ts title="find.ts"
 import { Keystore } from "@namera-ai/sdk"
@@ -81,7 +82,7 @@ Labels are for you. Look keys up by `id` in code, and save the id with the agent
 
 `Keystore.remove(store, { id })` deletes a key. A removed key can't be recovered.
 
-## 3. Sign
+## Sign
 
 Most of the time, turn the key into a viem account and let viem sign:
 

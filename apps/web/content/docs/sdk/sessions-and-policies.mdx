@@ -1,22 +1,23 @@
 ---
 title: Sessions and policies
-description: What a session is, why it denies by default, the kinds of policy, how they combine, and the session's time window.
+description: "How Namera sessions work: a session key, a time window and policies that are deny by default, the kinds of call, limit and signing policy, and how they combine."
+prompt: "Read https://namera.ai/docs/sdk/sessions-and-policies.md. Explain how the session in this project combines its call, limit, signing and execution policies, and what the agent can and can't do under it. Point out any call without conditions, any token without a Policy.spend, and a missing Policy.gas, then propose least-privilege fixes."
 type: concept
 ---
 
 A **session** is a session key, a time window and a list of **policies**. Each policy is one rule the account
 enforces on chain: which calls the agent may make, how much it may spend, how often, and what it may sign.
 
-```text
- operation from the agent
-   │
-   ├─ window       validAfter ≤ now ≤ validUntil                       else refused
-   ├─ each call    matches a call policy?  its conditions pass?        else refused
-   ├─ whole op     spend, value, rate and gas limits have room?        else refused
-   └─ execution    execution policies, around the calls                else the calls revert
-
- signature from the agent
-   └─ signing policy allows this typed data, for this contract?        else refused
+```mermaid
+flowchart LR
+  Op(["Operation"]) --> W["Inside the window"]
+  W --> C["Each call allowed,<br/>conditions pass"]
+  C --> L["Limits have room:<br/>spend, value, rate, gas"]
+  L --> E["Calls run, execution<br/>policies around them"]
+  W -. no .-> X(["Refused"])
+  C -. no .-> X
+  L -. no .-> X
+  E -. fails .-> R(["Reverted"])
 ```
 
 ## A session is a plain value

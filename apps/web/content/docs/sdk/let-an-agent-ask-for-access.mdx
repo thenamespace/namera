@@ -1,6 +1,7 @@
 ---
 title: Let an agent ask for access
-description: Have the agent propose the session it needs as a grant request, then review it and create the grant as the owner.
+description: "Have an AI agent propose the session it needs as a Namera grant request with GrantRequest.create, then review, tighten and sign it with Grant.create."
+prompt: "Read https://namera.ai/docs/sdk/let-an-agent-ask-for-access.md. Make this project's agent build a grant request with GrantRequest.create for the session it needs, and on the owner's side parse it, show GrantRequest.describe, and create the grant. Approve only what the described lines allow, tighten the session to least privilege, and refuse expired requests."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ no secret in it, and it grants nothing: the owner signs whatever session they ch
   [Create a session key](/docs/sdk/create-a-session-key).
 - On the owner's side, the owner's account. See [Create a grant](/docs/sdk/create-a-grant).
 
-## 1. Propose a session
+## Propose a session
 
 The agent builds the session it needs, with its own session key, and wraps it in a request.
 
@@ -57,7 +58,7 @@ the owner any way you like: it holds no secret.
 
 `GrantRequest.create` throws `SessionError` (`InvalidSession`) for a malformed account, chain id, requester or expiry.
 
-## 2. Review the request
+## Review the request
 
 The owner parses the request and describes it in plain language.
 
@@ -94,7 +95,7 @@ Parsing doesn't refuse an expired request. Compare `request.expiresAt` with `Ses
 allow, and tighten the session when it asks for more than the task needs.
 </Callout>
 
-## 3. Create the grant
+## Create the grant
 
 The owner signs the session as it is, or a tightened copy, with `Grant.create`.
 
@@ -130,7 +131,7 @@ To sign the session as proposed, pass `request.session` to `Grant.create` direct
 Check that `request.account` is the owner's account and `request.chainIds` are chains you mean to cover. The grant
 covers the chains of the accounts you pass, whatever the request asked for.
 
-## 4. Send the grant back
+## Send the grant back
 
 The owner sends `grantToken` to the agent, which parses it with `Grant.parse`. See
 [Hand a grant to an agent](/docs/sdk/hand-a-grant-to-an-agent).

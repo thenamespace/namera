@@ -1,6 +1,7 @@
 ---
 title: Use a passkey as a session key
-description: Make a passkey the session key, so every operation under the session needs a prompt on the device that holds it.
+description: "Make a WebAuthn passkey the session key of a Namera session with SessionKey.passkey, so every operation needs a prompt on the device that holds it."
+prompt: "Read https://namera.ai/docs/sdk/use-a-passkey-as-a-session-key.md. Make a passkey the session key of the Namera session in this project with SessionKey.passkey, sending only its public key to the owner, and sign the agent's operations with viem's WebAuthn account through Grant.toAccount. Keep user verification required unless I say otherwise."
 type: guide
 ---
 
@@ -25,7 +26,7 @@ For an agent that runs on its own, use a secp256k1 key. See [Create a session ke
 A passkey session key is not an owner. It can do only what its session allows, and the owner can revoke it. To make a
 passkey an owner, see [Add a passkey owner](/docs/sdk/add-a-passkey-owner).
 
-## 1. Make the session key
+## Make the session key
 
 ```ts title="session.ts"
 import { Policy, Session, SessionKey } from "@namera-ai/sdk"
@@ -59,7 +60,7 @@ The passkey must assert user verification (a biometric or a PIN) unless you pass
 
 The owner then signs a grant for `session` as for any session. See [Create a grant](/docs/sdk/create-a-grant).
 
-## 2. Sign as the passkey
+## Sign as the passkey
 
 ```ts title="agent.ts"
 import { Bundler, Grant } from "@namera-ai/sdk"

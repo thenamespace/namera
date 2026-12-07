@@ -34,8 +34,12 @@ mid-task and leave (reference)?
 - Sentence case, no ending punctuation.
 - Guides are named for the task, starting with a verb: "Create a grant", "Revoke a grant", "Check calls before
   sending". Concepts are nouns: "Session keys", "The grant lifecycle".
-- Every page has a `description`: one sentence, under 160 characters, that says what the reader gets. It shows
-  under the title, in search and in link previews.
+- Every page has a `description` written for search: 120 to 160 characters, one or two sentences, that says what
+  the reader gets and names the main terms someone would search for (Namera, the SDK call, session keys, AI agents).
+  It shows under the title, in search results and in link previews.
+- Every hand-written page has a `prompt`: what a reader pastes into their coding agent to get the page's job done
+  in their project. Write it to the agent, in the imperative, naming the docs page's `.md` URL as the source and the
+  outcome wanted. Two to four sentences.
 
 ## Page anatomy
 
@@ -44,7 +48,7 @@ mid-task and leave (reference)?
 1. One opening sentence that states the outcome: "This guide creates a grant and hands it to an agent."
 2. `## Prerequisites`: short lines with links (an account, a session key, a funded testnet account). Never in a
    callout.
-3. The task, in `##` sections. Number them (`## 1. Define the session`) when order matters.
+3. The task, in `##` sections in the order you do them. Never number headings, and never use a steps component.
 4. After each runnable example, its output and two to four one-sentence paragraphs that explain it, one idea each.
 5. `## Options` when the main call has options worth knowing here. Link the reference for the rest.
 6. `## Troubleshooting`: one `###` per error the reader can hit, with cause and fix in one to three sentences.
@@ -53,12 +57,14 @@ mid-task and leave (reference)?
 **Concept:**
 
 1. The first sentence defines the thing: "A session key is a key your account accepts only within limits you set."
-2. A diagram when there is a flow or a structure: a `text` code block drawn with box characters (no Mermaid).
+2. A diagram when there is a flow or a structure: a `` ```mermaid `` block (`sequenceDiagram` for who calls whom,
+   `flowchart LR` for decisions, `stateDiagram-v2` for lifecycles). Keep it short: six participants or nodes is plenty,
+   and labels are a few words. Wide flows read better left to right than top to bottom.
 3. `##` sections, each one idea. Show a short example where it helps, not a procedure.
 4. Cross-link the guides that use the concept, inline: "See [Create a grant](...)."
 
-**Tutorial** (the quickstart only, for now): numbered steps from an empty folder to a working result, output after
-every step, no options.
+**Tutorial** (the quickstart only, for now): `##` sections in order from an empty folder to a working result, output
+after every section, no options. Headings are not numbered.
 
 ## Voice
 

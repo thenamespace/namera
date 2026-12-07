@@ -1,6 +1,7 @@
 ---
 title: Add a passkey owner
-description: Give an account a passkey as an owner, next to its key or its other passkeys, and choose between the send, Sync and Calls forms.
+description: "Add a passkey as an owner of a Namera Kernel smart account with SmartAccount.addOwnerValidator or addOwner, then sign operations with WebAuthnValidator."
+prompt: "Read https://namera.ai/docs/sdk/add-a-passkey-owner.md. Add a passkey owner to this project's deployed Kernel account, using SmartAccount.addOwnerValidator if it has no passkey yet or SmartAccount.addOwner if it already has one. The current owner signs the operation, so keep its key out of any agent code, and show me the diff."
 type: guide
 ---
 
@@ -30,7 +31,7 @@ message names the function to use.
 An EIP-7702 account can't have a passkey owner: its owner is its own key. See
 [Use an EOA with EIP-7702](/docs/sdk/use-an-eoa-with-eip-7702).
 
-## 1. Add a passkey to an account owned by a key
+## Add a passkey to an account owned by a key
 
 ```ts title="add-passkey.ts"
 import { Bundler, KernelAccount, SmartAccount } from "@namera-ai/sdk"
@@ -64,7 +65,7 @@ The key stays an owner, so either one can now sign.
 
 To add several passkeys at once, pass `{ passkeys, threshold }` as `owner`. An account holds up to 16 passkeys.
 
-## 2. Sign with the passkey
+## Sign with the passkey
 
 The account you built signs with its key. To sign with the passkey, connect to the same address with the passkey as the
 owner.
@@ -99,7 +100,7 @@ prompt per operation.
 
 Passkey owners must assert user verification (a biometric or a PIN). The SDK registers every owner passkey that way.
 
-## 3. Add a passkey to an account that has passkeys
+## Add a passkey to an account that has passkeys
 
 ```ts title="add-second-passkey.ts"
 import { Bundler, SmartAccount } from "@namera-ai/sdk"

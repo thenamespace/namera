@@ -1,6 +1,7 @@
 ---
 title: Define a session
-description: Build a session from the agent's session key, a time window and policies, then check and describe it before the owner signs.
+description: "Define what an AI agent's session key may do with Namera's Session.from: a time window and policies, checked by Session.validate, read by Session.describe."
+prompt: "Read https://namera.ai/docs/sdk/define-a-session.md. Define the Namera session for the agent in this project with Session.from: the agent's session key, a short validUntil, only the call policies it needs, a spend limit and one Policy.gas. Run Session.validate and fix every problem and warning, print Session.describe for me to review, and leave the salt random."
 type: guide
 ---
 
@@ -14,7 +15,7 @@ with `Session.describe`.
 - The SDK installed: [Installation](/docs/sdk/installation).
 - The address of the agent's session key: [Create a session key](/docs/sdk/create-a-session-key).
 
-## 1. Build the session
+## Build the session
 
 A **session** is a session key, a time window and a list of policies. `Session.from` takes all three and returns a
 plain value.
@@ -54,7 +55,7 @@ period or a condition on an argument that can't take one. The error lists every 
 
 `label` stays off chain. Use it to name the session in your own records.
 
-## 2. Set the time window
+## Set the time window
 
 `validUntil` is required. It is a Unix time in whole seconds, the unit `Session.now()` returns.
 
@@ -78,7 +79,7 @@ so the agent can't extend it.
 A session without an end takes `validUntil: "never"` and `unsafe: true`. It lasts until the owner revokes its grant,
 and `Session.validate` warns with `NO_EXPIRY`.
 
-## 3. Allow calls and limit them
+## Allow calls and limit them
 
 A session is deny by default: the agent may only make the calls a call policy allows. Three rules hold for every
 session.
@@ -123,7 +124,7 @@ Each kind of policy has its own guide:
 | Send and cap native currency             | `nativeTransfer`, `value`                               | [Send native value](/docs/sdk/send-native-value)           |
 | Run your own policy contract             | `custom`, `execution`                                   | [Write a custom policy](/docs/sdk/write-a-custom-policy)   |
 
-## 4. Validate the session
+## Validate the session
 
 `Session.validate` checks the session against the contracts' rules and Namera's safety rules. It reports everything
 at once.
@@ -157,7 +158,7 @@ Pass what you know about where the session will run:
 - `paymaster` and `chainId`: the paymaster and chain the agent will use. A session made without `sponsored: true`
   then gets `SESSION_NOT_SPONSORED`. See [Sponsor gas with a paymaster](/docs/sdk/sponsor-gas-with-a-paymaster).
 
-## 5. Describe the session
+## Describe the session
 
 `Session.describe` returns one line each for the session key, the window, sponsorship and every policy. Show it on
 the owner's confirmation screen, or put it in the agent's prompt.

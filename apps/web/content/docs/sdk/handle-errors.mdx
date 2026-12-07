@@ -1,6 +1,7 @@
 ---
 title: Handle errors
-description: Catch Namera's errors, match them by tag in the Promise and Effect APIs, explain refusals to users, and retry safely.
+description: "Catch Namera SDK errors with NameraError.decode, match them by tag in the Promise and Effect APIs, explain refused operations, and retry only when safe."
+prompt: "Read https://namera.ai/docs/sdk/handle-errors.md. Add error handling to this project's agent: decode failed viem calls with NameraError.decode, match families with their guards and reasons by tag, and turn a PolicyViolationError into a message for the user. Retry only the failures the page marks as safe, and never resend an operation that may still be included."
 type: guide
 ---
 
@@ -37,7 +38,7 @@ Every family carries viem's error fields: `shortMessage`, `details` and `metaMes
 
 See the [`NameraError` reference](/docs/reference/sdk/namera-error) for every family and reason.
 
-## 1. Decode a failed viem call
+## Decode a failed viem call
 
 The agent sends operations with viem, and viem wraps the errors it gets. `NameraError.decode` finds the Namera error a
 failure stands for.
@@ -137,7 +138,7 @@ where the revert says enough, and EntryPoint codes become `BundlerError` with `R
 
 Anything that isn't a Namera error comes back unchanged, so rethrow it.
 
-## 2. Match by tag
+## Match by tag
 
 Narrow a family with `instanceof`, or the family's guard, then switch on `reason._tag`.
 
@@ -179,7 +180,7 @@ const status = Effect.gen(function*() {
 )
 ```
 
-## 3. Show a refusal to the user
+## Show a refusal to the user
 
 A `PolicyViolationError` lists every reason in `violations`. `reason` is the first one. Each reason has a `message`
 and a `hint`, and the limits say what is left and when it resets.
@@ -238,7 +239,7 @@ The JSON never holds keys, signatures or URLs with credentials, so it is safe to
 `fromJSON` reads strictly. It throws `SerializationError` for anything that isn't a serialized Namera error, such as
 the plain string `toToolResult` writes for a foreign error.
 
-## 4. Retry what is safe to retry
+## Retry what is safe to retry
 
 | Failure                                                                   | Retry?                                                          |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------- |

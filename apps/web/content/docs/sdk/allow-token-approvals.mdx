@@ -1,6 +1,7 @@
 ---
 title: Allow token approvals
-description: Let the agent approve ERC-20 spenders with Policy.erc20Approve, and cap every approval's spender and amount with Policy.approvals.
+description: "Let an AI agent approve ERC-20 and Permit2 spenders with Namera's Policy.erc20Approve, and cap every approval's spender and amount with Policy.approvals."
+prompt: "Read https://namera.ai/docs/sdk/allow-token-approvals.md. Let the agent in this project approve only the spenders it needs, with Policy.erc20Approve per token and one Policy.approvals that caps each token's approval amount. Approve no more than the next call uses, keep a Policy.spend on the token, and show me the diff."
 type: guide
 ---
 
@@ -14,7 +15,7 @@ much.
 - A session: [Define a session](/docs/sdk/define-a-session).
 - The address of each spender, such as a router the agent swaps through.
 
-## 1. Allow and cap approvals
+## Allow and cap approvals
 
 `Policy.erc20Approve` allows `approve(spender, amount)` on one token. `Policy.approvals` limits every approval of the
 listed tokens to the listed spenders, up to a cap.

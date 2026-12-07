@@ -1,6 +1,7 @@
 ---
 title: Control what it signs
-description: Let the session key sign one kind of EIP-712 typed data for one app, with conditions on its fields, using Policy.signTypedData.
+description: "Let an AI agent's session key sign one kind of EIP-712 typed data, such as a USDC permit, with conditions on its fields using Namera's Policy.signTypedData."
+prompt: "Read https://namera.ai/docs/sdk/control-what-it-signs.md. Add a Policy.signTypedData to the Namera session in this project so the agent may sign only the one EIP-712 struct it needs, for one domain with a verifyingContract. Put conditions on the spender and the amount, bound any deadline by the session's end, and show me the diff."
 type: guide
 ---
 
@@ -22,7 +23,7 @@ data.
 
 A session signs nothing by default. Each `Policy.signTypedData` allows one primary type for one app domain.
 
-## 1. Allow a typed-data struct
+## Allow a typed-data struct
 
 `Policy.signTypedData` takes the app's domain, its types, the primary type the agent may sign, and conditions on the
 message's fields.
@@ -98,7 +99,7 @@ policy a condition on `spender` and on `value`, and bound `deadline` by the sess
 the session.
 </Callout>
 
-## 2. Sign as the agent
+## Sign as the agent
 
 The agent signs with `signTypedData` on its account from `Grant.toAccount`. See
 [Act as the agent](/docs/sdk/act-as-the-agent).

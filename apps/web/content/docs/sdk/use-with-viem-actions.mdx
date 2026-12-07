@@ -1,6 +1,7 @@
 ---
 title: Use with viem actions
-description: Add Namera's grant and account functions to a viem client under client.namera with the nameraActions decorator.
+description: "Extend a viem client with Namera's nameraActions decorator to call grant and smart account functions as client.namera.*, owner operations included."
+prompt: "Read https://namera.ai/docs/sdk/use-with-viem-actions.md. Extend this project's viem public client with nameraActions() from @namera-ai/sdk/decorators for grant reads, and the owner's bundler client for owner operations such as revoking. Replace standalone Grant and SmartAccount calls with client.namera.* only where it reads better, and show me the diff."
 type: guide
 ---
 
@@ -15,7 +16,7 @@ viem's own actions are untouched. The decorator is experimental, so its API can 
 - A grant, serialized as a token. See [Create a grant](/docs/sdk/create-a-grant).
 - For the owner operations: the owner's account and a bundler. See [Choose a bundler](/docs/sdk/choose-a-bundler).
 
-## 1. Decorate a public client
+## Decorate a public client
 
 Import `nameraActions` from the `decorators` entry and pass it to `extend`.
 
@@ -42,7 +43,7 @@ and `getOwners`.
 
 `grant.create` and `grant.prepare` forward their options as they are, because the account carries its own client.
 
-## 2. Decorate the owner's bundler client
+## Decorate the owner's bundler client
 
 A bundler client, as `createBundlerClient` returns it, also gets the owner operations.
 

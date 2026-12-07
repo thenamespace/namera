@@ -1,6 +1,7 @@
 ---
 title: Trace with OpenTelemetry
-description: Send Namera's spans to your OpenTelemetry tracer, from the Promise API or the Effect API.
+description: "Send the Namera SDK's spans, such as Namera.Grant.create, to your OpenTelemetry tracer with @namera-ai/sdk/otel, from the Promise API or the Effect API."
+prompt: "Read https://namera.ai/docs/sdk/trace-with-opentelemetry.md. Add Namera tracing to this project: install @effect/opentelemetry and @opentelemetry/api, then call Otel.install() at startup after the tracer provider is registered, or provide Otel.layer in an Effect program. Check that Namera's spans nest under our own spans."
 type: guide
 ---
 
@@ -15,7 +16,7 @@ the stable release.
 - An app with OpenTelemetry set up, and its tracer provider registered globally, with
   `trace.setGlobalTracerProvider` or the OpenTelemetry Node SDK.
 
-## 1. Install the peers
+## Install the peers
 
 The entry needs two optional peers of the SDK.
 
@@ -42,7 +43,7 @@ The entry needs two optional peers of the SDK.
   </Tab>
 </Tabs>
 
-## 2. Turn it on
+## Turn it on
 
 <Tabs items={["Promise","Effect"]}>
   <Tab value="Promise">

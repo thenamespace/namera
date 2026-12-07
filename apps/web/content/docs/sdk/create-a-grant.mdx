@@ -1,6 +1,7 @@
 ---
 title: Create a grant
-description: Have the owner sign a session for one account on one or more chains, then read the grant back and verify it.
+description: "Have the owner sign a session into a Namera grant with Grant.create, on one or several chains, then describe it and check the signature with Grant.verify."
+prompt: "Read https://namera.ai/docs/sdk/create-a-grant.md. On the owner's side of this project, build the account, define the session and create the grant with Grant.create, then print Grant.describe for review and run Grant.verify. Read the owner's key from the environment, keep it out of the agent's code, and leave the session's salt random."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ candidate.
 - The owner's key in `OWNER_KEY`. See [Create an account](/docs/sdk/create-an-account).
 - The agent's session key address in `AGENT_ADDRESS`. See [Create a session key](/docs/sdk/create-a-session-key).
 
-## 1. Build the account
+## Build the account
 
 The owner's account is a Kernel 3.3 account on Base Sepolia.
 
@@ -34,7 +35,7 @@ export const account = await KernelAccount.from({ client, owner })
 The account doesn't need to be deployed. An undeployed account's grant carries its factory call, and the agent's
 first operation deploys it.
 
-## 2. Define the session
+## Define the session
 
 The session names the agent's session key, a window and the policies. Every session needs a gas limit.
 
@@ -58,7 +59,7 @@ export const session = Session.from({
 
 See [Define a session](/docs/sdk/define-a-session) for the policies you can use.
 
-## 3. Create the grant
+## Create the grant
 
 `Grant.create` checks the session, reads the enable nonce on the account's chain, and has the owner sign.
 

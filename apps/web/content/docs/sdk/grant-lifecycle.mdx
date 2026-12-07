@@ -1,27 +1,26 @@
 ---
 title: The grant lifecycle
-description: Every stage of a grant, from created to revoked, the statuses Grant.getStatus reports, and what each step costs.
+description: "Every stage of a Namera grant, from created and enabled to expired or revoked, the states Grant.getStatus reports, and what each step costs in gas."
+prompt: "Read https://namera.ai/docs/sdk/grant-lifecycle.md. Explain which stages of the grant lifecycle this project's code handles today, and which it misses, such as enabling a large session with Grant.install, extending or renewing a grant, or revoking unused grants. Read the grant's state with Grant.getStatus, and don't change any code until I agree."
 type: concept
 ---
 
 The **grant lifecycle** is the path a grant takes from the owner's signature to its end: created off chain, enabled
 on each chain, used by the agent, changed by the owner, and finally expired or revoked.
 
-```text
-  Grant.create (owner's signature, nothing sent)
-        │
-        ▼
-  pending-enable ──────────────────── Grant.revoke ─────────────┐
-        │                                                       │
-        │ agent's first operation, or Grant.install             │
-        ▼                                                       ▼
-     active ◄──┐                                             revoked
-        │      │ Grant.extend, Grant.update, Grant.renew        ▲
-        │      └─ (owner operations, return a new grant)        │
-        ├──────────────────────────── Grant.revoke ─────────────┤
-        │ validUntil passes                                     │
-        ▼                                                       │
-     expired ─────────────────────── Grant.revoke ──────────────┘
+```mermaid
+stateDiagram-v2
+  [*] --> PendingEnable: Grant.create (owner signs, nothing sent)
+  PendingEnable --> Active: first agent operation, or Grant.install
+  Active --> Active: Grant.extend, update or renew (owner operations, new grant)
+  Active --> Expired: validUntil passes
+  PendingEnable --> Revoked: Grant.revoke
+  Active --> Revoked: Grant.revoke
+  Expired --> Revoked: Grant.revoke
+  state "pending-enable" as PendingEnable
+  state "active" as Active
+  state "expired" as Expired
+  state "revoked" as Revoked
 ```
 
 ## Statuses
@@ -63,13 +62,13 @@ pending-enable 1797245155
 `Grant.watchStatus` calls back with the status on every change, `Grant.isEnabled` reads one chain, and
 `Grant.getRemainingLimit` reads what is left of a token's budget. See [Track a grant](/docs/sdk/track-a-grant).
 
-## 1. Created
+## Created
 
 `Grant.create` validates the session, reads each chain's enable nonce, and has the owner sign. Nothing is sent, so
 creating a grant costs only the owner's signature, one per chain. The grant is `pending-enable`, or `not-yet-valid`
 when its window starts later.
 
-## 2. Enabled, per chain
+## Enabled, per chain
 
 A session is **enabled** on a chain by the agent's first operation there. That operation carries the whole session
 and the owner's signature, and Smart Sessions stores the session before validating the operation. It deploys the
@@ -83,13 +82,13 @@ session is already enabled.
 Each chain is enabled on its own. A grant active on Base Sepolia is still `pending-enable` on OP Sepolia until the
 agent's first operation there. See [Multichain grants](/docs/sdk/multichain-grants).
 
-## 3. Used
+## Used
 
 Every operation after the first carries only the session's permission id. Smart Sessions checks the policies, and the
 limits count what the operation spends, sends and costs. Reading usage is free: `Grant.getUsage` lists the operations
 sent under the grant, from the EntryPoint's logs.
 
-## 4. Changed by the owner
+## Changed by the owner
 
 The owner changes a grant with one owner operation per chain. Each function returns the operation's hash and a new
 grant to hand to the agent. Each also has a `Sync` form that waits for the receipt. `Grant.updateCalls` and
@@ -111,13 +110,13 @@ grant to hand to the agent. Each also has a `Sync` form that waits for the recei
 The grants these functions return are installed: they carry no enable signature, and the agent uses the session as it
 is. See [Renew, extend or update a grant](/docs/sdk/renew-extend-or-update-a-grant).
 
-## 5. Expired
+## Expired
 
 After `validUntil`, the EntryPoint refuses the session's operations and the state is `expired`. Expiry needs no
 operation and costs nothing. An expired session still holds one of the account's 127 session slots until it is
 revoked.
 
-## 6. Revoked
+## Revoked
 
 The owner **revokes** a grant with `Grant.revoke`, one owner operation per chain. It removes an enabled session, and
 spends an unused grant's enable signature, so a leaked grant can never be enabled. Revoking again sends nothing and

@@ -1,6 +1,7 @@
 ---
 title: Security checklist
-description: What to check before you give an agent a grant on a real account, from least-privilege policies to a revocation plan.
+description: "What to check before an AI agent gets a Namera grant on a smart account with real funds: least privilege, spend and gas limits, expiry, keys and revocation."
+prompt: "Read https://namera.ai/docs/sdk/security-checklist.md. Review this project's Namera integration against every item on the checklist: least-privilege call policies, spend, value, rate and gas limits, a short expiry, where the owner key and session key live, and a rehearsed revocation plan. Report each gap with a proposed fix before changing anything."
 type: guide
 ---
 
@@ -11,7 +12,7 @@ This guide is the list to go through before an agent acts on an account that hol
 - A session you plan to grant. See [Define a session](/docs/sdk/define-a-session).
 - The owner's bundler client, for revoking. See [Choose a bundler](/docs/sdk/choose-a-bundler).
 
-## 1. Know what you are running
+## Know what you are running
 
 Namera v2 is a release candidate. Its contracts have had internal security reviews only, with no external audit, and
 there is no bug bounty yet. The SDK's APIs are experimental and can change before the stable release.
@@ -20,7 +21,7 @@ there is no bug bounty yet. The SDK's APIs are experimental and can change befor
 - Read [Audits and reviews](/docs/contracts/audits-and-reviews) and the [trust model](/docs/contracts/trust-model).
 - Pin `@namera-ai/sdk` and `@namera-ai/contracts` to an exact version, and read the changelog before you upgrade.
 
-## 2. Allow only the calls the agent needs
+## Allow only the calls the agent needs
 
 A session is deny by default: the agent may only make the calls a call policy allows. Keep that list short and exact.
 
@@ -52,7 +53,7 @@ result.warnings.map((warning) => warning.code) // => []
 
 With `account`, `validate` also refuses a session that signs for the account's own domain.
 
-## 3. Limit everything the calls can spend
+## Limit everything the calls can spend
 
 Every allowed call must also fit within every limit.
 
@@ -66,7 +67,7 @@ Every allowed call must also fit within every limit.
 Set `sponsored: true` only when the agent uses a paymaster. A sponsored session's gas still counts against
 `Policy.gas`. See [Cap gas](/docs/sdk/cap-gas).
 
-## 4. Make it expire
+## Make it expire
 
 - Set `validUntil` to the shortest window that works, with `Session.expiresIn`. Renew the grant when it runs out
   instead of starting long.
@@ -75,7 +76,7 @@ Set `sponsored: true` only when the agent uses a paymaster. A sponsored session'
 
 See [Renew, extend or update a grant](/docs/sdk/renew-extend-or-update-a-grant).
 
-## 5. Keep keys where they belong
+## Keep keys where they belong
 
 - **The owner's key never reaches the agent's host.** The owner signs the grant once, wherever the owner's key lives.
 - **The session key is the agent's secret.** The grant alone can't act: every operation needs the session key's
@@ -97,7 +98,7 @@ export const sessionKey = await Keystore.toAccount(store, { id: key.id })
 
 See [Store keys safely](/docs/sdk/store-keys-safely).
 
-## 6. Plan how you will revoke
+## Plan how you will revoke
 
 Decide before launch who revokes, how, and how fast.
 
@@ -135,7 +136,7 @@ receipt?.status // => "success"
 Revoking stops new operations. It can't undo an operation that is already confirmed. See
 [Revoke a grant](/docs/sdk/revoke-a-grant).
 
-## 7. Watch what the agent does
+## Watch what the agent does
 
 - `Grant.watchStatus` calls back whenever a grant's status changes, read on each new block.
 - `Grant.getStatus` shows what each budget has used and has left.
@@ -144,7 +145,7 @@ Revoking stops new operations. It can't undo an operation that is already confir
 Alert on a budget close to empty, or on operations at hours the agent shouldn't run. See
 [Track a grant](/docs/sdk/track-a-grant).
 
-## 8. Remember what the checks are
+## Remember what the checks are
 
 The agent's account checks every operation against the session's policies before the session key signs, and
 `Grant.check` runs the same check without a key. Both are advisory: the contracts decide. Two lanes can each pass the

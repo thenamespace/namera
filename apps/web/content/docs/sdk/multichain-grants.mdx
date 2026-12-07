@@ -1,23 +1,26 @@
 ---
 title: Multichain grants
-description: One grant for the same account on several chains, how the owner signs it, how it is enabled per chain, and how to revoke it everywhere.
+description: "How one Namera grant covers the same smart account on several chains: one owner signature per chain, enabled per chain, separate limits, revoked everywhere."
+prompt: "Read https://namera.ai/docs/sdk/multichain-grants.md. Explain how a multichain grant would work for this project's chains, then create one with Grant.create from the same owner's account on each chain. Divide every budget by the number of chains, since each chain enforces its own limits, and revoke on every chain the grant covers."
 type: concept
 ---
 
 A **multichain grant** is one grant that covers the same account on several chains. The agent gets one token, and
 the session works on every chain the owner signed for.
 
-```text
- Grant.create({ account: [onBaseSepolia, onOpSepolia], session })
-   │
-   ├─ one typed data: MultiChainSession, listing both chains
-   ├─ Base Sepolia: owner signs through the account ─► chains[0].signature
-   └─ OP Sepolia:   owner signs through the account ─► chains[1].signature
-
- agent: Grant.toAccount(baseSepoliaClient) ─► first operation enables it on Base Sepolia
-        Grant.toAccount(opSepoliaClient)   ─► first operation enables it on OP Sepolia
-
- owner: Grant.revoke([ownerOnBaseSepolia, ownerOnOpSepolia], { grant }) ─► one owner operation per chain
+```mermaid
+sequenceDiagram
+  participant O as Owner
+  participant A as Agent
+  participant B as Base Sepolia
+  participant P as OP Sepolia
+  O->>O: Grant.create with both accounts: one MultiChainSession
+  O->>O: Signs once per chain (chains[0], chains[1])
+  O->>A: The grant
+  A->>B: First operation enables the session on Base Sepolia
+  A->>P: First operation enables the session on OP Sepolia
+  O->>B: Grant.revoke: one owner operation
+  O->>P: Grant.revoke: one owner operation
 ```
 
 ## One grant, one signature per chain

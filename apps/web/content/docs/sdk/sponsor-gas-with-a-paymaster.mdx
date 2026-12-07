@@ -1,6 +1,7 @@
 ---
 title: Sponsor gas with a paymaster
-description: Let a paymaster pay for the agent's gas, or let the account pay in USDC, with the Paymaster helpers.
+description: "Sponsor an AI agent's gas with an ERC-7677 paymaster, or let the smart account pay in USDC with Circle, using Namera's Paymaster helpers."
+prompt: "Read https://namera.ai/docs/sdk/sponsor-gas-with-a-paymaster.md. Add a paymaster to this project's agent bundler client with the right Paymaster helper, picked to work with our bundler, and test it on Base Sepolia. The session must be made with sponsored: true, which takes a new grant from the owner, and it still needs its Policy.gas."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ module is experimental, so its API can change before the stable release.
 - An account with the paymaster vendor, and a sponsorship policy where the vendor uses one.
 - The owner, to create a grant whose session is made with `sponsored: true`.
 
-## 1. Make the session sponsored
+## Make the session sponsored
 
 A session refuses every paymaster unless it is made with `sponsored: true`. The default is `false`.
 
@@ -49,7 +50,7 @@ gas limit, so the sponsor's spend is capped too. Every session needs a gas polic
 `Session.validate` with `paymaster` warns `SESSION_NOT_SPONSORED` for a session made without `sponsored: true`, before
 the owner signs.
 
-## 2. Add the paymaster to the bundler client
+## Add the paymaster to the bundler client
 
 Spread the bundler helper and pass the paymaster helper as `paymaster`.
 
@@ -88,7 +89,7 @@ The helper sends stub requests with zeroed gas fields, and never changes a field
 The bundler helper's fee hook runs `Compat.check` with this paymaster. A paymaster that refuses this bundler, or this
 agent, fails with `CompatError` before anything is signed.
 
-## 3. Pick a paymaster
+## Pick a paymaster
 
 Every helper speaks ERC-7677 except Circle's, which has no API.
 

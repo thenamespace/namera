@@ -1,6 +1,7 @@
 ---
 title: Limit spending
-description: Cap how much of an ERC-20 token a session may spend per hour, day, week, month or in total, and know when each budget resets.
+description: "Cap how much of an ERC-20 token an AI agent's session can spend per day, week, month or in total with Namera's Policy.spend, enforced on chain."
+prompt: "Read https://namera.ai/docs/sdk/limit-spending.md. Add a Policy.spend limit to the Namera session in this project so the agent can spend at most the amount I give you per day, in USDC. Keep the session's other policies as they are and show me the diff."
 type: guide
 ---
 
@@ -14,7 +15,7 @@ This guide caps a session's token spending with `Policy.spend` and explains when
 - A call policy that lets the agent move the token, such as `Policy.erc20Transfer`:
   [Allow specific calls](/docs/sdk/allow-specific-calls).
 
-## 1. Add a spend limit
+## Add a spend limit
 
 `Policy.spend` takes the token, the most the session may spend, and the period the budget lasts.
 
@@ -48,7 +49,7 @@ period, such as a daily budget and a lifetime one.
 `Policy.spend` allows nothing by itself. `Policy.erc20Transfer` lets the agent transfer USDC to the merchant, and the
 spend limits cap the total.
 
-## 2. Choose a period
+## Choose a period
 
 | `period`       | Length                 | Resets                                                   |
 | -------------- | ---------------------- | -------------------------------------------------------- |

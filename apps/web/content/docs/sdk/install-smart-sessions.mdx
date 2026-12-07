@@ -1,6 +1,7 @@
 ---
 title: Install Smart Sessions
-description: Check whether an account has Smart Sessions, install it on an account that doesn't, and know when the SDK installs it for you.
+description: "Check whether a Kernel smart account has the ERC-7579 Smart Sessions module with SmartAccount.isSessionsInstalled, and install it with SessionHook."
+prompt: "Read https://namera.ai/docs/sdk/install-smart-sessions.md. Check whether this project's Kernel 3.3 account has Smart Sessions with SmartAccount.isSessionsInstalled, and if it doesn't, install it with one owner operation using SmartAccount.installSessionsSync or batch installSessionsCalls with other calls. Test on Base Sepolia and read the owner's key from the environment."
 type: guide
 ---
 
@@ -37,7 +38,7 @@ sends it.
 You install it yourself in two cases: an account built with `sessions: false`, and an account another SDK created, such
 as with ZeroDev's SDK.
 
-## 1. Check the account
+## Check the account
 
 ```ts title="check.ts"
 import { SmartAccount } from "@namera-ai/sdk"
@@ -56,7 +57,7 @@ undeployed account returns `false`.
 
 `SmartAccount.detect` returns the same answer as `sessionsInstalled`, along with the account's type and version.
 
-## 2. Install it
+## Install it
 
 ```ts title="install.ts"
 import { Bundler, SmartAccount } from "@namera-ai/sdk"
@@ -87,7 +88,7 @@ and returns the transaction receipt.
 `installSessions` sends the same operation and returns its hash without waiting. `installSessionsSync` fails with
 `ChainError` (`Reverted`) when the operation is included but reverts.
 
-## 3. Or batch it with other calls
+## Or batch it with other calls
 
 `SmartAccount.installSessionsCalls` returns the calls without sending them. Put them in an operation with other calls,
 such as the account's first transfer.

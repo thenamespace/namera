@@ -1,6 +1,7 @@
 ---
 title: Installation
-description: Install @namera-ai/sdk and its peers, check your runtime and TypeScript setup, and pick the right entry point.
+description: "Install the Namera SDK, @namera-ai/sdk@rc, with its viem and effect peers, check your runtime and TypeScript settings, and pick the right entry point."
+prompt: "Read https://namera.ai/docs/sdk/installation.md. Install @namera-ai/sdk@rc with its viem and effect peers using this project's package manager, and add an optional peer only if we use the feature that needs it. Check that tsconfig uses strict mode and a moduleResolution that reads the exports map, then run the page's check script."
 type: guide
 ---
 
@@ -11,7 +12,7 @@ This guide installs `@namera-ai/sdk` and explains what each of its entry points 
 - Node 22.19 or later, Bun, Deno, Cloudflare Workers or a modern browser. See [Runtimes](#runtimes).
 - A package manager: pnpm, npm, yarn or bun.
 
-## 1. Install the SDK
+## Install the SDK
 
 Version 2 is a release candidate, published under the npm `rc` tag. The `latest` tag still points to version 1,
 which is not compatible.
@@ -50,7 +51,7 @@ bun add @namera-ai/sdk@rc viem effect
 `viem` and `effect` are peer dependencies, so your app and the SDK share one copy of each. You need `effect` even if
 you only use the Promise API: the SDK runs on it internally.
 
-## 2. Add optional peers
+## Add optional peers
 
 Three peers are optional. Install one only when you use the feature that needs it.
 
@@ -64,7 +65,7 @@ Three peers are optional. Install one only when you use the feature that needs i
 
 Without `@napi-rs/keyring`, every operation on an OS keychain store fails with `KeystoreError` (`Unavailable`).
 
-## 3. Check it works
+## Check it works
 
 This script builds a session in memory. It does no I/O, so it needs no network or key.
 

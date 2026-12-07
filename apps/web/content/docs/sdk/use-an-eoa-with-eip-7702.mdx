@@ -1,6 +1,7 @@
 ---
 title: Use an EOA with EIP-7702
-description: Turn an existing EOA into a Kernel 3.3 account at its own address with EIP-7702, and know what changes and what doesn't.
+description: "Turn an existing EOA into a Kernel 3.3 smart account at its own address with EIP-7702 and KernelAccount.fromEip7702, and know what changes for Namera sessions."
+prompt: "Read https://namera.ai/docs/sdk/use-an-eoa-with-eip-7702.md. Turn this project's EOA into a Kernel 3.3 account with KernelAccount.fromEip7702 and send its first operation, which carries the authorization and installs Smart Sessions, through a bundler that accepts EIP-7702. Test on Base Sepolia first, and keep the EOA's key out of the agent's code, since it stays the owner."
 type: guide
 ---
 
@@ -24,7 +25,7 @@ Nothing moves. The account's address is the EOA's address, and its balance and t
 The SDK builds the authorization for you. viem asks the owner to sign it for the first operation, and stops once the
 address is delegated.
 
-## 1. Build the account
+## Build the account
 
 ```ts title="account.ts"
 import { KernelAccount } from "@namera-ai/sdk"
@@ -44,7 +45,7 @@ account.namera // => { type: "kernel", version: "3.3", entryPoint: "0.7", eip770
 The owner must be a local key from `privateKeyToAccount`, because it signs the authorization. A passkey owner fails with
 `AccountError` (`InvalidOptions`).
 
-## 2. Send the first operation
+## Send the first operation
 
 ```ts title="delegate.ts"
 import { Bundler } from "@namera-ai/sdk"
@@ -72,7 +73,7 @@ With `sessions` (the default), the first operation also installs Smart Sessions 
 `sessions: false` to leave it out, and install it later with
 [Install Smart Sessions](/docs/sdk/install-smart-sessions).
 
-## 3. Check the delegation
+## Check the delegation
 
 ```ts title="detect.ts"
 import { SmartAccount } from "@namera-ai/sdk"

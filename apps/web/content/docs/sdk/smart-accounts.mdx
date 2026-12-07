@@ -1,21 +1,19 @@
 ---
 title: Smart accounts
-description: The one account Namera supports, Kernel 3.3 on EntryPoint 0.7, how it is deployed, who can own it, and why.
+description: "The smart account Namera supports: Kernel 3.3 on ERC-4337 EntryPoint 0.7 with ERC-7579 modules, deployed by factory or EIP-7702, and why only Kernel."
+prompt: "Read https://namera.ai/docs/sdk/smart-accounts.md. Explain whether this project's account is a Kernel 3.3 account Namera supports, deployed through the factory or with EIP-7702, and who owns it. If we use another account, check it with SmartAccount.detect and tell me what has to change before Namera can work with it."
 type: concept
 ---
 
 An **account** is the owner's Kernel 3.3 smart account: a smart contract account on EntryPoint 0.7 that runs ERC-7579
 modules, Namera's Smart Sessions among them. It is the only account Namera supports.
 
-```text
-                    Kernel 3.3 account (ERC-7579, EntryPoint 0.7)
-  ┌──────────────────────────────────────────────────────────────────────┐
-  │ root validator     the owner: ECDSA validator (one key)               │
-  │                    or WebAuthnValidator (passkeys, with a threshold)  │
-  │ validator          Smart Sessions: checks session keys and policies   │
-  │ hook               SessionHook, bound to Smart Sessions: execution    │
-  │                    policies                                           │
-  └──────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  K["Kernel 3.3 account<br/>ERC-7579, EntryPoint 0.7"]
+  K --> R["Root validator<br/>the owner: ECDSA key, or passkeys with a threshold"]
+  K --> V["Validator<br/>Smart Sessions: session keys and policies"]
+  K --> H["Hook<br/>SessionHook: execution policies"]
 ```
 
 ## ERC-7579 modules

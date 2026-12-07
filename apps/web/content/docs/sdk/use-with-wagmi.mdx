@@ -1,6 +1,7 @@
 ---
 title: Use with wagmi
-description: Connect wagmi to the agent's account with a small connector over Grant.toProvider, then send calls with wagmi's actions.
+description: "Connect wagmi to an AI agent's Namera account with a small connector over Grant.toProvider, then send EIP-5792 batches with wagmi's sendCalls on Base Sepolia."
+prompt: "Read https://namera.ai/docs/sdk/use-with-wagmi.md. Copy the page's wagmi connector into this project, add it to our wagmi config with the grant, the session key and a Bundler helper, and send the agent's calls with wagmi's sendCalls. Use sendCalls and typed data only, since sendTransaction and signMessage don't work, and always pass a timeout to waitForCallsStatus."
 type: guide
 ---
 
@@ -16,7 +17,7 @@ this connector through wagmi. `Grant.toProvider` is experimental, so its API can
 - A bundler helper. See [Choose a bundler](/docs/sdk/choose-a-bundler).
 - How the provider behaves. See [Use as an EIP-1193 provider](/docs/sdk/use-as-an-eip-1193-provider).
 
-## 1. Install wagmi
+## Install wagmi
 
 <Tabs items={["pnpm","npm","yarn","bun"]}>
   <Tab value="pnpm">
@@ -41,7 +42,7 @@ this connector through wagmi. `Grant.toProvider` is experimental, so its API can
   </Tab>
 </Tabs>
 
-## 2. Add the connector
+## Add the connector
 
 Copy this file into your app. It is the SDK's
 [`examples/wagmiConnector.ts`](https://github.com/thenamespace/namera/blob/main/packages/sdk/examples/wagmiConnector.ts).
@@ -115,7 +116,7 @@ export const namera = (options: Grant.toProvider.Options) => {
 
 `isAuthorized` is always `true`: the grant is the authorization, so wagmi reconnects without asking.
 
-## 3. Configure wagmi and send
+## Configure wagmi and send
 
 Pass the connector to `createConfig`, connect, and use wagmi's actions as with any wallet.
 

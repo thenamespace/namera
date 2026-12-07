@@ -1,6 +1,7 @@
 ---
 title: Use from Solidity
-description: Read session state and verify an agent's signatures from your own contracts, with interfaces that match Namera's ABIs.
+description: "Read a Namera session's state and limit usage from your own Solidity contract, and verify an AI agent's session key signature through ERC-1271."
+prompt: "Read https://namera.ai/docs/contracts/use-from-solidity.md. In this project's Solidity contracts, declare only the Namera interfaces we call, then read whether an agent's session is active and what it spent, or verify its signature through the account's isValidSignature. Verify signatures in execution, never during validation, and add Foundry tests."
 type: guide
 ---
 
@@ -14,7 +15,7 @@ verifies a signature an agent made with its session key.
 - The addresses from [Deployments](/docs/contracts/deployments). They are the same on every deployed chain.
 - A session's permission id and its account. The SDK's `Session.getPermissionId` returns the id.
 
-## 1. Declare the interfaces you call
+## Declare the interfaces you call
 
 The Solidity sources aren't published as a package, and they pin Solidity 0.8.38. Declare only the functions you
 call, with the ABI of the deployed contracts. Smart Sessions' `PermissionId` is a user-defined `bytes32` type, so
@@ -53,7 +54,7 @@ interface ILimitPolicy {
 You can also import Namera's own interfaces: `ISmartSession.sol`, `policies/interfaces/IPolicy.sol` and
 `hooks/interfaces/IExecutionPolicy.sol`. They need Solidity 0.8.38 and Solady 0.1.26.
 
-## 2. Read a session's state
+## Read a session's state
 
 Smart Sessions stores every session under its account, so its views take the account and the permission id. A limit
 policy's `usage` takes the session's **configuration id**, `keccak256(abi.encodePacked(account, permissionId))`, and
@@ -102,7 +103,7 @@ contract AgentBudget {
 session's limit uses, here `1 days`: a counter is keyed by its period, so another period reads 0. A session with a
 usage key reads the shared counter through the same call.
 
-## 3. Verify an agent's signature
+## Verify an agent's signature
 
 A session key signs for apps through the account's ERC-1271 `isValidSignature`, so your contract verifies it as it
 would any smart account's signature. The session must allow your contract as a verifier, with `Policy.signTypedData`

@@ -1,6 +1,7 @@
 ---
 title: Overview
-description: What the Namera SDK does, the model behind it, what it runs on, and where to start.
+description: "Overview of the Namera TypeScript SDK: give an AI agent a session key for a Kernel 3.3 smart account, with policies enforced on chain, in Promise or Effect."
+prompt: "Read https://namera.ai/docs/sdk.md. Explain how the SDK's model of account, owner, session, grant and session key maps onto this project, and whether the Promise or the Effect API fits our code better. Recommend the next pages to follow, and don't change any code yet."
 type: concept
 ---
 
@@ -8,15 +9,17 @@ type: concept
 only within limits you set. The owner signs once, off chain. The agent acts within the limits, and the account
 enforces them on chain, whatever the agent's code does.
 
-```text
-  owner                                  agent                               chain
-  ─────                                  ─────                               ─────
-  KernelAccount.from   ─► account
-  Session.from         ─► session
-  Grant.create         ─► grant ──token──► Grant.parse
-                                           Grant.toAccount ─► operation ──► bundler ──► account
-                                                                                         Smart Sessions checks
-                                                                                         every policy
+```mermaid
+sequenceDiagram
+  participant O as Owner
+  participant A as Agent
+  participant C as Account on chain
+  O->>O: KernelAccount.from, Session.from
+  O->>O: Grant.create (signs, sends nothing)
+  O->>A: grant token
+  A->>A: Grant.parse, Grant.toAccount
+  A->>C: operation, through a bundler
+  C->>C: Smart Sessions checks every policy
 ```
 
 ## The model
