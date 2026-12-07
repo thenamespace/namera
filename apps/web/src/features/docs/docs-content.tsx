@@ -1,6 +1,5 @@
 import type * as PageTree from "fumadocs-core/page-tree"
 import browserCollections from "../../../.source/browser.ts"
-import { site } from "../../lib/site.ts"
 import { mdxComponents } from "../mdx/components.tsx"
 import { DocsLayout } from "./docs-layout.tsx"
 import { PageActions } from "./page-actions.tsx"
@@ -9,14 +8,12 @@ import { Toc } from "./toc.tsx"
 export interface DocsContentProps {
   readonly tree: PageTree.Root
   readonly url: string
-  /** The file's path in `content/docs`, for the edit link. */
-  readonly path: string
 }
 
 /** A docs page: its compiled MDX, loaded on demand, in the docs layout with its table of contents. */
 export const docsContent = browserCollections.docs.createClientLoader<DocsContentProps>({
   id: "docs",
-  component: ({ default: Body, toc, frontmatter }, { tree, url, path }) => (
+  component: ({ default: Body, toc, frontmatter }, { tree, url }) => (
     <DocsLayout tree={tree} aside={<Toc toc={toc} />}>
       <main id="main">
         <article className="max-w-[72ch]">
@@ -27,7 +24,12 @@ export const docsContent = browserCollections.docs.createClientLoader<DocsConten
             {frontmatter.description !== undefined && (
               <p className="m-0 text-[17px] leading-relaxed text-fg-2">{frontmatter.description}</p>
             )}
-            <PageActions markdownUrl={`${url}.md`} sourceUrl={`${site.githubContent}/docs/${path}`} />
+            <PageActions
+              markdownUrl={`${url}.md`}
+              title={frontmatter.title}
+              description={frontmatter.description}
+              prompt={frontmatter.prompt}
+            />
           </header>
           <Body components={mdxComponents} />
         </article>

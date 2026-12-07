@@ -34,5 +34,5 @@ export const Route = createFileRoute("/docs/$")({
 
 function DocsPage() {
   const { path, url, pageTree } = useFumadocsLoader(Route.useLoaderData())
-  return docsContent.useContent(path, { tree: pageTree, url, path })
+  return docsContent.useContent(path, { tree: pageTree, url })
 }

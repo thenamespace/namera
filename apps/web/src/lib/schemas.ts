@@ -2,9 +2,14 @@ import { pageSchema } from "fumadocs-core/source/schema"
 import { z } from "zod"
 import { ecosystemCategories, policyKinds } from "./taxonomy.ts"
 
-/** A docs page. `type` says which kind of page it is (see DOCS_STYLE.md); generated reference pages are `reference`. */
+/**
+ * A docs page. `type` says which kind of page it is (see DOCS_STYLE.md); generated reference pages are `reference`.
+ * `prompt` is the agent prompt for the page; pages without one get a prompt built from the title and description.
+ */
 export const docsPageSchema = pageSchema.extend({
-  type: z.enum(["tutorial", "guide", "concept", "reference"]).optional()
+  type: z.enum(["tutorial", "guide", "concept", "reference"]).optional(),
+  /** What the page's "Copy prompt" button copies: a request a reader pastes into their coding agent. */
+  prompt: z.string().optional()
 })
 
 /**

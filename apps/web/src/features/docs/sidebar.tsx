@@ -15,14 +15,13 @@ import type { ReactNode } from "react"
 interface Package {
   readonly slug: string
   readonly name: string
-  readonly detail: string
   readonly icon: typeof SdkIcon
 }
 
 /** The packages the docs cover, in switcher order. A new package (a policies package, say) is one more entry. */
 const PACKAGES: ReadonlyArray<Package> = [
-  { slug: "sdk", name: "SDK", detail: "@namera-ai/sdk", icon: SdkIcon },
-  { slug: "contracts", name: "Contracts", detail: "Solidity, on chain", icon: ChainsIcon }
+  { slug: "sdk", name: "SDK", icon: SdkIcon },
+  { slug: "contracts", name: "Contracts", icon: ChainsIcon }
 ]
 
 type Tab = "guides" | "reference"
@@ -71,17 +70,19 @@ export function DocsSidebar({ tree, onNavigate }: { readonly tree: PageTree.Root
   const folder = folderAt(tree.children, prefixOf(pkg, tab))
   return (
     <nav aria-label="Docs" className="grid content-start gap-5">
-      <Link to="/" aria-label="Namera home" className="flex items-center gap-2 px-2 pt-1 text-fg-1 no-underline">
+      <Link
+        to="/docs/$"
+        params={{ _splat: "" }}
+        aria-label="Namera docs home"
+        className="flex items-end gap-2 px-2 text-fg-1 no-underline"
+      >
         <Wordmark size={17} />
-        <span className="text-[15px] font-medium text-fg-3">Docs</span>
+        <span className="text-[15px] leading-none font-medium text-fg-3">Docs</span>
       </Link>
       <Menu>
-        <MenuTrigger className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-ink-2 px-3 py-2.5 text-left shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors hover:bg-ink-3 focus-visible:focus-ring">
+        <MenuTrigger className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-ink-2 px-3 text-left shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors hover:bg-ink-3 focus-visible:focus-ring">
           <Icon icon={pkg.icon} size={16} className="text-fg-2" />
-          <span className="grid">
-            <span className="text-[14px] font-medium text-fg-1">{pkg.name}</span>
-            <span className="font-mono text-[11px] text-fg-4">{pkg.detail}</span>
-          </span>
+          <span className="text-[14px] font-medium text-fg-1">{pkg.name}</span>
           <Icon icon={ChevronUpDownIcon} size={14} className="ml-auto text-fg-3" />
         </MenuTrigger>
         <MenuContent className="w-(--anchor-width)">
@@ -94,10 +95,7 @@ export function DocsSidebar({ tree, onNavigate }: { readonly tree: PageTree.Root
               }}
             >
               <Icon icon={option.icon} size={15} />
-              <span className="grid">
-                <span>{option.name}</span>
-                <span className="font-mono text-[11px] text-fg-4">{option.detail}</span>
-              </span>
+              {option.name}
             </MenuItem>
           ))}
         </MenuContent>

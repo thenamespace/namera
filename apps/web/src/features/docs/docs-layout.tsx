@@ -24,13 +24,14 @@ export function DocsLayout(
   const [menu, setMenu] = useState(false)
   const [menuMounted, setMenuMounted] = useState(false)
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[276px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto px-3 pt-4 pb-10 lg:block">
+    <div className="min-h-dvh bg-ink-1 lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto overscroll-contain px-3 pt-5 pb-10 lg:block">
         <DocsSidebar tree={tree} />
       </aside>
-      <div className="lg:py-2 lg:pr-2">
-        <div className="min-h-dvh bg-[#060608] lg:min-h-[calc(100dvh-16px)] lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--line-1)]">
-          <div className="sticky top-0 z-20 grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line-1 bg-[#060608] px-4 lg:top-2 lg:rounded-t-2xl lg:px-6">
+      <div className="lg:py-2.5 lg:pr-2.5">
+        {/* The page scrolls the document, as Fumadocs expects; the sidebar stays put beside it. */}
+        <div className="min-h-dvh bg-ink-0 lg:min-h-[calc(100dvh-20px)] lg:rounded-[18px] lg:shadow-[0_0_0_1px_var(--line-1)]">
+          <div className="sticky top-0 z-20 grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 bg-ink-0 px-4 lg:rounded-t-[18px] max-lg:border-b max-lg:border-line-1 lg:px-6">
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
@@ -70,8 +71,8 @@ export function DocsLayout(
             </div>
           </div>
           <div className="mx-auto grid max-w-[1120px] gap-12 px-5 sm:px-8 xl:grid-cols-[minmax(0,1fr)_220px]">
-            <div className="min-w-0 py-10">{children}</div>
-            {aside !== undefined && <aside className="sticky top-20 hidden h-fit min-w-0 py-10 xl:block">{aside}
+            <div className="min-w-0 pt-6 pb-16">{children}</div>
+            {aside !== undefined && <aside className="sticky top-16 hidden h-fit min-w-0 py-10 xl:block">{aside}
             </aside>}
           </div>
         </div>

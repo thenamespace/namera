@@ -8,7 +8,6 @@ export const site = {
   description:
     "The permission layer for your wallet: AI agents spend within limits you set, enforced on-chain and revocable in one signature.",
   github: "https://github.com/thenamespace/namera-core",
-  githubContent: "https://github.com/thenamespace/namera-core/blob/main/apps/web/content",
   x: "https://x.com/namera_ai",
   install: "pnpm add @namera-ai/sdk"
 } as const
