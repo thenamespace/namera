@@ -55,7 +55,7 @@ export function Tile3D({ kind, size = 104 }: { readonly kind: ObjectKind; readon
     <div className="relative" style={{ width: size, height: size }}>
       <LazyMount margin="300px" fallback={slot}>
         <Suspense fallback={slot}>
-          <IconTile kind={kind} size={size} idle />
+          <IconTile kind={kind} size={size} idle standalone />
         </Suspense>
       </LazyMount>
     </div>

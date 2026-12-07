@@ -1,32 +1,11 @@
-import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
 import { Icon } from "@namera-ai/ui/icons/icon"
 import { CheckIcon, CloseIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
-import { type RefObject, useEffect, useRef, useState } from "react"
+import { useRef } from "react"
+import { useTicker } from "./use-ticker.ts"
 
 /* The developer section's two live cards. Each plays a short loop while it is on screen and holds a settled frame
    under reduced motion. Calls, errors and APIs are the SDK's own (`Grant.check`, `Grant.watchStatus`). */
-
-/** Counts up every `ms` while the element is on screen; `settled` is returned instead under reduced motion. */
-function useTicker(target: RefObject<HTMLElement | null>, ms: number, settled: number) {
-  const reduce = useReducedMotion()
-  const [tick, setTick] = useState(settled)
-  useEffect(() => {
-    const element = target.current
-    if (reduce || element === null) return
-    let timer: ReturnType<typeof setInterval> | undefined
-    const observer = new IntersectionObserver(([entry]) => {
-      clearInterval(timer)
-      if (entry?.isIntersecting === true) timer = setInterval(() => setTick((n) => n + 1), ms)
-    })
-    observer.observe(element)
-    return () => {
-      observer.disconnect()
-      clearInterval(timer)
-    }
-  }, [target, ms, reduce])
-  return reduce ? settled : tick
-}
 
 /* ---------- Dry run ---------- */
 

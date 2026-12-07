@@ -35,3 +35,10 @@ html {
   from { scale: 0.3; opacity: 0.9; }
   to { scale: 1.6; opacity: 0; }
 }
+/* The request link travelling from the agent's terminal to its owner. */
+@keyframes handoff {
+  from { left: 0; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  to { left: 100%; opacity: 0; }
+}
