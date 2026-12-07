@@ -14,10 +14,13 @@ import { Silk } from "@namera-ai/ui/surfaces/silk"
 import { SmokeRing } from "@namera-ai/ui/surfaces/smoke-ring"
 import { Spiral } from "@namera-ai/ui/surfaces/spiral"
 import { WaveLines } from "@namera-ai/ui/surfaces/wave-lines"
-import type { ReactNode } from "react"
+import { type ReactNode, useRef } from "react"
+import { captureFrame } from "../../features/assets/canvas-capture.ts"
+import { CaptureActions } from "../../features/assets/capture-actions.tsx"
 
 export const meta = {
-  description: "Generative surfaces in greyscale, one tint at most, for product to sit on. Each mounts only on screen."
+  description:
+    "Generative surfaces in greyscale, one tint at most, for product to sit on. Each mounts only on screen. Copy a frame as PNG, or record a few seconds as video."
 }
 
 const surface = "h-[420px] w-full rounded-[20px] shadow-hairline"
@@ -25,12 +28,27 @@ const surface = "h-[420px] w-full rounded-[20px] shadow-hairline"
 function Surface(
   { name, spec, children }: { readonly name: string; readonly spec: string; readonly children: ReactNode }
 ) {
+  const figure = useRef<HTMLElement>(null)
+  // The shader mounts only on screen, so the canvas is looked up when an export starts.
+  const canvas = () => figure.current?.querySelector("canvas") ?? null
+  const file = `namera-surface-${name.toLowerCase()}`
   return (
-    <figure className="m-0 grid gap-3">
+    <figure ref={figure} className="m-0 grid gap-3">
       {children}
-      <figcaption className="flex items-center justify-between gap-3 px-1 text-[13px]">
-        <span className="text-fg-1">{name}</span>
-        <span className="font-mono text-[11px] text-fg-3">{spec}</span>
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[13px]">
+        <span className="flex items-baseline gap-3">
+          <span className="text-fg-1">{name}</span>
+          <span className="font-mono text-[11px] text-fg-3">{spec}</span>
+        </span>
+        <CaptureActions
+          name={file}
+          canvas={canvas}
+          png={() => {
+            const element = canvas()
+            if (element === null) return Promise.reject(new Error("Scroll the surface into view first"))
+            return captureFrame(element)
+          }}
+        />
       </figcaption>
     </figure>
   )

@@ -2,10 +2,13 @@ import { IconTile } from "@namera-ai/ui/three/icon-tile"
 import { MaterialSwatch, type SwatchMaterial } from "@namera-ai/ui/three/material-swatch"
 import { OBJECT_KINDS, type ObjectKind, OBJECTS } from "@namera-ai/ui/three/objects"
 import { useState } from "react"
+import { CaptureActions } from "../../features/assets/capture-actions.tsx"
 import { Preview } from "../../features/docs/preview.tsx"
+import { useObjectRender } from "../../features/objects/object-render.tsx"
 
 export const meta = {
-  description: "One object per idea: matte tile, smoked glass, iridescent chrome, one tinted light."
+  description:
+    "One object per idea: matte tile, smoked glass, iridescent chrome, one tinted light. Copy or download any as a PNG."
 }
 
 const BARE: ReadonlyArray<ObjectKind> = ["key", "policy", "account", "agent"]
@@ -21,8 +24,10 @@ export default function ObjectsDemo() {
   const [kind, setKind] = useState<ObjectKind>("account")
   const index = OBJECT_KINDS.indexOf(kind)
   const object = OBJECTS[kind]
+  const [render, stage] = useObjectRender()
   return (
     <div className="grid gap-16">
+      {stage}
       <Preview className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="grid place-items-center">
           <IconTile kind={kind} size={360} interactive />
@@ -40,6 +45,18 @@ export default function ObjectsDemo() {
             {object.tint}
           </span>
           <span className="text-sm text-fg-3">Drag to turn</span>
+          <div className="mt-4 grid gap-2">
+            {([["Tile", false], ["Object only", true]] as const).map(([label, bare]) => (
+              <div key={label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="w-24 font-mono text-label text-fg-3 uppercase">{label}</span>
+                <CaptureActions
+                  name={`namera-${kind}${bare ? "-object" : "-tile"}`}
+                  png={() =>
+                    render(kind, bare)}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </Preview>
 
