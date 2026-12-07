@@ -1,13 +1,13 @@
 import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "@namera-ai/ui/components/brand/mark"
 import { cn } from "@namera-ai/ui/lib/cn"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect, useRef } from "react"
 import { PIXEL_ICONS, type PixelIconName } from "./pixel-icons.ts"
 
 // Namera, drawn as a machine in isometric layers: your agents on top, Namera's policies in the middle, your account
 // underneath, with the infrastructure it talks to on an orbit around it. Plates are drawn flat in plate coordinates
-// (W × D) and projected with one matrix, so grids, icons and edge labels lie on their plates. `stage` focuses it for a
-// scroll-driven story: 1 the agents, 2 the policies, 3 the account and its orbit. Everything is always drawn; parts
-// out of focus are dimmed.
+// (W × D) and projected with one matrix, so grids, icons and edge labels lie on their plates. `stage` builds it for a
+// scroll-driven story: 1 the agents, 2 Namera's policies slide in, 3 the account arrives and its orbit opens and turns.
+// Pointer callouts name each layer as it lands.
 
 const W = 330
 const D = 140
@@ -151,12 +151,12 @@ const SEGMENTS: ReadonlyArray<readonly [label: string, icon: PixelIconName | nul
 ]
 
 // The policies: five segments with ruler ticks along both long edges, like a measuring rule.
-function PolicyFace({ lit }: { readonly lit: boolean }) {
+function PolicyFace() {
   const seg = W / SEGMENTS.length
-  const ink = lit ? "#15161a" : "#3a3e46"
+  const ink = "#15161a"
   const markScale = 42 / MARK_WIDTH
   return (
-    <g className="transition-opacity duration-700" opacity={lit ? 1 : 0.55}>
+    <g>
       {Array.from({ length: Math.floor(W / 5) + 1 }, (_, i) => {
         const x = i * 5
         const long = i % 5 === 0 ? 7 : 3.5
@@ -220,35 +220,77 @@ const ORBIT = { cx: project(W / 2, D / 2, 0)[0], cy: project(W / 2, D / 2, 0)[1]
 
 const CHIPS: ReadonlyArray<readonly [label: string, icon: PixelIconName, angle: number]> = [
   ["PASSKEY", "key", 200],
-  ["BUNDLER", "bundle", 150],
-  ["PAYMASTER", "gas", 30],
-  ["5 CHAINS", "chains", -20]
+  ["BUNDLER", "bundle", 130],
+  ["PAYMASTER", "gas", 40],
+  ["5 CHAINS", "chains", -50]
 ]
 
-function Chip(
-  { label, icon, angle }: { readonly label: string; readonly icon: PixelIconName; readonly angle: number }
-) {
-  const a = (angle * Math.PI) / 180
-  const sx = ORBIT.cx + Math.cos(a) * ORBIT.rx
-  const sy = ORBIT.cy + Math.sin(a) * ORBIT.ry
-  const w = 54
-  const d = 24
-  // Place the chip so its top face is centred on the orbit point.
-  const [ox, oy] = project(w / 2, d / 2, 0)
+const CHIP_W = 54
+const CHIP_D = 24
+const orbitPoint = (degrees: number): readonly [number, number] => {
+  const a = (degrees * Math.PI) / 180
+  return [ORBIT.cx + Math.cos(a) * ORBIT.rx, ORBIT.cy + Math.sin(a) * ORBIT.ry]
+}
+// A chip lies behind the account while on the far half of the orbit.
+const behind = (degrees: number) => Math.sin((degrees * Math.PI) / 180) < 0
+
+/** A chip drawn around the origin: its top face centred there, its label below. */
+function ChipBody({ label, icon }: { readonly label: string; readonly icon: PixelIconName }) {
+  const [ox, oy] = project(CHIP_W / 2, CHIP_D / 2, 0)
   return (
-    <g>
-      <line x1={sx} y1={sy} x2={ORBIT.cx} y2={ORBIT.cy} stroke="#2a2e33" strokeDasharray="1.5 4" />
-      <g transform={`translate(${sx - ox} ${sy - oy})`}>
-        <Slab z={0} w={w} d={d} t={5} skin={{ top: "#0d0e10", right: "#060607", front: "#09090b", edge: "#3a3f44" }}>
-          <Pixels icon={icon} x={w / 2 - 9} y={d / 2 - 9} size={2} fill="#c9cbce" />
+    <>
+      <g transform={`translate(${-ox} ${-oy})`}>
+        <Slab
+          z={0}
+          w={CHIP_W}
+          d={CHIP_D}
+          t={5}
+          skin={{ top: "#0d0e10", right: "#060607", front: "#09090b", edge: "#3a3f44" }}
+        >
+          <Pixels icon={icon} x={CHIP_W / 2 - 9} y={CHIP_D / 2 - 9} size={2} fill="#c9cbce" />
         </Slab>
       </g>
-      <line x1={sx} y1={sy + 22} x2={sx} y2={sy + 30} stroke="#3a3f44" />
-      <text x={sx} y={sy + 44} textAnchor="middle" fontFamily={mono} fontSize={10} fill="#a1a4a5" letterSpacing={1}>
+      <line x1={0} y1={22} x2={0} y2={30} stroke="#3a3f44" />
+      <text y={44} textAnchor="middle" fontFamily={mono} fontSize={10} fill="#a1a4a5" letterSpacing={1}>
         {label}
       </text>
-    </g>
+    </>
   )
+}
+
+/**
+ * Turns the orbit: while `spinning`, moves each chip along the ellipse by writing transforms straight to the DOM.
+ * Every chip is drawn twice, behind and in front of the account plate, and only the copy on its side shows.
+ */
+function useOrbit(spinning: boolean) {
+  const back = useRef<Array<SVGGElement | null>>([])
+  const front = useRef<Array<SVGGElement | null>>([])
+  const spokes = useRef<Array<SVGLineElement | null>>([])
+  useEffect(() => {
+    if (!spinning) return
+    let frame = 0
+    let turn = 0
+    let last = performance.now()
+    const tick = (now: number) => {
+      turn += ((now - last) / 1000) * 9
+      last = now
+      CHIPS.forEach(([, , angle], i) => {
+        const degrees = angle + turn
+        const [x, y] = orbitPoint(degrees)
+        const far = behind(degrees)
+        back.current[i]?.setAttribute("transform", `translate(${x} ${y})`)
+        front.current[i]?.setAttribute("transform", `translate(${x} ${y})`)
+        back.current[i]?.setAttribute("opacity", far ? "1" : "0")
+        front.current[i]?.setAttribute("opacity", far ? "0" : "1")
+        spokes.current[i]?.setAttribute("x1", String(x))
+        spokes.current[i]?.setAttribute("y1", String(y))
+      })
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [spinning])
+  return { back, front, spokes }
 }
 
 /** A small cube at the plates' centre, drawn at height 0; its group is moved up and down by CSS. */
@@ -266,36 +308,82 @@ function Packet({ tone }: { readonly tone: "allow" | "deny" }) {
   )
 }
 
+interface CalloutProps {
+  /** The point on the drawing it marks. */
+  readonly at: readonly [number, number]
+  /** Leader length: long enough to clear the orbit. */
+  readonly reach?: number
+  readonly side: "left" | "right"
+  readonly title: string
+  readonly body: string
+  readonly shown: boolean
+}
+
+/** A pointer: a dot on the part, a hairline out to the side, and two lines of text. */
+function Callout({ at: [x, y], body, reach = 56, shown, side, title }: CalloutProps) {
+  const dir = side === "left" ? -1 : 1
+  const end = x + dir * reach
+  const anchor = side === "left" ? "end" : "start"
+  return (
+    <g
+      className="transition-[opacity,translate] duration-700 ease-(--ease-glide)"
+      opacity={shown ? 1 : 0}
+      style={{ translate: shown ? "0 0" : `${dir * -12}px 0` }}
+    >
+      <circle cx={x} cy={y} r={2.6} fill="#f0f0f0" />
+      <circle cx={x} cy={y} r={6} fill="none" stroke="#f0f0f0" strokeOpacity={0.3} />
+      <line x1={x + dir * 8} y1={y} x2={end} y2={y} stroke="#f0f0f0" strokeOpacity={0.35} />
+      <text
+        x={end + dir * 8}
+        y={y - 3}
+        textAnchor={anchor}
+        fontFamily={sans}
+        fontSize={18}
+        fontWeight={500}
+        fill="#f0f0f0"
+      >
+        {title}
+      </text>
+      <text x={end + dir * 8} y={y + 17} textAnchor={anchor} fontFamily={sans} fontSize={13} fill="#8b9096">
+        {body}
+      </text>
+    </g>
+  )
+}
+
 const ink: Skin = { top: "#0b0c0e", right: "#060607", front: "#09090b", edge: "#2f3438" }
-// Namera's plate: lit silver once it is in play, dark before.
+// Namera's plate, lit silver.
 const silver: Skin = { top: "#e2e4ea", right: "#9a9ea9", front: "#bfc3cc", edge: "#ffffff" }
-const silverDim: Skin = { top: "#1a1c21", right: "#0e0f12", front: "#141519", edge: "#3a3e46" }
 
 export interface IsoMachineProps {
-  /** Which part is in focus: 1 agents, 2 policies, 3 everything (the account and its orbit). */
+  /** How far it is built: 1 the agents, 2 with Namera's policies, 3 with the account and its orbit. */
   readonly stage?: 1 | 2 | 3
+  /** Turn the orbit once it is shown. */
+  readonly spin?: boolean
   readonly className?: string
 }
 
-export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
-  // Opacity of each part per stage (1, 2, 3): the part in focus is full, the rest recede.
-  const fade = (levels: readonly [number, number, number]) => ({
-    className: "transition-opacity duration-700 ease-(--ease-glide)",
-    opacity: levels[stage - 1]
+export function IsoMachine({ className, spin = false, stage = 3 }: IsoMachineProps) {
+  const orbit = useOrbit(spin && stage === 3)
+  // Each part slides up into place and fades in when its stage arrives.
+  const enter = (from: 1 | 2 | 3, rise: number) => ({
+    className: "transition-[opacity,translate] duration-[900ms] ease-(--ease-glide)",
+    opacity: stage >= from ? 1 : 0,
+    style: { translate: stage >= from ? "0 0" : `0 ${rise}px` }
   })
-  const account = fade([0.3, 0.45, 1])
-  const orbit = fade([0.12, 0.2, 1])
-  // The agents plate sits in front of the rest, so it never dims: see-through, it would show the plates behind.
-  const agents = fade([1, 1, 1])
-  const flow = fade([0, 1, 1])
+  const orbitIn = {
+    className: "transition-[opacity,scale] duration-[1200ms] ease-(--ease-glide)",
+    opacity: stage >= 3 ? 1 : 0,
+    style: { scale: stage >= 3 ? "1" : "0.7", transformOrigin: `${ORBIT.cx}px ${ORBIT.cy}px` }
+  }
   return (
     <svg
-      viewBox="-280 -275 740 640"
+      viewBox="-460 -300 1130 660"
       role="img"
       aria-label="Your agents on top, Namera's policies in the middle, your smart account underneath, with passkeys, bundlers, paymasters and chains around it. Operations from an agent pass through the policies before they reach the account."
       className={cn("h-auto w-full overflow-visible", className)}
     >
-      <g {...orbit}>
+      <g {...orbitIn}>
         <ellipse
           cx={ORBIT.cx}
           cy={ORBIT.cy}
@@ -305,25 +393,55 @@ export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
           stroke="#24282c"
           strokeDasharray="3 6"
         />
-        {CHIPS.filter(([, , angle]) => Math.sin((angle * Math.PI) / 180) < 0).map(([label, icon, angle]) => (
-          <Chip key={label} label={label} icon={icon} angle={angle} />
-        ))}
+        {CHIPS.map(([label, , angle], i) => {
+          const [x, y] = orbitPoint(angle)
+          return (
+            <line
+              key={label}
+              ref={(spoke) => {
+                orbit.spokes.current[i] = spoke
+              }}
+              x1={x}
+              y1={y}
+              x2={ORBIT.cx}
+              y2={ORBIT.cy}
+              stroke="#2a2e33"
+              strokeDasharray="1.5 4"
+            />
+          )
+        })}
+        {CHIPS.map(([label, icon, angle], i) => {
+          const [x, y] = orbitPoint(angle)
+          return (
+            <g
+              key={label}
+              ref={(chip) => {
+                orbit.back.current[i] = chip
+              }}
+              transform={`translate(${x} ${y})`}
+              opacity={behind(angle) ? 1 : 0}
+            >
+              <ChipBody label={label} icon={icon} />
+            </g>
+          )
+        })}
       </g>
-      <g {...account}>
+      <g {...enter(3, 60)}>
         <Slab z={Z.account} skin={ink}>
           <AccountFace />
         </Slab>
       </g>
-      <g {...flow} className={cn(flow.className, "motion-reduce:hidden")}>
+      <g {...enter(3, 0)} className={cn(enter(3, 0).className, "motion-reduce:hidden")}>
         <g className="animate-[machine-allow-low_8s_linear_infinite]">
           <Packet tone="allow" />
         </g>
       </g>
-      {/* Namera's plate: dark until the story reaches it, then lit. */}
-      <Slab z={Z.policy} skin={stage >= 2 ? silver : silverDim}>
-        <PolicyFace lit={stage >= 2} />
-      </Slab>
-      <g {...flow} className={cn(flow.className, "motion-reduce:hidden")}>
+      <g {...enter(2, 50)}>
+        <Slab z={Z.policy} skin={silver}>
+          <PolicyFace />
+        </Slab>
+      </g>
+      <g {...enter(2, 0)} className={cn(enter(2, 0).className, "motion-reduce:hidden")}>
         <g className="animate-[machine-allow-high_8s_linear_infinite]">
           <Packet tone="allow" />
         </g>
@@ -331,40 +449,49 @@ export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
           <Packet tone="deny" />
         </g>
       </g>
-      <g {...agents}>
-        <Slab z={Z.agent} skin={ink}>
-          <AgentFace />
-        </Slab>
+      <Slab z={Z.agent} skin={ink}>
+        <AgentFace />
+      </Slab>
+      <g {...orbitIn}>
+        {CHIPS.map(([label, icon, angle], i) => {
+          const [x, y] = orbitPoint(angle)
+          return (
+            <g
+              key={label}
+              ref={(chip) => {
+                orbit.front.current[i] = chip
+              }}
+              transform={`translate(${x} ${y})`}
+              opacity={behind(angle) ? 0 : 1}
+            >
+              <ChipBody label={label} icon={icon} />
+            </g>
+          )
+        })}
       </g>
-      <g {...orbit}>
-        {CHIPS.filter(([, , angle]) => Math.sin((angle * Math.PI) / 180) >= 0).map(([label, icon, angle]) => (
-          <Chip key={label} label={label} icon={icon} angle={angle} />
-        ))}
-      </g>
-      <g {...agents}>
-        <text
-          x={project(0, 0, Z.agent)[0] - 4}
-          y={project(0, 0, Z.agent)[1] - 14}
-          fontFamily={mono}
-          fontSize={10}
-          fill="#6e7679"
-          letterSpacing={1}
-        >
-          YOUR AGENTS
-        </text>
-      </g>
-      <g {...fade([0.4, 1, 1])}>
-        <text
-          x={project(W, 0, Z.policy)[0] + 14}
-          y={project(W, 0, Z.policy)[1] + 4}
-          fontFamily={sans}
-          fontSize={12}
-          fontWeight={500}
-          fill="#e2e4ea"
-        >
-          Namera
-        </text>
-      </g>
+      <Callout
+        at={project(0, D, Z.agent)}
+        side="left"
+        title="Your agents"
+        body="Each gets its own key, never yours."
+        shown
+      />
+      <Callout
+        at={project(W, 0, Z.policy)}
+        side="right"
+        reach={150}
+        title="Namera"
+        body="Checks every operation against your rules."
+        shown={stage >= 2}
+      />
+      <Callout
+        at={project(0, D, Z.account)}
+        side="left"
+        reach={150}
+        title="Your smart account"
+        body="Enforces them on-chain."
+        shown={stage >= 3}
+      />
     </svg>
   )
 }
