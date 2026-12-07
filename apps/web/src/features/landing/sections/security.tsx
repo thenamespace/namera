@@ -77,9 +77,6 @@ export function Security() {
           </li>
         ))}
       </ul>
-      <p className="m-0 text-center text-[13.5px] text-fg-4">
-        Namera v2 is a release candidate. Its contracts have had internal security reviews and no external audit yet.
-      </p>
     </Section>
   )
 }

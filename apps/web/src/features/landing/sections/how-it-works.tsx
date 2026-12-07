@@ -1,8 +1,6 @@
 import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
-import { cn } from "@namera-ai/ui/lib/cn"
 import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { LazyMount } from "../lazy-mount.tsx"
-import { gradientText } from "../primitives.tsx"
 import { ORBIT_CENTRE, plateCentre, Z } from "../visuals/iso-geometry.tsx"
 import type { MachineStage } from "../visuals/iso-machine.tsx"
 
@@ -26,7 +24,7 @@ const SHOTS: ReadonlyArray<Shot> = [
   centre(Z.account, 1000),
   [ORBIT_CENTRE[0], ORBIT_CENTRE[1], 1200],
   [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1320],
-  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 70, 1460]
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 70, 1560]
 ]
 const STAGES = SHOTS.length
 
@@ -91,20 +89,6 @@ function useScrollScene(track: RefObject<HTMLDivElement | null>) {
   return [attach, stage, onScreen] as const
 }
 
-function Heading({ className }: { readonly className?: string }) {
-  return (
-    <h2
-      className={cn(
-        "m-0 pb-[0.06em] text-center text-[clamp(32px,3.4vw,48px)] leading-[1.06] font-medium tracking-[-0.045em]",
-        gradientText,
-        className
-      )}
-    >
-      Your agent acts. Your account decides.
-    </h2>
-  )
-}
-
 export function HowItWorks() {
   const track = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
@@ -114,8 +98,7 @@ export function HowItWorks() {
     <section id="how-it-works" aria-label="How it works">
       {/* Desktop: a pinned, full-screen scene the page scrolls through. */}
       <div ref={track} className="relative hidden h-[600vh] lg:block">
-        <div className="sticky top-16 grid h-[calc(100dvh-4rem)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden pt-10">
-          <Heading className="relative z-1 px-8" />
+        <div className="sticky top-16 grid h-[calc(100dvh-4rem)] overflow-hidden py-6">
           <div className="grid min-h-0 place-items-center overflow-hidden px-6">
             <LazyMount margin="600px" className="grid size-full min-h-0 place-items-center">
               <Suspense fallback={null}>
@@ -127,7 +110,6 @@ export function HowItWorks() {
       </div>
       {/* Small screens: the whole machine with its pointers. */}
       <div className="mx-auto grid max-w-3xl gap-10 px-5 py-24 sm:px-8 lg:hidden">
-        <Heading />
         <LazyMount margin="600px" className="aspect-[1440/760] w-full">
           <Suspense fallback={null}>
             <IsoMachine spin={!reduce} />

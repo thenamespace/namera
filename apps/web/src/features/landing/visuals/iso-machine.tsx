@@ -204,7 +204,7 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
       <Callout
         at={project(W, 0, Z.policy)}
         side="right"
-        reach={230}
+        reach={300}
         title="Namera"
         body="Checks every operation."
         shown={stage === 6}
@@ -213,7 +213,7 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
       <Callout
         at={project(0, D, Z.account)}
         side="left"
-        reach={250}
+        reach={290}
         title="Your account"
         body="Enforces it on-chain."
         shown={stage === 6}
