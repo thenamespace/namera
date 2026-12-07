@@ -217,6 +217,8 @@ export interface CodeTabsProps extends Omit<ComponentProps<"div">, "children" | 
   /** Icon before each tab name. */
   readonly icon?: ReactNode
   readonly defaultValue?: string
+  /** Cross-fade between files. Off, a tab switch shows the next file at once. */
+  readonly fade?: boolean
 }
 
 const fileIcon = <HugeiconsIcon icon={SourceCodeIcon} strokeWidth={1.6} />
@@ -229,6 +231,7 @@ export function CodeTabs(
     gutter,
     icon = fileIcon,
     defaultValue,
+    fade = true,
     className,
     ...props
   }: CodeTabsProps
@@ -273,9 +276,10 @@ export function CodeTabs(
               value={name}
               className={cn(
                 "col-start-1 row-start-1 min-w-0 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1.5px_rgb(74_163_255/0.6)]",
-                "transition-[opacity,filter] duration-(--duration-base) ease-glide",
-                "data-starting-style:opacity-0 data-starting-style:blur-[3px]",
-                "data-ending-style:opacity-0 data-ending-style:duration-(--duration-fast) data-ending-style:ease-exit"
+                fade && "transition-[opacity,filter] duration-(--duration-base) ease-glide",
+                fade && "data-starting-style:opacity-0 data-starting-style:blur-[3px]",
+                fade &&
+                  "data-ending-style:opacity-0 data-ending-style:duration-(--duration-fast) data-ending-style:ease-exit"
               )}
             >
               <CodeBody code={code} {...file} {...(gutter === undefined ? {} : { gutter })} />
