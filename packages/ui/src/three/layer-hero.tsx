@@ -43,7 +43,7 @@ const SCRATCH = new THREE.Color()
 const BACK = new THREE.Vector3()
 const PROBE = new THREE.Vector3()
 /** Room left under the chain plate, in px. */
-const STAGE_GAP = 16
+const STAGE_GAP = 44
 
 interface SceneProps {
   readonly reduce: boolean
