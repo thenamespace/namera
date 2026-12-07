@@ -34,6 +34,11 @@ export const sections: ReadonlyArray<Section> = [
   { id: "data", title: "Data", description: "Forms, tables, charts and code." },
   { id: "patterns", title: "Patterns", description: "Product moments composed from the components." },
   { id: "3d", title: "3D", description: "The studio, materials and objects." },
+  {
+    id: "illustrations",
+    title: "Illustrations",
+    description: "The site's scenes: the permission layers, the machine, requests and the developer cards."
+  },
   { id: "social", title: "Social", description: "Link cards, avatars, banners, posts and icons, ready to export." }
 ]
 
