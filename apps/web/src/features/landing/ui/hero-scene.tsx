@@ -1,12 +1,13 @@
 import { LayerHero } from "@namera-ai/ui/three/layer-hero"
 import { type RefObject, useRef } from "react"
+import { chainLogo, CHAINS } from "../chains.ts"
 import { AgentCursor } from "./agent-cursor.tsx"
-import { ActivityLog, AGENTS, CHAINS, useAgentActivity } from "./hero-activity.tsx"
+import { ActivityLog, AGENTS, useAgentActivity } from "./hero-activity.tsx"
 
 /* Everything in the hero that moves: the render behind the copy, the agents' cursors around it, and the decision log
    for screens too narrow for the cursors. Loaded lazily with the render, so none of it weighs on the first paint. */
 
-const CHAIN_LOGOS = CHAINS.map((chain) => `/logos/chains/${chain}.svg`)
+const CHAIN_LOGOS = CHAINS.map(chainLogo)
 
 // Fade the render in at the top; the chain plate sits just above the bottom edge, so that stays sharp.
 const sceneFade = { maskImage: "linear-gradient(180deg, transparent, #000 12%)" } as const

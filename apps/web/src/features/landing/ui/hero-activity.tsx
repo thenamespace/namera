@@ -1,52 +1,12 @@
 import { cn } from "@namera-ai/ui/lib/cn"
 import type { LayerLanding, LayerShot } from "@namera-ai/ui/three/layer-hero"
 import { useCallback, useRef, useState } from "react"
+import { type Chain, CHAINS } from "../chains.ts"
 
 /* The hero's agents and what they try. The render decides whether each shot is allowed; the page picks an operation
    that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name, and every
    allowed one lands on the chain it names. */
 
-/** The chains on the render's chain plate, row by row: the launch chains first, then the rest of the support scan
-    (research/reports, chain support scan). Logos live at `/logos/chains/<slug>.svg`. */
-export const CHAINS = [
-  "ethereum",
-  "base",
-  "arbitrum-one",
-  "optimism",
-  "polygon",
-  "avalanche",
-  "binance-smart-chain",
-  "unichain",
-  "celo",
-  "gnosis",
-  "world",
-  "hyper-evm",
-  "mantle",
-  "ink",
-  "linea",
-  "berachain",
-  "scroll",
-  "monad",
-  "sonic",
-  "tempo",
-  "mega-eth",
-  "robinhood",
-  "arc",
-  "plasma",
-  "sei-network",
-  "lisk",
-  "soneium",
-  "katana",
-  "apechain",
-  "arbitrum-nova",
-  "bob",
-  "mode",
-  "abstract",
-  "zksync",
-  "fraxtal"
-] as const
-
-type Chain = (typeof CHAINS)[number]
 type Logo = "aave" | "uniswap" | "morpho" | "lido" | "usdc" | "eth" | "ens" | "pepe"
 
 export interface Operation {
