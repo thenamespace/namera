@@ -1,46 +1,13 @@
 import { Button } from "@namera-ai/ui/components/ui/button"
-import { Icon } from "@namera-ai/ui/icons/icon"
-import { CheckIcon, CopyIcon } from "@namera-ai/ui/icons/set"
 import { Link } from "@tanstack/react-router"
-import { lazy, Suspense, useRef, useState } from "react"
-import { setupPrompt } from "../copy.ts"
+import { lazy, Suspense, useRef } from "react"
 import { LazyMount } from "../lazy-mount.tsx"
 import { Display } from "../primitives.tsx"
+import { SetupPromptButton } from "../ui/setup-prompt-button.tsx"
 
 // The render (three.js and postprocessing), the agents and their log load once the page is idle.
 const HeroScene = lazy(() => import("../ui/hero-scene.tsx").then((module) => ({ default: module.HeroScene })))
-// The label morph (~20 KB) loads when the button is first hovered or focused, before it can be clicked.
-const TextMorph = lazy(() => import("torph/react").then((module) => ({ default: module.TextMorph })))
-
-function SetupPromptButton() {
-  const [copied, setCopied] = useState(false)
-  const [morph, setMorph] = useState(false)
-  const label = copied ? "Prompt copied" : "Setup prompt"
-  return (
-    <Button
-      variant="ghost"
-      size="lg"
-      onPointerEnter={() => setMorph(true)}
-      onFocus={() => setMorph(true)}
-      onClick={() => {
-        void navigator.clipboard.writeText(setupPrompt).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1600)
-        })
-      }}
-    >
-      <Icon icon={copied ? CheckIcon : CopyIcon} size={15} />
-      {morph ?
-        (
-          <Suspense fallback={label}>
-            <TextMorph>{label}</TextMorph>
-          </Suspense>
-        ) :
-        label}
-    </Button>
-  )
-}
-
+/** The hero with the permission layers: agents send operations at Namera's layer above the chains. */
 export function Hero() {
   const stage = useRef<HTMLDivElement>(null)
   return (
