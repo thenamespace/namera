@@ -25,9 +25,7 @@ export default function GrantReviewDemo() {
   return (
     <div className="grid gap-16">
       <Preview>
-        <div className="grid w-full rounded-[20px] bg-[radial-gradient(60%_50%_at_50%_40%,var(--ink-1),var(--ink-0))] px-3 py-10 shadow-hairline sm:py-12">
-          <GrantReview />
-        </div>
+        <GrantReview />
       </Preview>
 
       <Preview label="Sign button">
@@ -37,8 +35,8 @@ export default function GrantReviewDemo() {
       </Preview>
 
       <Preview label="Risk codes" className="grid">
-        <TableContainer>
-          <Table>
+        <TableContainer className="rounded-none bg-transparent shadow-none">
+          <Table className="[&_td:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0">
             <TableHeader>
               <TableRow>
                 <TableHead>Code</TableHead>

@@ -23,20 +23,6 @@ const SPEC: ReadonlyArray<SpecRow> = [
 
 const VIOLET = "#8f7dff"
 
-/** A mock-up panel: how the avatar sits in the platform's own UI. */
-function Panel({ children, className }: { readonly children: ReactNode; readonly className?: string }) {
-  return (
-    <div
-      className={cn(
-        "grid content-start gap-5 rounded-2xl bg-ink-1 p-6 shadow-[inset_0_0_0_0.75px_var(--line-2)]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  )
-}
-
 function Ladder({ children }: { readonly children: ReactNode }) {
   return <div className="flex flex-wrap items-end gap-5">{children}</div>
 }
@@ -52,7 +38,7 @@ function Rung({ label, children }: { readonly label: number; readonly children: 
 
 function XContext() {
   return (
-    <Panel className="md:col-span-2 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-10">
+    <div className="grid content-start gap-5 md:col-span-2 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-10">
       <Ladder>
         {[96, 48, 40, 32].map((size) => (
           <Rung key={size} label={size}>
@@ -71,13 +57,13 @@ function XContext() {
           <p className="m-0 text-fg-1">Revoke a session on every chain with one signature.</p>
         </div>
       </div>
-    </Panel>
+    </div>
   )
 }
 
 function GitHubContext() {
   return (
-    <Panel>
+    <div className="grid content-start gap-5">
       <Ladder>
         {([[120, 14], [48, 6], [32, 5], [20, 4]] as const).map(([size, radius]) => (
           <Rung key={size} label={size}>
@@ -92,7 +78,7 @@ function GitHubContext() {
           <span className="text-[13px] text-fg-3">Scoped session keys for AI agents, namera.ai</span>
         </div>
       </div>
-    </Panel>
+    </div>
   )
 }
 
@@ -101,7 +87,7 @@ function DiscordContext() {
   return (
     <div
       aria-label="Discord server list"
-      className="flex flex-wrap items-center gap-2.5 rounded-xl bg-ink-1 p-3.5 shadow-[inset_0_0_0_0.75px_var(--line-2)]"
+      className="flex flex-wrap items-center gap-2.5 pb-3.5"
     >
       <span className={other}>E</span>
       <span className={other}>V</span>
@@ -123,7 +109,7 @@ const CHATS = [
 
 function TelegramContext() {
   return (
-    <div className="grid overflow-hidden rounded-xl bg-ink-1 shadow-[inset_0_0_0_0.75px_var(--line-2)]">
+    <div className="grid overflow-hidden rounded-xl bg-ink-0 shadow-[inset_0_0_0_0.75px_var(--line-2)]">
       <div className="m-2.5 flex h-8 items-center gap-2 rounded-2xl bg-ink-3 px-3 text-[13px] text-fg-3">
         <Icon icon={SearchIcon} size={14} />
         Search
@@ -154,7 +140,7 @@ const FAVICONS: ReadonlyArray<readonly [PixelSize, number]> = [[16, 10], [32, 5]
 
 function Favicons() {
   return (
-    <Panel className="gap-7 p-7">
+    <div className="grid content-start gap-7">
       <div className="flex max-w-[480px] gap-0.5 overflow-hidden rounded-t-xl bg-ink-3 px-1.5 pt-1.5">
         {[["Namera docs", true], ["Grant review", false]].map(([title, on]) => (
           <span
@@ -189,7 +175,7 @@ function Favicons() {
           </figure>
         ))}
       </div>
-    </Panel>
+    </div>
   )
 }
 

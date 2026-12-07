@@ -168,7 +168,7 @@ const BADGES = [
 
 function ReadmeMock() {
   return (
-    <div className="overflow-hidden rounded-xl bg-ink-1 shadow-[0_0_0_0.75px_var(--line-2)]">
+    <div className="overflow-hidden rounded-xl bg-ink-0 shadow-[0_0_0_0.75px_var(--line-2)]">
       <div className="flex h-[42px] items-center border-b border-line-1 px-4 font-mono text-[13px] text-fg-1">
         README.md
       </div>

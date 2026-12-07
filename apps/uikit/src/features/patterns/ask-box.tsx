@@ -200,11 +200,11 @@ export function AskBox() {
   const hasExpiry = draft.policies.some((p) => p.kind === "expiry")
 
   return (
-    <div className="relative z-1 grid w-full justify-items-center gap-3.5 px-3 pt-16 pb-10 sm:px-6 sm:pt-24 sm:pb-18">
+    <div className="relative z-1 grid w-full justify-items-center gap-3.5 pt-14 pb-10">
       <Button
         size="sm"
         variant="ghost"
-        className="absolute top-3.5 right-3.5"
+        className="absolute top-0 right-0"
         onClick={() => setRun((r) => ({ ...r, n: r.n + 1 }))}
       >
         <Icon icon={RefreshIcon} />

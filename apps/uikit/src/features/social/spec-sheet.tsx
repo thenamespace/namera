@@ -12,7 +12,7 @@ const specText = (title: string, rows: ReadonlyArray<SpecRow>) =>
     "\n"
   )
 
-/** A size sheet: the rows as a hairline table, and a "Copy spec" button that copies them as plain text. */
+/** A size sheet: the rows as hairline-ruled lines on the page, and a "Copy spec" button that copies them as plain text. */
 export function SpecSheet(
   { title, rows, heading = "Spec" }: {
     readonly title: string
@@ -30,11 +30,11 @@ export function SpecSheet(
           {copied ? "Copied" : "Copy spec"}
         </Button>
       </div>
-      <dl className="m-0 grid overflow-hidden rounded-2xl bg-ink-1 shadow-[inset_0_0_0_1px_var(--line-2)]">
+      <dl className="m-0 grid border-b border-line-1">
         {rows.map(([label, value, note]) => (
           <div
             key={label}
-            className="grid gap-x-6 gap-y-1 border-t border-line-1 px-5 py-3.5 first:border-t-0 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]"
+            className="grid gap-x-6 gap-y-1 border-t border-line-1 py-3.5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]"
           >
             <dt className="text-[13.5px] text-fg-1">{label}</dt>
             <dd className="m-0 font-mono text-[12.5px] text-fg-2 tabular-nums">{value}</dd>

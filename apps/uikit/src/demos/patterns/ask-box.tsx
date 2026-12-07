@@ -1,6 +1,5 @@
 import { CodeBlock } from "@namera-ai/ui/code/code-block"
 import { Kbd, KbdGroup } from "@namera-ai/ui/components/ui/kbd"
-import { GrainGradient } from "@namera-ai/ui/surfaces/grain-gradient"
 import { Preview } from "../../features/docs/preview.tsx"
 import { AskBox } from "../../features/patterns/ask-box.tsx"
 
@@ -23,12 +22,8 @@ export default function AskBoxDemo() {
   return (
     <div className="grid gap-16">
       <Preview>
-        <div className="relative isolate grid min-h-[640px] w-full overflow-hidden rounded-[20px] bg-ink-0 shadow-hairline">
-          <GrainGradient className="absolute inset-0 -z-1 h-full w-full opacity-85" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-1 bg-[radial-gradient(70%_60%_at_50%_40%,transparent,rgb(0_0_0/0.7))]"
-          />
+        {/* Reserves the drafted session's height so the sections below don't jump as it appears. */}
+        <div className="grid min-h-[640px] w-full content-start">
           <AskBox />
         </div>
       </Preview>

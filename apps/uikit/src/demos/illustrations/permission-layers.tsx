@@ -8,7 +8,7 @@ export default function PermissionLayersDemo() {
   const stage = useRef<HTMLDivElement>(null)
   return (
     <Preview className="block">
-      <div className="relative isolate flex h-[760px] flex-col overflow-hidden rounded-[20px] bg-ink-0 shadow-hairline">
+      <div className="relative isolate flex h-[760px] flex-col overflow-hidden">
         <PermissionLayers stage={stage} />
         <p className="relative z-1 m-0 px-8 pt-14 text-center font-display text-[44px] leading-none text-fg-1">
           A budget, <em>not</em> your keys
