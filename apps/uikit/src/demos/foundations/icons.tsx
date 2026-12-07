@@ -59,7 +59,7 @@ export default function IconsDemo() {
         {Object.entries(set).map(([name, icon]) => <IconCell key={name} name={name} icon={icon} />)}
       </Preview>
 
-      <Preview label="Namera glyphs · icons/namera" className="grid grid-cols-3 gap-3">
+      <Preview label="Namera glyphs · icons/namera" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {Object.entries(glyphs).map(([name, icon]) => (
           <div key={name} className="surface-card grid gap-4 rounded-2xl p-4">
             <div className="grid h-32 place-items-center rounded-xl bg-ink-0 text-fg-1 shadow-hairline">
