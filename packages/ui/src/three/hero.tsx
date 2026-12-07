@@ -1,94 +1,59 @@
-import { Environment, Float, Lightformer } from "@react-three/drei"
+import { Float } from "@react-three/drei"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { type CSSProperties, type RefObject, useEffect, useMemo, useRef, useState } from "react"
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react"
 import * as THREE from "three"
 import { useMediaQuery } from "usehooks-ts"
 import { cn } from "../lib/cn.ts"
-import { BlendFunction, EffectComposer, Noise, ToneMapping, ToneMappingMode, Vignette } from "./effects.tsx"
+import { BlendFunction, Bloom, EffectComposer, Noise, ToneMapping, ToneMappingMode, Vignette } from "./effects.tsx"
+import { Glyph, LitGlyph } from "./glyph.tsx"
+import { OBJECTS } from "./objects.tsx"
 import { markShapes } from "./shapes.tsx"
 import { Glow } from "./sprites.tsx"
-import { brushed } from "./textures.tsx"
+import { Studio } from "./studio.tsx"
 
-/* ---------- The mark, as five slabs of satin black and brushed metal that assemble ---------- */
+/* ---------- The mark, built like the kit's 3D objects, assembling from its parts ---------- */
 
-/* Greyscale studio light, no colour cast, no glow: the object reads by its faces and edges, as a product shot. */
-
-function useSlab(shape: THREE.Shape, depth: number) {
-  return useMemo(() => {
-    const geometry = new THREE.ExtrudeGeometry([shape], {
-      depth,
-      bevelEnabled: true,
-      bevelThickness: 0.05,
-      bevelSize: 0.045,
-      bevelSegments: 4,
-      curveSegments: 8
-    })
-    geometry.translate(0, 0, -depth / 2)
-    // Face UVs span the whole mark (1 unit tall, ~1.21 wide) so the brushed grain runs across it as one surface.
-    const uv = geometry.getAttribute("uv")
-    const position = geometry.getAttribute("position")
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / 1.3 + 0.5, position.getY(i) + 0.5)
-    return geometry
-  }, [shape, depth])
-}
-
-/** Satin black: the comb. Broad soft highlights, no mirror. */
-function Satin() {
-  return (
-    <meshPhysicalMaterial
-      color="#2a2b30"
-      metalness={0.35}
-      roughness={0.42}
-      clearcoat={0.5}
-      clearcoatRoughness={0.3}
-      envMapIntensity={1.3}
-    />
-  )
-}
-
-/** Brushed metal: the bars, darker; the dot, a lighter steel so the eye lands on it. */
-function Brushed({ light = false }: { readonly light?: boolean }) {
-  return (
-    <meshPhysicalMaterial
-      color={light ? "#a4a7ae" : "#4a4d54"}
-      metalness={light ? 0.92 : 0.6}
-      roughness={0.34}
-      roughnessMap={brushed()}
-      envMapIntensity={light ? 1.2 : 1.6}
-    />
-  )
-}
+/*
+ * The same materials as the `mark` object (smoked-glass faces, chrome bevels, a lit dot with a halo) and the same
+ * studio, so the hero reads as one of the kit's objects at cover size.
+ */
+const TINT = OBJECTS.mark.tint
+const DEPTH = 0.26
+const BEVEL = 0.025
 
 const easeOutExpo = (k: number) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k))
 
-interface SlabProps {
-  readonly shape: THREE.Shape
+interface PartProps {
   readonly from: readonly [number, number, number]
   readonly delay: number
   /** Clock time the assembly starts. */
   readonly start: number
-  readonly finish: "satin" | "brushed" | "steel"
+  readonly children: ReactNode
 }
 
-function Slab({ delay, finish, from, shape, start }: SlabProps) {
-  const geometry = useSlab(shape, 0.42)
-  const mesh = useRef<THREE.Mesh>(null)
+/** One part of the mark, flying in from `from` to its place. */
+function Part({ children, delay, from, start }: PartProps) {
+  const group = useRef<THREE.Group>(null)
   useFrame((state) => {
-    if (!mesh.current) return
+    if (!group.current) return
     const k = easeOutExpo(Math.max(0, (state.clock.elapsedTime - start - delay) / 1.7))
-    mesh.current.position.set(from[0] * (1 - k), from[1] * (1 - k), from[2] * (1 - k))
-    mesh.current.rotation.y = (1 - k) * (from[0] > 0 ? -0.6 : 0.6)
+    group.current.position.set(from[0] * (1 - k), from[1] * (1 - k), from[2] * (1 - k))
+    group.current.rotation.y = (1 - k) * (from[0] > 0 ? -0.6 : 0.6)
   })
-  return (
-    <mesh ref={mesh} geometry={geometry}>
-      {finish === "satin" ? <Satin /> : <Brushed light={finish === "steel"} />}
-    </mesh>
-  )
+  return <group ref={group}>{children}</group>
 }
 
-function MarkSlabs({ reduce }: { readonly reduce: boolean }) {
-  const { bars, main } = useMemo(() => markShapes(), [])
-  // Under reduced motion the slabs start assembled.
+function MarkParts({ reduce }: { readonly reduce: boolean }) {
+  // Each part is its own glyph so it can fly in; shape arrays are memoised so geometry is built once.
+  const { bars, comb, dot } = useMemo(() => {
+    const shapes = markShapes()
+    return {
+      comb: [shapes.main],
+      bars: shapes.bars.slice(0, 3).map((bar) => [bar]),
+      dot: shapes.bars.slice(3)
+    }
+  }, [])
+  // Under reduced motion the parts start assembled.
   const start = reduce ? -10 : 0.15
   const group = useRef<THREE.Group>(null)
   const pointer = useRef<readonly [number, number]>([0, 0])
@@ -103,25 +68,24 @@ function MarkSlabs({ reduce }: { readonly reduce: boolean }) {
   useFrame((_, dt) => {
     if (!group.current) return
     const [px, py] = pointer.current
-    // A three-quarter view from slightly above, turning a little with the pointer.
-    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, -0.62 + px * 0.18, 3, dt)
-    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, 0.34 + py * 0.08, 3, dt)
+    // The objects' rest pose, turned a little more and following the pointer.
+    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, -0.4 + px * 0.18, 3, dt)
+    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, 0.2 + py * 0.08, 3, dt)
   })
-  const [, , , dot] = bars
   return (
-    <group ref={group} scale={1.9}>
-      <Slab shape={main} finish="satin" from={[0, 0, -2.4]} delay={0} start={start} />
-      {bars.slice(0, 3).map((bar, i) => (
-        <Slab
-          key={bar.uuid}
-          shape={bar}
-          finish="brushed"
-          from={[-2.2, 0, 0.4]}
-          delay={0.35 + i * 0.12}
-          start={start}
-        />
+    <group ref={group} scale={2.2}>
+      <Part from={[0, 0, -2.4]} delay={0} start={start}>
+        <Glyph shapes={comb} tint={TINT} glow={1.6} depth={DEPTH} bevel={BEVEL} center={false} />
+      </Part>
+      {bars.map((bar, i) => (
+        <Part key={bar[0]?.uuid ?? i} from={[-2.2, 0, 0.4]} delay={0.35 + i * 0.12} start={start}>
+          <Glyph shapes={bar} tint={TINT} glow={1.6} depth={DEPTH} bevel={BEVEL} center={false} />
+        </Part>
       ))}
-      {dot && <Slab shape={dot} finish="steel" from={[1.8, 0, 0.3]} delay={0.85} start={start} />}
+      <Part from={[1.8, 0, 0.3]} delay={0.85} start={start}>
+        <LitGlyph shapes={dot} tint={TINT} intensity={3.4} depth={DEPTH} bevel={BEVEL} center={false} />
+        <Glow tint={TINT} size={0.9} opacity={0.6} position={[0.54, 0, 0.14]} />
+      </Part>
     </group>
   )
 }
@@ -142,32 +106,16 @@ function Scene({ reduce }: { readonly reduce: boolean }) {
   return (
     <>
       <color attach="background" args={["#000"]} />
-      {/* The backdrop: a broad, faint wash of light up and to the right of the mark, as on a studio sweep. */}
-      <Glow tint="#ffffff" size={16} opacity={0.06} position={[1.2, 1, -8]} />
       <Rig />
-      <Environment resolution={256} frames={1}>
-        {/* A large softbox up and to the right, a thin strip behind on the left for the edges, a dim fill. */}
-        <Lightformer form="rect" intensity={10} position={[4, 5, 3]} rotation-y={-Math.PI / 5} scale={[7, 5, 1]} />
-        <Lightformer
-          form="rect"
-          intensity={6}
-          position={[-6, 1.5, -2]}
-          rotation-y={Math.PI / 2.4}
-          scale={[0.5, 9, 1]}
-        />
-        <Lightformer form="rect" intensity={1.2} position={[0, -2, 8]} scale={[10, 3, 1]} />
-        <Lightformer form="rect" intensity={2.5} position={[-3, 2, 6]} scale={[4, 4, 1]} />
-      </Environment>
-      <directionalLight position={[5, 6, 4]} intensity={2.4} />
-      <directionalLight position={[-4, 2, 6]} intensity={0.7} />
-      <ambientLight intensity={0.15} />
+      <Studio tint={TINT} />
       <Float speed={reduce ? 0 : 0.9} rotationIntensity={0.12} floatIntensity={0.4} floatingRange={[-0.06, 0.06]}>
-        <MarkSlabs reduce={reduce} />
+        <MarkParts reduce={reduce} />
       </Float>
       <EffectComposer multisampling={4}>
+        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.6} luminanceSmoothing={0.2} radius={0.6} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        <Vignette offset={0.3} darkness={0.45} />
-        <Noise opacity={0.045} premultiply blendFunction={BlendFunction.ADD} />
+        <Vignette offset={0.3} darkness={0.5} />
+        <Noise opacity={0.04} premultiply blendFunction={BlendFunction.ADD} />
       </EffectComposer>
     </>
   )
@@ -194,8 +142,8 @@ export interface MarkHeroProps {
 }
 
 /**
- * The cover render: the Namera mark as slabs of satin black and brushed metal that assemble in greyscale studio
- * light. Its own canvas (not a shared `<Stage>` view) so it can run
+ * The cover render: the Namera mark built like the kit's 3D objects (smoked glass, chrome, a lit dot), assembling
+ * from its parts in the house studio. Its own canvas (not a shared `<Stage>` view) so it can run
  * postprocessing. It stops rendering when scrolled out of view. Decorative.
  */
 export function MarkHero({ className, reduce, style }: MarkHeroProps) {
