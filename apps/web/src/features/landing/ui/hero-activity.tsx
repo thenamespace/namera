@@ -162,10 +162,7 @@ export function AgentCard({ className, index, ref, state, style }: AgentCardProp
       ref={ref}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none w-[272px] rounded-2xl border bg-ink-1 p-2.5 text-left shadow-[0_18px_44px_-18px_rgb(0_0_0/0.95)] transition-[border-color] duration-500",
-        status === "allowed" && "border-allow/25",
-        status === "refused" && "border-deny/40",
-        status === "checking" && "border-line-2",
+        "pointer-events-none w-[272px] rounded-2xl border border-line-1 bg-ink-1 p-2.5 text-left shadow-[0_18px_44px_-18px_rgb(0_0_0/0.95)]",
         className
       )}
       style={style}

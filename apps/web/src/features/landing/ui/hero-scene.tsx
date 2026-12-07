@@ -5,6 +5,9 @@ import { ActivityLog, AgentCard, AGENTS, useAgentActivity } from "./hero-activit
 /* Everything in the hero that moves: the render behind the copy, the agents around it, and the decision log for
    screens too narrow for the cards. Loaded lazily with the render, so none of it weighs on the first paint. */
 
+/** The chains printed on the render's chain plate. */
+const CHAIN_LOGOS = ["/logos/ethereum.svg", "/logos/base-square.svg", "/logos/arbitrum.svg", "/logos/optimism.svg"]
+
 // Fade the render into the page at the top and bottom.
 const sceneFade = { maskImage: "linear-gradient(180deg, transparent, #000 12%, #000 90%, transparent)" } as const
 
@@ -25,6 +28,7 @@ export function HeroScene({ stage }: { readonly stage: RefObject<HTMLDivElement 
         <LayerHero
           className="size-full"
           agents={AGENTS.length}
+          chainLogos={CHAIN_LOGOS}
           origins={cardRefs}
           stage={stage}
           onFire={activity.onFire}
