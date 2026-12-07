@@ -1,6 +1,15 @@
 import { PerspectiveCamera, View } from "@react-three/drei"
-import { useFrame } from "@react-three/fiber"
-import { type CSSProperties, type PointerEvent, type RefObject, useMemo, useRef } from "react"
+import { Canvas, useFrame } from "@react-three/fiber"
+import {
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react"
 import * as THREE from "three"
 import { useMediaQuery } from "usehooks-ts"
 import { cn } from "../lib/cn.ts"
@@ -216,6 +225,36 @@ function usePointer(interactive: boolean) {
   return [pointer, handlers] as const
 }
 
+/** A tile's own transparent canvas, rendering only while it is on screen. Matches `<Stage>`'s renderer settings. */
+function OwnCanvas({ children, className }: { readonly children: ReactNode; readonly className: string }) {
+  const holder = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const element = holder.current
+    if (element === null) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={holder} className={cn("pointer-events-none", className)}>
+      <Canvas
+        dpr={[1, 2]}
+        frameloop={visible ? "always" : "never"}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05
+        }}
+      >
+        {children}
+      </Canvas>
+    </div>
+  )
+}
+
 export interface IconTileProps {
   readonly kind: ObjectKind
   /** Size in px. */
@@ -230,6 +269,12 @@ export interface IconTileProps {
   readonly tint?: string
   /** Animate on its own (for marketing pages): wider sway, a periodic light sweep, a breathing glow. */
   readonly idle?: boolean
+  /**
+   * Draw into its own canvas instead of the shared `<Stage>`. The shared canvas is fixed and follows each tile a
+   * frame behind, so tiles drift while the page scrolls; a canvas of its own scrolls with the page. Use it where a
+   * few tiles sit in long scrolling pages; it pauses while off screen.
+   */
+  readonly standalone?: boolean
   readonly className?: string
   readonly style?: CSSProperties
 }
@@ -237,14 +282,37 @@ export interface IconTileProps {
 /**
  * A rendered icon tile: a matte squircle with one object resting on it, tilting towards the
  * pointer and catching a light sweep on hover. Renders through the shared `<Stage>` canvas, so
- * the app must mount `<Stage />` once. Decorative: label it in the surrounding UI.
+ * the app must mount `<Stage />` once, unless it is `standalone`. Decorative: label it in the surrounding UI.
  */
 export function IconTile(
-  { bare = false, className, idle = false, interactive = false, kind, size = 168, still, style, tint }: IconTileProps
+  {
+    bare = false,
+    className,
+    idle = false,
+    interactive = false,
+    kind,
+    size = 168,
+    standalone = false,
+    still,
+    style,
+    tint
+  }: IconTileProps
 ) {
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)")
   const light = tint ?? OBJECTS[kind].tint
   const [pointer, handlers] = usePointer(interactive)
+  const scene = (
+    <TileScene
+      key={`${kind}${light}`}
+      kind={kind}
+      tint={light}
+      bare={bare}
+      still={still ?? reduce}
+      sweep={!reduce}
+      idle={idle}
+      pointer={pointer}
+    />
+  )
   return (
     <div
       data-slot="icon-tile"
@@ -265,18 +333,9 @@ export function IconTile(
           bare ? "bottom-[4%] opacity-14" : "-bottom-[4%] opacity-20"
         )}
       />
-      <View className="absolute -inset-[12%]">
-        <TileScene
-          key={`${kind}${light}`}
-          kind={kind}
-          tint={light}
-          bare={bare}
-          still={still ?? reduce}
-          sweep={!reduce}
-          idle={idle}
-          pointer={pointer}
-        />
-      </View>
+      {standalone ?
+        <OwnCanvas className="absolute -inset-[12%]">{scene}</OwnCanvas> :
+        <View className="absolute -inset-[12%]">{scene}</View>}
     </div>
   )
 }
