@@ -1,7 +1,9 @@
 import { MarkHero } from "@namera-ai/ui/three/hero"
 import { Preview } from "../../features/docs/preview.tsx"
 
-export const meta = { description: "The cover render: the mark as obsidian slabs that assemble under a soft beam." }
+export const meta = {
+  description: "The cover render: the mark as obsidian slabs that assemble in neutral studio light."
+}
 
 export default function HeroDemo() {
   return (
