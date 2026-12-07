@@ -33,14 +33,17 @@ import {
 import { ADDITIVE } from "./sprites.tsx"
 import { Studio } from "./studio.tsx"
 
-const FALLING = new THREE.Color("#d9d4ff")
-const PASSING = new THREE.Color(TINT).lerp(new THREE.Color("#ffffff"), 0.3)
+const FALLING = new THREE.Color("#eef0f4")
+const PASSING = new THREE.Color("#ffffff")
 const REFUSED = new THREE.Color(DENY)
 const UP = new THREE.Vector3(0, 1, 0)
 // Scratch objects for writing instance matrices and colours each frame.
 const DUMMY = new THREE.Object3D()
 const SCRATCH = new THREE.Color()
 const BACK = new THREE.Vector3()
+const PROBE = new THREE.Vector3()
+/** Room left under the chain plate, in px. */
+const STAGE_GAP = 16
 
 interface SceneProps {
   readonly reduce: boolean
@@ -56,9 +59,9 @@ interface SceneProps {
 function Stack({ agents, events, logos, origins, reduce }: SceneProps) {
   const camera = useThree((state) => state.camera)
   const canvas = useThree((state) => state.gl.domElement)
-  const namera = useMemo(() => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 1, grid: 1 }), [])
+  const namera = useMemo(() => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 0.6, grid: 0.8 }), [])
   const underside = useMemo(
-    () => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 0.35, grid: 1 }),
+    () => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 0.22, grid: 0.8 }),
     []
   )
   const texture = useMemo(() => streakTexture(), [])
@@ -198,7 +201,7 @@ function Stack({ agents, events, logos, origins, reduce }: SceneProps) {
 
 /**
  * Frames the stack in the stage element: the camera backs off until the layer spans most of the canvas width, then a
- * view offset moves the picture down onto the stage. A low camera keeps the stack short enough for the stage.
+ * view offset sets the chain plate's front edge STAGE_GAP above the stage's bottom.
  */
 function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefined }) {
   const camera = useThree((state) => state.camera)
@@ -215,9 +218,13 @@ function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefi
     const aspect = size.width / size.height
     const fitWidth = (NAMERA.width + 1.5) / (perUnit * aspect * (aspect > 1.3 ? 0.7 : 0.96))
     const distance = THREE.MathUtils.clamp(fitWidth, 12, 90)
-    camera.position.set(0, STACK_CENTER_Y + distance * 0.3, distance)
+    camera.position.set(0, STACK_CENTER_Y + distance * 0.42, distance)
     camera.lookAt(0, STACK_CENTER_Y, 0)
-    camera.setViewOffset(size.width, size.height, 0, size.height / 2 - (top + height / 2), size.width, size.height)
+    camera.clearViewOffset()
+    camera.updateMatrixWorld()
+    const front = PROBE.set(0, CHAIN_Y - TILE_H / 2, (ROWS * (TILE + GAP)) / 2).project(camera)
+    const frontY = ((1 - front.y) / 2) * size.height
+    camera.setViewOffset(size.width, size.height, 0, frontY - (top + height - STAGE_GAP), size.width, size.height)
     camera.updateProjectionMatrix()
   }, [camera, canvas, size, stage])
   return null
@@ -228,10 +235,10 @@ function Scene(props: SceneProps) {
     <>
       <color attach="background" args={["#000"]} />
       <Rig stage={props.stage} />
-      <Studio tint={TINT} bounce={2} />
+      <Studio tint="#8a90a3" bounce={1.2} />
       <Stack {...props} />
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.45} luminanceSmoothing={0.25} radius={0.7} />
+        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.6} luminanceSmoothing={0.2} radius={0.6} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         <Vignette offset={0.3} darkness={0.6} />
         <Noise opacity={0.04} premultiply blendFunction={BlendFunction.ADD} />

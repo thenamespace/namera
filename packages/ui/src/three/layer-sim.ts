@@ -4,11 +4,12 @@ import { type LayerMaterial, RIPPLES } from "./layer-materials.ts"
 /* The permission-layer render's world and simulation: agents fire operations at Namera's layer, allowed ones fall
    through to the chain below and light a block, refused ones stop at the layer. Pure state, no React. */
 
-export const TINT = "#9d8cff"
-export const DENY = "#ff5a5f"
+/** Neutral light for the layers; red only for refusals. */
+export const TINT = "#d8dbe4"
+export const DENY = "#ef5b61"
 
 /* Namera's permission layer, with the chain's blocks below. */
-export const CHAIN_Y = -1.9
+export const CHAIN_Y = -2.3
 export const NAMERA = { width: 12, depth: 6.2 } as const
 /** The chain as a plate of blocks: COLS × ROWS tiles of TILE, GAP apart. */
 export const COLS = 13

@@ -3,13 +3,12 @@ import { type RefObject, useEffect, useMemo, useRef } from "react"
 import * as THREE from "three"
 import { labelTexture, logoTexture } from "./layer-materials.ts"
 import { CHAIN_Y, COLS, NAMERA, ROWS, type Sim, TILE, TILE_H, TILES, tileX, tileZ, TINT } from "./layer-sim.ts"
-import { rim } from "./materials.tsx"
 import { markShapes, rrect } from "./shapes.tsx"
 import { ADDITIVE } from "./sprites.tsx"
 
 /* The plates the operations meet: labels, Namera's layer body and mark, and the chain's blocks. */
 
-const HEAT = new THREE.Color(TINT).lerp(new THREE.Color("#ffffff"), 0.15)
+const HEAT = new THREE.Color(TINT)
 const DUMMY = new THREE.Object3D()
 const SCRATCH = new THREE.Color()
 
@@ -28,9 +27,9 @@ export function PlateLabel({ text, x, y, z }: PlateLabelProps) {
       <planeGeometry args={[3.2, 0.4]} />
       <meshBasicMaterial
         map={texture}
-        color="#cfc8ff"
+        color="#b9bdc9"
         transparent
-        opacity={0.85}
+        opacity={0.6}
         depthWrite={false}
         toneMapped={false}
         {...ADDITIVE}
@@ -48,7 +47,7 @@ export function NameraBody() {
   return (
     <mesh geometry={geometry} rotation-x={-Math.PI / 2} position-y={-0.135} renderOrder={0}>
       {/* Unlit on purpose: at this grazing angle any reflection turns the face milky. */}
-      <meshBasicMaterial color="#05040b" transparent opacity={0.78} depthWrite={false} />
+      <meshBasicMaterial color="#09090c" transparent opacity={0.86} depthWrite={false} />
     </mesh>
   )
 }
@@ -78,23 +77,28 @@ export function NameraMark({ sim }: { readonly sim: RefObject<Sim> }) {
   )
 }
 
-/** Tiles (column, row) that carry the chain logos. */
-const LOGO_TILES: ReadonlyArray<readonly [number, number]> = [[2, 1], [5, 4], [8, 1], [11, 3]]
+/** Blocks that can carry a logo: every other one, like a chessboard. Logos are dealt across them by a stride
+    coprime with their count, so a shorter list still spreads over the whole plate. */
+const LOGO_TILES: ReadonlyArray<readonly [number, number]> = Array.from(
+  { length: TILES },
+  (_, i) => [i % COLS, Math.floor(i / COLS)] as const
+).filter(([col, row]) => (col + row) % 2 === 0)
+const LOGO_STRIDE = 17
 
 /** A chain logo printed on a block. */
 function ChainLogo({ col, row, url }: { readonly col: number; readonly row: number; readonly url: string }) {
   const texture = useMemo(() => logoTexture(url), [url])
   return (
     <mesh position={[tileX(col), TILE_H / 2 + 0.006, tileZ(row)]} rotation-x={-Math.PI / 2} renderOrder={3}>
-      <planeGeometry args={[TILE * 0.82, TILE * 0.82]} />
-      <meshBasicMaterial map={texture} transparent opacity={0.9} depthWrite={false} toneMapped={false} />
+      <planeGeometry args={[TILE * 0.62, TILE * 0.62]} />
+      <meshBasicMaterial map={texture} transparent opacity={0.5} depthWrite={false} toneMapped={false} />
     </mesh>
   )
 }
 
 interface ChainProps {
   readonly sim: RefObject<Sim>
-  /** Up to four logo images, printed on blocks across the plate. */
+  /** Logo images, one per chain, printed on every other block. */
   readonly logos: ReadonlyArray<string>
 }
 
@@ -139,11 +143,10 @@ export function Chain({ logos, sim }: ChainProps) {
         <boxGeometry args={[TILE, TILE_H, TILE]} />
         {/* Rough, so the overhead light doesn't wash the tops grey; the rim keeps their edges. */}
         <meshStandardMaterial
-          color="#0b0b11"
+          color="#0c0c0f"
           metalness={0.2}
           roughness={0.85}
-          envMapIntensity={0.35}
-          {...rim(0.12, 2.8)}
+          envMapIntensity={0.3}
         />
       </instancedMesh>
       <instancedMesh ref={glow} args={[undefined, undefined, TILES]} renderOrder={2} frustumCulled={false}>
@@ -151,7 +154,7 @@ export function Chain({ logos, sim }: ChainProps) {
         <meshBasicMaterial transparent depthWrite={false} toneMapped={false} {...ADDITIVE} />
       </instancedMesh>
       {logos.slice(0, LOGO_TILES.length).map((url, i) => {
-        const [col, row] = LOGO_TILES[i] ?? [0, 0]
+        const [col, row] = LOGO_TILES[(i * LOGO_STRIDE) % LOGO_TILES.length] ?? [0, 0]
         return <ChainLogo key={url} col={col} row={row} url={url} />
       })}
     </group>
