@@ -13,7 +13,7 @@ export function HeroMark() {
   return (
     <section className="relative isolate overflow-hidden lg:min-h-[calc(100svh-4rem)]">
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:px-12">
-        <div className="relative z-1 grid justify-items-start gap-7 pt-20 pb-6 lg:py-24">
+        <div className="relative z-1 grid justify-items-start gap-7 pt-20 pb-6 lg:pt-8 lg:pb-40">
           <Display as="h1" className="text-[clamp(44px,5.4vw,84px)] leading-[1.02]">
             Give agents a budget, <em>not</em> your keys
           </Display>
@@ -31,7 +31,7 @@ export function HeroMark() {
           /* On wide screens the render fills the section's right side, its edges fading into the page, so the light
             falls from the top of the screen instead of stopping at a box. */
         }
-        <div className="relative aspect-square w-full [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent),linear-gradient(transparent,#000_8%,#000_72%,transparent)] [mask-composite:intersect] max-lg:-mt-10 max-lg:max-h-[440px] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[56%]">
+        <div className="relative aspect-square w-full [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent),linear-gradient(transparent,#000_8%,#000_72%,transparent)] [mask-composite:intersect] max-lg:-mt-10 max-lg:max-h-[440px] lg:absolute lg:-top-16 lg:bottom-16 lg:right-0 lg:aspect-auto lg:w-[56%]">
           <LazyMount className="absolute inset-0" margin="0px">
             <Suspense fallback={null}>
               <MarkHero className="size-full animate-[fade-in_1.4s_var(--ease-glide)_both]" />
