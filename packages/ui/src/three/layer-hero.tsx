@@ -1,17 +1,10 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { type CSSProperties, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react"
+import { type CSSProperties, type RefObject, useEffect, useMemo, useRef, useState } from "react"
 import * as THREE from "three"
 import { useMediaQuery } from "usehooks-ts"
 import { cn } from "../lib/cn.ts"
 import { BlendFunction, Bloom, EffectComposer, Noise, ToneMapping, ToneMappingMode, Vignette } from "./effects.tsx"
-import {
-  labelTexture,
-  type LayerMaterial,
-  makeBeamMaterial,
-  makeLayerMaterial,
-  RIPPLES,
-  streakTexture
-} from "./layer-materials.ts"
+import { labelTexture, type LayerMaterial, makeLayerMaterial, RIPPLES, streakTexture } from "./layer-materials.ts"
 import { rim } from "./materials.tsx"
 import { ADDITIVE } from "./sprites.tsx"
 import { Studio } from "./studio.tsx"
@@ -20,7 +13,7 @@ const TINT = "#9d8cff"
 const DENY = "#ff5a5f"
 
 /* Agents float above Namera's permission layer, with Ethereum's blocks below. */
-const CHAIN_Y = -2.7
+const CHAIN_Y = -1.9
 const NAMERA = { width: 12, depth: 6.2 } as const
 /** Ethereum as a plate of blocks: COLS × ROWS tiles of TILE, GAP apart. */
 const COLS = 13
@@ -29,13 +22,21 @@ const TILE = 0.78
 const GAP = 0.12
 const TILE_H = 0.16
 const TILES = COLS * ROWS
-/** Where each agent floats (x, y, z); its card is drawn there and its shots start there. */
-const AGENT_ANCHORS: ReadonlyArray<readonly [number, number, number]> = [
-  [-4.4, 1.6, 1.8],
-  [-2.3, 2.3, -2.6],
-  [2.4, 2.2, -2.4],
-  [4.4, 1.5, 1.6]
+/** Where an agent fires from when its card is hidden (x, y, z). */
+const FALLBACK_ORIGINS: ReadonlyArray<readonly [number, number, number]> = [
+  [-4.4, 2.6, 1.5],
+  [-2.3, 3.2, -2.4],
+  [0, 3.6, -1],
+  [2.4, 3.1, -2.2],
+  [4.4, 2.5, 1.4]
 ]
+/** Cards anywhere on the page fire from this depth, so their shots start in front of the layer. */
+const ORIGIN_Z = 2
+/** Shots start at least this high, so they always fall onto the layer. */
+const ORIGIN_MIN_Y = 1.4
+/** The stack's centre in world units, where the camera looks. */
+const STACK_CENTER_Y = -0.95
+const MAX_AGENTS = 5
 const STREAKS = 24
 const STREAK_LENGTH = 1.2
 /** Shot speed, units per second. */
@@ -50,7 +51,6 @@ const UP = new THREE.Vector3(0, 1, 0)
 const DUMMY = new THREE.Object3D()
 const SCRATCH = new THREE.Color()
 const BACK = new THREE.Vector3()
-const PROJECTED = new THREE.Vector3()
 
 /** One operation from an agent: fired, then decided when it reaches the layer. */
 export interface LayerShot {
@@ -58,9 +58,6 @@ export interface LayerShot {
   readonly agent: number
   readonly allowed: boolean
 }
-
-/** How far an agent's card has drifted up or down at time t. */
-const bob = (agent: number, t: number) => Math.sin(t * 0.9 + agent * 1.7) * 0.12
 
 /* ---------- Simulation: agents fire operations at the layer; allowed ones land on chain ---------- */
 
@@ -96,7 +93,7 @@ const makeSim = (): Sim => ({
   nextBlock: 0,
   prerolled: false,
   // Staggered so the agents don't fire together.
-  nextShot: Float64Array.from(AGENT_ANCHORS, (_, i) => 0.4 + i * 0.7),
+  nextShot: Float64Array.from({ length: MAX_AGENTS }, (_, i) => 0.4 + i * 0.55),
   streaks: Array.from({ length: STREAKS }, () => ({
     agent: 0,
     allowed: true,
@@ -126,27 +123,29 @@ interface Events {
   readonly onDecision?: ((shot: LayerShot) => void) | undefined
 }
 
-function fire(sim: Sim, agent: number, events: Events) {
+/** Writes where an agent's shot starts into `out`. */
+type Origin = (agent: number, out: THREE.Vector3) => void
+
+function fire(sim: Sim, agent: number, origin: Origin, events: Events) {
   const streak = sim.streaks.find((candidate) => candidate.state === 0)
-  const anchor = AGENT_ANCHORS[agent]
-  if (!streak || !anchor) return
-  const [ax, ay, az] = anchor
+  if (!streak) return
+  origin(agent, streak.from)
+  const { x: ax, z: az } = streak.from
   streak.agent = agent
   streak.allowed = Math.random() < 0.62
   streak.state = 1
   streak.k = 0
   streak.age = 0
-  streak.from.set(ax, ay + bob(agent, sim.t), az)
   // Aim at the layer below and inwards of the agent.
-  const x = THREE.MathUtils.clamp(ax * 0.5 + (Math.random() - 0.5) * 3, -NAMERA.width / 2 + 1.2, NAMERA.width / 2 - 1.2)
-  const z = THREE.MathUtils.clamp(az * 0.4 + (Math.random() - 0.5) * 2, -NAMERA.depth / 2 + 1, NAMERA.depth / 2 - 1)
+  const x = THREE.MathUtils.clamp(ax * 0.4 + (Math.random() - 0.5) * 3, -NAMERA.width / 2 + 1.2, NAMERA.width / 2 - 1.2)
+  const z = THREE.MathUtils.clamp(az * 0.3 + (Math.random() - 0.5) * 2.4, -NAMERA.depth / 2 + 1, NAMERA.depth / 2 - 1)
   streak.to.set(x, 0, z)
   streak.dir.subVectors(streak.to, streak.from).normalize()
   streak.at.copy(streak.from)
   events.onFire?.({ agent, allowed: streak.allowed })
 }
 
-function step(sim: Sim, layer: LayerMesh | null, agents: number, dt: number, events: Events) {
+function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: Origin, dt: number, events: Events) {
   sim.t += dt
   for (let i = 0; i < TILES; i++) sim.heat[i] = (sim.heat[i] ?? 0) * Math.exp(-dt * 1.1)
 
@@ -159,8 +158,8 @@ function step(sim: Sim, layer: LayerMesh | null, agents: number, dt: number, eve
 
   for (let agent = 0; agent < agents; agent++) {
     if (sim.t < (sim.nextShot[agent] ?? 0)) continue
-    sim.nextShot[agent] = sim.t + 2.2 + Math.random() * 1.8
-    fire(sim, agent, events)
+    sim.nextShot[agent] = sim.t + 2.4 + Math.random() * 2
+    fire(sim, agent, origin, events)
   }
 
   for (const streak of sim.streaks) {
@@ -273,14 +272,16 @@ function Chain({ sim }: { readonly sim: RefObject<Sim> }) {
 interface SceneProps {
   readonly reduce: boolean
   readonly agents: number
-  /** The agents' card elements, moved each frame to sit on their anchors. */
-  readonly slots: RefObject<Array<HTMLElement | null>>
+  /** The agents' cards on the page; each fires from its bottom centre. */
+  readonly origins: RefObject<ReadonlyArray<HTMLElement | null>> | undefined
+  /** The element the stack is framed in, if not the whole canvas. */
+  readonly stage: RefObject<HTMLElement | null> | undefined
   readonly events: RefObject<Events>
 }
 
-function Stack({ agents, events, reduce, slots }: SceneProps) {
+function Stack({ agents, events, origins, reduce }: SceneProps) {
   const camera = useThree((state) => state.camera)
-  const size = useThree((state) => state.size)
+  const canvas = useThree((state) => state.gl.domElement)
   const namera = useMemo(() => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 1, grid: 1 }), [])
   const underside = useMemo(
     () => makeLayerMaterial({ ...NAMERA, tint: TINT, deny: DENY, alpha: 0.35, grid: 1 }),
@@ -290,7 +291,25 @@ function Stack({ agents, events, reduce, slots }: SceneProps) {
   const layers = useRef<Array<LayerMesh | null>>([])
   const streaks = useRef<THREE.InstancedMesh>(null)
   const sim = useRef(makeSim())
-  const count = Math.min(agents, AGENT_ANCHORS.length) || AGENT_ANCHORS.length
+  const count = Math.min(agents, MAX_AGENTS) || MAX_AGENTS
+
+  // A card's bottom centre, cast into the scene at ORIGIN_Z; hidden cards fall back to a spot above the layer.
+  const origin: Origin = (agent, out) => {
+    const card = origins?.current[agent]
+    const fallback = FALLBACK_ORIGINS[agent % FALLBACK_ORIGINS.length] ?? [0, 3, 0]
+    if (!card || card.offsetParent === null) {
+      out.set(fallback[0], fallback[1], fallback[2])
+      return
+    }
+    const box = card.getBoundingClientRect()
+    const frame = canvas.getBoundingClientRect()
+    const x = ((box.left + box.width / 2 - frame.left) / frame.width) * 2 - 1
+    const y = -(((box.bottom - frame.top) / frame.height) * 2 - 1)
+    out.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize()
+    const t = (ORIGIN_Z - camera.position.z) / out.z
+    out.multiplyScalar(t).add(camera.position)
+    out.y = Math.max(out.y, ORIGIN_MIN_Y)
+  }
 
   useEffect(() => {
     for (let i = 0; i < STREAKS; i++) streaks.current?.setColorAt(i, SCRATCH.setRGB(0, 0, 0))
@@ -302,21 +321,12 @@ function Stack({ agents, events, reduce, slots }: SceneProps) {
     if (reduce) {
       if (s.prerolled) return
       // Reduced motion: settle a few seconds of traffic once, then hold that frame.
-      for (let i = 0; i < 300; i++) step(s, top ?? null, count, 1 / 60, {})
+      for (let i = 0; i < 300; i++) step(s, top ?? null, count, origin, 1 / 60, {})
       s.prerolled = true
     } else {
-      step(s, top ?? null, count, Math.min(delta, 1 / 20), events.current)
+      step(s, top ?? null, count, origin, Math.min(delta, 1 / 20), events.current)
     }
     for (const layer of layers.current) if (layer) layer.material.uniforms.uTime.value = s.t
-    // Pin each card's bottom centre to its agent's anchor, where its shots start.
-    slots.current.forEach((slot, i) => {
-      const anchor = AGENT_ANCHORS[i]
-      if (!slot || !anchor) return
-      PROJECTED.set(anchor[0], anchor[1] + bob(i, s.t), anchor[2]).project(camera)
-      const x = ((PROJECTED.x + 1) / 2) * size.width
-      const y = ((1 - PROJECTED.y) / 2) * size.height
-      slot.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, calc(-100% - 6px))`
-    })
     // The underside shows the same ripples, fainter.
     if (under && top) under.material.uniforms.uRipples.value = top.material.uniforms.uRipples.value
 
@@ -417,25 +427,30 @@ function Motes({ reduce }: { readonly reduce: boolean }) {
   )
 }
 
-function Beam() {
-  const material = useMemo(() => makeBeamMaterial("#c9c4ff", 0.06), [])
-  return (
-    <mesh position={[0.4, 4.2, -0.6]} rotation-z={-0.08} material={material}>
-      <cylinderGeometry args={[0.5, 5.2, 6.8, 96, 1, true]} />
-    </mesh>
-  )
-}
-
-/** Frames the whole stack wide on desktop and pulls back on narrow screens. */
-function Rig() {
+/**
+ * Frames the stack in the stage element: the camera backs off until the layer spans most of the canvas width, then a
+ * view offset moves the picture down onto the stage. A low camera keeps the stack short enough for the stage.
+ */
+function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefined }) {
   const camera = useThree((state) => state.camera)
   const size = useThree((state) => state.size)
+  const canvas = useThree((state) => state.gl.domElement)
   useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return
+    const frame = canvas.getBoundingClientRect()
+    const target = stage?.current?.getBoundingClientRect()
+    const top = target ? target.top - frame.top : 0
+    const height = target?.height ?? size.height
+    const perUnit = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+    // The layer spans most of the width; narrow screens let it run nearly edge to edge.
     const aspect = size.width / size.height
-    const distance = THREE.MathUtils.clamp(14.5 / (2 * Math.tan(THREE.MathUtils.degToRad(15)) * aspect), 14.5, 22)
-    camera.position.set(0, distance * 0.4, distance)
-    camera.lookAt(0, 0.25, 0)
-  }, [camera, size])
+    const fitWidth = (NAMERA.width + 1.5) / (perUnit * aspect * (aspect > 1.3 ? 0.7 : 0.96))
+    const distance = THREE.MathUtils.clamp(fitWidth, 12, 90)
+    camera.position.set(0, STACK_CENTER_Y + distance * 0.3, distance)
+    camera.lookAt(0, STACK_CENTER_Y, 0)
+    camera.setViewOffset(size.width, size.height, 0, size.height / 2 - (top + height / 2), size.width, size.height)
+    camera.updateProjectionMatrix()
+  }, [camera, canvas, size, stage])
   return null
 }
 
@@ -443,13 +458,12 @@ function Scene(props: SceneProps) {
   return (
     <>
       <color attach="background" args={["#000"]} />
-      <Rig />
+      <Rig stage={props.stage} />
       <Studio tint={TINT} bounce={2} />
-      <Beam />
       <Motes reduce={props.reduce} />
       <Stack {...props} />
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={1.05} luminanceThreshold={0.35} luminanceSmoothing={0.25} radius={0.7} />
+        <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.45} luminanceSmoothing={0.25} radius={0.7} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         <Vignette offset={0.3} darkness={0.6} />
         <Noise opacity={0.04} premultiply blendFunction={BlendFunction.ADD} />
@@ -470,18 +484,18 @@ function useInView(target: RefObject<HTMLElement | null>) {
   return visible
 }
 
-const NO_AGENTS: ReadonlyArray<ReactNode> = []
-
 export interface LayerHeroProps {
   /** Size and place it; the canvas fills this box. */
   readonly className?: string
   readonly style?: CSSProperties
-  /** Style for the canvas alone, such as a mask that fades it into the page; the cards stay crisp. */
-  readonly canvasStyle?: CSSProperties
   /** Hold one settled frame. Defaults to the reduced-motion preference. */
   readonly reduce?: boolean
-  /** Up to four agent cards, floating around the layer; each fires from its bottom centre. */
-  readonly agents?: ReadonlyArray<ReactNode>
+  /** How many agents fire, up to five. */
+  readonly agents?: number
+  /** The agents' cards, anywhere on the page: each fires from its bottom centre. Hidden cards fire from above. */
+  readonly origins?: RefObject<ReadonlyArray<HTMLElement | null>>
+  /** Where to frame the layers, if not the whole box: the stack is fitted inside this element. */
+  readonly stage?: RefObject<HTMLElement | null>
   /** Called as an agent fires an operation. */
   readonly onFire?: (shot: LayerShot) => void
   /** Called as an operation reaches the permission layer. */
@@ -489,15 +503,14 @@ export interface LayerHeroProps {
 }
 
 /**
- * Namera between agents and Ethereum: agents float above the permission layer and fire operations
- * at it as light. Allowed ones ripple violet, pass through and light one of Ethereum's blocks below;
- * refused ones stop at the layer in red. Its own canvas for postprocessing; it stops rendering when
- * scrolled out of view. Decorative, cards included.
+ * Namera between agents and Ethereum: agents fire operations at the permission layer as light.
+ * Allowed ones ripple violet, pass through and light one of Ethereum's blocks below; refused ones
+ * stop at the layer in red. Its own canvas for postprocessing; it stops rendering when scrolled out
+ * of view. Decorative.
  */
 export function LayerHero(
-  { agents = NO_AGENTS, canvasStyle, className, onDecision, onFire, reduce, style }: LayerHeroProps
+  { agents = MAX_AGENTS, className, onDecision, onFire, origins, reduce, stage, style }: LayerHeroProps
 ) {
-  const slots = useRef<Array<HTMLElement | null>>([])
   const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
   const still = reduce ?? prefersReduced
   const holder = useRef<HTMLDivElement>(null)
@@ -508,32 +521,14 @@ export function LayerHero(
   }, [onFire, onDecision])
   return (
     <div ref={holder} data-slot="layer-hero" aria-hidden="true" className={cn("relative", className)} style={style}>
-      <div className="absolute inset-0" style={canvasStyle}>
-        <Canvas
-          dpr={[1, 2]}
-          frameloop={!visible ? "never" : still ? "demand" : "always"}
-          camera={{ fov: 30, position: [0, 6, 15], near: 0.1, far: 80 }}
-          gl={{ antialias: false, powerPreference: "high-performance" }}
-        >
-          <Scene reduce={still} agents={agents.length} events={events} slots={slots} />
-        </Canvas>
-      </div>
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {agents.slice(0, AGENT_ANCHORS.length).map((card, i) => (
-          <div
-            // The anchors are fixed, so the position is the agent's identity.
-            // oxlint-disable-next-line react/no-array-index-key
-            key={i}
-            ref={(slot) => {
-              slots.current[i] = slot
-            }}
-            className="absolute top-0 left-0 will-change-transform"
-            style={{ transform: "translate(-200vw, 0)" }}
-          >
-            {card}
-          </div>
-        ))}
-      </div>
+      <Canvas
+        dpr={[1, 2]}
+        frameloop={!visible ? "never" : still ? "demand" : "always"}
+        camera={{ fov: 30, position: [0, 6, 15], near: 0.1, far: 90 }}
+        gl={{ antialias: false, powerPreference: "high-performance" }}
+      >
+        <Scene reduce={still} agents={agents} events={events} origins={origins} stage={stage} />
+      </Canvas>
     </div>
   )
 }

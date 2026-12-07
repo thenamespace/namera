@@ -94,39 +94,6 @@ export function makeLayerMaterial({ alpha, deny, depth, grid, tint, width }: Lay
   return Object.assign(material, { uniforms })
 }
 
-/* ---------- A soft cone of light ---------- */
-
-const BEAM_VERT = /* glsl */ `
-  varying float vY; varying vec3 vN; varying vec3 vV;
-  void main() {
-    vY = uv.y;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
-    gl_Position = projectionMatrix * mv;
-  }
-`
-const BEAM_FRAG = /* glsl */ `
-  uniform vec3 uColor; uniform float uA;
-  varying float vY; varying vec3 vN; varying vec3 vV;
-  void main() {
-    float facing = pow(abs(dot(vN, vV)), 2.0);
-    float fall = smoothstep(0.0, 0.45, vY) * (1.0 - smoothstep(0.5, 0.95, vY));
-    gl_FragColor = vec4(uColor * facing * fall * uA, 1.0);
-  }
-`
-
-export function makeBeamMaterial(color: string, alpha: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    vertexShader: BEAM_VERT,
-    fragmentShader: BEAM_FRAG,
-    side: THREE.DoubleSide,
-    transparent: true,
-    depthWrite: false,
-    uniforms: { uColor: { value: new THREE.Color(color) }, uA: { value: alpha } },
-    ...ADDITIVE
-  })
-}
-
 /* ---------- Canvas textures ---------- */
 
 /** A light streak: transparent tail at the top, a bright head at the bottom. */
