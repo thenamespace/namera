@@ -5,7 +5,7 @@ import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, isValidElement, type ReactNode } from "react"
 import { Callout } from "./callout.tsx"
 import { Card, Cards } from "./cards.tsx"
-import { Steps } from "./steps.tsx"
+import { Mermaid } from "./mermaid.tsx"
 import { Tab, Tabs } from "./tabs.tsx"
 
 /** A heading with its anchor; the `#` shows on hover so the section can be linked. */
@@ -103,7 +103,7 @@ export const mdxComponents = {
   Callout,
   Card,
   Cards,
-  Steps,
+  Mermaid,
   Tab,
   Tabs
 } satisfies MDXComponents

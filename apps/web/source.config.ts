@@ -1,4 +1,5 @@
 import { nameraTheme } from "@namera-ai/ui/code/theme"
+import { remarkMdxMermaid } from "fumadocs-core/mdx-plugins"
 import { defineCollections, defineConfig, defineDocs } from "fumadocs-mdx/config"
 import { blogSchema, docsPageSchema, ecosystemSchema, policySchema } from "./src/lib/schemas.ts"
 
@@ -22,5 +23,8 @@ export const blog = defineCollections({ type: "doc", dir: "content/blog", schema
 
 export default defineConfig({
   // Code is highlighted at build in the kit's theme, so pages ship highlighted HTML and no highlighter.
-  mdxOptions: { rehypeCodeOptions: { themes: { light: nameraTheme, dark: nameraTheme }, defaultColor: "dark" } }
+  mdxOptions: {
+    remarkPlugins: [remarkMdxMermaid],
+    rehypeCodeOptions: { themes: { light: nameraTheme, dark: nameraTheme }, defaultColor: "dark" }
+  }
 })
