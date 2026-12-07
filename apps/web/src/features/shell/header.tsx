@@ -1,7 +1,7 @@
 import { Wordmark } from "@namera-ai/ui/components/brand/mark"
 import { Button } from "@namera-ai/ui/components/ui/button"
 import { Icon } from "@namera-ai/ui/icons/icon"
-import { MenuIcon, SearchIcon } from "@namera-ai/ui/icons/set"
+import { MenuIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { Link } from "@tanstack/react-router"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
@@ -9,7 +9,7 @@ import { site } from "../../lib/site.ts"
 import { GitHubMark } from "./github-mark.tsx"
 import { MainNav } from "./main-nav.tsx"
 
-// The search dialog and its index engine load on first use (⌘K or the search button), not with the page.
+// The search dialog and its index engine load on first use (⌘K), not with the page.
 const loadSearch = () => import("./search.tsx")
 const Search = lazy(() => loadSearch().then((module) => ({ default: module.Search })))
 
@@ -69,17 +69,6 @@ export function Header() {
           <MainNav />
         </div>
         <div className="ml-auto flex items-center gap-1.5">
-          <button
-            type="button"
-            aria-label="Search docs"
-            aria-keyshortcuts="Meta+K Control+K"
-            onClick={openSearch}
-            onPointerEnter={() => void loadSearch()}
-            className="flex h-8 cursor-pointer items-center gap-2 rounded-full px-2.5 font-sans text-[13px] text-fg-2 transition-colors duration-(--duration-fast) hover:bg-ink-3 hover:text-fg-1 focus-visible:focus-ring"
-          >
-            <Icon icon={SearchIcon} size={15} />
-            <kbd className="hidden rounded-md bg-ink-3 px-1.5 font-sans text-[11px] text-fg-3 lg:inline">⌘K</kbd>
-          </button>
           <a
             href={site.github}
             aria-label="Namera on GitHub"
