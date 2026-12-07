@@ -8,6 +8,7 @@ import { codegenCommand } from "./commands/codegen.ts"
 import { contractsCommand } from "./commands/contracts.ts"
 import { devnetCommand } from "./commands/devnet.ts"
 import { distTypes } from "./commands/distTypes.ts"
+import { docsReference } from "./commands/docsReference.ts"
 import { lint } from "./commands/lint.ts"
 import { oxPin } from "./commands/oxPin.ts"
 import { packCheck } from "./commands/packCheck.ts"
@@ -26,6 +27,7 @@ export const cli = Command.make("scripts").pipe(
     contractsCommand,
     devnetCommand,
     distTypes,
+    docsReference,
     lint,
     oxPin,
     packCheck,

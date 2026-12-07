@@ -24,6 +24,7 @@
     "contracts:verify": "node scripts/bin.ts contracts verify",
     "coverage": "vitest run --coverage",
     "docs:check": "effect-kit-jsdocs --check",
+    "docs:reference": "node scripts/bin.ts docs-reference",
     "format": "dprint fmt",
     "format:check": "dprint check",
     "lint": "oxlint --deny-warnings && node scripts/bin.ts lint && pnpm --filter @namera-ai/contracts-sol lint",

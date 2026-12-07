@@ -13,9 +13,11 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY patches ./patches
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
 COPY . .
-# Only the site and the workspace packages it imports; no install scripts (Foundry, git hooks) are needed.
+# Only the site, the workspace packages it imports, and the scripts that generate its API reference before the build;
+# no install scripts (Foundry, git hooks) are needed. Without Foundry's build output, the reference reads NatSpec from
+# the Solidity sources.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --offline --ignore-scripts --filter "@namera-ai/web..."
+    pnpm install --frozen-lockfile --offline --ignore-scripts --filter "@namera-ai/web..." --filter "scripts..."
 ARG SITE_URL="https://namera.ai"
 RUN VITE_SITE_URL="$SITE_URL" pnpm --filter @namera-ai/web build
 # The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.

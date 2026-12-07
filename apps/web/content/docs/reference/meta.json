@@ -2,5 +2,5 @@
   "title": "API reference",
   "description": "Every export, generated from the code",
   "root": true,
-  "pages": ["index"]
+  "pages": ["index", "sdk", "contracts"]
 }
