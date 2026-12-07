@@ -130,3 +130,19 @@ export function labelTexture(text: string): THREE.CanvasTexture {
   texture.anisotropy = 8
   return texture
 }
+
+/** A logo image drawn onto a square canvas with a margin, so vector logos stay sharp at any size. Fills in once loaded. */
+export function logoTexture(url: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = 256
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  const image = new Image()
+  image.onload = () => {
+    canvas.getContext("2d")?.drawImage(image, 36, 36, 184, 184)
+    texture.needsUpdate = true
+  }
+  image.src = url
+  return texture
+}
