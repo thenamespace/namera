@@ -5,11 +5,48 @@ import { ActivityLog, AgentCard, AGENTS, useAgentActivity } from "./hero-activit
 /* Everything in the hero that moves: the render behind the copy, the agents around it, and the decision log for
    screens too narrow for the cards. Loaded lazily with the render, so none of it weighs on the first paint. */
 
-/** The chains printed on the render's chain plate. */
-const CHAIN_LOGOS = ["/logos/ethereum.svg", "/logos/base-square.svg", "/logos/arbitrum.svg", "/logos/optimism.svg"]
+/** The chains Namera supports or is scanning for support (research/reports, chain support scan), printed on the
+    render's chain plate. Launch chains first. */
+const CHAIN_LOGOS = [
+  "ethereum",
+  "base",
+  "arbitrum-one",
+  "optimism",
+  "polygon",
+  "avalanche",
+  "binance-smart-chain",
+  "unichain",
+  "celo",
+  "gnosis",
+  "world",
+  "hyper-evm",
+  "mantle",
+  "ink",
+  "linea",
+  "berachain",
+  "scroll",
+  "monad",
+  "sonic",
+  "tempo",
+  "mega-eth",
+  "robinhood",
+  "arc",
+  "plasma",
+  "sei-network",
+  "lisk",
+  "soneium",
+  "katana",
+  "apechain",
+  "arbitrum-nova",
+  "bob",
+  "mode",
+  "abstract",
+  "zksync",
+  "fraxtal"
+].map((chain) => `/logos/chains/${chain}.svg`)
 
-// Fade the render into the page at the top and bottom.
-const sceneFade = { maskImage: "linear-gradient(180deg, transparent, #000 12%, #000 90%, transparent)" } as const
+// Fade the render in at the top; the chain plate sits just above the bottom edge, so that stays sharp.
+const sceneFade = { maskImage: "linear-gradient(180deg, transparent, #000 12%)" } as const
 
 /** Where the agent cards float around the copy, by agent. Narrower screens leave too little room beside it. */
 const CARD_SPOTS: ReadonlyArray<CSSProperties> = [

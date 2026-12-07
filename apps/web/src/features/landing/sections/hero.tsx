@@ -51,7 +51,7 @@ export function Hero() {
           <HeroScene stage={stage} />
         </Suspense>
       </LazyMount>
-      <div className="relative z-1 mx-auto grid max-w-3xl justify-items-center gap-6 px-5 pt-16 text-center sm:px-8 lg:pt-20">
+      <div className="relative z-1 mx-auto grid max-w-3xl justify-items-center gap-6 px-5 pt-20 text-center sm:px-8 lg:pt-28">
         <Display as="h1" className="text-[clamp(42px,5.2vw,76px)] leading-[1.02]">
           Give agents a budget, <br className="max-sm:hidden" />
           <em>not</em> your keys

@@ -15,3 +15,4 @@ Official marks only. Each company's trademark rules apply.
 | runtimes/*.svg            | Simple Icons 16.38.0 (CC0), in their brand colours; Bun and Deno (brand black) are white here              |
 | protocols/morpho.svg      | cdn.morpho.org, `assets/logos/morpho.svg`                                                                  |
 | protocols/*.svg (others)  | web3icons 4.0.62 (MIT), `@web3icons/core` branded set: Aave, Uniswap, Lido, ENS, USDC, ETH and PEPE        |
+| chains/*.svg              | web3icons 4.0.62 (MIT), `@web3icons/core` mono network set, filled white                                   |
