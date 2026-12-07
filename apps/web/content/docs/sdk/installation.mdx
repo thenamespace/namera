@@ -1,0 +1,178 @@
+---
+title: Installation
+description: Install @namera-ai/sdk and its peers, check your runtime and TypeScript setup, and pick the right entry point.
+type: guide
+---
+
+This guide installs `@namera-ai/sdk` and explains what each of its entry points is for.
+
+## Prerequisites
+
+- Node 22.19 or later, Bun, Deno, Cloudflare Workers or a modern browser. See [Runtimes](#runtimes).
+- A package manager: pnpm, npm, yarn or bun.
+
+## 1. Install the SDK
+
+Version 2 is a release candidate, published under the npm `rc` tag. The `latest` tag still points to version 1,
+which is not compatible.
+
+<Tabs items={["pnpm","npm","yarn","bun"]}>
+<Tab value="pnpm">
+
+```sh
+pnpm add @namera-ai/sdk@rc viem effect
+```
+
+</Tab>
+<Tab value="npm">
+
+```sh
+npm install @namera-ai/sdk@rc viem effect
+```
+
+</Tab>
+<Tab value="yarn">
+
+```sh
+yarn add @namera-ai/sdk@rc viem effect
+```
+
+</Tab>
+<Tab value="bun">
+
+```sh
+bun add @namera-ai/sdk@rc viem effect
+```
+
+</Tab>
+</Tabs>
+
+`viem` and `effect` are peer dependencies, so your app and the SDK share one copy of each. You need `effect` even if
+you only use the Promise API: the SDK runs on it internally.
+
+## 2. Add optional peers
+
+Three peers are optional. Install one only when you use the feature that needs it.
+
+| Peer                     | Version   | Needed for                                                    |
+| ------------------------ | --------- | ------------------------------------------------------------- |
+| `viem`                   | `^2.58.4` | Always                                                        |
+| `effect`                 | `^4.1.5`  | Always                                                        |
+| `@napi-rs/keyring`       | `^2.1.2`  | `Keystore.osKeychain` from `@namera-ai/sdk/node`              |
+| `@effect/opentelemetry`  | `^4.1.5`  | `@namera-ai/sdk/otel`                                         |
+| `@opentelemetry/api`     | `^1.9.0`  | `@namera-ai/sdk/otel`                                         |
+
+Without `@napi-rs/keyring`, every operation on an OS keychain store fails with `KeystoreError` (`Unavailable`).
+
+## 3. Check it works
+
+This script builds a session in memory. It does no I/O, so it needs no network or key.
+
+```ts title="check.ts"
+import { Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { parseEther, parseUnits } from "viem"
+
+const session = Session.from({
+  signer: SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"),
+  validUntil: Session.expiresIn({ days: 1 }),
+  policies: [
+    Policy.erc20Transfer({
+      token: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      to: ["0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"],
+      amount: { lte: parseUnits("25", 6) }
+    }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+
+console.log(Session.validate(session).ok)
+```
+
+```text title="Output"
+true
+```
+
+## Runtimes
+
+The SDK runs on Node 22.19 and later, Bun, Deno, Cloudflare Workers and browsers. Its CI runs the same smoke test on
+Node, Bun, Deno, Chromium and Cloudflare's workerd.
+
+Two entry points depend on the runtime:
+
+- `@namera-ai/sdk/node` needs Node, Bun or Deno. It stores keys in files or in the OS keychain.
+- `@namera-ai/sdk/browser` needs a browser. It stores keys with WebCrypto in IndexedDB.
+
+Everything else works in every runtime listed.
+
+## TypeScript
+
+The SDK ships its own types. Your project needs:
+
+- `strict` mode, which viem's and the SDK's types assume.
+- A `moduleResolution` that reads the package's `exports` map: `bundler`, `node16` or `nodenext`.
+- A `target` of ES2020 or later, for `bigint` literals such as `25_000000n`.
+
+The SDK is built with TypeScript 7.
+
+## Entry points
+
+The SDK has two APIs with the same modules and names. The **Promise API** is `@namera-ai/sdk`; its asynchronous
+functions return promises. The **Effect API** is `@namera-ai/sdk/effect`; its asynchronous functions return an
+`Effect` with typed errors. See [The Effect API](/docs/sdk/the-effect-api).
+
+| Entry point                  | What it exports                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `@namera-ai/sdk`             | Every core module: `Session`, `Policy`, `Grant`, `GrantRequest`, accounts, keys, infrastructure and errors |
+| `@namera-ai/sdk/accounts`    | `KernelAccount`, `SmartAccount`, `AccountError`                                   |
+| `@namera-ai/sdk/keys`        | `Key`, `Keystore`, `SessionKey`, `KeystoreError`, `SessionKeyError`               |
+| `@namera-ai/sdk/infra`       | `Bundler`, `Paymaster`, `Compat` and their errors                                 |
+| `@namera-ai/sdk/node`        | `Keystore.file` and `Keystore.osKeychain`, for Node, Bun and Deno                 |
+| `@namera-ai/sdk/browser`     | `Keystore.webCrypto`, for browsers                                                |
+| `@namera-ai/sdk/decorators`  | `nameraActions()`, which adds Namera's functions to a viem client                 |
+| `@namera-ai/sdk/otel`        | `Otel`, which sends Namera's spans to OpenTelemetry                               |
+
+`accounts`, `keys` and `infra` hold the same modules as the root entry point. Import from them to make a dependency
+explicit; the result is the same. Each module is also importable on its own, for example `@namera-ai/sdk/Session`.
+
+The Effect API has a twin of every entry point but `decorators` and `otel`: `@namera-ai/sdk/effect`,
+`@namera-ai/sdk/effect/accounts`, `@namera-ai/sdk/effect/keys`, `@namera-ai/sdk/effect/infra`,
+`@namera-ai/sdk/effect/node` and `@namera-ai/sdk/effect/browser`. `Otel.layer` from `@namera-ai/sdk/otel` serves
+Effect programs.
+
+The root and the Node entry point both export a module named `Keystore`. Rename one when you need both:
+
+```ts title="keystore.ts"
+import { Keystore } from "@namera-ai/sdk"
+import { Keystore as NodeKeystore } from "@namera-ai/sdk/node"
+
+const store = NodeKeystore.file({ path: "./keys", password: process.env.KEYS_PASSWORD as string })
+const key = await Keystore.create(store, { curve: "secp256k1", label: "agent-1" })
+
+console.log(key.curve)
+```
+
+```text title="Output"
+secp256k1
+```
+
+## Troubleshooting
+
+### Version 1 was installed
+
+`pnpm add @namera-ai/sdk` without a tag installs version 1 from `latest`. Install `@namera-ai/sdk@rc`.
+
+### A browser bundle fails on `node:fs/promises`
+
+The bundle imports `@namera-ai/sdk/node`, which uses Node's file system. Import key stores for browsers from
+`@namera-ai/sdk/browser`.
+
+### Types of `@namera-ai/sdk/effect` are not found
+
+Your `moduleResolution` is `node` or `classic`, which ignore the `exports` map. Set it to `bundler`, `node16` or
+`nodenext`.
+
+## Next steps
+
+- [Quickstart](/docs/sdk/quickstart): a session, a grant and an agent's first operation on Base Sepolia.
+- [How Namera works](/docs/sdk/how-namera-works): the system end to end.
+- [The Effect API](/docs/sdk/the-effect-api): the same SDK with typed errors.
