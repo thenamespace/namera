@@ -7,7 +7,7 @@ export const site = {
   url: import.meta.env?.VITE_SITE_URL ?? "https://namera.ai",
   description:
     "The permission layer for your wallet: AI agents spend within limits you set, enforced on-chain and revocable in one signature.",
-  github: "https://github.com/thenamespace/namera-core",
+  github: "https://github.com/thenamespace/namera",
   x: "https://x.com/namera_ai",
   install: "pnpm add @namera-ai/sdk"
 } as const
