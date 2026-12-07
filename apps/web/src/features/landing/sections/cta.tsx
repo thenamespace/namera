@@ -36,7 +36,7 @@ export function ClosingCta() {
           Set up your first agent with limits in a few minutes.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "quickstart" }} />}>
+          <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>
             Get started
           </Button>
           <Button variant="secondary" size="lg" render={<Link to="/docs/$" params={{ _splat: "" }} />}>

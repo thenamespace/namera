@@ -1,0 +1,6 @@
+{
+  "title": "SDK",
+  "description": "@namera-ai/sdk, for TypeScript",
+  "root": true,
+  "pages": ["---Getting started---", "index", "quickstart", "---Concepts---", "sessions-and-policies"]
+}

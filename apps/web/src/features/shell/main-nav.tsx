@@ -62,7 +62,7 @@ export function MainNav() {
                 <PanelLink href="/#how-it-works">How it works</PanelLink>
                 <PanelLink render={<Link to="/policies" />}>Policies</PanelLink>
                 <PanelLink render={<Link to="/ecosystem" />}>Ecosystem</PanelLink>
-                <PanelLink render={<Link to="/docs/$" params={{ _splat: "quickstart" }} />}>Quickstart</PanelLink>
+                <PanelLink render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>Quickstart</PanelLink>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <NavigationMenuFeature render={<Link to="/policies" />} className="min-h-[200px]">
@@ -88,8 +88,8 @@ export function MainNav() {
           <NavigationMenuContent>
             <div className="grid w-[380px] grid-cols-2 gap-x-2 gap-y-0.5 p-1">
               <PanelLink render={<Link to="/docs/$" params={{ _splat: "" }} />}>Docs</PanelLink>
-              <PanelLink render={<Link to="/docs/$" params={{ _splat: "quickstart" }} />}>Quickstart</PanelLink>
-              <PanelLink render={<Link to="/docs/$" params={{ _splat: "concepts/sessions-and-policies" }} />}>
+              <PanelLink render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>Quickstart</PanelLink>
+              <PanelLink render={<Link to="/docs/$" params={{ _splat: "sdk/sessions-and-policies" }} />}>
                 Concepts
               </PanelLink>
               <PanelLink href="/llms.txt">llms.txt</PanelLink>

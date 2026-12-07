@@ -78,7 +78,7 @@ export function Header() {
           </a>
           <Link
             to="/docs/$"
-            params={{ _splat: "quickstart" }}
+            params={{ _splat: "sdk/quickstart" }}
             className="ms-1 hidden h-9 items-center rounded-full bg-[#1a1b1e] px-4 font-sans text-[14px] font-medium text-fg-1 no-underline shadow-[inset_0_0_0_1px_var(--line-2)] transition-colors duration-(--duration-fast) hover:bg-[#222327] focus-visible:focus-ring sm:inline-flex"
           >
             Get started

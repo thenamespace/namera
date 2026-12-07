@@ -60,7 +60,7 @@ export function Hero() {
           Namera is the permission layer for your wallets. Agents spend within the limits you set, enforced on-chain.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "quickstart" }} />}>
+          <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>
             Get started
           </Button>
           <SetupPromptButton />

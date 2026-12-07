@@ -1,0 +1,6 @@
+{
+  "title": "Contracts",
+  "description": "The Solidity contracts on chain",
+  "root": true,
+  "pages": ["---Getting started---", "index"]
+}

@@ -2,6 +2,11 @@ import { pageSchema } from "fumadocs-core/source/schema"
 import { z } from "zod"
 import { ecosystemCategories, policyKinds } from "./taxonomy.ts"
 
+/** A docs page. `type` says which kind of page it is (see DOCS_STYLE.md); generated reference pages are `reference`. */
+export const docsPageSchema = pageSchema.extend({
+  type: z.enum(["tutorial", "guide", "concept", "reference"]).optional()
+})
+
 /**
  * A policy page. `contract` names the export in `@namera-ai/contracts` whose deployments render as the address table;
  * `community` policies are written by others and reviewed by us before they're merged.

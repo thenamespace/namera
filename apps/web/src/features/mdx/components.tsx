@@ -4,6 +4,9 @@ import { Link } from "@tanstack/react-router"
 import type { MDXComponents } from "mdx/types"
 import { type ComponentProps, isValidElement, type ReactNode } from "react"
 import { Callout } from "./callout.tsx"
+import { Card, Cards } from "./cards.tsx"
+import { Steps } from "./steps.tsx"
+import { Tab, Tabs } from "./tabs.tsx"
 
 /** A heading with its anchor; the `#` shows on hover so the section can be linked. */
 function heading(Tag: "h2" | "h3" | "h4", className: string) {
@@ -97,5 +100,10 @@ export const mdxComponents = {
     />
   ),
   table: Table,
-  Callout
+  Callout,
+  Card,
+  Cards,
+  Steps,
+  Tab,
+  Tabs
 } satisfies MDXComponents

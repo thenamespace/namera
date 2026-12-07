@@ -29,7 +29,7 @@ export function MobileNavSheet(
         <Button
           variant="primary"
           className="mt-4"
-          render={<Link to="/docs/$" params={{ _splat: "quickstart" }} onClick={close} />}
+          render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} onClick={close} />}
         >
           Get started
         </Button>

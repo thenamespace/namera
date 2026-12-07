@@ -43,7 +43,7 @@ export function Developer() {
           api="Grant.check"
           title="Dry-run before you send"
           body="Check calls against a grant before signing. You get the answer your account would give, with the reason."
-          href="/docs/quickstart"
+          href="/docs/sdk/quickstart"
         >
           <DryRun />
         </Feature>
@@ -51,7 +51,7 @@ export function Developer() {
           api="Grant.watchStatus"
           title="Watch every grant"
           body="Stream a grant's status, usage and what is left of its limits, on every chain it runs on."
-          href="/docs/quickstart"
+          href="/docs/sdk/quickstart"
         >
           <StatusFeed />
         </Feature>

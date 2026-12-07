@@ -1,13 +1,13 @@
 import { nameraTheme } from "@namera-ai/ui/code/theme"
 import { defineCollections, defineConfig, defineDocs } from "fumadocs-mdx/config"
-import { blogSchema, ecosystemSchema, policySchema } from "./src/lib/schemas.ts"
+import { blogSchema, docsPageSchema, ecosystemSchema, policySchema } from "./src/lib/schemas.ts"
 
 // The four content collections, compiled at build. Schemas validate frontmatter here and never reach the browser;
 // processed Markdown is kept for llms.txt and the `.md` twin of every page.
 
 const postprocess = { includeProcessedMarkdown: true }
 
-export const docs = defineDocs({ dir: "content/docs", docs: { postprocess } })
+export const docs = defineDocs({ dir: "content/docs", docs: { schema: docsPageSchema, postprocess } })
 
 export const policies = defineCollections({ type: "doc", dir: "content/policies", schema: policySchema, postprocess })
 
