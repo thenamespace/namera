@@ -50,3 +50,7 @@ html {
 @keyframes rise {
   from { opacity: 0; translate: 0 6px; }
 }
+/* The hero's agent cards drift up and down. */
+@keyframes drift {
+  50% { translate: 0 -8px; }
+}

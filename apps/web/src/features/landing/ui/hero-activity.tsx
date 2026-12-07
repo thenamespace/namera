@@ -1,9 +1,11 @@
+import { Icon } from "@namera-ai/ui/icons/icon"
+import { InvoiceIcon, ResearchIcon, TradingIcon, YieldIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import type { LayerShot } from "@namera-ai/ui/three/layer-hero"
-import { useCallback, useRef, useState } from "react"
+import { type CSSProperties, type Ref, useCallback, useRef, useState } from "react"
 
 /* The hero's agents and what they try. The render decides whether each shot is allowed; the page picks an operation
-   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name. */
+   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule its card states. */
 
 type Logo = "aave" | "uniswap" | "morpho" | "lido" | "usdc" | "eth" | "ens" | "pepe"
 
@@ -17,18 +19,20 @@ interface Operation {
 
 interface Agent {
   readonly name: string
-  readonly initials: string
-  /** Avatar colour. */
+  readonly icon: typeof TradingIcon
   readonly hue: string
+  /** The rule the card shows under the name. */
+  readonly budget: string
   readonly allowed: readonly [Operation, ...Array<Operation>]
   readonly refused: readonly [Operation, ...Array<Operation>]
 }
 
-const AGENTS: ReadonlyArray<Agent> = [
+export const AGENTS: ReadonlyArray<Agent> = [
   {
-    name: "trading-agent",
-    initials: "TR",
+    name: "Trading agent",
+    icon: TradingIcon,
     hue: "#9d8cff",
+    budget: "2,000 USDC a day",
     allowed: [
       { logo: "uniswap", protocol: "Uniswap", action: "Swapped 500 USDC for ETH" },
       { logo: "uniswap", protocol: "Uniswap", action: "Swapped 0.2 ETH for USDC" }
@@ -36,9 +40,10 @@ const AGENTS: ReadonlyArray<Agent> = [
     refused: [{ logo: "pepe", protocol: "Uniswap", action: "Swap 900 USDC for PEPE", reason: "PEPE is not allowed" }]
   },
   {
-    name: "yield-agent",
-    initials: "YI",
+    name: "Yield agent",
+    icon: YieldIcon,
     hue: "#3dd6c6",
+    budget: "Aave, Morpho and Lido",
     allowed: [
       { logo: "aave", protocol: "Aave", action: "Supplied 1,200 USDC" },
       { logo: "morpho", protocol: "Morpho", action: "Deposited 800 USDC" },
@@ -47,22 +52,24 @@ const AGENTS: ReadonlyArray<Agent> = [
     refused: [{ logo: "aave", protocol: "Aave", action: "Withdraw to 0x7a3f…91c2", reason: "Not an allowed recipient" }]
   },
   {
-    name: "payments-agent",
-    initials: "PA",
+    name: "Payments agent",
+    icon: InvoiceIcon,
     hue: "#f5b544",
+    budget: "1,000 USDC a day",
     allowed: [
-      { logo: "usdc", protocol: "USDC transfer", action: "Paid acme.eth 120 USDC" },
+      { logo: "usdc", protocol: "USDC", action: "Paid acme.eth 120 USDC" },
       { logo: "ens", protocol: "ENS", action: "Renewed agent.eth" }
     ],
-    refused: [{ logo: "usdc", protocol: "USDC transfer", action: "Send 4,000 USDC", reason: "Over the daily limit" }]
+    refused: [{ logo: "usdc", protocol: "USDC", action: "Send 4,000 USDC", reason: "Over the daily limit" }]
   },
   {
-    name: "research-agent",
-    initials: "RE",
-    hue: "#f472b6",
+    name: "Research agent",
+    icon: ResearchIcon,
+    hue: "#60a5fa",
+    budget: "50 USDC a day",
     allowed: [
-      { logo: "usdc", protocol: "USDC transfer", action: "Paid data.eth 5 USDC" },
-      { logo: "eth", protocol: "ETH transfer", action: "Paid 0.01 ETH for compute" }
+      { logo: "usdc", protocol: "USDC", action: "Paid data.eth 5 USDC" },
+      { logo: "eth", protocol: "ETH", action: "Paid 0.01 ETH for compute" }
     ],
     refused: [{ logo: "usdc", protocol: "USDC", action: "Approve unlimited USDC", reason: "No rule allows approvals" }]
   }
@@ -95,7 +102,7 @@ export interface Entry extends Operation {
   readonly id: number
 }
 
-/** Follows the render: what each agent is doing now, and a log of decisions for small screens. */
+/** Follows the render: what each agent is doing now, and a log of decisions for screens without the cards. */
 export function useAgentActivity() {
   const [agents, setAgents] = useState<ReadonlyArray<AgentState>>(() =>
     AGENTS.map((agent) => ({ name: agent.name, operation: agent.allowed[0], status: "allowed", serial: 0 }))
@@ -136,32 +143,52 @@ export function useAgentActivity() {
 
 const STATUS_LABEL: Record<Status, string> = { checking: "Checking", allowed: "Allowed", refused: "Refused" }
 
-/** An agent floating over the render: who it is, what it just tried, and the verdict. */
-export function AgentCard({ index, state }: { readonly index: number; readonly state: AgentState }) {
+interface AgentCardProps {
+  readonly index: number
+  readonly state: AgentState
+  readonly className?: string
+  readonly style?: CSSProperties
+  readonly ref?: Ref<HTMLDivElement>
+}
+
+/** An agent floating around the hero: who it is, its budget, what it just tried, and the verdict. */
+export function AgentCard({ className, index, ref, state, style }: AgentCardProps) {
   const agent = AGENTS[index]
   if (!agent) return null
   const { operation, status } = state
   const reason = status === "refused" ? operation.reason : undefined
   return (
     <div
+      ref={ref}
+      aria-hidden="true"
       className={cn(
-        "w-[252px] rounded-2xl border bg-ink-1 p-2.5 text-left shadow-[0_16px_40px_-16px_rgb(0_0_0/0.9)] transition-[border-color,box-shadow] duration-500 max-md:hidden",
-        status === "allowed" && "border-allow/35 shadow-[0_0_28px_-10px_var(--color-allow)]",
-        status === "refused" && "border-deny/45 shadow-[0_0_28px_-10px_var(--color-deny)]",
-        status === "checking" && "border-line-1"
+        "pointer-events-none w-[272px] rounded-2xl border bg-ink-1 p-2.5 text-left shadow-[0_18px_44px_-18px_rgb(0_0_0/0.95)] transition-[border-color] duration-500",
+        status === "allowed" && "border-allow/25",
+        status === "refused" && "border-deny/40",
+        status === "checking" && "border-line-2",
+        className
       )}
+      style={style}
     >
-      <div className="flex items-center gap-2 px-0.5">
+      <div className="flex items-center gap-2.5 px-0.5">
         <span
-          className="grid size-6 place-items-center rounded-md font-mono text-[9.5px]"
-          style={{ color: agent.hue, backgroundColor: `color-mix(in oklab, ${agent.hue} 16%, transparent)` }}
+          className="grid size-8 flex-none place-items-center rounded-[10px] border"
+          style={{
+            color: agent.hue,
+            borderColor: `color-mix(in oklab, ${agent.hue} 30%, transparent)`,
+            background:
+              `linear-gradient(160deg, color-mix(in oklab, ${agent.hue} 26%, transparent), color-mix(in oklab, ${agent.hue} 6%, transparent))`
+          }}
         >
-          {agent.initials}
+          <Icon icon={agent.icon} size={16} />
         </span>
-        <span className="text-[12.5px] text-fg-1">{agent.name}</span>
+        <span className="grid min-w-0">
+          <span className="truncate text-[13px] text-fg-1">{agent.name}</span>
+          <span className="truncate font-mono text-[10.5px] text-fg-3">{agent.budget}</span>
+        </span>
         <span
           className={cn(
-            "ml-auto flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px]",
+            "ml-auto flex flex-none items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px]",
             status === "checking" && "bg-white/6 text-fg-2",
             status === "allowed" && "bg-allow/12 text-allow",
             status === "refused" && "bg-deny/12 text-deny"
@@ -173,7 +200,7 @@ export function AgentCard({ index, state }: { readonly index: number; readonly s
       </div>
       <div
         key={state.serial}
-        className="mt-2 flex items-center gap-2.5 rounded-xl border border-line-1 bg-ink-0 px-2 py-1.5 animate-[rise_.45s_var(--ease-glide)_both]"
+        className="mt-2.5 flex items-center gap-2.5 rounded-xl border border-line-1 bg-ink-0 px-2 py-1.5 animate-[rise_.45s_var(--ease-glide)_both]"
       >
         <ProtocolLogo logo={operation.logo} size={24} />
         <span className="grid min-w-0">
