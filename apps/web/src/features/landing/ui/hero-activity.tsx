@@ -1,15 +1,13 @@
-import { Icon } from "@namera-ai/ui/icons/icon"
-import { InvoiceIcon, ResearchIcon, TradingIcon, YieldIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import type { LayerShot } from "@namera-ai/ui/three/layer-hero"
-import { type CSSProperties, type Ref, useCallback, useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 
 /* The hero's agents and what they try. The render decides whether each shot is allowed; the page picks an operation
-   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule its card states. */
+   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name. */
 
 type Logo = "aave" | "uniswap" | "morpho" | "lido" | "usdc" | "eth" | "ens" | "pepe"
 
-interface Operation {
+export interface Operation {
   readonly logo: Logo
   readonly protocol: string
   readonly action: string
@@ -19,20 +17,13 @@ interface Operation {
 
 interface Agent {
   readonly name: string
-  readonly icon: typeof TradingIcon
-  readonly hue: string
-  /** The rule the card shows under the name. */
-  readonly budget: string
   readonly allowed: readonly [Operation, ...Array<Operation>]
   readonly refused: readonly [Operation, ...Array<Operation>]
 }
 
 export const AGENTS: ReadonlyArray<Agent> = [
   {
-    name: "Trading agent",
-    icon: TradingIcon,
-    hue: "#9d8cff",
-    budget: "2,000 USDC a day",
+    name: "trading-agent",
     allowed: [
       { logo: "uniswap", protocol: "Uniswap", action: "Swapped 500 USDC for ETH" },
       { logo: "uniswap", protocol: "Uniswap", action: "Swapped 0.2 ETH for USDC" }
@@ -40,10 +31,7 @@ export const AGENTS: ReadonlyArray<Agent> = [
     refused: [{ logo: "pepe", protocol: "Uniswap", action: "Swap 900 USDC for PEPE", reason: "PEPE is not allowed" }]
   },
   {
-    name: "Yield agent",
-    icon: YieldIcon,
-    hue: "#3dd6c6",
-    budget: "Aave, Morpho and Lido",
+    name: "yield-agent",
     allowed: [
       { logo: "aave", protocol: "Aave", action: "Supplied 1,200 USDC" },
       { logo: "morpho", protocol: "Morpho", action: "Deposited 800 USDC" },
@@ -52,10 +40,7 @@ export const AGENTS: ReadonlyArray<Agent> = [
     refused: [{ logo: "aave", protocol: "Aave", action: "Withdraw to 0x7a3f…91c2", reason: "Not an allowed recipient" }]
   },
   {
-    name: "Payments agent",
-    icon: InvoiceIcon,
-    hue: "#f5b544",
-    budget: "1,000 USDC a day",
+    name: "payments-agent",
     allowed: [
       { logo: "usdc", protocol: "USDC", action: "Paid acme.eth 120 USDC" },
       { logo: "ens", protocol: "ENS", action: "Renewed agent.eth" }
@@ -63,10 +48,7 @@ export const AGENTS: ReadonlyArray<Agent> = [
     refused: [{ logo: "usdc", protocol: "USDC", action: "Send 4,000 USDC", reason: "Over the daily limit" }]
   },
   {
-    name: "Research agent",
-    icon: ResearchIcon,
-    hue: "#60a5fa",
-    budget: "50 USDC a day",
+    name: "research-agent",
     allowed: [
       { logo: "usdc", protocol: "USDC", action: "Paid data.eth 5 USDC" },
       { logo: "eth", protocol: "ETH", action: "Paid 0.01 ETH for compute" }
@@ -88,7 +70,7 @@ export function ProtocolLogo({ logo, size = 30 }: { readonly logo: Logo; readonl
   )
 }
 
-type Status = "checking" | "allowed" | "refused"
+export type Status = "checking" | "allowed" | "refused"
 
 export interface AgentState {
   readonly name: string
@@ -139,76 +121,6 @@ export function useAgentActivity() {
   }, [])
 
   return { agents, log, onFire, onDecision }
-}
-
-const STATUS_LABEL: Record<Status, string> = { checking: "Checking", allowed: "Allowed", refused: "Refused" }
-
-interface AgentCardProps {
-  readonly index: number
-  readonly state: AgentState
-  readonly className?: string
-  readonly style?: CSSProperties
-  readonly ref?: Ref<HTMLDivElement>
-}
-
-/** An agent floating around the hero: who it is, its budget, what it just tried, and the verdict. */
-export function AgentCard({ className, index, ref, state, style }: AgentCardProps) {
-  const agent = AGENTS[index]
-  if (!agent) return null
-  const { operation, status } = state
-  const reason = status === "refused" ? operation.reason : undefined
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none w-[272px] rounded-2xl border border-line-1 bg-ink-1 p-2.5 text-left shadow-[0_18px_44px_-18px_rgb(0_0_0/0.95)]",
-        className
-      )}
-      style={style}
-    >
-      <div className="flex items-center gap-2.5 px-0.5">
-        <span
-          className="grid size-8 flex-none place-items-center rounded-[10px] border"
-          style={{
-            color: agent.hue,
-            borderColor: `color-mix(in oklab, ${agent.hue} 30%, transparent)`,
-            background:
-              `linear-gradient(160deg, color-mix(in oklab, ${agent.hue} 26%, transparent), color-mix(in oklab, ${agent.hue} 6%, transparent))`
-          }}
-        >
-          <Icon icon={agent.icon} size={16} />
-        </span>
-        <span className="grid min-w-0">
-          <span className="truncate text-[13px] text-fg-1">{agent.name}</span>
-          <span className="truncate font-mono text-[10.5px] text-fg-3">{agent.budget}</span>
-        </span>
-        <span
-          className={cn(
-            "ml-auto flex flex-none items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px]",
-            status === "checking" && "bg-white/6 text-fg-2",
-            status === "allowed" && "bg-allow/12 text-allow",
-            status === "refused" && "bg-deny/12 text-deny"
-          )}
-        >
-          {status === "checking" && <span className="size-1.5 animate-pulse rounded-full bg-fg-2" />}
-          {STATUS_LABEL[status]}
-        </span>
-      </div>
-      <div
-        key={state.serial}
-        className="mt-2.5 flex items-center gap-2.5 rounded-xl border border-line-1 bg-ink-0 px-2 py-1.5 animate-[rise_.45s_var(--ease-glide)_both]"
-      >
-        <ProtocolLogo logo={operation.logo} size={24} />
-        <span className="grid min-w-0">
-          <span className="truncate text-[12.5px] text-fg-1">{operation.action}</span>
-          <span className={cn("truncate font-mono text-[10.5px]", reason ? "text-deny" : "text-fg-3")}>
-            {reason ?? operation.protocol}
-          </span>
-        </span>
-      </div>
-    </div>
-  )
 }
 
 /** Row height plus gap: rows slide with transforms, so a new entry never shifts layout. */

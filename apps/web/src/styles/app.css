@@ -50,7 +50,11 @@ html {
 @keyframes rise {
   from { opacity: 0; translate: 0 6px; }
 }
-/* The hero's agent cards drift up and down. */
-@keyframes drift {
-  50% { translate: 0 -8px; }
+/* The hero's agent cursors: a press when they send, and a ring where they tap. */
+@keyframes click {
+  35% { scale: 0.82; }
+}
+@keyframes tap {
+  from { scale: 0.3; opacity: 0.9; }
+  to { scale: 1.6; opacity: 0; }
 }

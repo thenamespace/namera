@@ -68,8 +68,8 @@ export function Hero() {
       </div>
       {/* The layers are framed in this box. */}
       <div ref={stage} className="h-[300px] sm:h-[380px] lg:h-auto lg:min-h-[300px] lg:flex-1" />
-      {/* Room for the decision log, on screens too narrow for the agent cards. */}
-      <div className="h-[184px] min-[1360px]:hidden" />
+      {/* Room for the decision log, on screens too narrow for the agents' cursors. */}
+      <div className="h-[184px] min-[1320px]:hidden" />
     </section>
   )
 }
