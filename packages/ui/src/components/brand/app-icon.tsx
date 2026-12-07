@@ -31,8 +31,8 @@ export interface AppIconProps extends Omit<ComponentProps<"svg">, "children"> {
 }
 
 /**
- * The app icon: black squircle tile with a lit rim and a faint glow, the mark in brushed metal with a specular
- * bevel. Below 48px the bevel turns to mush, so the mark is drawn flat.
+ * The app icon: a black squircle tile, the mark in brushed metal with a specular bevel. No rim light or glow. Below
+ * 48px the bevel turns to mush, so the mark is drawn flat.
  */
 export function AppIcon({ size = 64, title, shadow = false, className, ...props }: AppIconProps) {
   const id = useId().replace(/[^\w-]/g, "")
@@ -54,20 +54,9 @@ export function AppIcon({ size = 64, title, shadow = false, className, ...props 
     >
       <defs>
         <linearGradient id={`${id}-tile`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#26262c" />
-          <stop offset="0.55" stopColor="#111114" />
+          <stop offset="0" stopColor="#141417" />
           <stop offset="1" stopColor="#08080a" />
         </linearGradient>
-        <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
-          <stop offset="0.25" stopColor="#fff" stopOpacity="0.04" />
-          <stop offset="0.8" stopColor="#fff" stopOpacity="0.02" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.1" />
-        </linearGradient>
-        <radialGradient id={`${id}-glow`} cx="0.5" cy="0.62" r="0.42">
-          <stop offset="0" stopColor="#c9ccff" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#c9ccff" stopOpacity="0" />
-        </radialGradient>
         <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stopColor="#ffffff" />
           <stop offset="0.55" stopColor="#d9dadf" />
@@ -88,15 +77,8 @@ export function AppIcon({ size = 64, title, shadow = false, className, ...props 
           <feComposite in="spec" in2="SourceAlpha" operator="in" result="lit" />
           <feComposite in="SourceGraphic" in2="lit" operator="arithmetic" k1="0" k2="1" k3="0.55" k4="0" />
         </filter>
-        <clipPath id={`${id}-clip`}>
-          <path d={SQUIRCLE} />
-        </clipPath>
       </defs>
       <path d={SQUIRCLE} fill={`url(#${id}-tile)`} />
-      <g clipPath={`url(#${id}-clip)`}>
-        <rect width="1024" height="1024" fill={`url(#${id}-glow)`} />
-        <path d={SQUIRCLE} fill="none" stroke={`url(#${id}-rim)`} strokeWidth="6" />
-      </g>
       <g
         transform={`translate(246 283) scale(${MARK_SCALE})`}
         fill={bevel ? `url(#${id}-metal)` : "#f2f2f3"}

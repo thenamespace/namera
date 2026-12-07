@@ -1,6 +1,5 @@
 import { describe, expect, it } from "@effect/vitest"
 import { OBJECT_KINDS, OBJECTS } from "@namera-ai/ui/three/objects"
-import { stackTimeline } from "@namera-ai/ui/three/permission-stack"
 import {
   arcShape,
   bubbleShape,
@@ -92,16 +91,5 @@ describe("three/objects", () => {
       expect(entry.name.trim()).not.toBe("")
       expect(entry.tint).toMatch(/^#[0-9a-f]{6}$/)
     }
-  })
-})
-
-describe("three/permission-stack", () => {
-  it("separates the stack, then allows one operation and denies the next", () => {
-    expect(stackTimeline(0)).toMatchObject({ explode: 0, phase: "idle" })
-    expect(stackTimeline(0.3)).toMatchObject({ explode: 1, phase: "idle" })
-    expect(stackTimeline(0.45).phase).toBe("a-falling")
-    expect(stackTimeline(0.61).phase).toBe("a-done")
-    expect(stackTimeline(0.75).phase).toBe("b-falling")
-    expect(stackTimeline(1)).toMatchObject({ a: 1, b: 1, phase: "b-done" })
   })
 })

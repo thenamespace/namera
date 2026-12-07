@@ -1,4 +1,4 @@
-import { BAR_RATIO, type Lockup, LOCKUP_GAP } from "@namera-ai/ui/components/brand/logo"
+import { CLEAR_SPACE_RATIO, type Lockup, LOCKUP_GAP } from "@namera-ai/ui/components/brand/logo"
 import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "@namera-ai/ui/components/brand/mark"
 
 const SVG_NS = "http://www.w3.org/2000/svg"
@@ -47,10 +47,10 @@ const wordText = (x: number, baseline: number, fill: string) =>
     TRACKING * FONT_SIZE
   }">${WORD}</text>`
 
-/** A self-contained SVG of a logo lockup, with one bar of clear space around it. */
+/** A self-contained SVG of a logo lockup, with the minimum clear space (two bars) around it. */
 export async function lockupSvg(lockup: Lockup, fill: string): Promise<string> {
   if (lockup === "mark") {
-    const pad = MARK_HEIGHT * BAR_RATIO
+    const pad = MARK_HEIGHT * CLEAR_SPACE_RATIO
     const w = MARK_WIDTH + pad * 2
     const h = MARK_HEIGHT + pad * 2
     return `<svg xmlns="${SVG_NS}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${
@@ -59,7 +59,7 @@ export async function lockupSvg(lockup: Lockup, fill: string): Promise<string> {
   }
   const [{ cap, width }, font] = await Promise.all([measureWord(), wordmarkFont()])
   const markW = (cap * MARK_WIDTH) / MARK_HEIGHT
-  const pad = cap * BAR_RATIO
+  const pad = cap * CLEAR_SPACE_RATIO
   let body: string
   let w: number
   let h: number

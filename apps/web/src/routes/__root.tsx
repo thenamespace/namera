@@ -21,6 +21,7 @@ export const Route = createRootRoute({
         { rel: "stylesheet", href: appCss },
         ...(import.meta.env.DEV ? [{ rel: "stylesheet", href: trialFontsCss }] : []),
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         { rel: "alternate", type: "application/rss+xml", title: "Namera blog", href: "/rss.xml" }
       ]
     }

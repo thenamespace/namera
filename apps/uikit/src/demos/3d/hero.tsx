@@ -5,7 +5,7 @@ export const meta = { description: "The cover render: the mark as obsidian slabs
 
 export default function HeroDemo() {
   return (
-    <Preview className="items-end justify-start">
+    <Preview className="aspect-video items-end justify-start overflow-hidden rounded-[20px]">
       <MarkHero className="absolute! inset-0 -z-10" />
       <div className="grid max-w-[420px] gap-3 p-10">
         <h2 className="text-fg-1 m-0 font-display text-[44px] leading-none">
