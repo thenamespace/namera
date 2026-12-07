@@ -1,3 +1,4 @@
+import { MeshTransmissionMaterial } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import { type RefObject, useEffect, useMemo, useRef } from "react"
 import * as THREE from "three"
@@ -11,6 +12,7 @@ import { ADDITIVE } from "./sprites.tsx"
 const HEAT = new THREE.Color(TINT)
 const DUMMY = new THREE.Object3D()
 const SCRATCH = new THREE.Color()
+const FROST_BACKGROUND = new THREE.Color("#000000")
 
 interface PlateLabelProps {
   readonly text: string
@@ -38,7 +40,7 @@ export function PlateLabel({ text, x, y, z }: PlateLabelProps) {
   )
 }
 
-/** Namera's layer has a body: smoked glass under its lit face, so the chain shows through it, dimmed. */
+/** Namera's layer has a body: frosted glass under its lit face, so the chain shows through it, blurred. */
 export function NameraBody() {
   const geometry = useMemo(() => {
     const shape = rrect(NAMERA.width, NAMERA.depth, 0.7)
@@ -46,8 +48,26 @@ export function NameraBody() {
   }, [])
   return (
     <mesh geometry={geometry} rotation-x={-Math.PI / 2} position-y={-0.135} renderOrder={0}>
-      {/* Unlit on purpose: at this grazing angle any reflection turns the face milky. */}
-      <meshBasicMaterial color="#09090c" transparent opacity={0.86} depthWrite={false} />
+      {
+        /* Frosted: rough transmission blurs and darkens the chain behind it. Reflections stay low, since at this
+          angle they turn the face milky. */
+      }
+      <MeshTransmissionMaterial
+        transmission={1}
+        roughness={0.32}
+        thickness={0.5}
+        ior={1.3}
+        chromaticAberration={0.02}
+        anisotropicBlur={0.2}
+        color="#c9ccd6"
+        attenuationColor="#3c3e48"
+        attenuationDistance={2.5}
+        envMapIntensity={0.15}
+        specularIntensity={0.2}
+        samples={12}
+        resolution={512}
+        background={FROST_BACKGROUND}
+      />
     </mesh>
   )
 }
