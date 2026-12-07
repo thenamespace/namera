@@ -13,6 +13,7 @@ import {
   type Events,
   FALLBACK_ORIGINS,
   GAP,
+  type LayerLanding,
   type LayerMesh,
   type LayerShot,
   makeSim,
@@ -259,7 +260,7 @@ function useInView(target: RefObject<HTMLElement | null>) {
   return visible
 }
 
-export type { LayerShot } from "./layer-sim.ts"
+export type { LayerLanding, LayerShot } from "./layer-sim.ts"
 
 const NO_LOGOS: ReadonlyArray<string> = []
 
@@ -273,12 +274,13 @@ export interface LayerHeroProps {
   readonly agents?: number
   /** The agents' cards, anywhere on the page: each fires from its bottom centre. Hidden cards fire from above. */
   readonly origins?: RefObject<ReadonlyArray<HTMLElement | null>>
-  /** Logo images for the chain plate, up to four, printed on its blocks. */
+  /** Logo images for the chain plate, one per chain, engraved on its tiles row by row (up to 35). */
   readonly chainLogos?: ReadonlyArray<string>
   /** Where to frame the layers, if not the whole box: the stack is fitted inside this element. */
   readonly stage?: RefObject<HTMLElement | null>
-  /** Called as an agent fires an operation. */
-  readonly onFire?: (shot: LayerShot) => void
+  /** Called as an agent fires an operation. For an allowed one, return the index of the chain (in `chainLogos`) it
+      lands on; otherwise it lands on a random chain. */
+  readonly onFire?: (shot: LayerShot) => LayerLanding
   /** Called as an operation reaches the permission layer. */
   readonly onDecision?: (shot: LayerShot) => void
 }

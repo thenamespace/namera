@@ -2,8 +2,9 @@ import { MeshTransmissionMaterial } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import { type RefObject, useEffect, useMemo, useRef } from "react"
 import * as THREE from "three"
-import { labelTexture, logoTexture } from "./layer-materials.ts"
-import { CHAIN_Y, COLS, NAMERA, ROWS, type Sim, TILE, TILE_H, TILES, tileX, tileZ, TINT } from "./layer-sim.ts"
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
+import { labelTexture, logoTexture, outlineTexture } from "./layer-materials.ts"
+import { CHAIN_Y, NAMERA, type Sim, TILE, TILE_H, tileCentre, TILES, TINT } from "./layer-sim.ts"
 import { markShapes, rrect } from "./shapes.tsx"
 import { ADDITIVE } from "./sprites.tsx"
 
@@ -97,86 +98,82 @@ export function NameraMark({ sim }: { readonly sim: RefObject<Sim> }) {
   )
 }
 
-/** Blocks that can carry a logo: every other one, like a chessboard. Logos are dealt across them by a stride
-    coprime with their count, so a shorter list still spreads over the whole plate. */
-const LOGO_TILES: ReadonlyArray<readonly [number, number]> = Array.from(
-  { length: TILES },
-  (_, i) => [i % COLS, Math.floor(i / COLS)] as const
-).filter(([col, row]) => (col + row) % 2 === 0)
-const LOGO_STRIDE = 17
-
-/** A chain logo printed on a block. */
-function ChainLogo({ col, row, url }: { readonly col: number; readonly row: number; readonly url: string }) {
-  const texture = useMemo(() => logoTexture(url), [url])
-  return (
-    <mesh position={[tileX(col), TILE_H / 2 + 0.006, tileZ(row)]} rotation-x={-Math.PI / 2} renderOrder={3}>
-      <planeGeometry args={[TILE * 0.62, TILE * 0.62]} />
-      <meshBasicMaterial map={texture} transparent opacity={0.5} depthWrite={false} toneMapped={false} />
-    </mesh>
-  )
-}
-
 interface ChainProps {
   readonly sim: RefObject<Sim>
-  /** Logo images, one per chain, printed on every other block. */
+  /** Logo images, one per chain, engraved on the tiles in order (row by row). */
   readonly logos: ReadonlyArray<string>
 }
 
-/** The chain: a plate of dark blocks that light where allowed operations land. */
+type LogoMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+
+/**
+ * The chains: a plate of bevelled tiles, one per chain, each with its logo engraved. A tile that takes an operation
+ * pops up, its logo lights and its edge glows; idle tiles tick now and then, like blocks being produced.
+ */
 export function Chain({ logos, sim }: ChainProps) {
-  const glow = useRef<THREE.InstancedMesh>(null)
-  const blocks = useRef<THREE.InstancedMesh>(null)
+  const tiles = useRef<THREE.InstancedMesh>(null)
+  const edges = useRef<THREE.InstancedMesh>(null)
+  const marks = useRef<Array<LogoMesh | null>>([])
+  const geometry = useMemo(() => new RoundedBoxGeometry(TILE, TILE_H, TILE, 4, 0.09), [])
+  const outline = useMemo(() => outlineTexture(), [])
+  const textures = useMemo(() => logos.slice(0, TILES).map((url) => logoTexture(url)), [logos])
 
   useEffect(() => {
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        const i = row * COLS + col
-        DUMMY.position.set(tileX(col), 0, tileZ(row))
-        DUMMY.rotation.set(0, 0, 0)
-        DUMMY.scale.setScalar(1)
-        DUMMY.updateMatrix()
-        blocks.current?.setMatrixAt(i, DUMMY.matrix)
-        DUMMY.position.y = TILE_H / 2 + 0.004
-        DUMMY.rotation.set(-Math.PI / 2, 0, 0)
-        DUMMY.updateMatrix()
-        glow.current?.setMatrixAt(i, DUMMY.matrix)
-        glow.current?.setColorAt(i, SCRATCH.setRGB(0, 0, 0))
-      }
-    }
-    if (blocks.current) blocks.current.instanceMatrix.needsUpdate = true
-    if (glow.current) glow.current.instanceMatrix.needsUpdate = true
+    for (let i = 0; i < TILES; i++) edges.current?.setColorAt(i, SCRATCH.setRGB(0, 0, 0))
   }, [])
 
   useFrame(() => {
-    const instanced = glow.current
-    if (!instanced) return
+    const body = tiles.current
+    const rim = edges.current
+    if (!body || !rim) return
     for (let i = 0; i < TILES; i++) {
+      const [x, z] = tileCentre(i)
       const heat = sim.current.heat[i] ?? 0
-      instanced.setColorAt(i, SCRATCH.copy(HEAT).multiplyScalar(heat * 1.4))
+      const y = (sim.current.lift[i] ?? 0) * 0.22
+      DUMMY.position.set(x, y, z)
+      DUMMY.rotation.set(0, 0, 0)
+      DUMMY.updateMatrix()
+      body.setMatrixAt(i, DUMMY.matrix)
+      DUMMY.position.y = y + TILE_H / 2 + 0.004
+      DUMMY.rotation.set(-Math.PI / 2, 0, 0)
+      DUMMY.updateMatrix()
+      rim.setMatrixAt(i, DUMMY.matrix)
+      rim.setColorAt(i, SCRATCH.copy(HEAT).multiplyScalar(heat * 1.3))
+      const mark = marks.current[i]
+      if (mark) {
+        mark.position.y = y + TILE_H / 2 + 0.006
+        mark.material.opacity = 0.3 + heat * 0.7
+      }
     }
-    if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true
+    body.instanceMatrix.needsUpdate = true
+    rim.instanceMatrix.needsUpdate = true
+    if (rim.instanceColor) rim.instanceColor.needsUpdate = true
   })
 
   return (
     <group position-y={CHAIN_Y}>
-      <instancedMesh ref={blocks} args={[undefined, undefined, TILES]} frustumCulled={false}>
-        <boxGeometry args={[TILE, TILE_H, TILE]} />
-        {/* Rough, so the overhead light doesn't wash the tops grey; the rim keeps their edges. */}
-        <meshStandardMaterial
-          color="#0c0c0f"
-          metalness={0.2}
-          roughness={0.85}
-          envMapIntensity={0.3}
-        />
+      <instancedMesh ref={tiles} args={[geometry, undefined, TILES]} frustumCulled={false}>
+        {/* Rough enough that the overhead light doesn't wash the tops grey; the bevels still catch it. */}
+        <meshStandardMaterial color="#0d0d10" metalness={0.35} roughness={0.62} envMapIntensity={0.5} />
       </instancedMesh>
-      <instancedMesh ref={glow} args={[undefined, undefined, TILES]} renderOrder={2} frustumCulled={false}>
-        <planeGeometry args={[TILE * 0.92, TILE * 0.92]} />
-        <meshBasicMaterial transparent depthWrite={false} toneMapped={false} {...ADDITIVE} />
+      <instancedMesh ref={edges} args={[undefined, undefined, TILES]} renderOrder={2} frustumCulled={false}>
+        <planeGeometry args={[TILE, TILE]} />
+        <meshBasicMaterial map={outline} transparent depthWrite={false} toneMapped={false} {...ADDITIVE} />
       </instancedMesh>
-      {logos.slice(0, LOGO_TILES.length).map((url, i) => {
-        const [col, row] = LOGO_TILES[(i * LOGO_STRIDE) % LOGO_TILES.length] ?? [0, 0]
-        return <ChainLogo key={url} col={col} row={row} url={url} />
-      })}
+      {textures.map((texture, i) => (
+        <mesh
+          key={logos[i]}
+          ref={(mark: LogoMesh | null) => {
+            marks.current[i] = mark
+          }}
+          position={[tileCentre(i)[0], TILE_H / 2 + 0.006, tileCentre(i)[1]]}
+          rotation-x={-Math.PI / 2}
+          renderOrder={3}
+        >
+          <planeGeometry args={[TILE * 0.46, TILE * 0.46]} />
+          <meshBasicMaterial map={texture} transparent opacity={0.3} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
     </group>
   )
 }

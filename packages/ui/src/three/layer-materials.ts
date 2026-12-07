@@ -146,3 +146,27 @@ export function logoTexture(url: string): THREE.CanvasTexture {
   image.src = url
   return texture
 }
+
+/** A rounded-square outline with a soft glow, for the lit edge of a tile. Additive. */
+export function outlineTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = 256
+  const g = canvas.getContext("2d")
+  if (g !== null) {
+    g.strokeStyle = "#fff"
+    g.shadowColor = "#fff"
+    g.shadowBlur = 22
+    g.lineWidth = 5
+    g.beginPath()
+    g.roundRect(18, 18, 220, 220, 34)
+    g.stroke()
+    g.shadowBlur = 0
+    g.lineWidth = 3
+    g.stroke()
+    g.fillStyle = "rgba(255,255,255,0.08)"
+    g.fill()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.anisotropy = 8
+  return texture
+}

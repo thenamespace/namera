@@ -2,21 +2,21 @@ import * as THREE from "three"
 import { type LayerMaterial, RIPPLES } from "./layer-materials.ts"
 
 /* The permission-layer render's world and simulation: agents fire operations at Namera's layer, allowed ones fall
-   through to the chain below and light a block, refused ones stop at the layer. Pure state, no React. */
+   through to the chain below and land on a chain's tile, refused ones stop at the layer. Pure state, no React. */
 
 /** Neutral light for the layers; red only for refusals. */
 export const TINT = "#d8dbe4"
 export const DENY = "#ef5b61"
 
-/* Namera's permission layer, with the chain's blocks below. */
+/* Namera's permission layer, with a plate of chains below. */
 export const CHAIN_Y = -2.55
 export const NAMERA = { width: 12, depth: 6.2 } as const
-/** The chain as a plate of blocks: COLS × ROWS tiles of TILE, GAP apart. */
-export const COLS = 13
-export const ROWS = 6
-export const TILE = 0.78
-export const GAP = 0.12
-export const TILE_H = 0.16
+/** The chains as a plate of tiles, one per chain: COLS × ROWS tiles of TILE, GAP apart. */
+export const COLS = 7
+export const ROWS = 5
+export const TILE = 1.3
+export const GAP = 0.16
+export const TILE_H = 0.22
 export const TILES = COLS * ROWS
 /** Where an agent fires from when its card is hidden (x, y, z). */
 export const FALLBACK_ORIGINS: ReadonlyArray<readonly [number, number, number]> = [
@@ -45,6 +45,9 @@ export interface LayerShot {
   readonly allowed: boolean
 }
 
+/** What an agent's handler may answer when it fires: the chain tile an allowed shot lands on. */
+export type LayerLanding = number | undefined
+
 /* ---------- Simulation: agents fire operations at the layer; allowed ones land on chain ---------- */
 
 export interface Streak {
@@ -60,6 +63,8 @@ export interface Streak {
   readonly at: THREE.Vector3
   /** Travel direction. */
   readonly dir: THREE.Vector3
+  /** The chain tile an allowed shot lands on. */
+  tile: number
 }
 
 export interface Sim {
@@ -71,6 +76,8 @@ export interface Sim {
   readonly streaks: ReadonlyArray<Streak>
   /** Per chain tile, how lit it is after a landing (0..1). */
   readonly heat: Float32Array
+  /** Per chain tile, how far it has popped up after a landing (0..1). */
+  readonly lift: Float32Array
   /** How lit Namera's mark is after letting an operation through (0..1). */
   mark: number
 }
@@ -91,24 +98,27 @@ export const makeSim = (): Sim => ({
     from: new THREE.Vector3(),
     to: new THREE.Vector3(),
     at: new THREE.Vector3(),
-    dir: new THREE.Vector3()
+    dir: new THREE.Vector3(),
+    tile: 0
   })),
   heat: new Float32Array(TILES),
+  lift: new Float32Array(TILES),
   mark: 0
 })
 
 export const tileX = (col: number) => (col - (COLS - 1) / 2) * (TILE + GAP)
 export const tileZ = (row: number) => (row - (ROWS - 1) / 2) * (TILE + GAP)
-export const tileAt = (x: number, z: number) => {
-  const col = THREE.MathUtils.clamp(Math.round(x / (TILE + GAP) + (COLS - 1) / 2), 0, COLS - 1)
-  const row = THREE.MathUtils.clamp(Math.round(z / (TILE + GAP) + (ROWS - 1) / 2), 0, ROWS - 1)
-  return row * COLS + col
-}
+/** Tile i's centre (x, z). Tiles fill from the front row backwards, so the first chains sit where the camera sees
+    them best, clear of the glass. */
+export const tileCentre = (i: number): readonly [number, number] => [
+  tileX(i % COLS),
+  tileZ(ROWS - 1 - Math.floor(i / COLS))
+]
 
 export type LayerMesh = THREE.Mesh<THREE.PlaneGeometry, LayerMaterial>
 
 export interface Events {
-  readonly onFire?: ((shot: LayerShot) => void) | undefined
+  readonly onFire?: ((shot: LayerShot) => LayerLanding) | undefined
   readonly onDecision?: ((shot: LayerShot) => void) | undefined
 }
 
@@ -131,19 +141,26 @@ function fire(sim: Sim, agent: number, origin: Origin, events: Events) {
   streak.to.set(x, 0, z)
   streak.dir.subVectors(streak.to, streak.from).normalize()
   streak.at.copy(streak.from)
-  events.onFire?.({ agent, allowed: streak.allowed })
+  const landing = events.onFire?.({ agent, allowed: streak.allowed })
+  streak.tile = landing !== undefined && landing >= 0 && landing < TILES ? landing : Math.floor(Math.random() * TILES)
 }
+
+const ease = (k: number) => k * k * (3 - 2 * k)
 
 export function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: Origin, dt: number, events: Events) {
   sim.t += dt
-  for (let i = 0; i < TILES; i++) sim.heat[i] = (sim.heat[i] ?? 0) * Math.exp(-dt * 1.1)
+  for (let i = 0; i < TILES; i++) {
+    sim.heat[i] = (sim.heat[i] ?? 0) * Math.exp(-dt * 1.1)
+    sim.lift[i] = (sim.lift[i] ?? 0) * Math.exp(-dt * 3.5)
+  }
   sim.mark *= Math.exp(-dt * 2.4)
 
-  // Other traffic on chain: faint blocks light up now and then.
+  // The chains keep producing blocks: a tile ticks now and then.
   if (sim.t >= sim.nextBlock) {
-    sim.nextBlock = sim.t + 0.12 + Math.random() * 0.2
+    sim.nextBlock = sim.t + 0.3 + Math.random() * 0.4
     const tile = Math.floor(Math.random() * TILES)
-    sim.heat[tile] = Math.max(sim.heat[tile] ?? 0, 0.22)
+    sim.heat[tile] = Math.max(sim.heat[tile] ?? 0, 0.2)
+    sim.lift[tile] = Math.max(sim.lift[tile] ?? 0, 0.3)
   }
 
   for (let agent = 0; agent < agents; agent++) {
@@ -166,9 +183,20 @@ export function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: 
       }
       events.onDecision?.({ agent: streak.agent, allowed: streak.allowed })
     } else if (streak.state === 2) {
-      streak.at.y -= SHOT_SPEED * 0.75 * dt
-      if (streak.at.y > CHAIN_Y + TILE_H) continue
-      sim.heat[tileAt(streak.at.x, streak.at.z)] = 1
+      // Fall through the glass and curve onto the chain's tile.
+      const floor = CHAIN_Y + TILE_H / 2
+      const y = Math.max(floor, streak.at.y - SHOT_SPEED * 0.75 * dt)
+      const k = ease(Math.min(1, y / floor))
+      const [tx, tz] = tileCentre(streak.tile)
+      const x = THREE.MathUtils.lerp(streak.to.x, tx, k)
+      const z = THREE.MathUtils.lerp(streak.to.z, tz, k)
+      streak.dir.set(x - streak.at.x, y - streak.at.y, z - streak.at.z)
+      if (streak.dir.lengthSq() < 1e-10) streak.dir.set(0, -1, 0)
+      streak.dir.normalize()
+      streak.at.set(x, y, z)
+      if (y > floor) continue
+      sim.heat[streak.tile] = 1
+      sim.lift[streak.tile] = 1
       streak.state = 0
     } else if (streak.state === 3) {
       streak.age += dt
