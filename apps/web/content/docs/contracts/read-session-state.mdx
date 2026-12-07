@@ -1,0 +1,204 @@
+---
+title: Read session state
+description: Read a session's status, window, policies and usage from the chain, with the SDK or with viem and @namera-ai/contracts.
+type: guide
+---
+
+This guide reads a grant's session from the chain on Base Sepolia: whether it is enabled, its window, its policies,
+and what each limit has used.
+
+## Prerequisites
+
+- An account and a grant on Base Sepolia, exported from `account.ts` and `grant.ts` as in
+  [Create a grant](/docs/sdk/create-a-grant).
+- `@namera-ai/sdk`, `@namera-ai/contracts` and `viem`:
+
+<Tabs items={["pnpm","npm","yarn","bun"]}>
+<Tab value="pnpm">
+
+```sh
+pnpm add @namera-ai/sdk@rc @namera-ai/contracts@rc viem
+```
+
+</Tab>
+<Tab value="npm">
+
+```sh
+npm install @namera-ai/sdk@rc @namera-ai/contracts@rc viem
+```
+
+</Tab>
+<Tab value="yarn">
+
+```sh
+yarn add @namera-ai/sdk@rc @namera-ai/contracts@rc viem
+```
+
+</Tab>
+<Tab value="bun">
+
+```sh
+bun add @namera-ai/sdk@rc @namera-ai/contracts@rc viem
+```
+
+</Tab>
+</Tabs>
+
+## 1. Read it with the SDK
+
+`Grant.getStatus` reads everything in one call: the state on each chain, the window, and each limit's usage in its
+current period.
+
+```ts title="status.ts"
+import { Grant } from "@namera-ai/sdk"
+import { createPublicClient, http } from "viem"
+import { baseSepolia } from "viem/chains"
+import { grant } from "./grant.ts"
+
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+
+const status = await Grant.getStatus(client, { grant })
+
+status.state // => "active"
+status.limits[0]
+// => { kind: "spend", token: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", budget: 200000000n,
+//      used: 25000000n, remaining: 175000000n, period: 86400, resetsAt: 1796774400 }
+```
+
+The state is `pending-enable` until the agent's first operation enables the session. It is then `active` until the
+window ends (`expired`) or the owner revokes the grant (`revoked`).
+
+Each limit reports its usage in the period that contains the chain's latest block. `resetsAt` is when the next
+period starts, and is absent for a lifetime limit.
+
+`Grant.getStatus` is `@stability experimental`. See [Track a grant](/docs/sdk/track-a-grant) and the
+[`Grant` reference](/docs/reference/sdk/grant).
+
+## 2. Read the session from Smart Sessions
+
+To read the contracts directly, use the ABIs and addresses from `@namera-ai/contracts`. Every Smart Sessions view
+takes the account and the session's permission id.
+
+```ts title="session-state.ts"
+import { SessionHook, SmartSession } from "@namera-ai/contracts"
+import { Session } from "@namera-ai/sdk"
+import { createPublicClient, http } from "viem"
+import { baseSepolia } from "viem/chains"
+import { account } from "./account.ts"
+import { grant } from "./grant.ts"
+
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const permissionId = Session.getPermissionId(grant.session)
+const smartSession = { address: SmartSession.v1.address, abi: SmartSession.v1.abi } as const
+
+const enabled = await client.readContract({
+  ...smartSession,
+  functionName: "isPermissionEnabled",
+  args: [permissionId, account.address]
+})
+const [validAfter, validUntil] = await client.readContract({
+  ...smartSession,
+  functionName: "getSessionValidity",
+  args: [permissionId, account.address]
+})
+const limits = await client.readContract({
+  ...smartSession,
+  functionName: "getUserOpPolicies",
+  args: [account.address, permissionId]
+})
+const actions = await client.readContract({
+  ...smartSession,
+  functionName: "getEnabledActions",
+  args: [account.address, permissionId]
+})
+const executionPolicies = await client.readContract({
+  address: SessionHook.v1.address,
+  abi: SessionHook.v1.abi,
+  functionName: "getExecutionPolicies",
+  args: [account.address, permissionId]
+})
+
+enabled // => true
+validUntil // => 1797292800
+limits
+// => ["0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567", "0x0d7D46FE986c05b19f541b3F1F633a2236aD261e",
+//     "0x58FA6Ddd566d0BE633d7e1e9Cc716e96ffa3AD7d"]
+actions.length // => 1
+executionPolicies // => []
+```
+
+`getUserOpPolicies` lists the session's limit policies by address, `getEnabledActions` its action ids, and
+`getActionPolicies(account, permissionId, actionId)` the policies of one action. An action id is
+`keccak256(abi.encodePacked(target, selector))`.
+
+A `validUntil` of 0 means the session never expires. The window read from the chain is the one in force: an update
+may have changed it since the grant was signed.
+
+## 3. Read a limit's usage
+
+A limit policy's `usage` returns what the session has used in the period that contains `time`. It takes:
+
+- `configId`: `keccak256(abi.encodePacked(account, permissionId))`, the session's configuration of its limits;
+- `multiplexer`: Smart Sessions' address;
+- `tag`: what the limit counts, the token for `SpendPolicy`;
+- `period`: the limit's period in seconds, `0` for the lifetime.
+
+```ts title="usage.ts"
+import { SmartSession, SpendPolicy } from "@namera-ai/contracts"
+import { Session } from "@namera-ai/sdk"
+import { createPublicClient, encodePacked, http, keccak256, pad } from "viem"
+import { baseSepolia } from "viem/chains"
+import { account } from "./account.ts"
+import { grant } from "./grant.ts"
+
+const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const permissionId = Session.getPermissionId(grant.session)
+const configId = keccak256(encodePacked(["address", "bytes32"], [account.address, permissionId]))
+const { timestamp } = await client.getBlock()
+
+const spentToday = await client.readContract({
+  address: SpendPolicy.v1.address,
+  abi: SpendPolicy.v1.abi,
+  functionName: "usage",
+  args: [configId, SmartSession.v1.address, account.address, pad(USDC), 86_400n, timestamp]
+})
+
+spentToday // => 25000000n
+```
+
+The other limits use their own tag:
+
+| Policy | `tag` |
+| --- | --- |
+| `SpendPolicy` | The token address, left-padded to 32 bytes |
+| `ValuePolicy` | `keccak256(toHex("namera.value"))` |
+| `GasPolicy` | `keccak256(toHex("namera.gas"))` |
+| `RateLimitPolicy` | `keccak256(toHex("namera.rate-limit"))` |
+
+A limit with a usage key reads the shared counter through the same `usage` call. To read a key's counter before any
+session under it is enabled, call `usageOfKey(usageKey, multiplexer, account, tag, period, time)` instead.
+
+## Troubleshooting
+
+### `usage` returns 0 for a session that has spent
+
+The period or the tag doesn't match the limit. A counter is keyed by its period, so `3600n` reads nothing for a
+daily limit. Check the limit's period in the session.
+
+### `isPermissionEnabled` is `false` for a new grant
+
+The session is enabled by the agent's first operation on that chain. Until then it exists only as the owner's
+signature, and `Grant.getStatus` reports `pending-enable`.
+
+### `readContract` fails with "returned no data"
+
+The client's chain has no Namera deployment. Check the chain against
+[Deployments](/docs/contracts/deployments).
+
+## Next steps
+
+- [Use from Solidity](/docs/contracts/use-from-solidity): the same reads from a contract.
+- [Track a grant](/docs/sdk/track-a-grant): watch a grant's status.
+- [SpendPolicy](/docs/contracts/spend-policy): how usage is counted.

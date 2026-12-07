@@ -1,0 +1,70 @@
+---
+title: GasPolicy
+description: How GasPolicy limits what a session's operations may cost in gas per period, counted at their worst case.
+type: concept
+---
+
+`GasPolicy` is a user operation policy that limits the gas cost a session may consume per period. Each operation
+counts its worst case, since the actual cost isn't known during validation.
+
+## What it counts
+
+An operation counts `maxFeePerGas` times every gas limit it sets:
+
+```text title="cost"
+cost = maxFeePerGas × (verificationGasLimit + callGasLimit + preVerificationGas
+                       + paymasterVerificationGasLimit + paymasterPostOpGasLimit)
+```
+
+The paymaster's two limits count only when the operation has a paymaster. `cost(userOp)` is a public view, so you
+can compute an operation's charge before sending it.
+
+Sponsored operations count too. The budget limits what the session may consume, whoever pays.
+
+## Configuration
+
+`initData` is `abi.encode(uint256 maxCost, uint256 period)`, or `abi.encode(uint256 maxCost, uint256 period, bytes32
+usageKey)` to share the budget with other sessions of the account.
+
+- `maxCost` is in wei. A budget above 2^207 − 1 is stored as 2^207 − 1.
+- `period` is in seconds, `0` for the session's lifetime. A period above 2^47 − 1 is refused.
+- `initData` must be exactly two or three words, and a usage key can't be zero. Anything else reverts with
+  `InvalidLimit(0)`.
+
+## How limits reset
+
+`GasPolicy` resets like every Namera limit: epoch-aligned periods, `0` for the lifetime, and the agent's stated time
+to pick the period. See [SpendPolicy](/docs/contracts/spend-policy#how-limits-reset).
+
+With a usage key, a renewed agent keeps the period's gas instead of starting over. See
+[Shared budgets](/docs/contracts/spend-policy#shared-budgets).
+
+## State
+
+The policy keeps one counter per scope and period, keyed by the account. `usage` and `usageOfKey` read it with the
+tag `keccak256("namera.gas")`. See [Read session state](/docs/contracts/read-session-state).
+
+## In the SDK
+
+`Policy.gas({ maxCost, period, usageKey })` compiles to `GasPolicy`. The SDK requires one on every session
+(`GAS_LIMIT_REQUIRED`), sponsored or not, since the agent can leave the paymaster out. See
+[Cap gas](/docs/sdk/cap-gas) and the [`Policy.gas` reference](/docs/reference/sdk/policy#gas).
+
+<Callout tone="danger" title="A session without a gas limit can drain the account">
+  **The agent sets the fees, and the account pays them.** No other policy counts the gas fee. Give every session a
+  `GasPolicy`.
+</Callout>
+
+## Gotchas
+
+- **A zero fee counts nothing.** An operation with `maxFeePerGas` of 0, from a bundler that charges the account
+  nothing, counts no gas. The account pays nothing for it either, and `RateLimitPolicy` still counts it.
+- **Failed operations count.** The charge is written during validation. A failed execution is still included and
+  paid for, so counting it is what bounds the cost of failures.
+- **The worst case is charged.** An operation that sets generous gas limits uses more of the budget than it spends.
+
+## Next steps
+
+- [RateLimitPolicy](/docs/contracts/rate-limit-policy): limit how often.
+- [ValuePolicy](/docs/contracts/value-policy): limit native value.
+- [GasPolicy reference](/docs/reference/contracts/gas-policy).

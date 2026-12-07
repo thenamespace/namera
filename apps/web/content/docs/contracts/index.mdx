@@ -1,9 +1,65 @@
 ---
 title: Overview
-description: The contracts that enforce sessions on chain, and how they fit together.
+description: The contracts that enforce sessions on chain, what each one does, and where they are deployed.
 type: concept
 ---
 
-Namera's contracts enforce sessions on chain. They are ERC-7579 modules for a Kernel 3.3 smart account: Smart
-Sessions validates each operation against its session, the policy contracts hold the limits, and the session
-validators check the session key's signature.
+Namera's contracts are the ERC-7579 modules and policy contracts that enforce sessions on chain for a Kernel 3.3
+account. The SDK compiles a session to them; the account runs them on every operation the agent sends, so a call
+outside the session fails whatever the agent's code does.
+
+<Callout tone="warn" title="Release candidate, unaudited">
+  Version 2 has had internal security reviews and automated analysis only, no external audit. Use small amounts. See
+  [Audits and reviews](/docs/contracts/audits-and-reviews).
+</Callout>
+
+## The contracts
+
+| Contract | Role |
+| --- | --- |
+| [`SmartSession`](/docs/contracts/architecture) | The ERC-7579 validator installed on the account. It validates each session operation against its session. |
+| [`ECDSASessionValidator`](/docs/contracts/ecdsa-session-validator) | Checks a session key made of one or more secp256k1 keys, k of n. |
+| [`WebAuthnValidator`](/docs/contracts/webauthn-validator) | Checks passkeys: passkey owners of the account, and passkey session keys. |
+| [`SessionHook`](/docs/contracts/session-hook) | Runs a session's execution policies before and after its calls. |
+| [`SpendPolicy`](/docs/contracts/spend-policy) | ERC-20 budgets per token and period. |
+| [`ValuePolicy`](/docs/contracts/value-policy) | A native-currency budget per period. |
+| [`GasPolicy`](/docs/contracts/gas-policy) | A gas-cost budget per period. |
+| [`RateLimitPolicy`](/docs/contracts/rate-limit-policy) | A number of operations per period. |
+| [`AllowPolicy`](/docs/contracts/allow-policy) | Allows a call without conditions. |
+| [`ArgPolicy`](/docs/contracts/arg-policy) | Conditions on a call's arguments and value. |
+| [`ApprovalPolicy`](/docs/contracts/approval-policy) | Allowed spenders and a cap per token for ERC-20 and Permit2 approvals. |
+| [`SignaturePolicy`](/docs/contracts/signature-policy) | Which contracts may verify the session key's signatures, and what typed data it may sign. |
+
+Each policy is one rule a session enforces. The SDK's `Policy.*` builders compile to these contracts, so you rarely
+encode their configuration by hand. See [Sessions and policies](/docs/sdk/sessions-and-policies).
+
+## Properties every contract shares
+
+- **Immutable and admin-free.** No contract has an owner, an upgrade path or a pause switch.
+- **One deployment serves every account.** State is keyed by the account, so one `SpendPolicy` holds the budgets of
+  every session on every account.
+- **The same address on every chain.** Each contract is deployed with CREATE2 from a fixed label. See
+  [Deployments](/docs/contracts/deployments).
+- **Kernel 3.3 only.** `SmartSession` and `SessionHook` refuse to install on any other account. See
+  [Trust model](/docs/contracts/trust-model).
+
+## Where they run
+
+The contracts are deployed and verified at the same addresses on Base (8453), Sepolia (11155111), Base Sepolia
+(84532), Arbitrum Sepolia (421614) and OP Sepolia (11155420). `@namera-ai/contracts` publishes their ABIs, addresses
+and deployment records for TypeScript.
+
+<Cards>
+  <Card title="Architecture" href="/docs/contracts/architecture">
+    How Smart Sessions, the validators, the policies and SessionHook check an operation.
+  </Card>
+  <Card title="Deployments" href="/docs/contracts/deployments">
+    Every contract's address, and how to read them from `@namera-ai/contracts`.
+  </Card>
+  <Card title="Trust model" href="/docs/contracts/trust-model">
+    What the owner trusts, and what the contracts guarantee.
+  </Card>
+  <Card title="Read session state" href="/docs/contracts/read-session-state">
+    Read a session's window, policies and usage from the chain.
+  </Card>
+</Cards>

@@ -1,0 +1,59 @@
+---
+title: ECDSASessionValidator
+description: How ECDSASessionValidator checks a session key of one or more secp256k1 keys, and the signature format it expects.
+type: concept
+---
+
+`ECDSASessionValidator` is a stateless session validator (ERC-7579 module type 7) that checks a session key made of
+one or more secp256k1 keys, `threshold` of which must sign. Smart Sessions stores each session's configuration and
+passes it to the validator, so one deployment serves every session.
+
+## Configuration
+
+The session's validator configuration is packed bytes:
+
+```text title="sessionValidatorInitData"
+uint8 threshold ‖ signer (20 bytes) × n
+```
+
+The threshold must be between 1 and the number of signers. A 1-of-1 key is 21 bytes, which Smart Sessions keeps in
+one storage slot. A configuration holds up to 115 signers, the most Smart Sessions' 2,304-byte configuration fits.
+Any other length is invalid.
+
+The configuration is part of the permission id, so a different set of signers is a different session.
+
+## What it checks
+
+`validateSignatureWithData(hash, signature, data)` returns `true` when `signature` holds `threshold` valid
+signatures of distinct signers from `data`:
+
+- `signature` is exactly `threshold` 65-byte signatures, `r ‖ s ‖ v`, concatenated.
+- Each signs the EIP-191 message of `hash`: `toEthSignedMessageHash(hash)`.
+- The recovered signers strictly increase by address, so a signer can't count twice.
+- Each `s` is in the lower half of the curve order, so a signature has exactly one valid form.
+
+Smart Sessions passes `keccak256(abi.encode(userOpHash, permissionId))` as `hash` for an operation, and
+`keccak256(abi.encode(hash, permissionId))` for an ERC-1271 signature. Binding the permission id means a signature
+for one session can't be used for another session of the same key.
+
+The validator never reverts on a bad signature. It returns `false`, and Smart Sessions fails the validation.
+
+## In the SDK
+
+`SessionKey.ecdsa(address)` is a 1-of-1 key, and `SessionKey.ecdsaThreshold({ threshold, signers })` a k-of-n one.
+The SDK sorts the signers, packs the configuration and orders the signatures for you. See
+[Create a session key](/docs/sdk/create-a-session-key), [Require several keys](/docs/sdk/require-several-keys) and
+the [`SessionKey` reference](/docs/reference/sdk/session-key).
+
+## Gotchas
+
+- **Only the threshold's signatures.** A signature with more or fewer than `threshold` parts fails.
+- **The order matters.** Signatures must be ordered by their signers' addresses, lowest first.
+- **High-s signatures fail.** A signature produced outside the SDK must have its `s` in the lower half of the curve
+  order.
+
+## Next steps
+
+- [WebAuthnValidator](/docs/contracts/webauthn-validator): passkeys as session keys.
+- [Architecture](/docs/contracts/architecture): where the validator fits in a check.
+- [ECDSASessionValidator reference](/docs/reference/contracts/ecdsa-session-validator).

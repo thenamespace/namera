@@ -1,0 +1,96 @@
+---
+title: SignaturePolicy
+description: How SignaturePolicy limits what a session key signs through the account's ERC-1271, down to single typed-data fields.
+type: concept
+---
+
+`SignaturePolicy` is an ERC-1271 policy that limits what a session key may sign for apps: which contracts may verify
+the signature, and optionally which typed data it may cover, down to conditions on single fields such as a permit's
+spender and value.
+
+## How a session key signs
+
+A session key signs for an app through the account's ERC-1271 `isValidSignature`, wrapped in ERC-7739's
+`TypedDataSign`. The signature carries the signed struct's EIP-712 `encodeData`. Smart Sessions checks that it hashes
+to the signed struct, then passes it to the session's ERC-1271 policies. So a condition on a field binds what the
+session key actually signed.
+
+Before any policy runs, Smart Sessions also requires:
+
+- the session to be enabled and inside its window, read from `block.timestamp`;
+- the app's domain and the struct's content name to be allowed for the session;
+- at least one ERC-1271 policy, and every one to accept.
+
+## What it enforces
+
+- **Verifiers.** The contract calling `isValidSignature` must be one of `verifiers`, such as Permit2 or a token
+  with `permit`.
+- **Types.** When `types` isn't empty, the signed struct must match one of them: the same app domain separator, the
+  same type hash, and every field rule.
+
+A **field rule** compares field `index` of the struct's `encodeData` (the word after the type hash and `index`
+fields) as an unsigned integer, with [`ArgPolicy`'s conditions](/docs/contracts/arg-policy#what-it-enforces): `Eq`,
+`Neq`, `Lt`, `Lte`, `Gt`, `Gte`, `Between` and `OneOf`. A field past the end of the data fails its rule.
+
+## Configuration
+
+`initData` is `abi.encode(Config)`, each entry of `types` being `abi.encode(TypedData)`:
+
+```solidity title="SignaturePolicy.sol"
+struct Config {
+    address[] verifiers;
+    bytes[] types; // each abi.encode(TypedData)
+}
+
+struct TypedData {
+    bytes32 appDomainSeparator;
+    bytes32 typeHash;
+    FieldRule[] fields;
+}
+
+struct FieldRule {
+    Conditions.Condition condition;
+    uint256 index;
+    bytes32[] refs;
+}
+```
+
+An empty `verifiers` reverts with `NoVerifiers()`. A field index above 2^32 − 1, or references that don't suit the
+condition, revert with `InvalidFieldRule(typeIndex, ruleIndex)`. The policy stores `initData` as is: ERC-1271
+checks are views, outside the operation's gas.
+
+## State
+
+Only the configuration, keyed by the account. ERC-1271 checks are views, so the policy keeps no counters.
+
+## In the SDK
+
+`Policy.signTypedData({ domain, types, primaryType, message })` compiles to `SignaturePolicy`, with the domain's
+`verifyingContract` as the verifier and conditions from `message`. The SDK always sets the type. See
+[Control what it signs](/docs/sdk/control-what-it-signs) and the [`Policy` reference](/docs/reference/sdk/policy).
+
+<Callout tone="danger" title="A verifier without types accepts any struct it checks">
+  **A rule with verifiers but no types lets the session key sign anything those contracts verify.** USDC checks
+  ERC-2612 permits and EIP-3009 transfers alike. Always set the type, as the SDK does.
+</Callout>
+
+## Gotchas
+
+- **No running totals.** Each signature is checked on its own, so caps don't add up across signatures. A session can
+  sign many permits, each under the cap.
+- **Nested and dynamic fields are hashes.** A string, `bytes`, array or nested struct field's word is its hash, so
+  only `Eq`, `Neq` and `OneOf` mean anything there. A Permit2 permit's amount sits in a nested struct and can't be
+  capped.
+- **Without typed data, only a verifier-only configuration passes.** A signature with empty `encodeData` reaches
+  `check1271SignedAction`, which passes only when `types` is empty.
+- **Only `TypedDataSign`.** ERC-7739's `PersonalSign` is not supported, so a session key can't sign personal
+  messages.
+- **Not inside another operation's validation.** The check reads `block.timestamp`, so a session-key signature can't
+  be verified during another operation's validation phase. It works in execution and off chain.
+- **Signed permits aren't counted as spending.** `SpendPolicy` counts calls, not signatures.
+
+## Next steps
+
+- [ApprovalPolicy](/docs/contracts/approval-policy): limit on-chain approvals.
+- [Use from Solidity](/docs/contracts/use-from-solidity): verify an agent's signature in your contract.
+- [SignaturePolicy reference](/docs/reference/contracts/signature-policy).

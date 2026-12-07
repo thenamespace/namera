@@ -1,0 +1,73 @@
+---
+title: Audits and reviews
+description: "Security status of the contracts: a release candidate with internal reviews and automated analysis, and no external audit yet."
+type: concept
+---
+
+Namera's contracts are a release candidate, version `2.0.0-rc.2`, that has had internal security reviews and
+automated analysis only. No external audit has been done yet, and there is no bug bounty.
+
+<Callout tone="danger" title="Unaudited contracts">
+  **A bug in an unaudited contract can lose the funds a session controls.** Use small amounts, keep sessions short
+  and narrow, and read each policy's gotchas before relying on it.
+</Callout>
+
+## Internal reviews
+
+The contracts and the SDK have had internal security reviews: automated multi-pass reviews and manual review, with
+every finding's disposition recorded. The reviews covered every contract in `contracts/src`:
+
+- an internal audit of Smart Sessions and `ECDSASessionValidator`, with proof-of-concept tests for findings of medium
+  severity and above;
+- several multi-pass reviews of all the contracts, repeated after each round of fixes;
+- specialist reviews of ERC-4337, signatures, ERC-20 handling, assembly, denial of service and chain-specific
+  behaviour.
+
+Each finding was fixed in the contract or the SDK with a regression test, or documented as a known limitation where
+users and reviewers read it. The known limitations are on each policy's page and in the
+[trust model](/docs/contracts/trust-model). The review reports are internal.
+
+## Automated analysis
+
+| Check | What it does | When it runs |
+| --- | --- | --- |
+| Unit and integration tests | Every contract, directly and through Smart Sessions and the EntryPoint | Every pull request |
+| Real-account tests | The session flows on Kernel 3.3's deployed bytecode, with and without SessionHook | Every pull request |
+| Fuzzing | Foundry fuzz tests, 10,000 runs per test | Every pull request |
+| Invariant tests | Stateful fuzzing of Smart Sessions, `SpendPolicy` and `WebAuthnValidator` | Every pull request, deeper nightly |
+| Slither | Static analysis, with reviewed false positives suppressed inline | Every pull request |
+| Halmos | Symbolic proofs of the validation-data and condition logic | Every pull request |
+| Mutation testing | Forge mutation testing over `src/`, to find untested behaviour | On demand, and in the internal audit |
+| Gas snapshot | Every end-user path on Kernel 3.3, held within 1% | Every pull request |
+
+The nightly run fuzzes with 100,000 runs per test and runs the invariants 10,000 times at a depth of 500.
+
+The invariant tests check, among others, that:
+
+- a session-key signature never validates another hash, nor outside its session's window;
+- a removed session leaves no validator, and an enabled session is listed for its own account only;
+- the spending accepted in a period never exceeds the budget;
+- a passkey outside the account never signs for it, and the account always keeps a usable passkey configuration.
+
+The Halmos proofs show that intersecting validation data never widens a time window and never clears a failure, and
+that `ArgPolicy`'s comparisons match their operators.
+
+## Deployment checks
+
+Before deploying to a chain, the pre-flight checks the CREATE2 factory, EntryPoint v0.7 and the Cancun opcodes on the
+real node. It also requires the chain's P-256 precompile at `0x100` to reject an invalid signature, so a passkey
+signature can't be forged on a chain where it misbehaves. Every deployed contract is verified on Sourcify and
+Etherscan. See [Deployments](/docs/contracts/deployments).
+
+## Report a vulnerability
+
+Report privately, never in a public issue: use GitHub's
+[private vulnerability reporting](https://github.com/thenamespace/namera/security/advisories/new). Include the
+contract, its address and chain, a minimal reproduction such as a Foundry test, and the impact. A behaviour the
+documentation already describes as a known limitation is welcome, but it is not a new vulnerability.
+
+## Next steps
+
+- [Trust model](/docs/contracts/trust-model): what the contracts guarantee.
+- [Security checklist](/docs/sdk/security-checklist): what to do before production.
+- [SpendPolicy](/docs/contracts/spend-policy): the limits and what they can't see.

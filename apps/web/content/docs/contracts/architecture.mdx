@@ -1,0 +1,142 @@
+---
+title: Architecture
+description: How Smart Sessions, the session validators, the policies and SessionHook check every operation an agent sends.
+type: concept
+---
+
+Namera's on-chain architecture is one validator module on the account, `SmartSession`, that checks each session
+operation with stateless contracts it calls: a session validator for the session key's signature, and policies for
+everything else. `SessionHook` adds checks that run around the operation's calls.
+
+```text title="One session operation"
+Validation
+  EntryPoint 0.7 ──validateUserOp──▶ Kernel 3.3 account
+  Kernel ──validateUserOp──▶ SmartSession
+    ├─ ENABLE mode: checks the owner's signature over the session (first use on a chain)
+    ├─ checkUserOpPolicy ──▶ SpendPolicy, ValuePolicy, GasPolicy, RateLimitPolicy, SessionHook
+    ├─ checkAction, per call ──▶ AllowPolicy, ArgPolicy, ApprovalPolicy
+    └─ validateSignatureWithData ──▶ ECDSASessionValidator or WebAuthnValidator
+  SmartSession ──validation data──▶ EntryPoint
+
+Execution
+  EntryPoint ──executeUserOp──▶ Kernel
+  Kernel ──preCheck──▶ SessionHook ──▶ execution policies
+  Kernel ──the calls──▶ targets
+  Kernel ──postCheck──▶ SessionHook ──▶ execution policies
+```
+
+## The modules
+
+Two of Namera's contracts are installed on the account, beside the owner's validator:
+
+- **`SmartSession`** is an ERC-7579 validator (module type 1). Kernel routes every session operation to it, and
+  every ERC-1271 signature a session key makes.
+- **`SessionHook`** is an ERC-7579 hook (module type 4) that Kernel binds to `SmartSession`'s validation. Kernel then
+  runs every Smart Sessions operation through `executeUserOp` and calls the hook around it.
+
+The session validators and policies are never installed. `SmartSession` calls them with each session's
+configuration, so one deployment of each serves every account. A passkey owner adds a third module:
+`WebAuthnValidator`, installed as the account's validator for its passkeys. See
+[WebAuthnValidator](/docs/contracts/webauthn-validator).
+
+The SDK installs `SmartSession` and binds `SessionHook` when it deploys the account, or with
+`SmartAccount.installSessions` on an existing one. See [Install Smart Sessions](/docs/sdk/install-smart-sessions).
+
+## A session on chain
+
+A session is Smart Sessions' `Session` struct: a session validator and its configuration, a salt, three lists of
+policies, a paymaster flag and a validity window. `Session.toSmartSession` in the SDK returns it.
+
+The **permission id** is the session's on-chain id: `keccak256(abi.encode(sessionValidator,
+sessionValidatorInitData, salt))`. It covers the session key and the salt, not the policies, and it is the same on
+every chain. Every view and every management function takes it.
+
+All of a session's state is stored under the account, keyed by the permission id: the validator and its
+configuration, the window, the paymaster flag, the policy lists and the actions.
+
+## Three kinds of policy
+
+| Kind | Interface | Runs on | Namera's contracts |
+| --- | --- | --- | --- |
+| User operation policy | `IUserOpPolicy` | Every operation of the session | `SpendPolicy`, `ValuePolicy`, `GasPolicy`, `RateLimitPolicy`, `SessionHook`, `AllowPolicy` |
+| Action policy | `IActionPolicy` | Each call to one target and selector, each call of a batch included | `AllowPolicy`, `ArgPolicy`, `ApprovalPolicy` |
+| ERC-1271 policy | `I1271Policy` | Each signature the session key makes for an app | `SignaturePolicy` |
+
+An **action** is a target and a selector with its own list of action policies. A call without an action of its own
+falls back to the **fallback action**, `Policy.anyCall` in the SDK, when the session has one. A call with neither is
+refused, so a session is deny by default.
+
+Every policy must pass. A policy that fails, reverts or answers anything but exactly one 32-byte word rejects the
+operation.
+
+## How an operation is checked
+
+The EntryPoint calls the account's `validateUserOp`, and Kernel forwards it to `SmartSession`:
+
+1. **The sender.** `SmartSession` accepts only the account validating its own operation.
+2. **The mode.** The signature starts with a mode byte. In USE mode it carries the permission id and the session
+   key's signature. In ENABLE mode it carries the whole session and the owner's signature, which `SmartSession`
+   checks through the account's ERC-1271 before it enables the session.
+3. **The session.** The permission id must be enabled for the account.
+4. **The paymaster.** An operation with a paymaster needs the session's paymaster flag, and at least one user
+   operation policy.
+5. **User operation policies.** Each one gets the whole operation.
+6. **The tag.** An operation tagged for `SessionHook` must name its own session.
+7. **Action policies.** `SmartSession` decodes the account's `execute` call (single or batch, the default exec type
+   only) and checks each call against its action's policies. An `executeUserOp` wrapper is checked as the inner
+   `execute`.
+8. **The session key.** The session validator checks the key's signature over
+   `keccak256(abi.encode(userOpHash, permissionId))`. Binding the permission id means a signed operation can't move
+   to another session of the same key.
+9. **The window.** The session's `validAfter` and `validUntil` are intersected with the time bounds the policies
+   returned.
+
+A policy violation reverts with `PolicyViolation(permissionId, policy)`, and a bad session-key signature returns a
+failed validation. Either way the operation is refused before it executes, and a bundler doesn't include it.
+
+After validation, the EntryPoint calls `executeUserOp`. Kernel calls `SessionHook.preCheck`, runs the calls, then
+calls `postCheck`. The hook runs the session's execution policies when the operation is tagged for them. See
+[SessionHook](/docs/contracts/session-hook).
+
+## Time without TIMESTAMP
+
+ERC-7562 bans reading the clock during validation, so no contract reads `block.timestamp` there. Instead, each check
+returns ERC-4337 validation data with time bounds, and the EntryPoint refuses the operation outside them.
+
+- The session window becomes the operation's `validAfter` and `validUntil`.
+- A periodic limit needs to know which period to charge. The agent appends the time it sends at as one 32-byte word
+  after the `execute` calldata. The limit charges that time's period and returns the period's bounds, so the
+  EntryPoint accepts the operation only inside it.
+
+The SDK appends the time for you. See [SpendPolicy](/docs/contracts/spend-policy#how-limits-reset).
+
+## Enabling and removing a session
+
+A session is enabled in one of two ways:
+
+- **ENABLE mode.** The agent's first operation carries the session and the owner's signature over the session
+  digest. One owner signature covers the session on several chains: it signs a list of per-chain digests.
+- **Directly.** The account calls `enableSessions` in an operation the owner signs.
+
+Each session has an **enable nonce** that the owner's signature covers. Every reconfiguration spends it, so an unused
+owner signature can't restore a configuration the owner changed. `removeSession`, `revokeEnableSignature` and
+uninstalling the module spend it too. See [Revoke a grant](/docs/sdk/revoke-a-grant).
+
+Enabling an enabled session again adds the new actions and policies to the old ones. Remove the session first to
+replace its configuration.
+
+## Storage
+
+Every slot the contracts read during validation is keyed by the account, so ERC-7562 associates it with the account
+and bundlers accept the operation. This sets the limits on a session's size:
+
+- A set of sessions, actions or policies holds at most 127 values.
+- A session validator configuration holds at most 2,304 bytes: 115 ECDSA signers or 16 passkeys.
+- An ENABLE-mode operation must stay under 8,192 bytes, a mempool rule the SDK checks before signing.
+
+## Next steps
+
+- [SessionHook](/docs/contracts/session-hook): checks that run around the calls.
+- [SpendPolicy](/docs/contracts/spend-policy): how limits count and reset.
+- [Trust model](/docs/contracts/trust-model): what the contracts guarantee.
+- [Use from Solidity](/docs/contracts/use-from-solidity): call the contracts from your own.

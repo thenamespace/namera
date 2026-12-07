@@ -1,0 +1,67 @@
+---
+title: ApprovalPolicy
+description: How ApprovalPolicy limits ERC-20 and Permit2 approvals to listed spenders, with a cap per token.
+type: concept
+---
+
+`ApprovalPolicy` is an action policy that limits which spenders a session may approve, and for how much of each
+token. It covers ERC-20 `approve` on a listed token, and Permit2's `approve(token, spender, amount, expiration)` for a
+listed token.
+
+## What it enforces
+
+An approval passes when all of these hold:
+
+- the call is `approve(spender, amount)` sent to a listed token, or Permit2's `approve` sent to Permit2
+  (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) for a listed token;
+- the call sends no value;
+- the amount is at most the token's cap, and the spender is listed.
+
+An approval of 0, a revocation, always passes for a listed token. Any other function fails, `increaseAllowance`
+included: repeated calls would add up past the cap, which `approve`, setting the allowance, can't.
+
+## Configuration
+
+`initData` is `abi.encode(address[] spenders, Cap[] caps)`:
+
+```solidity title="ApprovalPolicy.sol"
+struct Cap {
+    address token;
+    uint256 maxAmount; // in the token's units
+}
+```
+
+Each token has its own cap, so tokens with different decimals get their own. A cap naming the zero address, or a
+token already capped, reverts with `InvalidCap(index)` when the session is enabled.
+
+## State
+
+The policy stores each action's spenders and caps, keyed by the account. It keeps no counters: each approval is
+checked on its own.
+
+## In the SDK
+
+`Policy.approvals({ tokens, spenders, maxAmount })` compiles to `ApprovalPolicy`, with one cap for every token or a
+cap per token. It limits approvals that other policies allow, such as `Policy.erc20Approve` or `Policy.anyCall`; it
+allows nothing by itself. See [Allow token approvals](/docs/sdk/allow-token-approvals) and the
+[`Policy.approvals` reference](/docs/reference/sdk/policy#approvals).
+
+<Callout tone="danger" title="A cap limits each approval, not the total">
+  **Approve, pull, and approve again can move more than the cap.** `ApprovalPolicy` checks each approval alone. Pair it
+  with a `SpendPolicy` limit on the token; the SDK always counts approvals in spend limits.
+</Callout>
+
+## Gotchas
+
+- **List ERC-20 tokens only.** An ERC-721's `approve(spender, tokenId)` has the same selector, and token id 0 would
+  read as a revocation.
+- **Permit2 expirations aren't limited.** The spender keeps a Permit2 allowance after the session ends, until its
+  expiration.
+- **Signed approvals aren't calls.** ERC-2612 `permit` and Permit2 permits are signatures, which
+  [`SignaturePolicy`](/docs/contracts/signature-policy) controls.
+
+## Next steps
+
+- [SpendPolicy](/docs/contracts/spend-policy): limit the total.
+- [SignaturePolicy](/docs/contracts/signature-policy): limit signed permits.
+- [ApprovalPolicy reference](/docs/reference/contracts/approval-policy).

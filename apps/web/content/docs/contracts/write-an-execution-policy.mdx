@@ -1,0 +1,190 @@
+---
+title: Write an execution policy
+description: Build an execution policy on ExecutionPolicyBase that checks what an operation did, then add it to a session.
+type: guide
+---
+
+This guide writes an execution policy that rejects any session operation that lowers the account's USDC balance by
+more than a set amount, then adds it to a session.
+
+## Prerequisites
+
+- Foundry, and Solidity 0.8.38: Namera's sources pin that exact version.
+- The Namera sources: copy `contracts/src/hooks/` and `contracts/src/policies/interfaces/IPolicy.sol` from the
+  repository (Apache-2.0, keep the license headers), or add the repository as a git dependency.
+- Solady 0.1.26, which `IPolicy.sol` imports for `ERC4337.PackedUserOperation`.
+- An account with Smart Sessions and SessionHook installed. A Kernel account the SDK deploys has both. See
+  [Install Smart Sessions](/docs/sdk/install-smart-sessions).
+
+The examples assume these remappings:
+
+```text title="remappings.txt"
+namera/=lib/namera/contracts/src/
+solady/=lib/solady/src/
+```
+
+## 1. Inherit ExecutionPolicyBase
+
+`ExecutionPolicyBase` implements `IExecutionPolicy` and ERC-165 for you, emits `PolicySet`, and passes every call on
+with the multiplexer, `SessionHook`. You implement three hooks:
+
+| Hook | Runs | Does |
+| --- | --- | --- |
+| `_configure(id, multiplexer, account, initData)` | When the session is enabled, during validation in ENABLE mode | Stores the session's configuration |
+| `_preCheck(id, multiplexer, account, execData)` | Before the operation's calls | Returns a context, such as balances |
+| `_postCheck(id, multiplexer, account, context)` | After the calls, with the context unchanged | Reverts to reject the operation |
+
+```solidity title="src/MaxLossPolicy.sol"
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.38;
+
+import {ExecutionPolicyBase} from "namera/hooks/ExecutionPolicyBase.sol";
+
+interface IERC20Balance {
+    function balanceOf(address account) external view returns (uint256);
+}
+
+/// @notice Rejects a session operation that lowers the account's balance of a token by more than `maxLoss`.
+contract MaxLossPolicy is ExecutionPolicyBase {
+    struct Config {
+        address token;
+        uint256 maxLoss;
+    }
+
+    mapping(bytes32 id => mapping(address multiplexer => mapping(address account => Config))) internal
+        $configs;
+
+    error LossTooHigh(uint256 loss, uint256 maxLoss);
+
+    /// @param initData `abi.encode(Config)`.
+    function _configure(bytes32 id, address multiplexer, address account, bytes calldata initData)
+        internal
+        override
+    {
+        $configs[id][multiplexer][account] = abi.decode(initData, (Config));
+    }
+
+    function _preCheck(bytes32 id, address multiplexer, address account, bytes calldata)
+        internal
+        view
+        override
+        returns (bytes memory)
+    {
+        Config memory config = $configs[id][multiplexer][account];
+        return abi.encode(IERC20Balance(config.token).balanceOf(account));
+    }
+
+    function _postCheck(bytes32 id, address multiplexer, address account, bytes calldata context)
+        internal
+        view
+        override
+    {
+        Config memory config = $configs[id][multiplexer][account];
+        uint256 balanceBefore = abi.decode(context, (uint256));
+        uint256 balanceAfter = IERC20Balance(config.token).balanceOf(account);
+        if (balanceAfter >= balanceBefore) return;
+        uint256 loss = balanceBefore - balanceAfter;
+        if (loss > config.maxLoss) revert LossTooHigh(loss, config.maxLoss);
+    }
+}
+```
+
+The policy keys its state `id → multiplexer → account`, as Namera's validation policies key theirs on Smart Sessions.
+The account is the innermost key, so ERC-7562 associates the slots with the account during the ENABLE-mode
+validation that runs `_configure`.
+
+`_preCheck` and `_postCheck` run during execution, where reading balances, oracles and the clock is allowed.
+`execData` in `_preCheck` is the account's `execute` calldata, with the stated time and the tag at its end.
+
+## 2. Deploy it
+
+Deploy the policy like any contract, once per chain. One deployment serves every account and session, since the state
+is keyed by both.
+
+```sh
+forge create src/MaxLossPolicy.sol:MaxLossPolicy --rpc-url "$BASE_SEPOLIA_RPC_URL" --account deployer --broadcast
+```
+
+## 3. Add it to a session
+
+`Policy.execution` adds an execution policy to a session. The SDK lists it in `SessionHook`'s configuration and tags
+every operation of the session, so the hook runs it.
+
+```ts title="session.ts"
+import { Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { encodeAbiParameters, parseEther, parseUnits, type Hex } from "viem"
+
+const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+const MERCHANT = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+const MAX_LOSS_POLICY = process.env.MAX_LOSS_POLICY as Hex
+
+export const session = Session.from({
+  signer: SessionKey.ecdsa(process.env.AGENT_ADDRESS as Hex),
+  validUntil: Session.expiresIn({ days: 7 }),
+  policies: [
+    Policy.erc20Transfer({ token: USDC, to: [MERCHANT], amount: { lte: parseUnits("50", 6) } }),
+    Policy.execution({
+      address: MAX_LOSS_POLICY,
+      initData: encodeAbiParameters(
+        [{ type: "tuple", components: [{ name: "token", type: "address" }, { name: "maxLoss", type: "uint256" }] }],
+        [{ token: USDC, maxLoss: parseUnits("100", 6) }]
+      )
+    }),
+    Policy.rateLimit({ count: 20, period: "hour" }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+
+Session.validate(session).ok // => true
+```
+
+A session with execution policies needs `Policy.rateLimit` and `Policy.gas`: an operation the policy rejects is still
+included, and its gas paid. A session takes at most 8 execution policies.
+
+## Rules that keep a policy safe
+
+The agent writes the whole batch, so the policy must assume the batch is hostile:
+
+- **Measure outcomes.** Compare balances before and after; don't trust decoded calldata. Balance deltas don't see
+  approvals or signatures, so keep `ApprovalPolicy` and specific call policies on the session too.
+- **Value with an oracle.** Never use a pool's spot price or a vault's share price, which the same batch can move
+  first.
+- **Never catch, and keep gas bounded.** Any revert, out of gas included, rejects the operation. A policy that always
+  runs out of gas rejects every operation of its session.
+- **Follow ERC-7562 in `_configure`.** It runs during validation: storage keyed by the account, no banned opcodes,
+  no `TIMESTAMP`.
+- **Keep state per session.** Key it by `id`, `multiplexer` and `account`, as the example does.
+
+<Callout tone="danger" title="Balance checks don't see everything that leaves">
+  **The gas fee and tokens pulled later through an approval don't show in a balance delta.** The fee leaves during
+  validation, before `_preCheck`. Keep `GasPolicy`, `SpendPolicy` and `ApprovalPolicy` on the session.
+</Callout>
+
+## Troubleshooting
+
+### `NotExecutionPolicy` when the session is enabled
+
+`SessionHook` asks the contract `supportsInterface(type(IExecutionPolicy).interfaceId)` and found no code or got
+`false`. Check the address on that chain, and that an override of `supportsInterface` still reports
+`IExecutionPolicy`.
+
+### `ExecutionPolicyViolation` in the receipt
+
+Your policy reverted. The error carries the session's permission id, the policy's address and its revert data, such
+as `LossTooHigh(loss, maxLoss)`.
+
+### `ExecutionReverted()` in the receipt
+
+One of the operation's own calls reverted, not the policy. Kernel drops the inner revert reason. Simulate the
+operation to find the call.
+
+### `ReentrantCheck` from your policy
+
+Your policy called back into `SessionHook`, or into a flow that installs or reconfigures it, while the operation
+runs. The hook holds a lock for the account between `preCheck` and `postCheck`.
+
+## Next steps
+
+- [SessionHook](/docs/contracts/session-hook): how the hook runs your policy.
+- [Write a custom policy](/docs/sdk/write-a-custom-policy): the SDK side.
+- [Trust model](/docs/contracts/trust-model): what execution policies can and can't guarantee.

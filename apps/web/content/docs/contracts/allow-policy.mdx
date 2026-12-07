@@ -1,0 +1,52 @@
+---
+title: AllowPolicy
+description: How AllowPolicy allows a call without conditions, and why Smart Sessions needs it for every unconditioned call.
+type: concept
+---
+
+`AllowPolicy` is a policy that allows every action or operation it is attached to. It exists because Smart Sessions
+refuses an action without at least one policy: a call the session allows without conditions uses `AllowPolicy`.
+
+## What it enforces
+
+Nothing beyond being configured. `checkAction` and `checkUserOpPolicy` return success for any call, as long as the
+session configured the policy for that action. A session that never configured it fails with
+`PolicyNotInitialized`.
+
+It is both an action policy (`IActionPolicy`) and a user operation policy (`IUserOpPolicy`). It is not an ERC-1271
+policy: allowing every signature would let a session key sign anything.
+
+## Configuration
+
+`AllowPolicy` has no configuration. It ignores `initData`, and the SDK passes `0x`. It stores one word per session
+and action, a marker that it was configured.
+
+## In the SDK
+
+The SDK attaches `AllowPolicy` to an action when no other policy applies to it:
+
+- `Policy.function`, `Policy.erc20Transfer`, `Policy.erc20Approve` or `Policy.nativeTransfer` without conditions;
+- `Policy.call`, which allows a selector with any arguments;
+- `Policy.anyCall`, which puts `AllowPolicy` on the fallback action.
+
+A call with conditions gets [`ArgPolicy`](/docs/contracts/arg-policy) instead. See
+[Allow specific calls](/docs/sdk/allow-specific-calls).
+
+<Callout tone="danger" title="AllowPolicy on the fallback action allows any call">
+  **A session with `Policy.anyCall` may call any contract the fallback reaches.** The fallback never reaches the
+  account, Smart Sessions, the EntryPoint or the account's installed validators and executors, but everything else
+  is open. Pair it with spend, value and gas limits, or allow specific calls instead.
+</Callout>
+
+## Gotchas
+
+- **Removing a call can widen a session.** A disabled action falls back to the fallback action when the session has
+  one. The SDK refuses to remove a call policy while `Policy.anyCall` stays.
+- **Limits still apply.** `AllowPolicy` allows the call; the session's user operation policies, such as
+  `SpendPolicy`, still count what it moves.
+
+## Next steps
+
+- [ArgPolicy](/docs/contracts/arg-policy): put conditions on a call.
+- [Architecture](/docs/contracts/architecture): how actions and the fallback action work.
+- [AllowPolicy reference](/docs/reference/contracts/allow-policy).
