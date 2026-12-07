@@ -18,8 +18,8 @@ const AGENT_ROWS_OF_TAGS: ReadonlyArray<ReadonlyArray<readonly [name: string, lo
   [["Lido Agent", "lido"], ["Compound Agent", "compound"], ["1inch Agent", "1inch"]]
 ]
 const TAG_H = 16
-// Inter at 7 units averages about 3.7 units per character.
-const tagWidth = (name: string) => Math.round(21 + name.length * 3.7)
+// Inter Medium at 7 units runs about 4.1 units per character; the pill pads the text evenly on both ends.
+const tagWidth = (name: string) => Math.round(26 + name.length * 4.1)
 
 function AgentTag(
   { light = false, logo, name }: { readonly name: string; readonly logo: string; readonly light?: boolean | undefined }
@@ -30,7 +30,7 @@ function AgentTag(
       <rect width={width} height={TAG_H} rx={TAG_H / 2} fill="#060607" stroke="#5c636a" strokeWidth={0.6} />
       <circle cx={8.5} cy={8} r={5.5} fill={light ? "#ffffff" : "#16171b"} />
       <image href={`/logos/protocols/${logo}.svg`} x={4.5} y={4} width={8} height={8} />
-      <text x={17.5} y={10.6} fontFamily={sans} fontSize={7} fontWeight={500} fill="#e6e7ea">
+      <text x={18} y={10.6} fontFamily={sans} fontSize={7} fontWeight={500} fill="#e6e7ea">
         {name}
       </text>
     </>

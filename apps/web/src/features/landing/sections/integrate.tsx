@@ -103,7 +103,7 @@ export function Integrate() {
       <div className="mx-auto w-full max-w-4xl">
         <LazyMount margin="400px" fallback={<div className={frame} />}>
           <Suspense fallback={<div className={frame} />}>
-            <CodeTabs files={files} label="Files" className="h-[364px]" />
+            <CodeTabs files={files} label="Files" fade={false} className="h-[364px]" />
           </Suspense>
         </LazyMount>
       </div>

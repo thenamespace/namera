@@ -21,8 +21,8 @@ type Levels = readonly [number, number, number, number, number, number]
 const LEVELS: Readonly<Record<"agents" | "policy" | "account" | "inner" | "outer", Levels>> = {
   agents: [1, 0, 0, 0, 0, 1],
   policy: [0, 1, 0, 0, 0, 1],
-  account: [0, 0, 1, 0.45, 0.3, 1],
-  inner: [0, 0, 0, 1, 0.35, 1],
+  account: [0, 0, 1, 1, 1, 1],
+  inner: [0, 0, 0, 1, 1, 1],
   outer: [0, 0, 0, 0, 1, 1]
 }
 
@@ -146,12 +146,13 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
       })}
 
       {/* 3: the account. */}
+      {/* Each pointer sits just inside its zone's outer corner: the left zone's left corner, the right zone's right. */}
       {ACCOUNT_ZONES.map(([label, , x], i) => (
         <Callout
           key={label}
-          at={project(x + ZONE_W / 2, D / 2, Z.account)}
+          at={i === 0 ? project(x + 10, D - 34, Z.account) : project(x + ZONE_W - 10, 34, Z.account)}
           side={i === 0 ? "left" : "right"}
-          reach={i === 0 ? 150 : 120}
+          reach={110}
           title={i === 0 ? "Smart account" : "Smart sessions"}
           body={i === 0 ? "Kernel 3.3, owned by your passkeys or keys." : "Holds each agent's key and its policies."}
           shown={stage === 3}
@@ -164,12 +165,13 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
         const [x, y] = onRing(INNER, angle)
         const [title, body] = CHIP_NOTES[label] ?? [label, ""]
         const left = x < ORBIT_CENTRE[0]
+        // The chip's top face reaches about 34 units out to each side, its outer corners 7.5 units off its centre line.
         return (
           <Callout
             key={label}
-            at={[x, y - 14]}
+            at={left ? [x - 30, y - 6.5] : [x + 30, y + 6.5]}
             side={left ? "left" : "right"}
-            reach={left ? 60 : 80}
+            reach={left ? 70 : 90}
             title={title}
             body={body}
             shown={stage === 4}

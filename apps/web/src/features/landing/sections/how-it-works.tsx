@@ -23,8 +23,8 @@ const centre = (z: number, width: number): Shot => [plateCentre(z)[0], plateCent
 const SHOTS: ReadonlyArray<Shot> = [
   centre(Z.agent, 820),
   centre(Z.policy, 820),
-  centre(Z.account, 900),
-  [ORBIT_CENTRE[0], ORBIT_CENTRE[1], 1060],
+  centre(Z.account, 1000),
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1], 1200],
   [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1320],
   [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 70, 1460]
 ]
