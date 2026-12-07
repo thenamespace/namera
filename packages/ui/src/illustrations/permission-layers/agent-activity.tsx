@@ -1,16 +1,14 @@
-import { cn } from "@namera-ai/ui/lib/cn"
-import type { LayerLanding, LayerShot } from "@namera-ai/ui/three/layer-hero"
 import { useCallback, useRef, useState } from "react"
-import { type Chain, CHAINS } from "../chains.ts"
+import { type Chain, CHAINS, type Protocol, protocolLogo } from "../../assets/logos.ts"
+import { cn } from "../../lib/cn.ts"
+import type { LayerLanding, LayerShot } from "../../three/layer-hero.tsx"
 
-/* The hero's agents and what they try. The render decides whether each shot is allowed; the page picks an operation
+/* The agents of the permission layers and what they try. The render decides whether each shot is allowed; the page picks an operation
    that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name, and every
    allowed one lands on the chain it names. */
 
-type Logo = "aave" | "uniswap" | "morpho" | "lido" | "usdc" | "eth" | "ens" | "pepe"
-
 export interface Operation {
-  readonly logo: Logo
+  readonly logo: Protocol
   readonly action: string
   /** Where it runs: the protocol or recipient, and the chain. */
   readonly venue: string
@@ -20,7 +18,7 @@ export interface Operation {
   readonly reason?: string
 }
 
-interface Agent {
+export interface LayerAgent {
   /** Named for the protocol it works with, so the name says what it does. */
   readonly name: string
   /** Its cursor colour: the protocol's own. */
@@ -29,7 +27,8 @@ interface Agent {
   readonly refused: readonly [Operation, ...Array<Operation>]
 }
 
-export const AGENTS: ReadonlyArray<Agent> = [
+/** Sample agents: four protocols, each with operations its policies allow and ones they refuse. */
+export const AGENTS: ReadonlyArray<LayerAgent> = [
   {
     name: "Uniswap Agent",
     color: "#f50db4",
@@ -88,7 +87,7 @@ export const AGENTS: ReadonlyArray<Agent> = [
   }
 ]
 
-export function ProtocolLogo({ logo, size = 30 }: { readonly logo: Logo; readonly size?: number }) {
+export function ProtocolLogo({ logo, size = 30 }: { readonly logo: Protocol; readonly size?: number }) {
   // Morpho's mark is a filled disc; the others are glyphs set on a dark tile.
   const glyph = logo === "morpho" ? size : Math.round(size * 0.66)
   return (
@@ -96,7 +95,7 @@ export function ProtocolLogo({ logo, size = 30 }: { readonly logo: Logo; readonl
       className="grid flex-none place-items-center overflow-hidden rounded-full border border-line-1 bg-[#141418]"
       style={{ width: size, height: size }}
     >
-      <img src={`/logos/protocols/${logo}.svg`} alt="" width={glyph} height={glyph} decoding="async" />
+      <img src={protocolLogo(logo)} alt="" width={glyph} height={glyph} decoding="async" />
     </span>
   )
 }
@@ -116,33 +115,33 @@ export interface Entry extends Operation {
 }
 
 /** Follows the render: what each agent is doing now, and a log of decisions for screens without the cursors. */
-export function useAgentActivity() {
-  const [agents, setAgents] = useState<ReadonlyArray<AgentState>>(() =>
-    AGENTS.map((agent) => ({ name: agent.name, operation: agent.allowed[0], status: "allowed", serial: 0 }))
+export function useAgentActivity(agents: ReadonlyArray<LayerAgent>) {
+  const [states, setStates] = useState<ReadonlyArray<AgentState>>(() =>
+    agents.map((agent) => ({ name: agent.name, operation: agent.allowed[0], status: "allowed", serial: 0 }))
   )
   const [log, setLog] = useState<ReadonlyArray<Entry>>([])
   const inFlight = useRef<Array<Operation | undefined>>([])
-  const picks = useRef(AGENTS.map(() => ({ allowed: 1, refused: 0 })))
+  const picks = useRef(agents.map(() => ({ allowed: 1, refused: 0 })))
   const serial = useRef(1)
   const lastLog = useRef(0)
 
   const onFire = useCallback(({ agent, allowed }: LayerShot): LayerLanding => {
-    const profile = AGENTS[agent]
+    const profile = agents[agent]
     const pick = picks.current[agent]
     if (!profile || !pick) return undefined
     const pool = allowed ? profile.allowed : profile.refused
     const operation = pool[(allowed ? pick.allowed++ : pick.refused++) % pool.length] ?? pool[0]
     inFlight.current[agent] = operation
     const next = serial.current++
-    setAgents((current) =>
+    setStates((current) =>
       current.map((state, i) => (i === agent ? { ...state, operation, status: "checking", serial: next } : state))
     )
     // Land on the chain the operation names.
     return operation.chain === undefined ? undefined : CHAINS.indexOf(operation.chain)
-  }, [])
+  }, [agents])
 
   const onDecision = useCallback(({ agent, allowed }: LayerShot) => {
-    setAgents((current) =>
+    setStates((current) =>
       current.map((state, i) => (i === agent ? { ...state, status: allowed ? "allowed" : "refused" } : state))
     )
     const operation = inFlight.current[agent]
@@ -153,7 +152,7 @@ export function useAgentActivity() {
     setLog((current) => [{ ...operation, id }, ...current].slice(0, 3))
   }, [])
 
-  return { agents, log, onFire, onDecision }
+  return { agents: states, log, onFire, onDecision }
 }
 
 /** Row height plus gap: rows slide with transforms, so a new entry never shifts layout. */

@@ -12,6 +12,7 @@
     "./styles.css": "./src/styles/globals.css",
     "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts",
+    "./assets/*": "./src/assets/*.ts",
     "./code/theme": "./src/code/theme.ts",
     "./*": "./src/*.tsx"
   },

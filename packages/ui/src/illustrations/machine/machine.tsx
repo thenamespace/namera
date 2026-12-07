@@ -1,9 +1,9 @@
-import { cn } from "@namera-ai/ui/lib/cn"
 import type { Ref } from "react"
-import { CHAINS } from "../chains.ts"
-import { ACCOUNT_ZONES, AccountFace, AgentFace, PolicyFace, SEGMENT_W, ZONE_W } from "./iso-faces.tsx"
-import { Callout, D, ink, project, silver, Slab, W, Z } from "./iso-geometry.tsx"
-import { CHIPS, INNER, onRing, ORBIT_CENTRE, OrbitPart, OUTER, useOrbits } from "./iso-orbit.tsx"
+import { CHAINS } from "../../assets/logos.ts"
+import { cn } from "../../lib/cn.ts"
+import { ACCOUNT_ZONES, AccountFace, AgentFace, PolicyFace, SEGMENT_W, ZONE_W } from "./faces.tsx"
+import { Callout, D, ink, project, silver, Slab, W, Z } from "./geometry.tsx"
+import { CHIPS, INNER, onRing, ORBIT_CENTRE, OrbitPart, OUTER, useOrbits } from "./orbit.tsx"
 
 // Namera, drawn as a machine in isometric layers: your agents on top, Namera's policies in the middle, your account
 // underneath, with its infrastructure and its chains on two rings around it. `stage` tells a scroll-driven story, one

@@ -1,6 +1,7 @@
+import { DryRun, StatusFeed } from "@namera-ai/ui/illustrations/dev-cards"
+import { GlowCard } from "@namera-ai/ui/illustrations/glow-card"
 import type { ReactNode } from "react"
-import { GlowCard, MoreLink, Section, SectionTitle } from "../primitives.tsx"
-import { DryRun, StatusFeed } from "../ui/dev-cards.tsx"
+import { MoreLink, Section, SectionTitle } from "../primitives.tsx"
 
 interface FeatureProps {
   /** The SDK call the card shows, set in its header. */

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
-import { chainLogo, CHAINS } from "../chains.ts"
-import { mono, ORBIT_CENTRE, Pixels, project, Slab } from "./iso-geometry.tsx"
+import { chainLogo, CHAINS } from "../../assets/logos.ts"
+import { mono, ORBIT_CENTRE, Pixels, project, Slab } from "./geometry.tsx"
 import type { PixelIconName } from "./pixel-icons.ts"
 
 /* The account's orbits: the infrastructure it talks to on an inner ring, every chain it targets on an outer one. Both

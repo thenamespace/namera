@@ -1,14 +1,14 @@
-import { Icon } from "@namera-ai/ui/icons/icon"
-import { CheckIcon, CloseIcon } from "@namera-ai/ui/icons/set"
-import { cn } from "@namera-ai/ui/lib/cn"
 import { type Ref, useEffect, useState } from "react"
-import { AGENTS, type AgentState } from "./hero-activity.tsx"
+import { Icon } from "../../icons/icon.tsx"
+import { CheckIcon, CloseIcon } from "../../icons/set.tsx"
+import { cn } from "../../lib/cn.ts"
+import type { AgentState, LayerAgent } from "./agent-activity.tsx"
 
-/* Agents drawn as multiplayer cursors: each in its protocol's colour, drifting in its own patch of the hero. It presses
+/* Agents drawn as multiplayer cursors: each in its protocol's colour, drifting in its own patch of the scene. It presses
    to send an operation (the render fires a comet from the pointer's tip) and shows one line: what it tried, and the
    verdict. */
 
-/** Where each agent's cursor wanders, in % of the hero: x and y ranges. Labels hang on the outer side (left agents
+/** Where each agent's cursor wanders, in % of the scene: x and y ranges. Labels hang on the outer side (left agents
     to their left, right agents to their right), since shots fly inwards and would cross them. */
 const ZONES: ReadonlyArray<{ readonly x: readonly [number, number]; readonly y: readonly [number, number] }> = [
   { x: [19, 24], y: [18, 30] },
@@ -20,19 +20,20 @@ const ZONES: ReadonlyArray<{ readonly x: readonly [number, number]; readonly y: 
 const pick = ([low, high]: readonly [number, number]) => low + Math.random() * (high - low)
 
 interface AgentCursorProps {
+  readonly agent: LayerAgent
+  /** Its place among the agents, which picks its patch. */
   readonly index: number
   readonly state: AgentState
   /** The pointer's tip: where its operations leave from. */
   readonly ref?: Ref<HTMLSpanElement>
 }
 
-export function AgentCursor({ index, ref, state }: AgentCursorProps) {
-  const agent = AGENTS[index]
+export function AgentCursor({ agent, index, ref, state }: AgentCursorProps) {
   const zone = ZONES[index] ?? ZONES[0]
   const [spot, setSpot] = useState(() => ({ x: ((zone?.x[0] ?? 0) + (zone?.x[1] ?? 0)) / 2, y: zone?.y[0] ?? 0 }))
   const { operation, serial, status } = state
   const outerLeft = (zone?.x[0] ?? 0) < 50
-  const color = agent?.color ?? "#ffffff"
+  const color = agent.color
 
   // Each shot flips the status from checking to a verdict; once decided, wander to a new spot for the next one.
   useEffect(() => {
@@ -84,7 +85,7 @@ export function AgentCursor({ index, ref, state }: AgentCursorProps) {
           )}
           style={{ backgroundColor: color }}
         >
-          {agent?.name}
+          {agent.name}
         </span>
         <span
           key={serial}

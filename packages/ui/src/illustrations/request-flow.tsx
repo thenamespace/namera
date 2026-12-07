@@ -1,9 +1,10 @@
-import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
-import { Icon } from "@namera-ai/ui/icons/icon"
-import { CheckIcon, PasskeyIcon } from "@namera-ai/ui/icons/set"
-import { cn } from "@namera-ai/ui/lib/cn"
 import { useEffect, useRef, useState } from "react"
-import { useTicker } from "./use-ticker.ts"
+import { chainLogo, protocolLogo } from "../assets/logos.ts"
+import { useReducedMotion } from "../hooks/use-reduced-motion.ts"
+import { useTicker } from "../hooks/use-ticker.ts"
+import { Icon } from "../icons/icon.tsx"
+import { CheckIcon, PasskeyIcon } from "../icons/set.tsx"
+import { cn } from "../lib/cn.ts"
 import { Window } from "./window.tsx"
 
 /* A Morpho agent asks for access and its owner approves it, played as one loop while on screen: the command is typed,
@@ -124,13 +125,13 @@ function ApprovalSheet({ at }: { readonly at: number }) {
     <Window title="namera.ai/approve" className="h-full">
       <div className={cn("grid gap-5 p-5 transition-opacity duration-500", received ? "opacity-100" : "opacity-30")}>
         <div className="flex items-center gap-3">
-          <img src="/logos/protocols/morpho.svg" alt="" width={36} height={36} className="rounded-[10px]" />
+          <img src={protocolLogo("morpho")} alt="" width={36} height={36} className="rounded-[10px]" />
           <span className="grid">
             <span className="text-[15px] font-medium text-fg-1">Morpho Agent</span>
             <span className="text-[13px] text-fg-3">wants to act for your account</span>
           </span>
           <span className="ml-auto flex items-center gap-1.5 rounded-full bg-ink-3 py-1 pr-2.5 pl-2 text-[12px] text-fg-2 shadow-[inset_0_0_0_1px_var(--line-1)]">
-            <img src="/logos/chains/base.svg" alt="" width={12} height={12} />
+            <img src={chainLogo("base")} alt="" width={12} height={12} />
             Base
           </span>
         </div>

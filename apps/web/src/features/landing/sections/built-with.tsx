@@ -1,5 +1,6 @@
+import { GlowCard } from "@namera-ai/ui/illustrations/glow-card"
 import { Link } from "@tanstack/react-router"
-import { GlowCard, Section } from "../primitives.tsx"
+import { Section } from "../primitives.tsx"
 
 const FACTS = [
   ["Live on", "Base"],

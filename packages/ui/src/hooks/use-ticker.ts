@@ -1,5 +1,5 @@
-import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
 import { type RefObject, useEffect, useState } from "react"
+import { useReducedMotion } from "./use-reduced-motion.ts"
 
 /** Counts up every `ms` while the element is on screen; `settled` is returned instead under reduced motion. */
 export function useTicker(target: RefObject<HTMLElement | null>, ms: number, settled: number) {

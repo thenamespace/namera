@@ -42,8 +42,10 @@ object never loads three.js.
 | `src/charts/`           | TanStack Charts presets                                                            |
 | `src/forms/`            | TanStack Form wired to Effect Schema, and field components                         |
 | `src/code/`             | Code blocks (shiki, Namera theme, magic move)                                      |
+| `src/illustrations/`    | The site's scenes: permission layers, the iso machine, request flow, dev cards     |
+| `src/assets/`           | Chain and protocol logos; `logos.ts` resolves them to URLs (Vite apps)             |
 
-`src/lib` and `src/hooks` are `.ts`; everything else is `.tsx` (the exports map relies on it).
+`src/lib`, `src/hooks` and `src/assets` are `.ts`; everything else is `.tsx` (the exports map relies on it).
 
 ## Rules
 

@@ -6,7 +6,11 @@ import { Display } from "../primitives.tsx"
 import { SetupPromptButton } from "../ui/setup-prompt-button.tsx"
 
 // The render (three.js and postprocessing), the agents and their log load once the page is idle.
-const HeroScene = lazy(() => import("../ui/hero-scene.tsx").then((module) => ({ default: module.HeroScene })))
+const PermissionLayers = lazy(() =>
+  import("@namera-ai/ui/illustrations/permission-layers/permission-layers").then((module) => ({
+    default: module.PermissionLayers
+  }))
+)
 /**
  * The hero with the permission layers: agents send operations at Namera's layer above the chains. Not mounted for now
  * (the home page shows the mark hero); kept to bring back.
@@ -18,7 +22,7 @@ export function Hero() {
       {/* The render, the agents and the log fill the section once the page is idle; nothing they draw takes space. */}
       <LazyMount className="absolute inset-0" margin="0px">
         <Suspense fallback={null}>
-          <HeroScene stage={stage} />
+          <PermissionLayers stage={stage} />
         </Suspense>
       </LazyMount>
       <div className="relative z-1 mx-auto grid max-w-3xl justify-items-center gap-6 px-5 pt-20 text-center sm:px-8 lg:pt-28">

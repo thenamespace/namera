@@ -1,22 +1,22 @@
-import { Icon } from "@namera-ai/ui/icons/icon"
-import { CheckIcon, CloseIcon } from "@namera-ai/ui/icons/set"
-import { cn } from "@namera-ai/ui/lib/cn"
 import { useRef } from "react"
-import { useTicker } from "./use-ticker.ts"
+import { useTicker } from "../hooks/use-ticker.ts"
+import { Icon } from "../icons/icon.tsx"
+import { CheckIcon, CloseIcon } from "../icons/set.tsx"
+import { cn } from "../lib/cn.ts"
 
-/* The developer section's two live cards. Each plays a short loop while it is on screen and holds a settled frame
+/* The developer cards: two live SDK illustrations. Each plays a short loop while it is on screen and holds a settled frame
    under reduced motion. Calls, errors and APIs are the SDK's own (`Grant.check`, `Grant.watchStatus`). */
 
 /* ---------- Dry run ---------- */
 
-interface Check {
+export interface DryRunCheck {
   readonly call: string
   /** The refusal, as the SDK names it; allowed calls have none. */
   readonly error?: string
   readonly note: string
 }
 
-const CHECKS: ReadonlyArray<Check> = [
+const CHECKS: ReadonlyArray<DryRunCheck> = [
   { call: "usdc.transfer(shop.eth, 25)", note: "All policies pass" },
   { call: "usdc.transfer(shop.eth, 900)", error: "SpendLimitExceeded", note: "175 USDC left today" },
   { call: "uniswap.swap(USDC → ETH, 40)", note: "All policies pass" },
@@ -29,7 +29,7 @@ const ROW = 62
 const VISIBLE = 3
 
 /** `Grant.check`: calls run against the grant one by one, newest on top; each resolves after a beat. */
-export function DryRun() {
+export function DryRun({ checks = CHECKS }: { readonly checks?: ReadonlyArray<DryRunCheck> }) {
   const box = useRef<HTMLDivElement>(null)
   // Two ticks per call: it appears checking, then resolves.
   const tick = useTicker(box, 900, VISIBLE * 2 - 1)
@@ -43,7 +43,7 @@ export function DryRun() {
       </span>
       <ol className="relative m-0 list-none p-0" style={{ height: ROW * VISIBLE - 10 }}>
         {rows.map((n, i) => {
-          const check = CHECKS[n % CHECKS.length] ?? CHECKS[0]!
+          const check = checks[n % checks.length] ?? CHECKS[0]!
           const pending = i === 0 && resolving
           return (
             <li
@@ -89,7 +89,7 @@ export function DryRun() {
 
 type Tone = "neutral" | "allow" | "warn" | "deny"
 
-interface Event {
+export interface StatusEvent {
   readonly label: string
   readonly tone: Tone
   /** What is left of the day's limit after this event, in USDC. */
@@ -98,7 +98,7 @@ interface Event {
 
 const LIMIT = 200
 
-const EVENTS: ReadonlyArray<Event> = [
+const EVENTS: ReadonlyArray<StatusEvent> = [
   { label: "Session enabled on Base", tone: "neutral", left: 200 },
   { label: "Paid shop.eth 25 USDC", tone: "allow", left: 175 },
   { label: "Paid api.eth 60 USDC", tone: "allow", left: 115 },
@@ -118,15 +118,21 @@ const DOT: Record<Tone, string> = {
 const STEP = 44
 
 /** `Grant.watchStatus`: the day's limit drains as events stream in, newest on top, until the grant is revoked. */
-export function StatusFeed() {
+export function StatusFeed(
+  { events = EVENTS, limit = LIMIT }: {
+    readonly events?: ReadonlyArray<StatusEvent>
+    /** The day's limit the events drain, in USDC. */
+    readonly limit?: number
+  }
+) {
   const box = useRef<HTMLDivElement>(null)
   const tick = useTicker(box, 1300, 5)
-  const cycle = Math.floor(tick / (EVENTS.length + 1))
-  const at = tick % (EVENTS.length + 1)
+  const cycle = Math.floor(tick / (events.length + 1))
+  const at = tick % (events.length + 1)
   // One beat of rest after revoking, then the day starts over.
-  const shown = Math.min(at, EVENTS.length - 1)
-  const current = EVENTS[shown] ?? EVENTS[0]!
-  const used = (LIMIT - current.left) / LIMIT
+  const shown = Math.min(at, events.length - 1)
+  const current = events[shown] ?? EVENTS[0]!
+  const used = (limit - current.left) / limit
   const recent = Array.from({ length: 4 }, (_, i) => shown - i).filter((n) => n >= 0)
   return (
     <div ref={box} className="grid gap-6 p-6">
@@ -137,7 +143,7 @@ export function StatusFeed() {
             <span className="text-[22px] font-medium tracking-[-0.02em] text-fg-1 tabular-nums">
               {current.left.toFixed(2)}
             </span>{" "}
-            / {LIMIT} USDC
+            / {limit} USDC
           </span>
         </div>
         <span className="h-1.5 overflow-hidden rounded-full bg-line-1">
@@ -152,7 +158,7 @@ export function StatusFeed() {
       </div>
       <ol className="relative m-0 list-none p-0" style={{ height: STEP * 4 - 12 }}>
         {recent.map((n, i) => {
-          const event = EVENTS[n] ?? EVENTS[0]!
+          const event = events[n] ?? EVENTS[0]!
           return (
             <li
               key={`${cycle}-${n}`}

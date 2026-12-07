@@ -21,6 +21,30 @@ export const plateCentre = (z: number) => project(W / 2, D / 2, z)
 /** The rings' centre: just under the account plate's centre. */
 export const ORBIT_CENTRE = [plateCentre(0)[0], plateCentre(0)[1] + 10] as const
 
+/** A camera shot: the drawing-space point at the centre of the frame, and how wide the frame is. */
+export type Shot = readonly [x: number, y: number, width: number]
+
+const centreOn = (z: number, width: number): Shot => [plateCentre(z)[0], plateCentre(z)[1], width]
+
+/** One framed shot per stage of the machine's story, each centred on what is in focus. */
+export const SHOTS: ReadonlyArray<Shot> = [
+  centreOn(Z.agent, 820),
+  centreOn(Z.policy, 820),
+  centreOn(Z.account, 1000),
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1], 1200],
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1320],
+  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 70, 1560]
+]
+
+/** The frame's height over its width, matching the drawing's own frame. */
+const ASPECT = 760 / 1440
+
+/** A shot as an svg viewBox: the camera moves by rewriting it, so text stays sharp at every zoom. */
+export const shotViewBox = ([x, y, width]: Shot) => {
+  const height = width * ASPECT
+  return `${x - width / 2} ${y - height / 2} ${width} ${height}`
+}
+
 export const mono = "JetBrains Mono Variable, ui-monospace, monospace"
 export const sans = "Inter Variable, sans-serif"
 

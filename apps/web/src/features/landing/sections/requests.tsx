@@ -1,5 +1,5 @@
+import { RequestFlow } from "@namera-ai/ui/illustrations/request-flow"
 import { Section, SectionTitle } from "../primitives.tsx"
-import { RequestFlow } from "../ui/request-flow.tsx"
 
 export function Requests() {
   return (

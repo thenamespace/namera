@@ -3,6 +3,8 @@
   "extends": "../../tsconfig.base.json",
   "include": ["src"],
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // `import.meta.glob` for the bundled logos (src/assets); every app that uses the kit is built with Vite.
+    "types": ["vite/client"]
   }
 }

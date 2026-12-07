@@ -1,5 +1,6 @@
-import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "@namera-ai/ui/components/brand/mark"
-import { D, mono, Pixels, sans, W } from "./iso-geometry.tsx"
+import { type Protocol, protocolLogo } from "../../assets/logos.ts"
+import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "../../components/brand/mark.tsx"
+import { D, mono, Pixels, sans, W } from "./geometry.tsx"
 import type { PixelIconName } from "./pixel-icons.ts"
 
 /* What each plate carries: running agents, Namera's policies laid out like a rule, and the account. */
@@ -12,7 +13,7 @@ const TILE_D = (D - AGENT_GAP * (AGENT_ROWS + 1)) / AGENT_ROWS
 
 /** Agents at work, one row of pills per tile row: named for the protocol they use, with its logo. The logo sits on a
     white coin when its mark is dark-on-light (Uniswap's pink reads poorly on black). */
-const AGENT_ROWS_OF_TAGS: ReadonlyArray<ReadonlyArray<readonly [name: string, logo: string, light?: boolean]>> = [
+const AGENT_ROWS_OF_TAGS: ReadonlyArray<ReadonlyArray<readonly [name: string, logo: Protocol, light?: boolean]>> = [
   [["Uniswap Agent", "uniswap", true], ["Aave Agent", "aave"], ["Pendle Agent", "pendle"]],
   [["Morpho Agent", "morpho"], ["Euler Agent", "euler"], ["Curve Agent", "curve"]],
   [["Lido Agent", "lido"], ["Compound Agent", "compound"], ["1inch Agent", "1inch"]]
@@ -22,14 +23,18 @@ const TAG_H = 16
 const tagWidth = (name: string) => Math.round(26 + name.length * 4.1)
 
 function AgentTag(
-  { light = false, logo, name }: { readonly name: string; readonly logo: string; readonly light?: boolean | undefined }
+  { light = false, logo, name }: {
+    readonly name: string
+    readonly logo: Protocol
+    readonly light?: boolean | undefined
+  }
 ) {
   const width = tagWidth(name)
   return (
     <>
       <rect width={width} height={TAG_H} rx={TAG_H / 2} fill="#060607" stroke="#5c636a" strokeWidth={0.6} />
       <circle cx={8.5} cy={8} r={5.5} fill={light ? "#ffffff" : "#16171b"} />
-      <image href={`/logos/protocols/${logo}.svg`} x={4.5} y={4} width={8} height={8} />
+      <image href={protocolLogo(logo)} x={4.5} y={4} width={8} height={8} />
       <text x={18} y={10.6} fontFamily={sans} fontSize={7} fontWeight={500} fill="#e6e7ea">
         {name}
       </text>

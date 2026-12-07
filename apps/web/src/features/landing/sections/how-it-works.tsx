@@ -1,35 +1,19 @@
 import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
+import { type Shot, SHOTS, shotViewBox } from "@namera-ai/ui/illustrations/machine/geometry"
+import type { MachineStage } from "@namera-ai/ui/illustrations/machine/machine"
 import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { LazyMount } from "../lazy-mount.tsx"
-import { ORBIT_CENTRE, plateCentre, Z } from "../visuals/iso-geometry.tsx"
-import type { MachineStage } from "../visuals/iso-machine.tsx"
 
 // The drawing loads as the section nears; the pinned frame holds its space meanwhile.
-const IsoMachine = lazy(() => import("../visuals/iso-machine.tsx").then((module) => ({ default: module.IsoMachine })))
+const IsoMachine = lazy(() =>
+  import("@namera-ai/ui/illustrations/machine/machine").then((module) => ({ default: module.IsoMachine }))
+)
 
 /* How it works, as one full-screen scene the page scrolls through. The camera frames one part at a time, centred and
    large: the agents, Namera's policies, the account, its infrastructure ring, its chains ring, and finally the whole
-   machine. It moves by animating the drawing's viewBox, so text
-   stays sharp at every zoom. */
+   machine (one shot per stage, from the drawing's own SHOTS). */
 
-/** A camera shot: the drawing-space point at the centre of the frame, and how wide the frame is. */
-type Shot = readonly [x: number, y: number, width: number]
-
-const centre = (z: number, width: number): Shot => [plateCentre(z)[0], plateCentre(z)[1], width]
-
-/** One framed shot per stage, each centred on what is in focus. */
-const SHOTS: ReadonlyArray<Shot> = [
-  centre(Z.agent, 820),
-  centre(Z.policy, 820),
-  centre(Z.account, 1000),
-  [ORBIT_CENTRE[0], ORBIT_CENTRE[1], 1200],
-  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1320],
-  [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 70, 1560]
-]
 const STAGES = SHOTS.length
-
-/** The frame's height over its width, matching the drawing's own frame. */
-const ASPECT = 760 / 1440
 
 const smooth = (k: number) => k * k * (3 - 2 * k)
 
@@ -67,9 +51,7 @@ function useScrollScene(track: RefObject<HTMLDivElement | null>) {
       if (element === null) return
       const rect = element.getBoundingClientRect()
       const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)))
-      const [x, y, width] = shotAt(progress)
-      const height = width * ASPECT
-      drawing.current?.setAttribute("viewBox", `${x - width / 2} ${y - height / 2} ${width} ${height}`)
+      drawing.current?.setAttribute("viewBox", shotViewBox(shotAt(progress)))
       setStage(stageAt(progress))
       setOnScreen(rect.bottom > 0 && rect.top < window.innerHeight)
     }

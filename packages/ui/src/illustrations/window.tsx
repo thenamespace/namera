@@ -1,11 +1,11 @@
-import { cn } from "@namera-ai/ui/lib/cn"
 import type { ReactNode } from "react"
-import { GlowCard } from "../primitives.tsx"
+import { cn } from "../lib/cn.ts"
+import { GlowCard } from "./glow-card.tsx"
 
 /** macOS window controls: close, minimise, zoom. */
 const TRAFFIC_LIGHTS = ["#ff5f57", "#febc2e", "#28c840"] as const
 
-/** A small product window on a lit card: the frame every UI illustration on the landing page sits in. */
+/** A small product window on a lit card: the frame the site's UI illustrations sit in. */
 export function Window(
   { title, children, className }: {
     readonly title?: ReactNode

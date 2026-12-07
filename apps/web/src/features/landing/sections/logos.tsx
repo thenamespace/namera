@@ -1,3 +1,4 @@
+import { chainLogo } from "@namera-ai/ui/assets/logos"
 import { Link } from "@tanstack/react-router"
 
 interface Logo {
@@ -14,14 +15,14 @@ interface Logo {
 }
 
 // Two rows: the main chains, then the bundlers and paymasters. Every mark is drawn white, so the row reads as one
-// set (public/logos/SOURCES.md has where each comes from).
+// set (public/logos/SOURCES.md and the kit's assets/SOURCES.md have where each comes from).
 const logos: ReadonlyArray<Logo> = [
-  { name: "Ethereum", src: "/logos/chains/ethereum.svg", ratio: 1, height: 26, symbol: true },
-  { name: "Base", src: "/logos/chains/base.svg", ratio: 1, height: 24, symbol: true },
-  { name: "Arbitrum", src: "/logos/chains/arbitrum-one.svg", ratio: 1, height: 26, symbol: true },
-  { name: "Optimism", src: "/logos/chains/optimism.svg", ratio: 1, height: 26, symbol: true },
-  { name: "Polygon", src: "/logos/chains/polygon.svg", ratio: 1, height: 26, symbol: true },
-  { name: "Avalanche", src: "/logos/chains/avalanche.svg", ratio: 1, height: 26, symbol: true },
+  { name: "Ethereum", src: chainLogo("ethereum"), ratio: 1, height: 26, symbol: true },
+  { name: "Base", src: chainLogo("base"), ratio: 1, height: 24, symbol: true },
+  { name: "Arbitrum", src: chainLogo("arbitrum-one"), ratio: 1, height: 26, symbol: true },
+  { name: "Optimism", src: chainLogo("optimism"), ratio: 1, height: 26, symbol: true },
+  { name: "Polygon", src: chainLogo("polygon"), ratio: 1, height: 26, symbol: true },
+  { name: "Avalanche", src: chainLogo("avalanche"), ratio: 1, height: 26, symbol: true },
   { name: "Pimlico", src: "/logos/pimlico.svg", ratio: 170 / 26, height: 19 },
   { name: "Alchemy", src: "/logos/alchemy.svg", ratio: 1, height: 24, symbol: true },
   { name: "ZeroDev", src: "/logos/zerodev.svg", ratio: 956 / 252, height: 27 },
