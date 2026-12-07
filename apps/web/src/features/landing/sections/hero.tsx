@@ -7,7 +7,10 @@ import { SetupPromptButton } from "../ui/setup-prompt-button.tsx"
 
 // The render (three.js and postprocessing), the agents and their log load once the page is idle.
 const HeroScene = lazy(() => import("../ui/hero-scene.tsx").then((module) => ({ default: module.HeroScene })))
-/** The hero with the permission layers: agents send operations at Namera's layer above the chains. */
+/**
+ * The hero with the permission layers: agents send operations at Namera's layer above the chains. Not mounted for now
+ * (the home page shows the mark hero); kept to bring back.
+ */
 export function Hero() {
   const stage = useRef<HTMLDivElement>(null)
   return (

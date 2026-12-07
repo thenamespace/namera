@@ -31,7 +31,7 @@ export function HeroMark() {
           /* On wide screens the render fills the section's right side, its edges fading into the page, so the light
             falls from the top of the screen instead of stopping at a box. */
         }
-        <div className="relative aspect-square w-full [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent),linear-gradient(transparent,#000_8%,#000_72%,transparent)] [mask-composite:intersect] max-lg:-mt-10 max-lg:max-h-[440px] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[56%]">
+        <div className="relative aspect-square w-full [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent),linear-gradient(transparent,#000_8%,#000_72%,transparent)] [mask-composite:intersect] max-lg:-mt-10 max-lg:max-h-[440px] lg:absolute lg:top-[19%] lg:-bottom-[19%] lg:right-0 lg:aspect-auto lg:w-[56%]">
           <LazyMount className="absolute inset-0" margin="0px">
             <Suspense fallback={null}>
               <MarkHero className="size-full animate-[fade-in_1.4s_var(--ease-glide)_both]" />
