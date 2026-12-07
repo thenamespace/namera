@@ -1,50 +1,12 @@
 import { LayerHero } from "@namera-ai/ui/three/layer-hero"
 import { type RefObject, useRef } from "react"
 import { AgentCursor } from "./agent-cursor.tsx"
-import { ActivityLog, AGENTS, useAgentActivity } from "./hero-activity.tsx"
+import { ActivityLog, AGENTS, CHAINS, useAgentActivity } from "./hero-activity.tsx"
 
 /* Everything in the hero that moves: the render behind the copy, the agents' cursors around it, and the decision log
    for screens too narrow for the cursors. Loaded lazily with the render, so none of it weighs on the first paint. */
 
-/** The chains Namera supports or is scanning for support (research/reports, chain support scan), printed on the
-    render's chain plate. Launch chains first. */
-const CHAIN_LOGOS = [
-  "ethereum",
-  "base",
-  "arbitrum-one",
-  "optimism",
-  "polygon",
-  "avalanche",
-  "binance-smart-chain",
-  "unichain",
-  "celo",
-  "gnosis",
-  "world",
-  "hyper-evm",
-  "mantle",
-  "ink",
-  "linea",
-  "berachain",
-  "scroll",
-  "monad",
-  "sonic",
-  "tempo",
-  "mega-eth",
-  "robinhood",
-  "arc",
-  "plasma",
-  "sei-network",
-  "lisk",
-  "soneium",
-  "katana",
-  "apechain",
-  "arbitrum-nova",
-  "bob",
-  "mode",
-  "abstract",
-  "zksync",
-  "fraxtal"
-].map((chain) => `/logos/chains/${chain}.svg`)
+const CHAIN_LOGOS = CHAINS.map((chain) => `/logos/chains/${chain}.svg`)
 
 // Fade the render in at the top; the chain plate sits just above the bottom edge, so that stays sharp.
 const sceneFade = { maskImage: "linear-gradient(180deg, transparent, #000 12%)" } as const

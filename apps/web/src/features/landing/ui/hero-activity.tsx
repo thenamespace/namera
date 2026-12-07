@@ -1,59 +1,132 @@
 import { cn } from "@namera-ai/ui/lib/cn"
-import type { LayerShot } from "@namera-ai/ui/three/layer-hero"
+import type { LayerLanding, LayerShot } from "@namera-ai/ui/three/layer-hero"
 import { useCallback, useRef, useState } from "react"
 
 /* The hero's agents and what they try. The render decides whether each shot is allowed; the page picks an operation
-   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name. */
+   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name, and every
+   allowed one lands on the chain it names. */
 
+/** The chains on the render's chain plate, row by row: the launch chains first, then the rest of the support scan
+    (research/reports, chain support scan). Logos live at `/logos/chains/<slug>.svg`. */
+export const CHAINS = [
+  "ethereum",
+  "base",
+  "arbitrum-one",
+  "optimism",
+  "polygon",
+  "avalanche",
+  "binance-smart-chain",
+  "unichain",
+  "celo",
+  "gnosis",
+  "world",
+  "hyper-evm",
+  "mantle",
+  "ink",
+  "linea",
+  "berachain",
+  "scroll",
+  "monad",
+  "sonic",
+  "tempo",
+  "mega-eth",
+  "robinhood",
+  "arc",
+  "plasma",
+  "sei-network",
+  "lisk",
+  "soneium",
+  "katana",
+  "apechain",
+  "arbitrum-nova",
+  "bob",
+  "mode",
+  "abstract",
+  "zksync",
+  "fraxtal"
+] as const
+
+type Chain = (typeof CHAINS)[number]
 type Logo = "aave" | "uniswap" | "morpho" | "lido" | "usdc" | "eth" | "ens" | "pepe"
 
 export interface Operation {
   readonly logo: Logo
-  readonly protocol: string
   readonly action: string
+  /** Where it runs: the protocol or recipient, and the chain. */
+  readonly venue: string
+  /** The chain an allowed operation lands on. */
+  readonly chain?: Chain
   /** Why it was refused; allowed operations have none. */
   readonly reason?: string
 }
 
 interface Agent {
   readonly name: string
+  readonly role: string
   readonly allowed: readonly [Operation, ...Array<Operation>]
   readonly refused: readonly [Operation, ...Array<Operation>]
 }
 
 export const AGENTS: ReadonlyArray<Agent> = [
   {
-    name: "trading-agent",
+    name: "Atlas",
+    role: "Trading",
     allowed: [
-      { logo: "uniswap", protocol: "Uniswap", action: "Swapped 500 USDC for ETH" },
-      { logo: "uniswap", protocol: "Uniswap", action: "Swapped 0.2 ETH for USDC" }
+      { logo: "uniswap", action: "Swap 500 USDC for ETH", venue: "Uniswap on Base", chain: "base" },
+      { logo: "uniswap", action: "Swap 0.2 ETH for USDC", venue: "Uniswap on Arbitrum", chain: "arbitrum-one" }
     ],
-    refused: [{ logo: "pepe", protocol: "Uniswap", action: "Swap 900 USDC for PEPE", reason: "PEPE is not allowed" }]
+    refused: [
+      {
+        logo: "pepe",
+        action: "Swap 900 USDC for PEPE",
+        venue: "Uniswap on Base",
+        reason: "PEPE isn't on its token list"
+      }
+    ]
   },
   {
-    name: "yield-agent",
+    name: "Harvest",
+    role: "Yield",
     allowed: [
-      { logo: "aave", protocol: "Aave", action: "Supplied 1,200 USDC" },
-      { logo: "morpho", protocol: "Morpho", action: "Deposited 800 USDC" },
-      { logo: "lido", protocol: "Lido", action: "Staked 0.5 ETH" }
+      { logo: "aave", action: "Supply 1,200 USDC", venue: "Aave on Arbitrum", chain: "arbitrum-one" },
+      { logo: "morpho", action: "Deposit 800 USDC", venue: "Morpho on Base", chain: "base" },
+      { logo: "lido", action: "Stake 0.5 ETH", venue: "Lido on Ethereum", chain: "ethereum" }
     ],
-    refused: [{ logo: "aave", protocol: "Aave", action: "Withdraw to 0x7a3f…91c2", reason: "Not an allowed recipient" }]
+    refused: [
+      {
+        logo: "aave",
+        action: "Withdraw to 0x7a3f…91c2",
+        venue: "Aave on Arbitrum",
+        reason: "Recipient isn't on its allowlist"
+      }
+    ]
   },
   {
-    name: "payments-agent",
+    name: "Clerk",
+    role: "Payments",
     allowed: [
-      { logo: "usdc", protocol: "USDC", action: "Paid acme.eth 120 USDC" },
-      { logo: "ens", protocol: "ENS", action: "Renewed agent.eth" }
+      { logo: "usdc", action: "Pay invoice #1042, 120 USDC", venue: "acme.eth on Optimism", chain: "optimism" },
+      { logo: "ens", action: "Renew agent.eth", venue: "ENS on Ethereum", chain: "ethereum" },
+      { logo: "usdc", action: "Run payroll, 480 USDC", venue: "team.eth on Polygon", chain: "polygon" }
     ],
-    refused: [{ logo: "usdc", protocol: "USDC", action: "Send 4,000 USDC", reason: "Over the daily limit" }]
+    refused: [
+      { logo: "usdc", action: "Send 4,000 USDC", venue: "USDC on Base", reason: "Over its daily limit" }
+    ]
   },
   {
-    name: "research-agent",
+    name: "Scout",
+    role: "Research",
     allowed: [
-      { logo: "usdc", protocol: "USDC", action: "Paid data.eth 5 USDC" },
-      { logo: "eth", protocol: "ETH", action: "Paid 0.01 ETH for compute" }
+      { logo: "usdc", action: "Buy a dataset, 5 USDC", venue: "data.eth on Base", chain: "base" },
+      { logo: "eth", action: "Pay for compute, 0.01 ETH", venue: "compute.eth on Unichain", chain: "unichain" },
+      { logo: "usdc", action: "Pay an API, 2 USDC", venue: "api.eth on Arbitrum", chain: "arbitrum-one" }
     ],
-    refused: [{ logo: "usdc", protocol: "USDC", action: "Approve unlimited USDC", reason: "No rule allows approvals" }]
+    refused: [{
+      logo: "usdc",
+      action: "Approve unlimited USDC",
+      venue: "USDC on Base",
+      reason: "Approvals aren't allowed"
+    }]
   }
 ]
 
@@ -84,7 +157,7 @@ export interface Entry extends Operation {
   readonly id: number
 }
 
-/** Follows the render: what each agent is doing now, and a log of decisions for screens without the cards. */
+/** Follows the render: what each agent is doing now, and a log of decisions for screens without the cursors. */
 export function useAgentActivity() {
   const [agents, setAgents] = useState<ReadonlyArray<AgentState>>(() =>
     AGENTS.map((agent) => ({ name: agent.name, operation: agent.allowed[0], status: "allowed", serial: 0 }))
@@ -95,10 +168,10 @@ export function useAgentActivity() {
   const serial = useRef(1)
   const lastLog = useRef(0)
 
-  const onFire = useCallback(({ agent, allowed }: LayerShot) => {
+  const onFire = useCallback(({ agent, allowed }: LayerShot): LayerLanding => {
     const profile = AGENTS[agent]
     const pick = picks.current[agent]
-    if (!profile || !pick) return
+    if (!profile || !pick) return undefined
     const pool = allowed ? profile.allowed : profile.refused
     const operation = pool[(allowed ? pick.allowed++ : pick.refused++) % pool.length] ?? pool[0]
     inFlight.current[agent] = operation
@@ -106,6 +179,8 @@ export function useAgentActivity() {
     setAgents((current) =>
       current.map((state, i) => (i === agent ? { ...state, operation, status: "checking", serial: next } : state))
     )
+    // Land on the chain the operation names.
+    return operation.chain === undefined ? undefined : CHAINS.indexOf(operation.chain)
   }, [])
 
   const onDecision = useCallback(({ agent, allowed }: LayerShot) => {
@@ -142,7 +217,7 @@ export function ActivityLog(
           <span className="grid min-w-0 gap-0.5">
             <span className="truncate text-[13.5px] text-fg-1">{entry.action}</span>
             <span className={cn("truncate font-mono text-[11px]", entry.reason ? "text-deny" : "text-fg-3")}>
-              {entry.reason ?? entry.protocol}
+              {entry.reason ?? entry.venue}
             </span>
           </span>
           <span
