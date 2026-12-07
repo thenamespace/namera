@@ -5,8 +5,9 @@ import { PIXEL_ICONS, type PixelIconName } from "./pixel-icons.ts"
 
 // Namera, drawn as a machine in isometric layers: your agents on top, Namera's policies in the middle, your account
 // underneath, with the infrastructure it talks to on an orbit around it. Plates are drawn flat in plate coordinates
-// (W × D) and projected with one matrix, so grids, icons and edge labels lie on their plates. `stage` builds it up
-// for a scroll-driven story: 0 an outline, 1 the agents, 2 the policies, 3 the account and its orbit.
+// (W × D) and projected with one matrix, so grids, icons and edge labels lie on their plates. `stage` focuses it for a
+// scroll-driven story: 1 the agents, 2 the policies, 3 the account and its orbit. Everything is always drawn; parts
+// out of focus are dimmed.
 
 const W = 330
 const D = 140
@@ -152,7 +153,7 @@ const SEGMENTS: ReadonlyArray<readonly [label: string, icon: PixelIconName | nul
 // The policies: five segments with ruler ticks along both long edges, like a measuring rule.
 function PolicyFace({ lit }: { readonly lit: boolean }) {
   const seg = W / SEGMENTS.length
-  const ink = lit ? "#120e2b" : "#2b2463"
+  const ink = lit ? "#15161a" : "#3a3e46"
   const markScale = 42 / MARK_WIDTH
   return (
     <g className="transition-opacity duration-700" opacity={lit ? 1 : 0.55}>
@@ -266,21 +267,27 @@ function Packet({ tone }: { readonly tone: "allow" | "deny" }) {
 }
 
 const ink: Skin = { top: "#0b0c0e", right: "#060607", front: "#09090b", edge: "#2f3438" }
-const violet: Skin = { top: "#7b6cf2", right: "#4a3fb3", front: "#5c50d0", edge: "#a99dff" }
-const violetDim: Skin = { top: "#2c2563", right: "#1b1740", front: "#221d50", edge: "#4a3fb3" }
+// Namera's plate: lit silver once it is in play, dark before.
+const silver: Skin = { top: "#e2e4ea", right: "#9a9ea9", front: "#bfc3cc", edge: "#ffffff" }
+const silverDim: Skin = { top: "#1a1c21", right: "#0e0f12", front: "#141519", edge: "#3a3e46" }
 
 export interface IsoMachineProps {
-  /** 0 outline, 1 agents, 2 policies, 3 account and orbit. */
-  readonly stage?: 0 | 1 | 2 | 3
+  /** Which part is in focus: 1 agents, 2 policies, 3 everything (the account and its orbit). */
+  readonly stage?: 1 | 2 | 3
   readonly className?: string
 }
 
 export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
-  const show = (from: number) =>
-    cn(
-      "transition-[opacity,translate] duration-700 ease-(--ease-glide)",
-      stage >= from ? "opacity-100" : "translate-y-3 opacity-0"
-    )
+  // Opacity of each part per stage (1, 2, 3): the part in focus is full, the rest recede.
+  const fade = (levels: readonly [number, number, number]) => ({
+    className: "transition-opacity duration-700 ease-(--ease-glide)",
+    opacity: levels[stage - 1]
+  })
+  const account = fade([0.3, 0.45, 1])
+  const orbit = fade([0.12, 0.2, 1])
+  // The agents plate sits in front of the rest, so it never dims: see-through, it would show the plates behind.
+  const agents = fade([1, 1, 1])
+  const flow = fade([0, 1, 1])
   return (
     <svg
       viewBox="-280 -275 740 640"
@@ -288,7 +295,7 @@ export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
       aria-label="Your agents on top, Namera's policies in the middle, your smart account underneath, with passkeys, bundlers, paymasters and chains around it. Operations from an agent pass through the policies before they reach the account."
       className={cn("h-auto w-full overflow-visible", className)}
     >
-      <g className={show(3)}>
+      <g {...orbit}>
         <ellipse
           cx={ORBIT.cx}
           cy={ORBIT.cy}
@@ -301,38 +308,22 @@ export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
         {CHIPS.filter(([, , angle]) => Math.sin((angle * Math.PI) / 180) < 0).map(([label, icon, angle]) => (
           <Chip key={label} label={label} icon={icon} angle={angle} />
         ))}
+      </g>
+      <g {...account}>
         <Slab z={Z.account} skin={ink}>
           <AccountFace />
         </Slab>
       </g>
-      <g className={cn(show(3), "motion-reduce:hidden")}>
+      <g {...flow} className={cn(flow.className, "motion-reduce:hidden")}>
         <g className="animate-[machine-allow-low_8s_linear_infinite]">
           <Packet tone="allow" />
         </g>
       </g>
-      {/* The policy plate: an outline first, then dim, then lit. */}
-      {stage === 0
-        ? (
-          <OnPlate z={Z.policy}>
-            <rect width={W} height={D} fill="none" stroke="#7b6cf2" strokeWidth={0.8} />
-            <rect
-              x={4}
-              y={4}
-              width={W - 8}
-              height={D - 8}
-              fill="none"
-              stroke="#7b6cf2"
-              strokeOpacity={0.4}
-              strokeWidth={0.6}
-            />
-          </OnPlate>
-        )
-        : (
-          <Slab z={Z.policy} skin={stage >= 2 ? violet : violetDim}>
-            <PolicyFace lit={stage >= 2} />
-          </Slab>
-        )}
-      <g className={cn(show(3), "motion-reduce:hidden")}>
+      {/* Namera's plate: dark until the story reaches it, then lit. */}
+      <Slab z={Z.policy} skin={stage >= 2 ? silver : silverDim}>
+        <PolicyFace lit={stage >= 2} />
+      </Slab>
+      <g {...flow} className={cn(flow.className, "motion-reduce:hidden")}>
         <g className="animate-[machine-allow-high_8s_linear_infinite]">
           <Packet tone="allow" />
         </g>
@@ -340,17 +331,17 @@ export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
           <Packet tone="deny" />
         </g>
       </g>
-      <g className={show(1)}>
+      <g {...agents}>
         <Slab z={Z.agent} skin={ink}>
           <AgentFace />
         </Slab>
       </g>
-      <g className={show(3)}>
+      <g {...orbit}>
         {CHIPS.filter(([, , angle]) => Math.sin((angle * Math.PI) / 180) >= 0).map(([label, icon, angle]) => (
           <Chip key={label} label={label} icon={icon} angle={angle} />
         ))}
       </g>
-      <g className={show(1)}>
+      <g {...agents}>
         <text
           x={project(0, 0, Z.agent)[0] - 4}
           y={project(0, 0, Z.agent)[1] - 14}
@@ -362,14 +353,14 @@ export function IsoMachine({ stage = 3, className }: IsoMachineProps) {
           YOUR AGENTS
         </text>
       </g>
-      <g className={show(2)}>
+      <g {...fade([0.4, 1, 1])}>
         <text
           x={project(W, 0, Z.policy)[0] + 14}
           y={project(W, 0, Z.policy)[1] + 4}
           fontFamily={sans}
           fontSize={12}
           fontWeight={500}
-          fill="#c3bbff"
+          fill="#e2e4ea"
         >
           Namera
         </text>
