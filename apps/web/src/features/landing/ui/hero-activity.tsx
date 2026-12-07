@@ -61,19 +61,22 @@ export interface Operation {
 }
 
 interface Agent {
+  /** Named for the protocol it works with, so the name says what it does. */
   readonly name: string
-  readonly role: string
+  /** Its cursor colour: the protocol's own. */
+  readonly color: string
   readonly allowed: readonly [Operation, ...Array<Operation>]
   readonly refused: readonly [Operation, ...Array<Operation>]
 }
 
 export const AGENTS: ReadonlyArray<Agent> = [
   {
-    name: "Atlas",
-    role: "Trading",
+    name: "Uniswap Agent",
+    color: "#f50db4",
     allowed: [
       { logo: "uniswap", action: "Swap 500 USDC for ETH", venue: "Uniswap on Base", chain: "base" },
-      { logo: "uniswap", action: "Swap 0.2 ETH for USDC", venue: "Uniswap on Arbitrum", chain: "arbitrum-one" }
+      { logo: "uniswap", action: "Swap 0.2 ETH for USDC", venue: "Uniswap on Arbitrum", chain: "arbitrum-one" },
+      { logo: "uniswap", action: "Swap 300 USDC for OP", venue: "Uniswap on Optimism", chain: "optimism" }
     ],
     refused: [
       {
@@ -85,12 +88,11 @@ export const AGENTS: ReadonlyArray<Agent> = [
     ]
   },
   {
-    name: "Harvest",
-    role: "Yield",
+    name: "Aave Agent",
+    color: "#9391f7",
     allowed: [
       { logo: "aave", action: "Supply 1,200 USDC", venue: "Aave on Arbitrum", chain: "arbitrum-one" },
-      { logo: "morpho", action: "Deposit 800 USDC", venue: "Morpho on Base", chain: "base" },
-      { logo: "lido", action: "Stake 0.5 ETH", venue: "Lido on Ethereum", chain: "ethereum" }
+      { logo: "aave", action: "Repay 300 USDC", venue: "Aave on Polygon", chain: "polygon" }
     ],
     refused: [
       {
@@ -102,29 +104,25 @@ export const AGENTS: ReadonlyArray<Agent> = [
     ]
   },
   {
-    name: "Clerk",
-    role: "Payments",
+    name: "Morpho Agent",
+    color: "#2470ff",
     allowed: [
-      { logo: "usdc", action: "Pay invoice #1042, 120 USDC", venue: "acme.eth on Optimism", chain: "optimism" },
-      { logo: "ens", action: "Renew agent.eth", venue: "ENS on Ethereum", chain: "ethereum" },
-      { logo: "usdc", action: "Run payroll, 480 USDC", venue: "team.eth on Polygon", chain: "polygon" }
+      { logo: "morpho", action: "Deposit 800 USDC", venue: "Morpho on Base", chain: "base" },
+      { logo: "morpho", action: "Deposit 0.4 ETH", venue: "Morpho on Ethereum", chain: "ethereum" }
     ],
-    refused: [
-      { logo: "usdc", action: "Send 4,000 USDC", venue: "USDC on Base", reason: "Over its daily limit" }
-    ]
+    refused: [{ logo: "morpho", action: "Deposit 5,000 USDC", venue: "Morpho on Base", reason: "Over its daily limit" }]
   },
   {
-    name: "Scout",
-    role: "Research",
+    name: "Lido Agent",
+    color: "#00a3ff",
     allowed: [
-      { logo: "usdc", action: "Buy a dataset, 5 USDC", venue: "data.eth on Base", chain: "base" },
-      { logo: "eth", action: "Pay for compute, 0.01 ETH", venue: "compute.eth on Unichain", chain: "unichain" },
-      { logo: "usdc", action: "Pay an API, 2 USDC", venue: "api.eth on Arbitrum", chain: "arbitrum-one" }
+      { logo: "lido", action: "Stake 0.5 ETH", venue: "Lido on Ethereum", chain: "ethereum" },
+      { logo: "lido", action: "Stake 1.2 ETH", venue: "Lido on Ethereum", chain: "ethereum" }
     ],
     refused: [{
-      logo: "usdc",
-      action: "Approve unlimited USDC",
-      venue: "USDC on Base",
+      logo: "eth",
+      action: "Approve unlimited stETH",
+      venue: "Lido on Ethereum",
       reason: "Approvals aren't allowed"
     }]
   }
