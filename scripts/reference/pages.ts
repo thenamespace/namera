@@ -18,7 +18,10 @@ export interface Page {
   readonly content: string
 }
 
-/** A Fumadocs `meta.json` for a folder of the sidebar: `---Group---` separators, then the group's pages. */
+/**
+ * A Fumadocs `meta.json` for a package's reference: `---Group---` separators, then the group's pages. Each package's
+ * reference is a root folder, so its sidebar shows only that package.
+ */
 const metaFile = (
   title: string,
   groups: ReadonlyArray<{ readonly title: string; readonly slugs: ReadonlyArray<string> }>
@@ -27,6 +30,7 @@ const metaFile = (
     JSON.stringify(
       {
         title,
+        root: true,
         pages: groups.flatMap((group) => group.slugs.length === 0 ? [] : [`---${group.title}---`, ...group.slugs])
       },
       null,

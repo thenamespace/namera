@@ -132,6 +132,7 @@ describe("SDK reference", () => {
       ])
       const meta = JSON.parse(sdkPages(modules).find((page) => page.file === "sdk/meta.json")!.content)
       assert.deepStrictEqual(meta.pages, ["---Errors---", "thing-error", "---Other---", "thing", "node-thing"])
+      assert.strictEqual(meta.root, true)
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
 
   it.effect("renders a module's exports by category, with badges, prose, signatures, examples and namespace types", () =>
