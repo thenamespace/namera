@@ -29,7 +29,7 @@ export function DocsShell({ tree, children }: { readonly tree: PageTree.Root; re
               <span className="text-[15px] font-medium text-fd-muted-foreground">Docs</span>
             </span>
           ),
-          url: "/docs"
+          url: "/docs/sdk"
         }}
         links={[{ type: "custom", children: <SectionLinks tree={tree} /> }]}
         githubUrl={site.github}

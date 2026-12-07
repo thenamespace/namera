@@ -39,7 +39,7 @@ export function ClosingCta() {
           <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>
             Get started
           </Button>
-          <Button variant="secondary" size="lg" render={<Link to="/docs/$" params={{ _splat: "" }} />}>
+          <Button variant="secondary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk" }} />}>
             Read the docs
           </Button>
         </div>

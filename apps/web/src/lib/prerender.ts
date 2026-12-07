@@ -16,7 +16,8 @@ async function mdxFiles(dir: string): Promise<Array<string>> {
 
 /** URL paths of every content page and the fixed pages, e.g. `/docs/concepts/policies`. */
 export async function contentPaths(): Promise<Array<string>> {
-  const paths = ["/", "/docs", "/policies", "/ecosystem", "/blog"]
+  // `/docs` itself redirects to the SDK overview, so it is not a page.
+  const paths = ["/", "/policies", "/ecosystem", "/blog"]
   for (
     const [folder, base] of [["docs", "/docs"], ["policies", "/policies"], ["ecosystem", "/ecosystem"], [
       "blog",

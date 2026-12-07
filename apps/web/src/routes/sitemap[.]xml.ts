@@ -10,7 +10,6 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const urls = [
           "/",
-          "/docs",
           "/policies",
           "/ecosystem",
           "/blog",

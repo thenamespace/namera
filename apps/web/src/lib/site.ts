@@ -14,7 +14,7 @@ export const site = {
 
 /** The header's main links, in order, as typed router link options. */
 export const mainNav = [
-  { label: "Docs", link: linkOptions({ to: "/docs/$", params: { _splat: "" } }) },
+  { label: "Docs", link: linkOptions({ to: "/docs/$", params: { _splat: "sdk" } }) },
   { label: "Policies", link: linkOptions({ to: "/policies" }) },
   { label: "Ecosystem", link: linkOptions({ to: "/ecosystem" }) },
   { label: "Blog", link: linkOptions({ to: "/blog" }) }

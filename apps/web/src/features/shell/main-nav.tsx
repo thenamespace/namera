@@ -87,7 +87,7 @@ export function MainNav() {
           <NavigationMenuTrigger>Developers</NavigationMenuTrigger>
           <NavigationMenuContent>
             <div className="grid w-[380px] grid-cols-2 gap-x-2 gap-y-0.5 p-1">
-              <PanelLink render={<Link to="/docs/$" params={{ _splat: "" }} />}>Docs</PanelLink>
+              <PanelLink render={<Link to="/docs/$" params={{ _splat: "sdk" }} />}>Docs</PanelLink>
               <PanelLink render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>Quickstart</PanelLink>
               <PanelLink render={<Link to="/docs/$" params={{ _splat: "sdk/sessions-and-policies" }} />}>
                 Concepts

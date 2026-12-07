@@ -40,7 +40,7 @@ export function firstPageUnder(tree: PageTree.Root, prefix: string): string {
 
 /**
  * The package switcher's options. Each package is active on its guides and on its reference, so the switcher keeps
- * its place when the reader moves between the two; the docs landing counts as the SDK's.
+ * its place when the reader moves between the two.
  */
 export function packageTabs(tree: PageTree.Root): Array<LayoutTab> {
   const urls = tree.children.flatMap(urlsIn)
@@ -48,13 +48,12 @@ export function packageTabs(tree: PageTree.Root): Array<LayoutTab> {
     title: pkg.name,
     url: `/docs/${pkg.slug}`,
     icon: <Icon icon={pkg.icon} size={16} />,
-    urls: new Set([
-      ...(pkg.slug === "sdk" ? ["/docs"] : []),
-      ...urls.filter((url) =>
+    urls: new Set(
+      urls.filter((url) =>
         [`/docs/${pkg.slug}`, `/docs/reference/${pkg.slug}`].some((prefix) =>
           url === prefix || url.startsWith(`${prefix}/`)
         )
       )
-    ])
+    )
   }))
 }

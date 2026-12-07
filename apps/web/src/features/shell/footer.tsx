@@ -6,7 +6,7 @@ const columns = [
   {
     title: "Product",
     links: [
-      { label: "Docs", link: linkOptions({ to: "/docs/$", params: { _splat: "" } }) },
+      { label: "Docs", link: linkOptions({ to: "/docs/$", params: { _splat: "sdk" } }) },
       { label: "Policies", link: linkOptions({ to: "/policies" }) },
       { label: "Ecosystem", link: linkOptions({ to: "/ecosystem" }) }
     ]

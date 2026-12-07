@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useFumadocsLoader } from "fumadocs-core/source/client"
 import { docsContent } from "../../features/docs/docs-content.tsx"
@@ -22,7 +22,10 @@ const loadDocsPage = createServerFn({ method: "GET" })
 
 export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }) => {
-    const data = await loadDocsPage({ data: (params._splat ?? "").split("/").filter(Boolean) })
+    const slugs = (params._splat ?? "").split("/").filter(Boolean)
+    // There is no docs landing: `/docs` opens the SDK overview.
+    if (slugs.length === 0) throw redirect({ to: "/docs/$", params: { _splat: "sdk" }, statusCode: 308 })
+    const data = await loadDocsPage({ data: slugs })
     await docsContent.preload(data.path)
     return data
   },
