@@ -36,7 +36,7 @@ export const MAX_AGENTS = 5
 export const STREAKS = 24
 export const STREAK_LENGTH = 1.2
 /** Shot speed, units per second. */
-export const SHOT_SPEED = 5.5
+export const SHOT_SPEED = 3
 
 /** One operation from an agent: fired, then decided when it reaches the layer. */
 export interface LayerShot {
@@ -165,7 +165,7 @@ export function step(sim: Sim, layer: LayerMesh | null, agents: number, origin: 
 
   for (let agent = 0; agent < agents; agent++) {
     if (sim.t < (sim.nextShot[agent] ?? 0)) continue
-    sim.nextShot[agent] = sim.t + 2.4 + Math.random() * 2
+    sim.nextShot[agent] = sim.t + 3.6 + Math.random() * 2.6
     fire(sim, agent, origin, events)
   }
 
