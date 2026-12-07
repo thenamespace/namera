@@ -54,11 +54,14 @@ const recipes = [
   ["hairline", "An edge that follows the radius", "hairline bg-ink-1 text-fg-2"]
 ] as const
 
-function Frame({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+function Frame(
+  { label, verdict, children }: { readonly label: string; readonly verdict: ReactNode; readonly children: ReactNode }
+) {
   return (
-    <figure className="m-0 grid overflow-hidden rounded-[20px] bg-ink-1 shadow-hairline">
-      <figcaption className="border-b border-line-1 px-4 py-3 font-mono text-[11px] text-fg-3">{label}</figcaption>
-      <div className="grid min-h-44 place-items-center p-6">{children}</div>
+    <figure className="m-0 grid content-start gap-4">
+      <figcaption className="font-mono text-[11.5px] text-fg-3">{label}</figcaption>
+      {children}
+      <p className="m-0 flex items-center gap-2 text-[13px] text-fg-2">{verdict}</p>
     </figure>
   )
 }
@@ -94,44 +97,48 @@ const layers = [
 function Anatomy() {
   const [open, setOpen] = useState(true)
   return (
-    <div className="relative grid h-[440px] place-items-center overflow-hidden rounded-[20px] bg-ink-1 shadow-hairline [perspective:1400px]">
-      <div
-        className="relative h-[132px] w-[min(300px,70vw)] transition-transform duration-(--duration-enter) ease-glide [transform-style:preserve-3d]"
-        style={{ transform: open ? "rotateX(56deg) rotateZ(-32deg)" : "none" }}
-      >
-        {layers.map(([name, look], i) => (
-          <div
-            key={name}
-            className={cn(
-              "absolute inset-0 rounded-2xl transition-transform duration-(--duration-enter) ease-glide",
-              look
-            )}
-            style={{ transform: `translateZ(${open ? i * 46 : 0}px)` } satisfies CSSProperties}
-          >
-            {name === "Content" && <GrantCard />}
-            <span
-              className={cn(
-                "absolute top-1/2 left-full ml-5 font-mono text-[11px] whitespace-nowrap text-fg-3 transition-opacity duration-(--duration-base)",
-                open ? "opacity-100" : "opacity-0"
-              )}
-            >
-              {name}
-            </span>
-          </div>
-        ))}
-      </div>
-      <Button size="sm" className="absolute right-4 bottom-4" onClick={() => setOpen((value) => !value)}>
+    <div className="grid gap-5">
+      <Button size="sm" className="justify-self-start" onClick={() => setOpen((value) => !value)}>
         {open ? "Collapse" : "Explode"}
       </Button>
+      <div className="relative grid h-[400px] place-items-center overflow-hidden [perspective:1400px]">
+        <div
+          className="relative h-[132px] w-[min(300px,70vw)] transition-transform duration-(--duration-enter) ease-glide [transform-style:preserve-3d]"
+          style={{ transform: open ? "rotateX(56deg) rotateZ(-32deg)" : "none" }}
+        >
+          {layers.map(([name, look], i) => (
+            <div
+              key={name}
+              className={cn(
+                "absolute inset-0 rounded-2xl transition-transform duration-(--duration-enter) ease-glide",
+                look,
+                // The drop and the black fill vanish against the black page, so a dashed guide marks them apart.
+                open && (name === "Drop" || name === "Fill") && "outline outline-1 outline-dashed outline-line-3"
+              )}
+              style={{ transform: `translateZ(${open ? i * 46 : 0}px)` } satisfies CSSProperties}
+            >
+              {name === "Content" && <GrantCard />}
+              <span
+                className={cn(
+                  "absolute top-1/2 left-full ml-5 font-mono text-[11px] whitespace-nowrap text-fg-3 transition-opacity duration-(--duration-base)",
+                  open ? "opacity-100" : "opacity-0"
+                )}
+              >
+                {name}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
 
 export default function SpaceDemo() {
   return (
-    <div className="grid gap-20">
+    <div className="grid gap-16">
       <Preview label="Spacing" className="flex-col items-stretch">
-        <div className="flex flex-wrap items-end gap-x-5 gap-y-6 rounded-[20px] bg-ink-1 p-6 shadow-hairline">
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-6">
           {space.map(([step, size]) => (
             <div key={step} className="grid justify-items-start gap-2">
               <span className={cn(size, "rounded-[3px] bg-fg-1/85")} />
@@ -140,16 +147,14 @@ export default function SpaceDemo() {
             </div>
           ))}
         </div>
-        <p className="m-0 px-1 text-[13px] text-fg-3">One step is 4px: gap-3 is 12px, p-6 is 24px.</p>
+        <p className="m-0 text-[13px] text-fg-3">One step is 4px: gap-3 is 12px, p-6 is 24px.</p>
       </Preview>
 
-      <Preview label="Radius" className="grid items-stretch grid-cols-2 gap-3 md:grid-cols-4">
+      <Preview label="Radius" className="grid items-start grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
         {radii.map(([utility, px, use]) => (
-          <div key={utility} className="grid content-start gap-3">
-            <span className="grid h-32 place-items-center rounded-2xl bg-ink-1 shadow-hairline">
-              <span className={cn(utility, "size-20 bg-ink-4 shadow-hairline")} />
-            </span>
-            <div className="grid gap-0.5 px-1">
+          <div key={utility} className="grid content-start gap-4">
+            <span className={cn(utility, "size-20 shadow-[inset_0_0_0_1.5px_var(--fg-3)]")} />
+            <div className="grid gap-0.5">
               <CopyToken label={utility} className="justify-self-start text-fg-1" />
               <span className="text-[12.5px] text-fg-3">{px}, {use}</span>
             </div>
@@ -157,25 +162,24 @@ export default function SpaceDemo() {
         ))}
       </Preview>
 
-      <Preview label="Elevation" className="flex-col items-stretch">
-        <div className="grid grid-cols-2 gap-6 rounded-[20px] bg-ink-0 p-6 shadow-hairline sm:p-8 md:grid-cols-4">
-          {lifts.map(([utility, spec, use, look]) => (
-            <div key={utility} className={cn(look, "grid h-36 content-between rounded-2xl p-4")}>
+      <Preview label="Elevation" className="grid items-start grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+        {lifts.map(([utility, spec, use, look]) => (
+          <div key={utility} className="grid content-start gap-4">
+            <span className={cn(look, "h-28 rounded-2xl")} />
+            <div className="grid gap-0.5">
               <CopyToken label={utility} className="justify-self-start text-fg-1" />
-              <span className="grid gap-0.5">
-                <span className="text-[12.5px] text-fg-2">{spec}</span>
-                <span className="text-[12.5px] text-fg-4">{use}</span>
-              </span>
+              <span className="text-[12.5px] text-fg-2">{spec}</span>
+              <span className="text-[12.5px] text-fg-4">{use}</span>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </Preview>
 
-      <Preview label="Surface recipes" className="grid items-stretch grid-cols-2 gap-3 md:grid-cols-5">
+      <Preview label="Surface recipes" className="grid items-start grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-5">
         {recipes.map(([utility, use, look]) => (
-          <div key={utility} className="grid content-start gap-3">
+          <div key={utility} className="grid content-start gap-4">
             <span className={cn(look, "grid h-20 place-items-center rounded-xl text-[13px] font-medium")}>Aa</span>
-            <div className="grid gap-0.5 px-1">
+            <div className="grid gap-0.5">
               <CopyToken label={utility} className="justify-self-start text-fg-1" />
               <span className="text-[12.5px] text-fg-3">{use}</span>
             </div>
@@ -183,23 +187,32 @@ export default function SpaceDemo() {
         ))}
       </Preview>
 
-      <Preview label="Hairlines, not borders" className="grid items-stretch gap-3 md:grid-cols-2">
-        <Frame label="shadow-hairline">
-          <span className="hairline grid h-16 w-44 place-items-center rounded-xl bg-ink-2 text-[13px] text-fg-1">
+      <Preview label="Hairlines, not borders" className="grid items-start gap-x-12 gap-y-10 md:grid-cols-2">
+        <Frame
+          label="shadow-hairline"
+          verdict={
+            <>
+              <Icon icon={CheckIcon} size={14} className="text-allow" />{" "}
+              An inset edge follows the radius and takes no space
+            </>
+          }
+        >
+          <span className="hairline grid h-16 w-44 place-items-center rounded-xl text-[13px] text-fg-1">
             Session details
           </span>
         </Frame>
-        <Frame label="border: 1px solid #333">
-          <span className="grid h-16 w-44 place-items-center rounded-xl border border-[#333] bg-ink-2 text-[13px] text-fg-1">
+        <Frame
+          label="border: 1px solid #333"
+          verdict={
+            <>
+              <Icon icon={CloseIcon} size={14} className="text-deny" /> A grey border reads heavier and shifts layout
+            </>
+          }
+        >
+          <span className="grid h-16 w-44 place-items-center rounded-xl border border-[#333] text-[13px] text-fg-1">
             Session details
           </span>
         </Frame>
-        <p className="m-0 flex items-center gap-2 px-1 text-[13px] text-fg-2">
-          <Icon icon={CheckIcon} size={14} className="text-allow" /> An inset edge follows the radius and takes no space
-        </p>
-        <p className="m-0 flex items-center gap-2 px-1 text-[13px] text-fg-2">
-          <Icon icon={CloseIcon} size={14} className="text-deny" /> A grey border reads heavier and shifts layout
-        </p>
       </Preview>
 
       <Preview label="Layers of a card" className="flex-col items-stretch">

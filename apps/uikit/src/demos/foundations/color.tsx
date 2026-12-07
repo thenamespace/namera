@@ -123,20 +123,20 @@ export default function ColorDemo() {
   const hex = (token: string) => tokens[token] ?? ""
 
   return (
-    <div className="grid gap-20">
+    <div className="grid gap-16">
       <Preview label="Neutrals" className="grid items-stretch grid-cols-2 gap-2 sm:grid-cols-5">
         {neutrals.map(([token, role]) => <Swatch key={token} token={token} role={role} value={hex(token)} />)}
       </Preview>
 
-      <Preview label="State" className="grid items-stretch gap-3 md:grid-cols-2">
+      <Preview label="State" className="grid items-start gap-x-12 gap-y-10 md:grid-cols-2">
         {states.map((state) => (
-          <div key={state.token} className="surface-card grid gap-4 rounded-2xl p-4">
+          <div key={state.token} className="grid min-w-0 gap-3">
             <div className="flex items-center gap-2.5">
               <span className="size-2.5 rounded-full" style={{ background: `var(${state.token})` }} />
               <span className="font-sans text-sm font-medium text-fg-1">{state.tone}</span>
               <CopyToken label={hex(state.token)} className="ml-auto" />
             </div>
-            <div className="flex items-center gap-3 rounded-xl bg-ink-1 px-3.5 py-3 shadow-hairline">
+            <div className="flex items-center gap-3 border-t border-line-1 pt-3">
               <span className="text-[13px] text-fg-1">{state.subject}</span>
               <span className="truncate text-[13px] text-fg-3">{state.detail}</span>
               <Badge tone={state.tone} dot className="ml-auto">{state.label}</Badge>
@@ -145,29 +145,32 @@ export default function ColorDemo() {
         ))}
       </Preview>
 
-      <Preview label="Lines" className="grid items-stretch grid-cols-2 gap-3 md:grid-cols-4">
+      <Preview label="Lines" className="grid items-start grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4">
         {lines.map(([token, use]) => (
           <div key={token} className="grid content-start gap-3">
             <div
-              className="h-24 rounded-xl bg-ink-1"
+              className="h-24 rounded-xl"
               style={{ boxShadow: `inset 0 0 0 1px var(${token})` }}
             />
-            <div className="grid gap-1 px-1">
-              <CopyToken label={token} />
+            <div className="grid gap-1">
+              <CopyToken label={token} className="justify-self-start" />
               <span className="text-[12.5px] text-fg-3">{use}</span>
             </div>
           </div>
         ))}
       </Preview>
 
-      <Preview label="Object light" className="grid items-stretch grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <Preview
+        label="Object light"
+        className="grid items-start grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 lg:grid-cols-6"
+      >
         {tints.map((tint) => (
           <div key={tint} className="grid content-start gap-3">
             <div
-              className="relative grid h-36 place-items-center overflow-hidden rounded-xl bg-ink-0 shadow-hairline"
+              className="relative grid h-36 place-items-center"
               style={{
                 backgroundImage:
-                  `radial-gradient(60% 45% at 50% 72%, color-mix(in srgb, var(--tint-${tint}) 26%, transparent), transparent)`
+                  `radial-gradient(48% 38% at 50% 62%, color-mix(in srgb, var(--tint-${tint}) 26%, transparent), transparent)`
               }}
             >
               <span
@@ -175,25 +178,25 @@ export default function ColorDemo() {
                 style={{ boxShadow: `inset 0 -2px 0 var(--tint-${tint}), inset 0 0 0 1px var(--line-2)` }}
               />
             </div>
-            <div className="grid gap-1 px-1">
+            <div className="grid gap-1">
               <span className="text-[13px] text-fg-1">{tint}</span>
-              <CopyToken label={hex(`--tint-${tint}`)} />
+              <CopyToken label={hex(`--tint-${tint}`)} className="justify-self-start" />
             </div>
           </div>
         ))}
-        <p className="col-span-full m-0 px-1 text-[13px] text-fg-3">
+        <p className="col-span-full m-0 text-[13px] text-fg-3">
           Tints exist only as light in renders and glows, never as fills.
         </p>
       </Preview>
 
-      <Preview label="Contrast" className="grid items-stretch gap-0 overflow-hidden rounded-2xl shadow-hairline">
+      <Preview label="Contrast" className="grid items-stretch gap-0">
         {pairs.map(([fg, bg]) => {
           const ratio = hex(fg) && hex(bg) ? contrast(hex(fg), hex(bg)) : 0
           const level = grade(ratio)
           return (
             <div
               key={fg + bg}
-              className="flex items-center gap-4 px-3 py-2.5 not-first:border-t not-first:border-line-1"
+              className="flex items-center gap-4 py-2.5 not-first:border-t not-first:border-line-1"
             >
               <span
                 className="grid size-9 shrink-0 place-items-center rounded-lg font-display text-lg shadow-hairline"
@@ -227,9 +230,9 @@ export default function ColorDemo() {
         ))}
       </Preview>
 
-      <Preview label="Colour only for state" className="grid items-stretch gap-3 md:grid-cols-2">
-        <figure className="m-0 grid gap-3">
-          <div className="grid h-52 place-items-center rounded-[20px] bg-ink-1 p-6 shadow-hairline">
+      <Preview label="Colour only for state" className="grid items-start gap-x-12 gap-y-10 md:grid-cols-2">
+        <figure className="m-0 grid gap-4">
+          <div className="grid">
             <div className="surface-card grid w-full max-w-[300px] gap-2 rounded-2xl p-4">
               <div className="flex items-center justify-between">
                 <span className="font-sans text-sm font-medium text-fg-1">trading-agent</span>
@@ -240,12 +243,12 @@ export default function ColorDemo() {
               </span>
             </div>
           </div>
-          <figcaption className="flex items-center gap-2 px-1 text-[13px] text-fg-2">
+          <figcaption className="flex items-center gap-2 text-[13px] text-fg-2">
             <Icon icon={CheckIcon} size={14} className="text-allow" /> Neutral surface, one state colour
           </figcaption>
         </figure>
-        <figure className="m-0 grid gap-3">
-          <div className="grid h-52 place-items-center rounded-[20px] bg-ink-1 p-6 shadow-hairline">
+        <figure className="m-0 grid gap-4">
+          <div className="grid">
             <div className="grid w-full max-w-[300px] gap-2 rounded-2xl bg-linear-to-br from-tint-violet/70 to-tint-blue/60 p-4 text-white">
               <div className="flex items-center justify-between">
                 <span className="font-sans text-sm font-medium">trading-agent</span>
@@ -256,7 +259,7 @@ export default function ColorDemo() {
               <span className="text-[13px]">Transfer 120 USDC to 0x7a3f…c91e</span>
             </div>
           </div>
-          <figcaption className="flex items-center gap-2 px-1 text-[13px] text-fg-2">
+          <figcaption className="flex items-center gap-2 text-[13px] text-fg-2">
             <Icon icon={CloseIcon} size={14} className="text-deny" /> Tinted surfaces for decoration
           </figcaption>
         </figure>

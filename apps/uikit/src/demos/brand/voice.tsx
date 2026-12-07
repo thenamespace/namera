@@ -96,21 +96,19 @@ function Specimen(
   }
 ) {
   return (
-    <figure className={cn("m-0 grid min-w-0 grid-rows-[1fr_auto] gap-3", className)}>
-      <div className="grid min-h-[220px] place-items-center rounded-[20px] bg-ink-1 p-6 shadow-hairline">
-        {children}
-      </div>
-      <figcaption className="px-1 text-[13px] text-fg-3">{caption}</figcaption>
+    <figure className={cn("m-0 grid min-w-0 content-start gap-5", className)}>
+      <figcaption className="text-[13px] text-fg-3">{caption}</figcaption>
+      {children}
     </figure>
   )
 }
 
 export default function VoiceDemo() {
   return (
-    <div className="grid gap-20">
-      <Preview className="grid items-stretch grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-16">
+      <Preview className="grid items-start grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {principles.map(([key, principle], i) => (
-          <figure key={key} className="surface-card m-0 grid min-h-40 content-between gap-6 rounded-2xl p-5">
+          <figure key={key} className="m-0 grid content-start gap-4">
             <span className="font-mono text-label text-fg-4">0{i + 1}</span>
             <p className="m-0 font-display text-[28px] leading-[1.1] text-balance text-fg-1 [&_em]:italic">
               {principle}
@@ -119,27 +117,32 @@ export default function VoiceDemo() {
         ))}
       </Preview>
 
-      <Preview label="Say this, not that" className="grid items-stretch gap-3">
+      <Preview label="Say this, not that" className="grid items-stretch gap-0">
+        <div className="hidden gap-x-12 pb-3 md:grid md:grid-cols-2">
+          <Tag icon={CheckIcon} tone="allow">Say</Tag>
+          <Tag icon={CloseIcon} tone="deny">Not</Tag>
+        </div>
         {pairs.map((pair) => (
-          <div
-            key={pair.say}
-            className="grid gap-px overflow-hidden rounded-2xl bg-line-1 shadow-hairline md:grid-cols-2"
-          >
-            <div className="grid content-start gap-2.5 bg-ink-1 p-5">
-              <Tag icon={CheckIcon} tone="allow">Say</Tag>
+          <div key={pair.say} className="grid gap-x-12 gap-y-3 border-t border-line-1 py-5 md:grid-cols-2">
+            <div className="grid content-start gap-1.5">
+              <span className="md:hidden">
+                <Tag icon={CheckIcon} tone="allow">Say</Tag>
+              </span>
               <p className="m-0 text-[15px] text-fg-1">{pair.say}</p>
               <span className="text-[13px] text-fg-3">{pair.why}</span>
             </div>
-            <div className="grid content-start gap-2.5 bg-ink-0 p-5">
-              <Tag icon={CloseIcon} tone="deny">Not</Tag>
+            <div className="grid content-start gap-1.5">
+              <span className="md:hidden">
+                <Tag icon={CloseIcon} tone="deny">Not</Tag>
+              </span>
               <p className="m-0 text-[15px] text-fg-3 line-through decoration-fg-4">{pair.not}</p>
             </div>
           </div>
         ))}
       </Preview>
 
-      <Preview label="Words" className="grid items-stretch gap-3 md:grid-cols-2">
-        <div className="surface-card grid content-start gap-4 rounded-2xl p-5">
+      <Preview label="Words" className="grid items-start gap-x-12 gap-y-10 md:grid-cols-2">
+        <div className="grid content-start gap-4">
           <Tag icon={CheckIcon} tone="allow">Use</Tag>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {use.map((word) => (
@@ -149,7 +152,7 @@ export default function VoiceDemo() {
             ))}
           </ul>
         </div>
-        <div className="surface-card grid content-start gap-4 rounded-2xl p-5">
+        <div className="grid content-start gap-4">
           <Tag icon={CloseIcon} tone="deny">Avoid</Tag>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {avoid.map(([word, instead]) => (
@@ -164,9 +167,9 @@ export default function VoiceDemo() {
         </div>
       </Preview>
 
-      <Preview label="In the product" className="grid items-stretch gap-x-3 gap-y-6 md:grid-cols-6">
+      <Preview label="In the product" className="grid items-start gap-x-12 gap-y-14 md:grid-cols-6">
         <Specimen caption="Buttons say a verb and its object" className="md:col-span-3">
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="primary">
               <Icon icon={KeyIcon} />
               Sign grant
@@ -188,7 +191,7 @@ export default function VoiceDemo() {
         </Specimen>
 
         <Specimen caption="Empty state" className="md:col-span-2">
-          <Empty frame="plain">
+          <Empty frame="plain" className="justify-self-start p-0">
             <EmptyMedia variant="icon">
               <Icon icon={AgentIcon} />
             </EmptyMedia>

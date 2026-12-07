@@ -25,12 +25,12 @@ export function MotionRules() {
     <>
       <Preview
         label="In JavaScript"
-        className="grid items-stretch gap-0 overflow-hidden rounded-[20px] shadow-hairline"
+        className="grid items-stretch gap-0"
       >
         {jsTokens.map(([name, use]) => (
           <div
             key={name}
-            className="grid gap-1 px-4 py-3 not-first:border-t not-first:border-line-1 sm:grid-cols-[260px_1fr] sm:items-center"
+            className="grid gap-1 py-3 not-first:border-t not-first:border-line-1 sm:grid-cols-[260px_1fr] sm:items-center"
           >
             <CopyToken label={name} value={name.split(/[ ,]/)[0] ?? name} className="justify-self-start text-fg-1" />
             <span className="text-[13px] text-fg-3">{use}</span>
@@ -40,10 +40,10 @@ export function MotionRules() {
 
       <Preview
         label="Never animates"
-        className="grid items-stretch gap-px overflow-hidden rounded-[20px] bg-line-1 shadow-hairline sm:grid-cols-2"
+        className="grid items-start gap-x-12 gap-y-8 sm:grid-cols-2"
       >
         {never.map(([what, why]) => (
-          <div key={what} className="grid gap-1 bg-ink-0 px-5 py-4">
+          <div key={what} className="grid gap-1">
             <span className="font-sans text-sm font-medium text-fg-1">{what}</span>
             <span className="text-[13px] text-fg-3">{why}</span>
           </div>

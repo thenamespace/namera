@@ -55,7 +55,7 @@ export function EasePlot({ name, value, utility, use, arrived }: EasePlotProps) 
     .map(([px, py], i) => `${i === 0 ? "M" : "L"}${(px * W).toFixed(2)} ${y(py).toFixed(2)}`)
     .join(" ")
   return (
-    <div className="surface-card grid gap-4 rounded-2xl p-4">
+    <div className="grid content-start gap-4">
       <div className="relative pr-6">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" className="block h-28 w-full">
           <line x1="0" x2={W} y1={y(0)} y2={y(0)} className="stroke-line-2" vectorEffect="non-scaling-stroke" />

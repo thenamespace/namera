@@ -36,11 +36,9 @@ const scale = [
 
 function Detail({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
-    <figure className="m-0 grid grid-rows-[auto_1fr] overflow-hidden rounded-[20px] bg-ink-1 shadow-hairline">
-      <figcaption className="border-b border-line-1 px-4 py-3 font-mono text-label text-fg-3 uppercase">
-        {label}
-      </figcaption>
-      <div className="grid min-h-48 content-center gap-5 p-6">{children}</div>
+    <figure className="m-0 grid min-w-0 content-start gap-5">
+      <figcaption className="font-mono text-label text-fg-3 uppercase">{label}</figcaption>
+      <div className="grid content-start gap-5">{children}</div>
     </figure>
   )
 }
@@ -61,9 +59,9 @@ const usd = (value: number) => value.toLocaleString("en-US", { minimumFractionDi
 export default function TypographyDemo() {
   const spent = useSpent()
   return (
-    <div className="grid gap-20">
+    <div className="grid gap-16">
       <Preview>
-        <div className="grid w-full gap-8 rounded-3xl bg-ink-1 px-6 py-10 shadow-hairline sm:px-10">
+        <div className="grid w-full gap-6">
           <span className="font-mono text-label text-fg-3 uppercase">font-display, 400, italic</span>
           <p className="m-0 font-display text-[clamp(56px,10vw,120px)] leading-none tracking-[-0.01em] text-fg-1">
             Keys that <em>expire</em>.
@@ -71,9 +69,9 @@ export default function TypographyDemo() {
         </div>
       </Preview>
 
-      <Preview label="Families" className="grid items-stretch grid-cols-2 gap-2 lg:grid-cols-4">
+      <Preview label="Families" className="grid items-start grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
         {families.map((family) => (
-          <div key={family.role} className="surface-card grid gap-6 rounded-2xl p-4">
+          <div key={family.role} className="grid min-w-0 content-start gap-5">
             <span className="font-mono text-label text-fg-3 uppercase">{family.role}</span>
             <span className={cn(family.utility, "text-[56px] leading-none text-fg-1")}>{family.glyph}</span>
             <div className="grid gap-1.5">
@@ -94,11 +92,11 @@ export default function TypographyDemo() {
         ))}
       </Preview>
 
-      <Preview label="Scale" className="grid items-stretch gap-0 overflow-hidden rounded-[20px] shadow-hairline">
+      <Preview label="Scale" className="grid items-stretch gap-0">
         {scale.map((step) => (
           <div
             key={step.utility}
-            className="grid items-center gap-3 px-5 py-6 not-first:border-t not-first:border-line-1 md:grid-cols-[200px_1fr] md:gap-8"
+            className="grid items-center gap-3 py-6 not-first:border-t not-first:border-line-1 md:grid-cols-[200px_1fr] md:gap-8"
           >
             <span className="grid content-start gap-1">
               <CopyToken label={step.utility} className="justify-self-start text-fg-1" />
@@ -109,7 +107,7 @@ export default function TypographyDemo() {
         ))}
       </Preview>
 
-      <Preview label="Details" className="grid items-stretch gap-3 md:grid-cols-2">
+      <Preview label="Details" className="grid items-start gap-x-12 gap-y-14 md:grid-cols-2">
         <Detail label="tabular-nums">
           <div className="grid gap-1">
             <span className="font-mono text-label text-fg-4 uppercase">Proportional</span>
@@ -158,7 +156,7 @@ export default function TypographyDemo() {
         </Detail>
 
         <Detail label="Mono for machine text">
-          <div className="grid justify-items-center gap-2 font-mono text-[13px]">
+          <div className="grid justify-items-start gap-2 font-mono text-[13px]">
             <span className="text-fg-1">nmr1_q8x2…f7kd</span>
             <span className="text-fg-3">0x7a3f5e…a04bc91e</span>
             <span className="text-fg-3">validUntil 1797148800</span>

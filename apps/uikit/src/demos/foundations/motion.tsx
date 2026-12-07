@@ -90,12 +90,12 @@ function Stage(
   { label, children, action }: { readonly label: string; readonly children: ReactNode; readonly action?: ReactNode }
 ) {
   return (
-    <figure className="m-0 grid min-w-0 grid-rows-[auto_1fr] overflow-hidden rounded-[20px] bg-ink-1 shadow-hairline">
-      <figcaption className="flex min-h-12 items-center justify-between gap-3 border-b border-line-1 px-4 py-2">
-        <span className="font-mono text-[11px] text-fg-3">{label}</span>
+    <figure className="m-0 grid min-w-0 content-start gap-5">
+      <figcaption className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="font-mono text-[11.5px] text-fg-3">{label}</span>
         {action}
       </figcaption>
-      <div className="grid min-h-56 place-items-center p-6">{children}</div>
+      <div className="grid justify-items-start">{children}</div>
     </figure>
   )
 }
@@ -128,12 +128,12 @@ function MorphDemo() {
     setState("done")
   }
   return (
-    <div className="grid justify-items-center gap-6">
+    <div className="grid justify-items-start gap-6">
       <Button variant="primary" onClick={() => void press()}>
         <Icon icon={KeyIcon} />
         <TextMorph>{state === "idle" ? "Grant access" : state === "signing" ? "Signing…" : "Granted"}</TextMorph>
       </Button>
-      <div className="grid justify-items-center gap-1">
+      <div className="grid justify-items-start gap-1">
         <span className="font-mono text-label text-fg-3 uppercase">Spent today</span>
         <NumberTicker value={spent} decimals={2} locale="en-US" className="font-sans text-[34px] text-fg-1" />
       </div>
@@ -143,7 +143,7 @@ function MorphDemo() {
 
 function SkeletonDemo({ grant }: { readonly grant: typeof grantSample | null }) {
   return (
-    <div className="surface-card w-full max-w-[300px] rounded-2xl p-4">
+    <div className="w-full max-w-[300px]">
       <Skeleton data={grant} sample={grantSample} label="Loading session">
         {(loaded) => (
           <div className="grid gap-2.5">
@@ -185,7 +185,7 @@ function MilestoneDemo() {
     >
       <div className="w-full max-w-sm overflow-hidden rounded-2xl">
         <Sweep ref={sweep} direction="btt" style={{ height: 160 }}>
-          <div className="surface-card grid h-full content-center gap-2 rounded-2xl px-6">
+          <div className="grid h-full content-center gap-2">
             {done
               ? (
                 <>
@@ -220,8 +220,8 @@ export default function MotionDemo() {
   }, [grant])
 
   return (
-    <div className="grid gap-20">
-      <Preview label="Easing" className="grid items-stretch grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-16">
+      <Preview label="Easing" className="grid items-start grid-cols-1 gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {eases.map((curve) => <EasePlot key={curve.name} arrived={arrived} {...curve} />)}
       </Preview>
 
@@ -234,7 +234,7 @@ export default function MotionDemo() {
             {durations.map(([token, ms, utility]) => (
               <div key={token} className="grid grid-cols-[minmax(0,150px)_1fr_40px] items-center gap-4">
                 <span className="truncate font-mono text-[11.5px] text-fg-1">{token}</span>
-                <span className="relative h-2.5 rounded-full bg-ink-3">
+                <span className="relative h-2.5 before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-line-2">
                   {/* The span is the track less the knob, so moving it by its own width lands the knob at the end. */}
                   <span
                     className={`absolute inset-y-0 left-0 right-2.5 transition-transform ease-glide ${utility}`}
@@ -250,7 +250,7 @@ export default function MotionDemo() {
         </Stage>
       </Preview>
 
-      <Preview label="Interaction" className="grid items-stretch gap-3 md:grid-cols-2">
+      <Preview label="Interaction" className="grid items-start gap-x-12 gap-y-14 md:grid-cols-2">
         <Stage label="Press: 0.97 in 75ms, release on ease-spring">
           <Button variant="primary" size="lg">
             <Icon icon={KeyIcon} />
@@ -304,11 +304,11 @@ export default function MotionDemo() {
               </Button>
             }
           >
-            <RevealGroup key={run} className="grid w-full max-w-md gap-1.5">
+            <RevealGroup key={run} className="grid w-full max-w-md">
               {feed.map(([tone, what, detail, when]) => (
                 <RevealItem
                   key={what}
-                  className="flex items-center gap-3 rounded-xl bg-ink-0 px-3.5 py-2.5 text-[13px] shadow-hairline"
+                  className="flex items-center gap-3 py-2.5 text-[13px] not-first:border-t not-first:border-line-1"
                 >
                   <span className={`size-1.5 shrink-0 rounded-full ${dots[tone]}`} />
                   <span className="text-fg-1">{what}</span>

@@ -15,7 +15,7 @@ function IconCell({ name, icon }: { readonly name: string; readonly icon: IconSv
       type="button"
       onClick={() => void copy(`<Icon icon={${name}} />`)}
       aria-label={`Copy ${name}`}
-      className="group grid h-[104px] cursor-pointer place-items-center content-center gap-2.5 rounded-xl text-fg-2 transition-[background,color,box-shadow] duration-(--duration-fast) ease-glide hover:bg-ink-2 hover:text-fg-1 hover:shadow-hairline focus-visible:focus-ring"
+      className="group grid h-[104px] cursor-pointer place-items-center content-center gap-2.5 rounded-xl text-fg-2 transition-colors duration-(--duration-fast) ease-glide hover:text-fg-1 focus-visible:focus-ring"
     >
       <Icon icon={icon} size={20} />
       <span className="text-[12px] text-fg-1">{copied ? "Copied" : words(name)}</span>
@@ -59,13 +59,11 @@ export default function IconsDemo() {
         {Object.entries(set).map(([name, icon]) => <IconCell key={name} name={name} icon={icon} />)}
       </Preview>
 
-      <Preview label="Namera glyphs · icons/namera" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <Preview label="Namera glyphs · icons/namera" className="grid grid-cols-2 gap-x-12 gap-y-12 sm:grid-cols-3">
         {Object.entries(glyphs).map(([name, icon]) => (
-          <div key={name} className="surface-card grid gap-4 rounded-2xl p-4">
-            <div className="grid h-32 place-items-center rounded-xl bg-ink-0 text-fg-1 shadow-hairline">
-              <Icon icon={icon} size={48} />
-            </div>
-            <div className="flex items-center justify-between">
+          <div key={name} className="grid content-start gap-5">
+            <Icon icon={icon} size={48} className="text-fg-1" />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <span className="text-sm text-fg-1">{words(name)}</span>
               <span className="flex items-center gap-3 text-fg-2">
                 <Icon icon={icon} size={16} />
