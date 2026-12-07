@@ -46,7 +46,7 @@ export function Footer({ wordmark = false }: { readonly wordmark?: boolean }) {
         <div className="grid content-start gap-4">
           <Wordmark size={18} className="text-fg-1" />
           <p className="max-w-xs text-sm leading-relaxed text-fg-3">
-            Permissions for AI agents. Apache-2.0. Unaudited release candidate: use small amounts.
+            The permission layer for your wallet. Apache-2.0. Unaudited release candidate: use small amounts.
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-3 gap-10 sm:gap-16">

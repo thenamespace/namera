@@ -43,11 +43,7 @@ html {
   100% { transform: translateY(-120px); opacity: 0; }
 }
 
-/* Landing: the hero's light rays drift; renders fade in once mounted. */
-@keyframes rays {
-  from { translate: -2% 0; opacity: 0.7; }
-  to { translate: 3% 1%; opacity: 1; }
-}
+/* Landing: renders fade in once mounted. */
 @keyframes fade-in {
   from { opacity: 0; }
 }
