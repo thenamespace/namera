@@ -217,8 +217,8 @@ function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefi
     const perUnit = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     // Narrow screens let the layer run nearly edge to edge.
     const aspect = size.width / size.height
-    // On wide screens it stays about as wide as the headline (at most 860 px), so it never runs under the buttons.
-    const share = aspect > 1.3 ? Math.min(0.7, 860 / size.width) : 0.96
+    // On wide screens it stays about as wide as the headline (at most 1040 px), so it never runs under the buttons.
+    const share = aspect > 1.3 ? Math.min(0.72, 1040 / size.width) : 0.96
     const fitWidth = (NAMERA.width + 1.5) / (perUnit * aspect * share)
     const distance = THREE.MathUtils.clamp(fitWidth, 12, 90)
     camera.position.set(0, STACK_CENTER_Y + distance * 0.52, distance)
