@@ -4,30 +4,13 @@ import { Icon } from "@namera-ai/ui/icons/icon"
 import { MenuIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { Link } from "@tanstack/react-router"
-import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { site } from "../../lib/site.ts"
 import { GitHubMark } from "./github-mark.tsx"
 import { MainNav } from "./main-nav.tsx"
-
-// The search dialog and its index engine load on first use (⌘K), not with the page.
-const loadSearch = () => import("./search.tsx")
-const Search = lazy(() => loadSearch().then((module) => ({ default: module.Search })))
+import { useSearch } from "./use-search.tsx"
 
 const MobileNavSheet = lazy(() => import("./mobile-nav.tsx").then((module) => ({ default: module.MobileNavSheet })))
-
-/** Opens search on ⌘K / Ctrl+K. */
-function useSearchShortcut(open: () => void) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
-        open()
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open])
-}
 
 /** Transparent over the top of the page, then opaque black with a 1px edge once the page scrolls. */
 function useScrolled() {
@@ -43,14 +26,7 @@ function useScrolled() {
 
 export function Header() {
   const scrolled = useScrolled()
-  const [search, setSearch] = useState(false)
-  // Mounted once opened, so the dialog can animate closed and reopen instantly.
-  const [searchMounted, setSearchMounted] = useState(false)
-  const openSearch = useCallback(() => {
-    setSearchMounted(true)
-    setSearch(true)
-  }, [])
-  useSearchShortcut(openSearch)
+  const search = useSearch()
   const [menu, setMenu] = useState(false)
   const [menuMounted, setMenuMounted] = useState(false)
   return (
@@ -102,11 +78,7 @@ export function Header() {
           <MobileNavSheet open={menu} onOpenChange={setMenu} />
         </Suspense>
       )}
-      {searchMounted && (
-        <Suspense fallback={null}>
-          <Search open={search} onOpenChange={setSearch} />
-        </Suspense>
-      )}
+      {search.dialog}
     </header>
   )
 }

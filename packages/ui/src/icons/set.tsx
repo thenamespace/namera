@@ -15,6 +15,7 @@ export {
   ArrowUp01Icon as ChevronUpIcon,
   ArrowUpRight01Icon as ArrowUpRightIcon,
   Blockchain01Icon as ChainsIcon,
+  BookOpen01Icon as GuideIcon,
   BotIcon as AgentIcon,
   Calendar03Icon as CalendarIcon,
   Cancel01Icon as CloseIcon,

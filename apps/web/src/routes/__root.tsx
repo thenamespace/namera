@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router"
+import { createRootRoute, HeadContent, Scripts, useRouterState } from "@tanstack/react-router"
 import { TanstackProvider } from "fumadocs-core/framework/tanstack"
 import type { ReactNode } from "react"
 import { Header } from "../features/shell/header.tsx"
@@ -28,6 +28,12 @@ export const Route = createRootRoute({
   shellComponent: RootDocument
 })
 
+/** The site header, except on docs pages, which have their own sidebar and top bar. */
+function SiteHeader() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  return pathname === "/docs" || pathname.startsWith("/docs/") ? null : <Header />
+}
+
 function RootDocument({ children }: { readonly children: ReactNode }) {
   return (
     <html lang="en">
@@ -42,7 +48,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
           Skip to content
         </a>
         <TanstackProvider>
-          <Header />
+          <SiteHeader />
           {children}
         </TanstackProvider>
         <Scripts />

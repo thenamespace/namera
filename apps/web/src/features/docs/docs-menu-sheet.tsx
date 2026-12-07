@@ -12,7 +12,7 @@ export function DocsMenuSheet(
 ) {
   return (
     <Sheet side="left" open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-72 overflow-y-auto px-3 pt-14 pb-8">
+      <SheetContent className="w-80 overflow-y-auto px-3 pt-6 pb-8">
         <SheetTitle className="sr-only">Docs</SheetTitle>
         <DocsSidebar tree={tree} onNavigate={() => onOpenChange(false)} />
       </SheetContent>
