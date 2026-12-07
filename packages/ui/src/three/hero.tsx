@@ -73,7 +73,7 @@ function MarkParts({ reduce }: { readonly reduce: boolean }) {
     group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, 0.2 + py * 0.08, 3, dt)
   })
   return (
-    <group ref={group} scale={2.2}>
+    <group ref={group} scale={1.8}>
       <Part from={[0, 0, -2.4]} delay={0} start={start}>
         <Glyph shapes={comb} tint={TINT} glow={1.6} depth={DEPTH} bevel={BEVEL} center={false} />
       </Part>
