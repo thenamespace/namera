@@ -43,7 +43,7 @@ export function BuiltWith() {
             >
               <div className="grid gap-5">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="grid size-12 place-items-center rounded-xl bg-ink-1 shadow-hairline">
+                  <span className="grid size-12 place-items-center rounded-xl bg-white">
                     <img src={project.logo} alt="" width={28} height={28} loading="lazy" decoding="async" />
                   </span>
                   <span className="font-mono text-label text-fg-3 uppercase">{project.category}</span>
