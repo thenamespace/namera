@@ -1,2 +1,5 @@
-# Trial and test fonts for local preview only: their licences forbid publishing them.
-public/fonts/
+# The faces the site loads are tracked; other font files in public/fonts stay local.
+public/fonts/*
+!public/fonts/ABCFavoritVariable.ttf
+!public/fonts/DomaineDisplayVF-Roman.ttf
+!public/fonts/DomaineDisplayVF-Italic.ttf

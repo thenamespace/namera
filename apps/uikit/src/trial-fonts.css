@@ -1,5 +1,4 @@
-/* Dev only: ABC Favorit (Dinamo trial) and Domaine Display (Klim test) from the git-ignored public/fonts, to preview
-   them before buying licences. Builds never load this file, so the kit falls back to Geist and Instrument Serif.
+/* ABC Favorit (Dinamo trial) and Domaine Display (Klim test) from public/fonts, until licensed faces replace them.
    The Klim test files only carry basic Latin letters, digits and ",-."; other characters fall through to the next face. */
 @font-face {
   font-family: "ABC Favorit";

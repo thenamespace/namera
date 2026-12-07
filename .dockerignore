@@ -10,7 +10,6 @@
 **/.env*
 **/coverage
 research
-apps/web/public/fonts
 gha-creds-*.json
 *.log
 contracts/lib
