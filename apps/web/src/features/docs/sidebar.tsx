@@ -69,11 +69,27 @@ export function DocsSidebar({ tree, onNavigate }: { readonly tree: PageTree.Root
 }
 
 interface Group {
+  /** A folder's name, shown above its first group. */
+  readonly folder?: ReactNode
   readonly label: ReactNode
   readonly pages: Array<PageTree.Item>
 }
 
-/** Splits a section's nodes into groups at each separator or folder. */
+/**
+ * Splits a section's nodes into groups at each separator. A folder inside the section (the reference's SDK and
+ * Contracts) opens with its name, and its own separators group its pages.
+ */
+function collect(nodes: ReadonlyArray<PageTree.Node>, groups: Array<Group>) {
+  for (const node of nodes) {
+    if (node.type === "separator") groups.push({ label: node.name, pages: [] })
+    else if (node.type === "page") groups.at(-1)?.pages.push(node)
+    else {
+      groups.push({ folder: node.name, label: undefined, pages: node.index === undefined ? [] : [node.index] })
+      collect(node.children, groups)
+    }
+  }
+}
+
 function Groups(
   { nodes, index, onNavigate }: {
     readonly nodes: ReadonlyArray<PageTree.Node>
@@ -85,39 +101,34 @@ function Groups(
   // The index page leads the section, unless meta.json places it in a group itself.
   const listed = index !== undefined && nodes.some((node) => node.type === "page" && node.url === index.url)
   const groups: Array<Group> = [{ label: undefined, pages: index === undefined || listed ? [] : [index] }]
-  for (const node of nodes) {
-    if (node.type === "separator") groups.push({ label: node.name, pages: [] })
-    else if (node.type === "page") groups.at(-1)?.pages.push(node)
-    else {
-      groups.push({
-        label: node.name,
-        pages: [
-          ...(node.index === undefined ? [] : [node.index]),
-          ...node.children.filter((child): child is PageTree.Item => child.type === "page")
-        ]
-      })
-    }
-  }
+  collect(nodes, groups)
   return (
     <div className="grid gap-6">
-      {groups.filter((group) => group.pages.length > 0).map((group, i) => (
-        <div key={i === 0 ? "top" : String(group.label)} className="grid gap-px">
-          {group.label !== undefined && (
-            <span className="px-2.5 pb-1.5 font-mono text-label text-fg-4 uppercase">{group.label}</span>
-          )}
-          {group.pages.map((page) => (
-            <Link
-              key={page.url}
-              to={page.url}
-              onClick={onNavigate}
-              aria-current={pathname === page.url ? "page" : undefined}
-              className={cn(item, pathname === page.url && "bg-ink-3 text-fg-1")}
-            >
-              {page.name}
-            </Link>
-          ))}
-        </div>
-      ))}
+      {groups.map((group, i) =>
+        group.pages.length === 0 && group.folder === undefined ? null : (
+          // Labels can be elements, so the position is the stable key.
+          // oxlint-disable-next-line react/no-array-index-key
+          <div key={i} className="grid gap-px">
+            {group.folder !== undefined && (
+              <span className="px-2.5 pb-2 font-sans text-[13px] font-medium text-fg-1">{group.folder}</span>
+            )}
+            {group.label !== undefined && (
+              <span className="px-2.5 pb-1.5 font-mono text-label text-fg-4 uppercase">{group.label}</span>
+            )}
+            {group.pages.map((page) => (
+              <Link
+                key={page.url}
+                to={page.url}
+                onClick={onNavigate}
+                aria-current={pathname === page.url ? "page" : undefined}
+                className={cn(item, pathname === page.url && "bg-ink-3 text-fg-1")}
+              >
+                {page.name}
+              </Link>
+            ))}
+          </div>
+        )
+      )}
     </div>
   )
 }

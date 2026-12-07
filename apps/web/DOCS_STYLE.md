@@ -53,7 +53,7 @@ mid-task and leave (reference)?
 **Concept:**
 
 1. The first sentence defines the thing: "A session key is a key your account accepts only within limits you set."
-2. A diagram when there is a flow or a structure (Mermaid, or the type diagrams below).
+2. A diagram when there is a flow or a structure: a `text` code block drawn with box characters (no Mermaid).
 3. `##` sections, each one idea. Show a short example where it helps, not a procedure.
 4. Cross-link the guides that use the concept, inline: "See [Create a grant](...)."
 

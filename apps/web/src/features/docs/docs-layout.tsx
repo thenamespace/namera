@@ -38,7 +38,7 @@ export function DocsLayout(
         )}
         {children}
       </div>
-      {aside !== undefined && <aside className="sticky top-16 hidden h-fit py-10 xl:block">{aside}</aside>}
+      {aside !== undefined && <aside className="sticky top-16 hidden h-fit min-w-0 py-10 xl:block">{aside}</aside>}
     </div>
   )
 }
