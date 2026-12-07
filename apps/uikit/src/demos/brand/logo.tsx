@@ -2,6 +2,7 @@ import { AppIconSection } from "../../features/brand/app-icon-section.tsx"
 import { LogoSection } from "../../features/brand/logo-section.tsx"
 
 export const meta = {
+  title: "Logo and app icon",
   description: "The mark, its lockups and the app icon. In every lockup the mark stands as tall as the capitals."
 }
 

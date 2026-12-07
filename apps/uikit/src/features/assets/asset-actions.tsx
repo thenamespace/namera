@@ -13,14 +13,16 @@ export interface AssetActionsProps {
   readonly svg: () => Promise<string> | string
   /** Width of the exported PNG in px. */
   readonly pngWidth: number
+  /** Builds the PNG itself, for assets an SVG can't rasterise faithfully (artboards with WebGL). */
+  readonly png?: () => Promise<Blob>
 }
 
 type Format = "svg" | "png"
 
 /** Copy and Download menus for one brand asset, each offering SVG and PNG. */
-export function AssetActions({ name, svg, pngWidth }: AssetActionsProps) {
+export function AssetActions({ name, svg, pngWidth, png: buildPng }: AssetActionsProps) {
   const [copied, setCopied] = useState(false)
-  const png = async () => svgToPng(await svg(), pngWidth)
+  const png = async () => (buildPng === undefined ? svgToPng(await svg(), pngWidth) : buildPng())
 
   const copy = async (format: Format) => {
     if (format === "svg") await copySvg(await svg())

@@ -176,6 +176,12 @@ catalogs:
     '@effect/vitest':
       specifier: 4.1.5
       version: 4.1.5
+    '@fontsource/instrument-serif':
+      specifier: 5.3.0
+      version: 5.3.0
+    '@paper-design/shaders-react':
+      specifier: 0.0.84
+      version: 0.0.84
     '@types/node':
       specifier: 26.6.6
       version: 26.6.6
@@ -298,12 +304,30 @@ importers:
 
   apps/uikit:
     dependencies:
+      '@fontsource/geist':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource/geist-mono':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource/instrument-serif':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/inter':
+        specifier: 5.3.0
+        version: 5.3.0
       '@namera-ai/ui':
         specifier: workspace:^
         version: link:../../packages/ui
+      '@paper-design/shaders-react':
+        specifier: 'catalog:'
+        version: 0.0.84(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-router':
         specifier: 1.170.46
         version: 1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      modern-screenshot:
+        specifier: 4.7.0
+        version: 4.7.0
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -345,7 +369,7 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/instrument-serif':
-        specifier: 5.3.0
+        specifier: 'catalog:'
         version: 5.3.0
       '@namera-ai/ui':
         specifier: workspace:^
@@ -549,7 +573,7 @@ importers:
         specifier: 1.1.10
         version: 1.1.10(react@19.3.1)
       '@paper-design/shaders-react':
-        specifier: 0.0.84
+        specifier: 'catalog:'
         version: 0.0.84(@types/react@19.3.3)(react@19.3.1)
       '@react-three/drei':
         specifier: 10.7.9
@@ -1735,8 +1759,17 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.0':
     resolution: {integrity: sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw==}
 
+  '@fontsource/geist-mono@5.3.0':
+    resolution: {integrity: sha512-UtJ1BBBCVpMYdIcW7nEB45UAoAw5M53ZXs2t0ciPW+IokuAAIc56M8+kW5tXbRJCTpDw4XTtU7proT6NdQAHTg==}
+
+  '@fontsource/geist@5.3.0':
+    resolution: {integrity: sha512-u03ftlfVwb05uijq2jGDJ03/HKGqMKaNFk7KOhkpBUex8+BhrAOfMs/XciJ2UUNUX9fEsZbZQld/RWMA2oFU7g==}
+
   '@fontsource/instrument-serif@5.3.0':
     resolution: {integrity: sha512-mDiaIg0u67sYV59fie92Wz4sM8UiVlbL7fLxnFPCKkX15DMASEnQTREbaP5S5/3DCcsoAOcQ0sV9E4AeY4QqYQ==}
+
+  '@fontsource/inter@5.3.0':
+    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
 
   '@fuma-translate/react@1.0.2':
     resolution: {integrity: sha512-uOiOtBx3nRXR8Nu1GzBf1tApgF1FErDBTHxRIAQeyQdyOoZbrNRN6H4kDCWObY4qyGeGbHydG0DHzgeUgFDMIw==}
@@ -6721,6 +6754,9 @@ packages:
   mnemonist@0.39.5:
     resolution: {integrity: sha512-FPUtkhtJ0efmEFGpU14x7jGbTB+s18LrzRL2KgoWz9YvcY3cPomz8tih01GbHwnGk/OmkOKfqd/RAQoc8Lm7DQ==}
 
+  modern-screenshot@4.7.0:
+    resolution: {integrity: sha512-9YxN+ddPSMMlhylOv25VHzXrl9u67QRxoh7+SEewGtgUw7t6hHTrjptSDJUSne9oG4Xk/h2cwG15nIt4Hc9ujg==}
+
   module-definition@6.0.2:
     resolution: {integrity: sha512-SvAU3lB0+Yjbq55yHY3wkRZBOh+fhU1SnIF3IFbTewv6mtAh7yUT8ACHAJ2mGIJ7tCes2QuCL/cl6m0JSZ/ArA==}
     engines: {node: '>=18'}
@@ -9501,7 +9537,13 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.0': {}
 
+  '@fontsource/geist-mono@5.3.0': {}
+
+  '@fontsource/geist@5.3.0': {}
+
   '@fontsource/instrument-serif@5.3.0': {}
+
+  '@fontsource/inter@5.3.0': {}
 
   '@fuma-translate/react@1.0.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -14606,6 +14648,8 @@ snapshots:
   mnemonist@0.39.5:
     dependencies:
       obliterator: 2.0.5
+
+  modern-screenshot@4.7.0: {}
 
   module-definition@6.0.2:
     dependencies:

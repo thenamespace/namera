@@ -28,11 +28,13 @@ export interface DemoEntry {
 
 /** Sidebar order. A demo lives at src/demos/<section>/<slug>.tsx and is served at /<section>/<slug>. */
 export const sections: ReadonlyArray<Section> = [
-  { id: "brand", title: "Brand", description: "The mark, lockups and app icons.", single: true },
-  { id: "foundations", title: "Foundations", description: "Icons and generative surfaces." },
+  { id: "brand", title: "Brand", description: "The mark, its lockups, the app icon and how Namera speaks." },
+  { id: "foundations", title: "Foundations", description: "Color, type, space, motion, icons and surfaces." },
   { id: "components", title: "Components", description: "Accessible building blocks on ui-sdk." },
   { id: "data", title: "Data", description: "Forms, tables, charts and code." },
-  { id: "3d", title: "3D", description: "The studio, materials and objects." }
+  { id: "patterns", title: "Patterns", description: "Product moments composed from the components." },
+  { id: "3d", title: "3D", description: "The studio, materials and objects." },
+  { id: "social", title: "Social", description: "Link cards, avatars, banners, posts and icons, ready to export." }
 ]
 
 // Names that a slug can't spell on its own.
@@ -40,7 +42,12 @@ const titles: Record<string, string> = {
   "otp-input": "OTP input",
   "3d": "3D",
   "data-table": "Data table",
-  "ui-sdk": "ui-sdk"
+  "ui-sdk": "ui-sdk",
+  space: "Space and depth",
+  "og-images": "OG images",
+  profiles: "Profile pictures",
+  banners: "Banners and headers",
+  posts: "Post templates"
 }
 
 const toTitle = (slug: string) =>
