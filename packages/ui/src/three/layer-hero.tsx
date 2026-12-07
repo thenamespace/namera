@@ -218,7 +218,7 @@ function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefi
     const aspect = size.width / size.height
     const fitWidth = (NAMERA.width + 1.5) / (perUnit * aspect * (aspect > 1.3 ? 0.7 : 0.96))
     const distance = THREE.MathUtils.clamp(fitWidth, 12, 90)
-    camera.position.set(0, STACK_CENTER_Y + distance * 0.62, distance)
+    camera.position.set(0, STACK_CENTER_Y + distance * 0.52, distance)
     camera.lookAt(0, STACK_CENTER_Y, 0)
     camera.clearViewOffset()
     camera.updateMatrixWorld()

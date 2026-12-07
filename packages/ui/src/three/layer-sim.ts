@@ -9,7 +9,7 @@ export const TINT = "#d8dbe4"
 export const DENY = "#ef5b61"
 
 /* Namera's permission layer, with the chain's blocks below. */
-export const CHAIN_Y = -2.8
+export const CHAIN_Y = -2.55
 export const NAMERA = { width: 12, depth: 6.2 } as const
 /** The chain as a plate of blocks: COLS × ROWS tiles of TILE, GAP apart. */
 export const COLS = 13
