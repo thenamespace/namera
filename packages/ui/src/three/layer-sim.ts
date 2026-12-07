@@ -29,7 +29,7 @@ export const FALLBACK_ORIGINS: ReadonlyArray<readonly [number, number, number]> 
 /** Cards anywhere on the page fire from this depth, so their shots start in front of the layer. */
 export const ORIGIN_Z = 2
 /** Shots start at least this high, so they always fall onto the layer. */
-export const ORIGIN_MIN_Y = 1.4
+export const ORIGIN_MIN_Y = 0.8
 /** The stack's centre in world units, where the camera looks. */
 export const STACK_CENTER_Y = -0.95
 export const MAX_AGENTS = 5
