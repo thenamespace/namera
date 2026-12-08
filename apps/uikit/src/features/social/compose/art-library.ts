@@ -9,6 +9,24 @@ import { ART_OBJECTS } from "@namera-ai/ui/art/objects/index"
 
 export const objectStill = (id: string) => `/art/objects/${id}.webp`
 export const fieldStill = (id: string) => `/art/fields/${id}.webp`
+export const surfaceStill = (id: string) => `/art/surfaces/${id}.webp`
+
+/** Stills of the generative surfaces (foundations/surfaces, `?render=<id>`), captured into public/art/surfaces. */
+export const SURFACES: ReadonlyArray<ArtEntry> = [
+  { id: "god-rays", name: "God rays" },
+  { id: "silk", name: "Silk" },
+  { id: "smoke-ring", name: "Smoke ring" },
+  { id: "light-panels", name: "Light panels" },
+  { id: "wave-lines", name: "Wave lines" },
+  { id: "bands", name: "Bands" },
+  { id: "grain-gradient", name: "Grain gradient" },
+  { id: "mesh-gradient", name: "Mesh gradient" },
+  { id: "dither-field", name: "Dither" },
+  { id: "neural-field", name: "Neural field" },
+  { id: "cells", name: "Cells" },
+  { id: "ink-drops", name: "Ink drops" },
+  { id: "spiral", name: "Spiral" }
+]
 
 const GROUP_ORDER = ["Security", "Money", "Agents", "Build", "Moments"]
 

@@ -1,6 +1,6 @@
 import { cn } from "@namera-ai/ui/lib/cn"
 import type { ReactNode } from "react"
-import { fieldEntries, fieldStill, objectGroups, objectStill } from "./art-library.ts"
+import { fieldEntries, fieldStill, objectGroups, objectStill, SURFACES, surfaceStill } from "./art-library.ts"
 import { Still } from "./still.tsx"
 
 const tile =
@@ -80,6 +80,35 @@ export function FieldPicker({ value, onChange }: { readonly value: string; reado
         >
           <Still
             src={fieldStill(entry.id)}
+            name={entry.name}
+            className="absolute inset-0 size-full rounded-none object-cover"
+          />
+        </button>
+      ))}
+    </Grid>
+  )
+}
+
+export function SurfacePicker(
+  { value, onChange }: { readonly value: string; readonly onChange: (id: string) => void }
+) {
+  return (
+    <Grid className="max-h-[200px] grid-cols-3 overflow-y-auto pr-1">
+      <span className="contents [&>button]:aspect-video">
+        <NoneTile checked={value === ""} onPick={() => onChange("")} />
+      </span>
+      {SURFACES.map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          aria-pressed={value === entry.id}
+          aria-label={entry.name}
+          title={entry.name}
+          onClick={() => onChange(entry.id)}
+          className={cn(tile, "aspect-video")}
+        >
+          <Still
+            src={surfaceStill(entry.id)}
             name={entry.name}
             className="absolute inset-0 size-full rounded-none object-cover"
           />

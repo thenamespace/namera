@@ -54,7 +54,30 @@ function Surface(
   )
 }
 
+/** The surfaces the social editor can lay behind a composition, by the still's file name. */
+const STILLS = {
+  "grain-gradient": GrainGradient,
+  "mesh-gradient": MeshGradient,
+  "dither-field": DitherField,
+  "god-rays": GodRays,
+  silk: Silk,
+  "light-panels": LightPanels,
+  "smoke-ring": SmokeRing,
+  "neural-field": NeuralField,
+  bands: Bands,
+  "wave-lines": WaveLines,
+  cells: Cells,
+  "ink-drops": InkDrops,
+  spiral: Spiral
+} as const
+
 export default function SurfacesDemo() {
+  // `?render=<still>`: one surface filling the window, still, for the capture script.
+  const still = new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("render")
+  if (still !== null && still in STILLS) {
+    const Still = STILLS[still as keyof typeof STILLS]
+    return <Still className="fixed inset-0 z-50" />
+  }
   return (
     <div className="flex flex-col gap-10">
       <Surface name="NoisePanel" spec="dithered warp · shaded for a card on top">

@@ -1,5 +1,5 @@
 import { GRAIN } from "../art.tsx"
-import { fieldStill } from "./art-library.ts"
+import { fieldStill, surfaceStill } from "./art-library.ts"
 import type { BackdropSettings } from "./composition.ts"
 import { Still } from "./still.tsx"
 
@@ -37,7 +37,7 @@ function stepPaths(w: number, h: number, seed: number) {
   return { lines, ticks }
 }
 
-/** The charcoal ground: tone, a path-traced field, a beam of light, steps and a vignette. */
+/** The charcoal ground: tone, a generative surface, a path-traced field, a beam of light, steps and a vignette. */
 export function Backdrop(
   { settings, w, h, unit }: {
     readonly settings: BackdropSettings
@@ -50,6 +50,16 @@ export function Backdrop(
   const steps = b.steps ? stepPaths(w, h, b.seed) : undefined
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden" style={{ background: `hsl(240 4% ${b.tone}%)` }}>
+      {b.surface !== "" && (
+        <Still
+          key={b.surface}
+          src={surfaceStill(b.surface)}
+          name=""
+          placeholder={false}
+          className="absolute inset-0 size-full object-cover"
+          style={{ opacity: b.surfaceOpacity }}
+        />
+      )}
       {b.field !== "" && (
         <Still
           key={b.field}

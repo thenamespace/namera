@@ -55,6 +55,9 @@ export interface ObjectSettings {
 }
 
 export interface BackdropSettings {
+  /** A generative surface's still (`SURFACES`) under everything else; empty for none. */
+  readonly surface: string
+  readonly surfaceOpacity: number
   /** An id from ART_FIELDS; empty for none. */
   readonly field: string
   readonly fieldOpacity: number
@@ -141,6 +144,8 @@ export const DEFAULT_COMPOSITION: Composition = {
   },
   object: { id: "shield", size: 0.92, dx: 0, dy: 0, rotate: 0, opacity: 1, bleed: false, mirror: false },
   backdrop: {
+    surface: "",
+    surfaceOpacity: 1,
     field: "",
     fieldOpacity: 0.7,
     fieldScale: 1.1,

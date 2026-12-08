@@ -1,5 +1,5 @@
 import { Chips, Choice, Group, GroupSwitch, Pair, Range, Row, Text, Toggle } from "../../editor/controls.tsx"
-import { FieldPicker, ObjectPicker } from "./art-pickers.tsx"
+import { FieldPicker, ObjectPicker, SurfacePicker } from "./art-pickers.tsx"
 import {
   type Composition,
   LAYOUTS,
@@ -218,6 +218,20 @@ export function EditorPanel(
       </Group>
 
       <Group title="Background">
+        <Row label="Surface">
+          <SurfacePicker value={bg.surface} onChange={(surface) => setBg({ surface })} />
+        </Row>
+        {bg.surface !== "" && (
+          <Range
+            label="Surface opacity"
+            value={bg.surfaceOpacity}
+            min={0}
+            max={1}
+            step={0.01}
+            format={(v) => pct(v * 100)}
+            onChange={(surfaceOpacity) => setBg({ surfaceOpacity })}
+          />
+        )}
         <Row label="Field">
           <FieldPicker value={bg.field} onChange={(field) => setBg({ field })} />
         </Row>
