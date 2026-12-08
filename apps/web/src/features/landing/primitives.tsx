@@ -1,8 +1,5 @@
-import { CopyButton } from "@namera-ai/ui/code/copy-button"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react"
-import { track } from "../../lib/analytics/client.ts"
-import type { Location } from "../../lib/analytics/events.ts"
 
 /** A landing section: the page's measure and vertical rhythm. Children may shrink, so wide code scrolls inside. */
 export function Section({ className, ...props }: ComponentProps<"section">) {
@@ -12,11 +9,6 @@ export function Section({ className, ...props }: ComponentProps<"section">) {
       {...props}
     />
   )
-}
-
-/** Small mono caps over a heading. */
-export function Eyebrow({ className, ...props }: ComponentProps<"span">) {
-  return <span className={cn("font-mono text-label text-fg-3 uppercase", className)} {...props} />
 }
 
 /** White fading to half-white, as Resend sets its headings. */
@@ -124,33 +116,6 @@ export function SectionTitle(
         <p className="m-0 max-w-[56ch] text-[16.5px] leading-relaxed text-pretty text-fg-2">{lede}</p>
       )}
       {children}
-    </div>
-  )
-}
-
-/** The install command with a copy button. */
-export function InstallPill(
-  { command, className, location = "section" }: {
-    readonly command: string
-    readonly className?: string
-    /** Where it sits, for analytics. */
-    readonly location?: Location
-  }
-) {
-  return (
-    <div
-      className={cn(
-        "inline-flex h-11 items-center gap-3 rounded-xl bg-[#0c0c0e] ps-4 pe-1.5 font-mono text-[13px] text-fg-1 shadow-[inset_0_0_0_1px_var(--line-2)]",
-        className
-      )}
-    >
-      <span aria-hidden="true" className="text-fg-4">$</span>
-      <code>{command}</code>
-      <CopyButton
-        value={command}
-        label="Copy install command"
-        onCopied={() => track("install_command_copied", { location, command })}
-      />
     </div>
   )
 }

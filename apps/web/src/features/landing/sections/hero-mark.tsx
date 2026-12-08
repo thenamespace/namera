@@ -2,14 +2,9 @@ import { Button } from "@namera-ai/ui/components/ui/button"
 import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { Link } from "@tanstack/react-router"
-import { lazy, Suspense, useState } from "react"
-import { LazyMount } from "../lazy-mount.tsx"
+import { useState } from "react"
 import { Display } from "../primitives.tsx"
 import { SetupPromptButton } from "../ui/setup-prompt-button.tsx"
-
-// Temporarily the live WebGL scene, for comparing against the recorded loop; set to false to ship the video.
-const LIVE_SCENE = false
-const MarkHero = lazy(() => import("@namera-ai/ui/three/hero").then((module) => ({ default: module.MarkHero })))
 
 /** Both ground layers fade out towards the bottom of the screen, as on Resend's hero. */
 const groundMask = { maskImage: "linear-gradient(to top, transparent 15%, black 25%)" }
@@ -104,15 +99,7 @@ export function HeroMark() {
           </div>
         </div>
         <div aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-[380px] md:max-w-[600px]">
-          {LIVE_SCENE ?
-            (
-              <LazyMount className="absolute inset-0" margin="0px">
-                <Suspense fallback={null}>
-                  <MarkHero className="size-full animate-[fade-in_0.8s_var(--ease-glide)_both]" />
-                </Suspense>
-              </LazyMount>
-            ) :
-            <MarkLoop />}
+          <MarkLoop />
         </div>
       </div>
     </section>
