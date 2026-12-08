@@ -3,12 +3,30 @@ import { docsSource, ecosystemSource, policySource } from "../../lib/source.ts"
 import type { OgContent } from "./og-image.tsx"
 import { docsTile, type TileKind } from "./og-tiles.ts"
 
-// The section pages: a large headline and their tile, nothing else.
+// The section pages: a large headline, a line about the section and their tile.
 const fixed: Record<string, Omit<OgContent, "path">> = {
   "/": { section: "", title: "Give agents a budget, not your keys.", emphasis: "not", tile: "key", feature: true },
-  "/policies": { section: "", title: "Policies", tile: "policy", feature: true },
-  "/ecosystem": { section: "", title: "Ecosystem", tile: "agent", feature: true },
-  "/blog": { section: "", title: "Blog", tile: "mark", feature: true }
+  "/policies": {
+    section: "",
+    title: "Policies",
+    description: "Every rule an agent works inside, enforced on chain by your account.",
+    tile: "policy",
+    feature: true
+  },
+  "/ecosystem": {
+    section: "",
+    title: "Ecosystem",
+    description: "Products whose agents act inside Namera permissions.",
+    tile: "agent",
+    feature: true
+  },
+  "/blog": {
+    section: "",
+    title: "Blog",
+    description: "Engineering, product and security notes from the Namera team.",
+    tile: "mark",
+    feature: true
+  }
 }
 
 const PACKAGE_NAMES: Record<string, string> = { sdk: "SDK", contracts: "Contracts" }

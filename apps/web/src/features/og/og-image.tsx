@@ -4,8 +4,8 @@ import type { TileKind } from "./og-tiles.ts"
 
 /* The brand kit's OG template (Social, OG images), set in the site's faces. A docs page: black with an off-centre pool
    of light, the wordmark, a mono section, a serif headline with one italic word, a line about the page, its 3D tile
-   on the right. A section page (`feature`): only the wordmark, a large headline and a
-   large tile. */
+   on the right. A section page (`feature`): the wordmark, a large headline at the top, a
+   line about the section and a large tile. */
 
 export interface OgContent {
   /** Mono capitals above the headline: "Docs / SDK". Unused on a section page. */
@@ -19,7 +19,7 @@ export interface OgContent {
   readonly path: string
   /** A line under the headline; long ones are cut at a word. */
   readonly description?: string | undefined
-  /** A section page's card: the headline and the tile, large. */
+  /** A section page's card: a large headline at the top, the description under it and a large tile. */
   readonly feature?: boolean | undefined
 }
 
@@ -92,8 +92,8 @@ const pool = (x: string, y: string, strength: number) =>
     strength / 4
   }) 55%, rgba(255,255,255,0) 100%)`
 
-/** A section page: the wordmark, then a large headline on the left and a large tile on the right. */
-function FeatureCard({ emphasis, image, title }: OgContent & { readonly image: string | undefined }) {
+/** A section page: the wordmark, a large headline and its description at the top left, a large tile on the right. */
+function FeatureCard({ description, emphasis, image, title }: OgContent & { readonly image: string | undefined }) {
   return (
     <div
       style={{
@@ -108,12 +108,24 @@ function FeatureCard({ emphasis, image, title }: OgContent & { readonly image: s
       <div style={{ position: "absolute", left: 80, top: 72, display: "flex" }}>
         <Wordmark size={32} />
       </div>
-      <div
-        style={{ position: "absolute", left: 80, top: 0, bottom: 0, width: 590, display: "flex", alignItems: "center" }}
-      >
-        <div style={{ display: "flex", width: 590, paddingTop: 40 }}>
-          <Headline title={title} emphasis={emphasis} size={title.length <= 12 ? 120 : title.length <= 22 ? 96 : 88} />
-        </div>
+      <div style={{ position: "absolute", left: 80, top: 172, width: 590, display: "flex", flexDirection: "column" }}>
+        <Headline title={title} emphasis={emphasis} size={title.length <= 12 ? 120 : title.length <= 22 ? 96 : 88} />
+        {description !== undefined && (
+          <p
+            style={{
+              margin: 0,
+              marginTop: 32,
+              width: 540,
+              fontFamily: SANS,
+              fontSize: 30,
+              lineHeight: 1.35,
+              color: fg2,
+              textWrap: "pretty"
+            }}
+          >
+            {description}
+          </p>
+        )}
       </div>
       {image !== undefined && (
         <img src={image} alt="" width={360} height={360} style={{ position: "absolute", right: 96, top: 135 }} />
