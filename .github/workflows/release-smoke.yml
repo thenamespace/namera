@@ -58,7 +58,7 @@ jobs:
 
       # The default branch the dispatch runs on, never a ref taken from run data: the smoke check
       # only compares npm with the packed archives, which the release's tooling already verified.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
