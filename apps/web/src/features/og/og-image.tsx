@@ -14,10 +14,21 @@ export interface OgContent {
   readonly tile: TileKind
   /** The page's path, printed at the bottom as `namera.ai/…`. */
   readonly path: string
+  /** A line under the headline; long ones are cut at a word. */
+  readonly description?: string | undefined
+  /** A section page's composed background (`public/og-grounds/<name>.webp`), in place of the black pool and tile. */
+  readonly ground?: string | undefined
 }
 
 const fg1 = "#f0f0f0"
+const fg2 = "#a3aaad"
 const fg3 = "#6e7679"
+
+const MAX_DESCRIPTION = 140
+
+/** `text` cut at the last word that fits in `MAX_DESCRIPTION` characters, with an ellipsis. */
+const shorten = (text: string) =>
+  text.length <= MAX_DESCRIPTION ? text : `${text.slice(0, MAX_DESCRIPTION).replace(/\s+\S*$/, "")}…`
 
 function Mark({ size, color }: { readonly size: number; readonly color: string }) {
   return (
@@ -43,9 +54,14 @@ function splitTitle(title: string, emphasis: string | undefined): readonly [stri
 const headlineSize = (title: string) => (title.length <= 22 ? 84 : title.length <= 40 ? 72 : 60)
 
 export function OgImage(
-  { emphasis, image, path, section, title }: OgContent & { readonly image: string | undefined }
+  { description, emphasis, groundImage, image, path, section, title }: OgContent & {
+    readonly image: string | undefined
+    readonly groundImage?: string | undefined
+  }
 ) {
   const [before, em, after] = splitTitle(title, emphasis)
+  // A section page leaves the right half to its art, so its copy is narrower and its headline larger.
+  const grounded = groundImage !== undefined
   return (
     <div
       style={{
@@ -54,8 +70,12 @@ export function OgImage(
         display: "flex",
         position: "relative",
         backgroundColor: "#000000",
-        backgroundImage:
-          "radial-gradient(46% 62% at 20% 45%, rgba(255,255,255,0.055), rgba(255,255,255,0.015) 55%, rgba(255,255,255,0) 100%)"
+        ...(grounded
+          ? { backgroundImage: `url(${groundImage})`, backgroundSize: "100% 100%" }
+          : {
+            backgroundImage:
+              "radial-gradient(46% 62% at 20% 45%, rgba(255,255,255,0.055), rgba(255,255,255,0.015) 55%, rgba(255,255,255,0) 100%)"
+          })
       }}
     >
       <div style={{ position: "absolute", left: 72, top: 64, display: "flex", alignItems: "center", gap: 12 }}>
@@ -64,39 +84,61 @@ export function OgImage(
           Namera
         </span>
       </div>
-      <span
-        style={{
-          position: "absolute",
-          left: 72,
-          top: 176,
-          fontFamily: "JetBrains Mono",
-          fontSize: 18,
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          color: fg3
-        }}
-      >
-        {section}
-      </span>
       <div
         style={{
           position: "absolute",
           left: 72,
-          top: 228,
-          width: 640,
-          display: "block",
-          fontFamily: "Instrument Serif",
-          fontSize: headlineSize(title),
-          lineHeight: 1,
-          letterSpacing: "-0.012em",
-          // The kit fades headlines with a clipped gradient; Takumi can't clip a background to text, so a solid white.
-          color: "#f4f4f5",
-          textWrap: "balance"
+          top: grounded ? 172 : 176,
+          width: grounded ? 580 : 640,
+          display: "flex",
+          flexDirection: "column"
         }}
       >
-        {before}
-        {em !== "" && <span style={{ fontStyle: "italic", paddingRight: "0.04em" }}>{em}</span>}
-        {after}
+        <span
+          style={{
+            fontFamily: "JetBrains Mono",
+            fontSize: 18,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: fg3
+          }}
+        >
+          {section}
+        </span>
+        <div
+          style={{
+            marginTop: 30,
+            display: "block",
+            fontFamily: "Instrument Serif",
+            fontSize: grounded ? (title.length <= 22 ? 88 : 72) : headlineSize(title),
+            lineHeight: 1,
+            letterSpacing: "-0.012em",
+            // The kit fades headlines with a clipped gradient; Takumi can't clip a background to text, so a solid white.
+            color: "#f4f4f5",
+            textWrap: "balance"
+          }}
+        >
+          {before}
+          {em !== "" && <span style={{ fontStyle: "italic", paddingRight: "0.04em" }}>{em}</span>}
+          {after}
+        </div>
+        {description !== undefined && description !== "" && (
+          <p
+            style={{
+              margin: 0,
+              marginTop: 26,
+              width: grounded ? 540 : 600,
+              fontFamily: "Inter",
+              fontSize: 24,
+              lineHeight: 1.4,
+              letterSpacing: "-0.01em",
+              color: fg2,
+              textWrap: "pretty"
+            }}
+          >
+            {shorten(description)}
+          </p>
+        )}
       </div>
       {image !== undefined && (
         <img src={image} alt="" width={300} height={300} style={{ position: "absolute", right: 84, top: 160 }} />
