@@ -12,6 +12,15 @@ const MarkHero = lazy(() => import("@namera-ai/ui/three/hero").then((module) => 
 export function HeroMark() {
   return (
     <section className="relative isolate overflow-hidden lg:min-h-[calc(100svh-4rem)]">
+      {
+        /* The charcoal ground: soft light falling from the top right, a faint diagonal streak low down, and a fade into
+          the page's black at the bottom. */
+      }
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[radial-gradient(90%_95%_at_78%_-5%,#202023_0%,#121214_38%,#08080a_70%,#000_100%)]" />
+        <div className="absolute top-[62%] -left-[10%] h-[34%] w-[130%] -rotate-[9deg] bg-[radial-gradient(50%_50%_at_45%_50%,rgb(255_255_255/0.06),transparent_70%)] blur-2xl" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" />
+      </div>
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:px-12">
         <div className="relative z-1 grid justify-items-start gap-7 pt-20 pb-6 lg:pt-8 lg:pb-40">
           <Display as="h1" className="text-[clamp(44px,5.4vw,84px)] leading-[1.02]">
