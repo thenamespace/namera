@@ -21,7 +21,7 @@ export interface SearchProps {
 const kindLabel = { page: "Page", heading: "Section", text: "Text" } as const
 
 /**
- * ⌘K over the docs. Fumadocs' static index (`/api/search`, prerendered) is downloaded on first search and queried in
+ * ⌘K over the docs. Fumadocs' static index (`/api/search`) is downloaded on first search and queried in
  * the browser; the palette shows its results as they are, without filtering them again.
  */
 export function Search({ open, onOpenChange }: SearchProps) {

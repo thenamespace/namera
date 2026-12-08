@@ -1,14 +1,28 @@
 # @namera-ai/web
 
 namera.ai: the landing page, docs (`/docs`), policy registry, ecosystem and blog. TanStack Start, Fumadocs (headless,
-drawn with `@namera-ai/ui`), MDX content, every page prerendered.
+drawn with `@namera-ai/ui`), MDX content, every page rendered on demand and cached.
 
 ```sh
 pnpm --filter @namera-ai/web dev     # http://localhost:3000
-pnpm --filter @namera-ai/web build   # prerenders every page and OG image into .output
+pnpm --filter @namera-ai/web build   # the Node server in .output (about 20 s)
+PORT=3200 node apps/web/.output/server/index.mjs   # run the production build locally
 ```
 
-The build's prerender step serves the app on port 3000, so stop the dev server before building.
+## Rendering and caching
+
+Nothing is prerendered: pages, OG images, feeds and the search index render when first requested, so new content
+needs no full rebuild and the server sees every request. Content only changes with a deploy, so (`src/lib/cache.ts`):
+
+| What                                     | `Cache-Control`                                    | In the server                     |
+| ---------------------------------------- | -------------------------------------------------- | --------------------------------- |
+| Pages, sitemap, RSS, robots, search      | `max-age=0, s-maxage=3600, stale-while-revalidate` | kept after the first render, gzip |
+| OG images (`/og/<path>.webp`, Takumi)    | a day in browsers, a week at the edge              | kept after the first render       |
+| `llms.txt`, `llms-full.txt`, `.md` pages | `max-age=300`, never at the edge                   | gzipped per request, counted      |
+| 404 pages                                | `s-maxage=60`                                      | not kept                          |
+
+Browsers always revalidate pages, so a deploy shows at once; a CDN in front keeps them for an hour. The server's own
+cache (bounded, least recently used) is cleared by each deploy. Responses report `x-cache: hit` or `miss`.
 
 ## Content
 
@@ -27,8 +41,8 @@ We review the contract and the page before merging.
 
 ## Generated routes
 
-- `/og/<path>.webp`: the page's Open Graph image (Takumi), prerendered for every page.
-- `/api/search`: the static search index, downloaded on first search.
+- `/og/<path>.webp`: the page's Open Graph image (Takumi), rendered on first request.
+- `/api/search`: the search index, one document downloaded on first search.
 - `/llms.txt`, `/llms-full.txt`, `/docs/<page>.md`: the docs for agents. A request with `Accept: text/markdown` to a
   docs page redirects to its `.md`.
 - `/sitemap.xml`, `/robots.txt`, `/rss.xml`.
@@ -85,8 +99,11 @@ Instrument Serif (display), Inter (headings and text) and JetBrains Mono (code),
 ## Deploy
 
 A Docker image (`apps/web/Dockerfile`, built from the repository root) running Nitro's Node server on port 8080.
-Prerendered pages and OG images are served as static files; server functions and the OG route run for anything
-added since the build.
+Every page renders on demand and is cached (see Rendering and caching). Builds take the commit as `GIT_SHA`, the
+release events and error stack traces are tagged with; with the `posthog_personal_api_key` BuildKit secret and
+`POSTHOG_PROJECT_ID`, they upload source maps to PostHog error tracking and delete them. The workflow reads
+`vars.POSTHOG_KEY`, `vars.POSTHOG_PROJECT_ID` and `secrets.POSTHOG_PERSONAL_API_KEY`, and annotates each deploy in
+PostHog.
 
 The **Deploy web** workflow (`.github/workflows/deploy-web.yml`, run by hand) builds the image, pushes it to Artifact
 Registry and asks `thenamespace/infra` to roll it out. Production builds `main` only; staging builds any ref and points

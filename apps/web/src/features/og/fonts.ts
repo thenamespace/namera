@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { Renderer } from "takumi-js/node"
 
-// Fonts for OG images: the site's own faces. Builds and prerendering read them from their Fontsource packages (the app
+// Fonts for OG images: the site's own faces. Development and builds read them from their Fontsource packages (the app
 // root is the working directory); the production image copies them to `og-fonts/` beside the server (see Dockerfile).
 
 const fontsource = (pkg: string, file: string) => [

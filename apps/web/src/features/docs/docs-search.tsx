@@ -24,7 +24,7 @@ import { PACKAGES, placeOf } from "./packages.tsx"
 /**
  * ⌘K over the docs, as on ENSForge: scoped to the package being read (the reader can widen it to every package), and
  * to the guides unless the reader ticks API reference, so the generated pages don't crowd everyday results. The index
- * is static (`/api/search`, prerendered) and searched in the browser; each page is tagged with its package and kind.
+ * is one document (`/api/search`) and searched in the browser; each page is tagged with its package and kind.
  */
 export default function DocsSearchDialog(props: SharedProps) {
   const pathname = useLocation({ select: (location) => location.pathname })

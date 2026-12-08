@@ -12,7 +12,7 @@ export const analyticsConfig = {
   productionHosts: ["namera.ai", "www.namera.ai"]
 } as const
 
-/** Analytics runs in production builds with a key, on any host but localhost (prerender and local previews). */
+/** Analytics runs in production builds with a key, on any host but localhost (local builds and checks). */
 export function analyticsEnabled(): boolean {
   if (!import.meta.env.PROD || analyticsConfig.key === "" || typeof window === "undefined") return false
   const host = window.location.hostname

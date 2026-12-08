@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Feed } from "feed"
 import { postAuthors, publishedPosts } from "../lib/blog.ts"
+import { PAGE_CACHE } from "../lib/cache.ts"
 import { absoluteUrl, site } from "../lib/site.ts"
 
 export const Route = createFileRoute("/rss.xml")({
@@ -28,7 +29,9 @@ export const Route = createFileRoute("/rss.xml")({
             category: [{ name: post.data.category }]
           })
         }
-        return new Response(feed.rss2(), { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } })
+        return new Response(feed.rss2(), {
+          headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": PAGE_CACHE }
+        })
       }
     }
   }

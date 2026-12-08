@@ -37,7 +37,7 @@ const SOCIAL = [
   { label: "The blog's RSS feed", href: "/rss.xml", icon: RssIcon }
 ] as const
 
-// The build year: pages are prerendered, so this is fixed at build.
+// The year the server started (one deploy); pages are cached, so it is fixed per deploy.
 const year = new Date().getFullYear()
 
 export function Footer() {

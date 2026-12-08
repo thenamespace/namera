@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { createFromSource } from "fumadocs-core/search/server"
+import { PAGE_CACHE, ResponseCache } from "../../lib/cache.ts"
 import { docsSource } from "../../lib/source.ts"
 
 // Each page is tagged with its package (`sdk`, `contracts`) and its kind: the generated API reference under
@@ -23,7 +24,20 @@ const server = createFromSource(docsSource, {
   }
 })
 
-// Prerendered to a static index (see vite.config.ts); the browser downloads it on first search.
+// Built once per server and kept gzipped (it is megabytes raw).
+const index = new ResponseCache(1)
+
+// The whole index as one static document, downloaded by the browser on first search and cached like a page.
 export const Route = createFileRoute("/api/search")({
-  server: { handlers: { GET: () => server.staticGET() } }
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        const cached = index.get("index", request)
+        if (cached !== undefined) return cached
+        const response = await server.staticGET()
+        response.headers.set("Cache-Control", PAGE_CACHE)
+        return index.put("index", response, request)
+      }
+    }
+  }
 })

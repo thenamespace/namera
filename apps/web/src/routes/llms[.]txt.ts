@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { captureAgentRead } from "../lib/analytics/server.ts"
+import { AGENT_CACHE, gzipped } from "../lib/cache.ts"
 import { docsLlms } from "../lib/source.ts"
 
 export const Route = createFileRoute("/llms.txt")({
@@ -8,8 +9,9 @@ export const Route = createFileRoute("/llms.txt")({
       GET: async ({ request }) => {
         const response = await docsLlms.serve(new URL(request.url).pathname.replace(/\/$/, ""))
         if (response === undefined) return new Response(null, { status: 404 })
+        response.headers.set("Cache-Control", AGENT_CACHE)
         await captureAgentRead(request, "llms")
-        return response
+        return gzipped(response, request)
       }
     }
   }
