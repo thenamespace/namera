@@ -8,7 +8,7 @@ import {
   NavigationMenuTrigger as UINavigationMenuTrigger,
   NavigationMenuViewport as UINavigationMenuViewport
 } from "@ui-sdk/react/navigation-menu"
-import type { ComponentProps, ReactNode } from "react"
+import { type ComponentProps, type ReactNode, useState } from "react"
 import { Icon } from "../../icons/icon.tsx"
 import { cn } from "../../lib/cn.ts"
 
@@ -26,18 +26,28 @@ type Slotted<T> = Omit<T, "className" | "children"> & { readonly className?: str
  * sections, Resend-style, and a soft pill follows the pointer along the triggers. Give it an `aria-label`.
  */
 export function NavigationMenu(
-  { className, children, viewport = true, ...props }: Slotted<ComponentProps<typeof UINavigationMenu>> & {
-    /** Renders the shared viewport and the hover pill. Turn it off to place each panel yourself. */
-    readonly viewport?: boolean
-  }
+  { className, children, viewport = true, anchor = "trigger", ...props }:
+    & Slotted<ComponentProps<typeof UINavigationMenu>>
+    & {
+      /** Renders the shared viewport and the hover pill. Turn it off to place each panel yourself. */
+      readonly viewport?: boolean
+      /**
+       * Where the viewport opens: under the open trigger, or always centred under the whole menu, so only its
+       * content and size change between sections, as on Resend.
+       */
+      readonly anchor?: "trigger" | "menu"
+    }
 ) {
+  const [root, setRoot] = useState<HTMLElement | null>(null)
   return (
-    <UINavigationMenu {...props} className={cn("relative isolate", className)}>
+    <UINavigationMenu {...props} ref={setRoot} className={cn("relative isolate", className)}>
       {children}
       {viewport && (
         <>
           <NavigationMenuIndicator />
-          <NavigationMenuViewport />
+          {anchor === "menu" && root !== null ?
+            <NavigationMenuViewport anchor={root} align="center" /> :
+            <NavigationMenuViewport />}
         </>
       )}
     </UINavigationMenu>
