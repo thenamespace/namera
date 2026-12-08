@@ -17,6 +17,10 @@ export interface Section {
   readonly description: string
   /** A section with one page: it is that page, linked by its title with no heading above it. */
   readonly single?: boolean
+  /** The sidebar group: Make holds what marketing uses, Build what engineers use. */
+  readonly group: "make" | "build"
+  /** Page slugs in the order the sidebar lists them first; the rest follow alphabetically. */
+  readonly order?: ReadonlyArray<string>
 }
 
 export interface DemoEntry {
@@ -28,19 +32,48 @@ export interface DemoEntry {
 
 /** Sidebar order. A demo lives at src/demos/<section>/<slug>.tsx and is served at /<section>/<slug>. */
 export const sections: ReadonlyArray<Section> = [
-  { id: "brand", title: "Brand", description: "The mark, its lockups, the app icon and how Namera speaks." },
-  { id: "foundations", title: "Foundations", description: "Color, type, space, motion, icons and surfaces." },
-  { id: "components", title: "Components", description: "Accessible building blocks on ui-sdk." },
-  { id: "data", title: "Data", description: "Forms, tables, charts and code." },
-  { id: "patterns", title: "Patterns", description: "Product moments composed from the components." },
-  { id: "3d", title: "3D", description: "The studio, materials and objects." },
+  {
+    id: "social",
+    title: "Social",
+    group: "make",
+    description: "Blog covers, link cards, posts, banners, avatars and icons, ready to export.",
+    order: ["blog-covers", "og-images", "posts", "banners", "profiles", "app-icons"]
+  },
+  {
+    id: "brand",
+    title: "Brand",
+    group: "make",
+    description: "The mark, its lockups, the app icon and how Namera speaks."
+  },
+  {
+    id: "3d",
+    title: "3D",
+    group: "make",
+    description: "Objects for art and product: chrome cover objects, the brand's tinted objects, the cover render.",
+    order: ["cover-objects", "objects", "hero"]
+  },
   {
     id: "illustrations",
     title: "Illustrations",
+    group: "make",
     description: "The site's scenes: the permission layers, the machine, requests and the developer cards."
   },
-  { id: "social", title: "Social", description: "Link cards, avatars, banners, posts and icons, ready to export." }
+  {
+    id: "foundations",
+    title: "Foundations",
+    group: "build",
+    description: "Color, type, space, motion, icons and surfaces.",
+    order: ["color", "typography", "space", "motion", "icons", "surfaces"]
+  },
+  { id: "patterns", title: "Patterns", group: "build", description: "Product moments composed from the components." },
+  { id: "components", title: "Components", group: "build", description: "Accessible building blocks on ui-sdk." },
+  { id: "data", title: "Data", group: "build", description: "Forms, tables, charts and code." }
 ]
+
+export const groups = [
+  { id: "make", title: "Make", description: "Brand and marketing assets" },
+  { id: "build", title: "Build", description: "The design system" }
+] as const
 
 // Names that a slug can't spell on its own.
 const titles: Record<string, string> = {
@@ -71,7 +104,12 @@ export const demos: ReadonlyArray<DemoEntry> = Object.entries(modules)
 
 export const sectionById = (id: string) => sections.find((section) => section.id === id)
 
-export const demosIn = (section: string) => demos.filter((demo) => demo.section === section)
+/** A section's pages: its `order` first, then the rest alphabetically. */
+export const demosIn = (section: string) => {
+  const order = sectionById(section)?.order ?? []
+  const rank = (slug: string) => (order.includes(slug) ? order.indexOf(slug) : order.length)
+  return demos.filter((demo) => demo.section === section).sort((a, b) => rank(a.slug) - rank(b.slug))
+}
 
 export const findDemo = (section: string, slug: string) =>
   demos.find((demo) => demo.section === section && demo.slug === slug)

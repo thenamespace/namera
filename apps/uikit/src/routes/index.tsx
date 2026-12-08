@@ -1,38 +1,74 @@
-import { Wordmark } from "@namera-ai/ui/components/brand/mark"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { demosIn, sections } from "../features/catalog/catalog.ts"
+import { demosIn, groups, sections } from "../features/catalog/catalog.ts"
 import { DocPage } from "../features/docs/doc-page.tsx"
 
 export const Route = createFileRoute("/")({ component: Overview })
 
+/** The tools marketing reaches for most, one click from the start. */
+const QUICK = [
+  { section: "social", slug: "blog-covers", title: "Make a blog cover", note: "1200 × 630, dark editorial style" },
+  { section: "social", slug: "og-images", title: "Link previews", note: "OG images for every page" },
+  { section: "social", slug: "posts", title: "Social posts", note: "Launch, changelog, stat and quote cards" },
+  { section: "brand", slug: "logo", title: "Download the logo", note: "Every lockup as SVG or PNG" },
+  { section: "3d", slug: "cover-objects", title: "3D objects", note: "112 chrome objects for art" },
+  { section: "social", slug: "banners", title: "Banners and headers", note: "X, LinkedIn, GitHub, YouTube" }
+] as const
+
 function Overview() {
   return (
     <DocPage
-      eyebrow="@namera-ai/ui"
+      eyebrow="Namera UI kit"
       title={
         <>
           Everything Namera <em>is</em> made of.
         </>
       }
-      lede="Tokens, components, icons, motion, shaders and 3D, rendered live."
+      lede="Brand and marketing assets to export, and the design system the product is built from."
     >
-      <Wordmark size={18} className="text-fg-2" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map((section) => (
-          <Link
-            key={section.id}
-            to="/$section"
-            params={{ section: section.id }}
-            className="group relative grid gap-2 rounded-2xl p-5 surface-card transition-shadow duration-(--duration-base) ease-glide hover:shadow-[inset_0_0_0_1px_var(--line-3)]"
-          >
-            <span className="font-sans text-title text-fg-1">{section.title}</span>
-            <span className="text-sm text-fg-3">{section.description}</span>
-            <span className="font-mono text-label text-fg-4 uppercase tabular-nums">
-              {section.single === true ? "1 page" : `${demosIn(section.id).length} pages`}
-            </span>
-          </Link>
-        ))}
-      </div>
+      <section className="grid gap-5">
+        <h2 className="m-0 font-sans text-title font-medium text-fg-1">Start here</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK.map((tool) => (
+            <Link
+              key={tool.slug}
+              to="/$section/$slug"
+              params={{ section: tool.section, slug: tool.slug }}
+              className="group grid gap-1.5 rounded-2xl p-5 no-underline shadow-hairline transition-shadow duration-(--duration-base) hover:shadow-[inset_0_0_0_1px_var(--line-3)]"
+            >
+              <span className="flex items-center justify-between text-[15px] font-medium text-fg-1">
+                {tool.title}
+                <span aria-hidden="true" className="text-fg-3 transition-transform group-hover:translate-x-0.5">→</span>
+              </span>
+              <span className="text-[13px] text-fg-3">{tool.note}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {groups.map((group) => (
+        <section key={group.id} className="grid gap-5">
+          <div className="grid gap-1">
+            <h2 className="m-0 font-sans text-title font-medium text-fg-1">{group.title}</h2>
+            <p className="m-0 text-[14px] text-fg-3">{group.description}</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {sections.filter((section) => section.group === group.id).map((section) => (
+              <Link
+                key={section.id}
+                to="/$section"
+                params={{ section: section.id }}
+                className="grid content-start gap-2 rounded-2xl p-5 no-underline shadow-hairline transition-shadow duration-(--duration-base) hover:shadow-[inset_0_0_0_1px_var(--line-3)]"
+              >
+                <span className="text-[15px] font-medium text-fg-1">{section.title}</span>
+                <span className="text-[13px] leading-relaxed text-fg-3">{section.description}</span>
+                <span className="font-mono text-label text-fg-4 uppercase tabular-nums">
+                  {demosIn(section.id).length} pages
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
     </DocPage>
   )
 }
