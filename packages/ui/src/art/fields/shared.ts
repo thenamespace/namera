@@ -1,4 +1,5 @@
 import * as THREE from "three"
+import type { ArtCameraProps, ArtLight } from "../studio.tsx"
 
 /** A seeded random source, so a field renders the same every time. */
 export function seeded(seed: number) {
@@ -47,4 +48,8 @@ export function ribbedBead(radius: number, ribs: number) {
 /** What every field module exports beside its component. */
 export interface ArtFieldMeta {
   readonly name: string
+  /** Where the camera stands for this field; defaults to straight on from [0, 0.4, 17] with fStop 2.2. */
+  readonly camera?: ArtCameraProps
+  /** Where the key light falls from; defaults to the top. */
+  readonly light?: ArtLight
 }

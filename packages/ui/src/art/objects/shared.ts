@@ -1,4 +1,5 @@
 import * as THREE from "three"
+import type { ArtLight } from "../studio.tsx"
 
 /** Extrudes outlines `depth` deep, centred on z, with rounded bevels. */
 export const extrude = (shapes: THREE.Shape | Array<THREE.Shape>, depth: number, bevel: number, segments = 12) => {
@@ -35,4 +36,8 @@ export function roundedRect(width: number, height: number, radius: number) {
 export interface ArtObjectMeta {
   readonly name: string
   readonly group: "Security" | "Money" | "Agents" | "Build" | "Moments"
+  /** The object's pose for its still, radians; defaults to a three-quarter turn, [0.06, -0.38, 0.02]. */
+  readonly rotation?: readonly [number, number, number]
+  /** Where the key light falls from; defaults to the left. */
+  readonly light?: ArtLight
 }

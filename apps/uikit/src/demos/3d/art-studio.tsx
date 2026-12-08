@@ -21,7 +21,8 @@ function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id:
     return (
       <ArtStage
         className="fixed inset-0 z-50"
-        camera={{ position: [0, 0.4, 17], fStop: 2.2 }}
+        camera={field.meta.camera ?? { position: [0, 0.4, 17], fStop: 2.2 }}
+        light={field.meta.light ?? "top"}
         samples={samples}
         onComplete={done}
       >
@@ -36,11 +37,11 @@ function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id:
       <ArtStage
         className="fixed inset-0 z-50"
         camera={{ position: [1.2, 0.35, 2.6], fov: 26 }}
-        light="left"
+        light={object.meta.light ?? "left"}
         samples={samples}
         onComplete={done}
       >
-        <group rotation={[0.06, -0.38, 0.02]}>
+        <group rotation={object.meta.rotation ?? [0.06, -0.38, 0.02]}>
           <ArtObject />
         </group>
       </ArtStage>
