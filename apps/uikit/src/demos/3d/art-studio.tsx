@@ -4,9 +4,9 @@ import { ArtStage } from "@namera-ai/ui/art/studio"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
-  title: "Art studio",
+  title: "Art library",
   description:
-    "Path-traced stills for editorial art: hand-modelled objects and 3D pattern fields on charcoal, rendered once and saved as images."
+    "Hand-modelled objects and rendered patterns for covers, posts and banners: path-traced on charcoal, saved as stills. Click one to download it."
 }
 
 const done = () => {
@@ -50,16 +50,70 @@ function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id:
   return null
 }
 
+function Still(
+  { src, name, file, wide = false }: {
+    readonly src: string
+    readonly name: string
+    readonly file: string
+    readonly wide?: boolean
+  }
+) {
+  return (
+    <a
+      href={src}
+      download={file}
+      title={`Download ${name}`}
+      className="group grid gap-2 no-underline"
+    >
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        width={wide ? 320 : 200}
+        height={wide ? 168 : 200}
+        className={`w-full rounded-xl bg-black object-cover shadow-hairline transition-shadow group-hover:shadow-[inset_0_0_0_1px_var(--line-3)] ${
+          wide ? "aspect-[1600/840]" : "aspect-square"
+        }`}
+      />
+      <span className="text-[12.5px] text-fg-3 group-hover:text-fg-1">{name}</span>
+    </a>
+  )
+}
+
+const GROUPS = ["Security", "Money", "Agents", "Build", "Moments"] as const
+
 export default function ArtStudioDemo() {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search)
   const [kind = "", id = ""] = (params.get("render") ?? "").split(":")
   if (kind !== "") return <RenderOnly kind={kind} id={id} samples={Number(params.get("samples") ?? 256)} />
+  const objects = Object.entries(ART_OBJECTS)
   return (
-    <Preview>
-      <p className="m-0 text-[14px] text-fg-3">
-        Open a render with <code>?render=field:spheres</code> or{" "}
-        <code>?render=object:shield</code>. Stills land in public/art.
-      </p>
-    </Preview>
+    <div className="grid gap-16">
+      {GROUPS.map((group) => (
+        <Preview key={group} label={group} className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-4">
+          {objects.filter(([, entry]) =>
+            entry.meta.group === group
+          ).map(([objectId, entry]) => (
+            <Still
+              key={objectId}
+              src={`/art/objects/${objectId}.webp`}
+              name={entry.meta.name}
+              file={`namera-${objectId}.webp`}
+            />
+          ))}
+        </Preview>
+      ))}
+      <Preview label="Patterns" className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+        {Object.entries(ART_FIELDS).map(([fieldId, entry]) => (
+          <Still
+            key={fieldId}
+            src={`/art/fields/${fieldId}.webp`}
+            name={entry.meta.name}
+            file={`namera-pattern-${fieldId}.webp`}
+            wide
+          />
+        ))}
+      </Preview>
+    </div>
   )
 }

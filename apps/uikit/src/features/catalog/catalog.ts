@@ -49,8 +49,8 @@ export const sections: ReadonlyArray<Section> = [
     id: "3d",
     title: "3D",
     group: "make",
-    description: "Objects for art and product: chrome cover objects, the brand's tinted objects, the cover render.",
-    order: ["cover-objects", "objects", "hero"]
+    description: "Rendered art objects and patterns for covers, the brand's tinted objects, the cover render.",
+    order: ["art-studio", "objects", "hero"]
   },
   {
     id: "illustrations",
@@ -86,7 +86,8 @@ const titles: Record<string, string> = {
   profiles: "Profile pictures",
   banners: "Banners and headers",
   posts: "Post templates",
-  "blog-covers": "Blog covers"
+  "blog-covers": "Blog covers",
+  "art-studio": "Art library"
 }
 
 const toTitle = (slug: string) =>

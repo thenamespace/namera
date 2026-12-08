@@ -335,9 +335,6 @@ importers:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@phosphor-icons/core':
-        specifier: 2.1.1
-        version: 2.1.1
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -3054,9 +3051,6 @@ packages:
 
   '@paper-design/shaders@0.0.84':
     resolution: {integrity: sha512-Ujcxv+nMB6Mvp7Ew3fRWU/QtEXSxR4KOZTKrgMkVV7Q66EEuDlhpFasbMcmIs9Qd2mzfnIGDxpYCTS0Q1gdQxA==}
-
-  '@phosphor-icons/core@2.1.1':
-    resolution: {integrity: sha512-v4ARvrip4qBCImOE5rmPUylOEK4iiED9ZyKjcvzuezqMaiRASCHKcRIuvvxL/twvLpkfnEODCOJp5dM4eZilxQ==}
 
   '@pimlico/alto@0.0.21':
     resolution: {integrity: sha512-gLLGv56odFtd9z8Jo3yDK2ykjLsxOUqsICS8lV90C0VMVx/jSbC4lykbl5tg0tw+0g1CaxfaRjfkfGFbzNf63A==}
@@ -10755,8 +10749,6 @@ snapshots:
       '@types/react': 19.3.3
 
   '@paper-design/shaders@0.0.84': {}
-
-  '@phosphor-icons/core@2.1.1': {}
 
   '@pimlico/alto@0.0.21(patch_hash=1203313375502cab601b1f51aaeb784ec272ce6b671fe14c2cf98dc9240f1f76)(supports-color@7.2.0)(typescript@7.0.2)':
     dependencies:

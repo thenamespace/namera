@@ -10,7 +10,7 @@ const QUICK = [
   { section: "social", slug: "og-images", title: "Link previews", note: "OG images for every page" },
   { section: "social", slug: "posts", title: "Social posts", note: "Launch, changelog, stat and quote cards" },
   { section: "brand", slug: "logo", title: "Download the logo", note: "Every lockup as SVG or PNG" },
-  { section: "3d", slug: "cover-objects", title: "3D objects", note: "112 chrome objects for art" },
+  { section: "3d", slug: "art-studio", title: "Art library", note: "Rendered objects and patterns" },
   { section: "social", slug: "banners", title: "Banners and headers", note: "X, LinkedIn, GitHub, YouTube" }
 ] as const
 
