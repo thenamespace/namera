@@ -24,8 +24,9 @@ const release = (process.env["GIT_SHA"] ?? process.env["VERCEL_GIT_COMMIT_SHA"] 
  */
 function sourceMaps(mode: string) {
   const env = loadEnv(mode, process.cwd(), "POSTHOG_")
-  const personalApiKey = env["POSTHOG_PERSONAL_API_KEY"]
-  const projectId = env["POSTHOG_PROJECT_ID"]
+  // The Docker build passes every variable, empty when it isn't configured: empty counts as missing.
+  const personalApiKey = env["POSTHOG_PERSONAL_API_KEY"] || undefined
+  const projectId = env["POSTHOG_PROJECT_ID"] || undefined
   if (personalApiKey === undefined || projectId === undefined || release === "dev") return []
   return [
     posthog({

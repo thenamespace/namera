@@ -8,6 +8,9 @@ RUN corepack enable && corepack prepare pnpm@12.21.0 --activate
 
 FROM base AS builder
 WORKDIR /app
+# hog, PostHog's CLI that uploads source maps, uses the system trust store for HTTPS.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 # Fetch every package from the lockfile first, so this layer is cached until the lockfile changes.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY patches ./patches
@@ -32,6 +35,8 @@ RUN --mount=type=secret,id=posthog_personal_api_key \
   POSTHOG_PROJECT_ID="$POSTHOG_PROJECT_ID" \
   POSTHOG_PERSONAL_API_KEY="$(cat /run/secrets/posthog_personal_api_key 2>/dev/null)" \
   pnpm --filter @namera-ai/web build
+# Source maps are uploaded and deleted; none may ship.
+RUN test -z "$(find apps/web/.output -name '*.map' -print -quit)"
 # The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.
 RUN mkdir -p /app/og-fonts \
     && cp -L apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2 \
