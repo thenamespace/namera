@@ -6,10 +6,7 @@ const PROJECTS = [
   {
     slug: "bluechip",
     name: "bluechip",
-    logo: "/ecosystem/bluechip/logo.svg",
-    category: "Trading",
-    description: "AI agents trade tokenized US stocks from your own account, inside limits you lock with Face ID.",
-    chains: ["Base"]
+    logo: "/ecosystem/bluechip/logo.svg"
   }
 ] as const
 
@@ -39,35 +36,33 @@ export function BuiltWith() {
             <Link
               to="/ecosystem/$slug"
               params={{ slug: project.slug }}
-              className="group grid h-full content-between gap-10 rounded-[20px] bg-ink-0 p-6 no-underline shadow-hairline transition-colors duration-(--duration-base) hover:bg-ink-1 focus-visible:focus-ring"
+              aria-label={`${project.name}: read the story`}
+              className="group relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[24px] bg-black no-underline shadow-hairline transition-shadow duration-(--duration-base) hover:shadow-[inset_0_0_0_1px_var(--line-3)] focus-visible:focus-ring"
             >
-              <div className="grid gap-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="grid size-12 place-items-center rounded-xl bg-white">
-                    <img src={project.logo} alt="" width={28} height={28} loading="lazy" decoding="async" />
-                  </span>
-                  <span className="font-mono text-label text-fg-3 uppercase">{project.category}</span>
-                </div>
-                <div className="grid gap-2">
-                  <span className="text-[20px] font-medium tracking-[-0.03em] text-fg-1">{project.name}</span>
-                  <p className="m-0 text-[15px] leading-relaxed text-fg-3">{project.description}</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex gap-1.5">
-                  {project.chains.map((chain) => (
-                    <span key={chain} className="rounded-md px-2 py-0.5 text-[12px] text-fg-2 shadow-hairline">
-                      {chain}
-                    </span>
-                  ))}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-fg-1">
-                  Read the story
-                  <span aria-hidden="true" className="text-fg-3 transition-transform group-hover:translate-x-0.5">
-                    ›
-                  </span>
-                </span>
-              </div>
+              {/* A thin highlight along the top edge. */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-[30%] top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.35),transparent)] transition-opacity duration-(--duration-base) group-hover:opacity-100 sm:opacity-60"
+              />
+              {/* The product's mark, huge and one colour, bleeding off the left edge; it brightens on hover. */}
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 -left-[22%] size-[80%] -translate-y-1/2 bg-white opacity-[0.06] transition-opacity duration-(--duration-base) group-hover:opacity-[0.11]"
+                style={{ maskImage: `url(${project.logo})`, maskSize: "contain", maskRepeat: "no-repeat" }}
+              />
+              <span className="relative flex items-center gap-2.5">
+                <img src={project.logo} alt="" width={32} height={32} />
+                <span className="text-[30px] font-medium tracking-[-0.04em] text-white">{project.name}</span>
+              </span>
+              {/* Revealed on hover: a soft glow from below and the way in. */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-1/3 bg-[radial-gradient(60%_100%_at_50%_100%,rgb(255_255_255/0.06),transparent)] opacity-0 transition-opacity duration-(--duration-base) group-hover:opacity-100"
+              />
+              <span className="absolute bottom-7 inline-flex translate-y-1 items-center gap-1.5 text-[15px] text-fg-2 opacity-0 transition-[opacity,translate] duration-(--duration-base) ease-(--ease-glide) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                Read more
+                <span aria-hidden="true">→</span>
+              </span>
             </Link>
           </li>
         ))}
