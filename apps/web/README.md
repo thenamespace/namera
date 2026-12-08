@@ -33,6 +33,51 @@ We review the contract and the page before merging.
   docs page redirects to its `.md`.
 - `/sitemap.xml`, `/robots.txt`, `/rss.xml`.
 
+## Analytics
+
+PostHog, through Namespace's managed reverse proxy (`https://t.namespace.ninja`, so ad blockers don't drop events) to
+the EU cloud. The browser client (`src/lib/analytics/client.ts`) loads posthog-js once the page is idle, and only in
+production builds with a key, off localhost. Every event carries `app: "web"`, `app_env` (`production` on namera.ai,
+`preview` elsewhere), `taxonomy_version`, and the page's `page_type`, `page_slug` and `viewport`. The server records
+agents reading `llms.txt`, `llms-full.txt` and docs `.md` pages (`src/lib/analytics/server.ts`).
+
+| Variable                   | Where         | What                                                         |
+| -------------------------- | ------------- | ------------------------------------------------------------ |
+| `VITE_POSTHOG_KEY`         | build, server | The project API key (`phc_`); analytics is off without it    |
+| `VITE_POSTHOG_HOST`        | build, server | Ingestion host, default the proxy                            |
+| `VITE_POSTHOG_UI_HOST`     | build         | The PostHog app, default `https://eu.posthog.com`            |
+| `POSTHOG_PERSONAL_API_KEY` | provisioning  | A personal API key (`phx_`), never committed                 |
+| `POSTHOG_PROJECT_ID`       | provisioning  | The project's id                                             |
+| `POSTHOG_APP_HOST`         | provisioning  | The PostHog app's API host, default `https://eu.posthog.com` |
+
+**Adding an event:** add it to `AnalyticsEvents` and `EVENT_DEFINITIONS` in `src/lib/analytics/events.ts` (snake_case
+`object_verb`, past tense, nothing personal), send it with `track("event", { ... })` or mark the element
+(`data-cta`, `data-section`; see `src/lib/analytics/dom.ts`), describe any new property in
+`scripts/posthog/definitions.ts` (the type check fails until you do), and bump `TAXONOMY_VERSION` when an event's
+meaning changes.
+
+**Debugging:** in development PostHog is off and each event is dispatched on `window` instead:
+`addEventListener("namera:track", (e) => console.log(e.detail))`. On a deployed build, add `?__posthog_debug` to any
+URL to log what posthog-js sends.
+
+**Dashboards as code:** `scripts/posthog/` holds the project settings, actions, cohorts, dashboards and event
+definitions, built from the event catalogue. Objects are named `Namera: ...` with descriptions starting
+`[namera-web]`, so the project can be shared; reruns update in place (ids in `scripts/posthog/.state/`) and never
+delete anything.
+
+```sh
+pnpm posthog:plan                                   # validate and write scripts/posthog/.out/plan.json, no keys
+pnpm posthog:apply                                  # apply everything (keys from apps/web/.env.local or the env)
+pnpm posthog:apply --check                          # then run every insight's query on PostHog
+pnpm posthog:apply --only dashboards --dashboard docs
+pnpm posthog:apply --only definitions               # after new events have arrived
+```
+
+The apply refuses to run unless the project's API token is `VITE_POSTHOG_KEY`. The personal API key needs the scopes
+`action:write`, `cohort:write`, `dashboard:write`, `insight:write`, `event_definition:write`,
+`property_definition:write`, `project:write` and `query:read`. It prints what the API can't set (authorized domains,
+internal users, a replay playlist) as steps to do by hand.
+
 ## Fonts
 
 Instrument Serif (display), Inter (headings and text) and JetBrains Mono (code), self-hosted through Fontsource.

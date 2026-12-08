@@ -59,6 +59,7 @@ Dependencies point inward: apps depend on packages, packages never depend on app
 | `pnpm pack:check`         | Pack each package and check it with publint and attw                             |
 | `pnpm contracts:<action>` | `status`, `deploy`, `record`, `verify`, `generate`: see `contracts/README.md`    |
 | `pnpm changeset`          | Record a change to a published package                                           |
+| `pnpm posthog:<action>`   | `plan`, `apply`: namera.ai's PostHog dashboards as code (`apps/web/README.md`)   |
 
 `pnpm typecheck:tsc` runs the official `tsc` and is for CI. Agents use `pnpm typecheck`.
 
