@@ -13,9 +13,10 @@ on:
 permissions:
   contents: read
 
+# One run per branch or PR: a newer push cancels the run in progress, on main too.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   FOUNDRY_VERSION: v1.9.0
