@@ -25,7 +25,7 @@ jobs:
     steps:
       # The base commit, with read-only credentials kept so the action can fetch the PR head into
       # a temporary worktree. Nothing from the PR is installed or run.
-      - uses: actions/checkout@v7 # zizmor: ignore[artipacked]
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked]
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0

@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Foundry must be on PATH before install: the contracts package installs Soldeer deps then.
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Foundry must be on PATH before install: the contracts package installs Soldeer deps then.
@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Foundry must be on PATH before install: the contracts package installs Soldeer deps then.
@@ -105,7 +105,7 @@ jobs:
         # Empty uses .node-version; 22.19.0 is the oldest Node the packages support (`engines`).
         node: ["", "22.19.0"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Foundry must be on PATH before install: the contracts package installs Soldeer deps then.
@@ -127,7 +127,7 @@ jobs:
     env:
       FOUNDRY_PROFILE: ci
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Foundry must be on PATH before install: the contracts package installs Soldeer deps then.
@@ -152,7 +152,7 @@ jobs:
     env:
       NAMERA_RUNTIME_TESTS: "1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: foundry-rs/foundry-toolchain@v1
@@ -189,7 +189,7 @@ jobs:
     env:
       NAMERA_KEYCHAIN_TESTS: "1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: foundry-rs/foundry-toolchain@v1
@@ -206,7 +206,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: foundry-rs/foundry-toolchain@v1
@@ -226,11 +226,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Annotations instead of code scanning: SARIF uploads would need `security-events: write`.
-      - uses: zizmorcore/zizmor-action@v0.8.1
+      - uses: zizmorcore/zizmor-action@v0.9.2
         with:
           version: 1.32.0
           config: .github/zizmor.yml
