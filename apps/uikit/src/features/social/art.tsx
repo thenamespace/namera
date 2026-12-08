@@ -50,7 +50,7 @@ export function TileStill(
 }
 
 // Film grain as an SVG noise tile, so it survives export (a CSS filter on a pseudo-element would not).
-const GRAIN =
+export const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 /** Black artboard with an off-centre pool of light (`pool` is its centre), optional hairline grid and grain. */
