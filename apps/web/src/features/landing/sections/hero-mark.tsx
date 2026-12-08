@@ -8,7 +8,7 @@ import { Display } from "../primitives.tsx"
 import { SetupPromptButton } from "../ui/setup-prompt-button.tsx"
 
 // Temporarily the live WebGL scene, for comparing against the recorded loop; set to false to ship the video.
-const LIVE_SCENE = true
+const LIVE_SCENE = false
 const MarkHero = lazy(() => import("@namera-ai/ui/three/hero").then((module) => ({ default: module.MarkHero })))
 
 /** Both ground layers fade out towards the bottom of the screen, as on Resend's hero. */
