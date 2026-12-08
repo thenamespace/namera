@@ -5,7 +5,6 @@ import { Analytics } from "../features/shell/analytics.tsx"
 import { Header } from "../features/shell/header.tsx"
 import { seo } from "../lib/seo.ts"
 import appCss from "../styles/app.css?url"
-import trialFontsCss from "../styles/trial-fonts.css?url"
 
 export const Route = createRootRoute({
   head: () => {
@@ -20,7 +19,6 @@ export const Route = createRootRoute({
       ],
       links: [
         { rel: "stylesheet", href: appCss },
-        { rel: "stylesheet", href: trialFontsCss },
         { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },

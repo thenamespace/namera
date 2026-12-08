@@ -3,10 +3,32 @@
 @import "fumadocs-ui/css/generated/spacious.css";
 @import "fumadocs-ui/css/lib/default-colors.css";
 @import "fumadocs-ui/css/preset.css";
-/* Code's face, self-hosted through Fontsource; the others come from public/fonts (trial-fonts.css). */
+/* Code's face, self-hosted through Fontsource. */
 @import "@fontsource-variable/jetbrains-mono";
 @source "../";
 @source "../../content";
+
+/* ABC Favorit (Dinamo trial) and Domaine Display (Klim test), from public/fonts until licensed faces replace them. The
+   Klim test files only carry basic Latin letters, digits and ",-."; other characters fall through to the next face. */
+@font-face {
+  font-family: "ABC Favorit";
+  src: url("/fonts/ABCFavoritVariable.ttf") format("truetype");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Domaine Display";
+  src: url("/fonts/DomaineDisplayVF-Roman.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Domaine Display";
+  src: url("/fonts/DomaineDisplayVF-Italic.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
 
 /* The site's faces: Domaine Display for display, ABC Favorit for headings and text, JetBrains Mono for code. OG images
    keep their own (features/og/fonts.ts). */
