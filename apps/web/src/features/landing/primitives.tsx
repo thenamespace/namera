@@ -1,8 +1,6 @@
 import { CopyButton } from "@namera-ai/ui/code/copy-button"
 import { cn } from "@namera-ai/ui/lib/cn"
-import type { ObjectKind } from "@namera-ai/ui/three/objects"
-import { type ComponentProps, lazy, type ReactNode, Suspense } from "react"
-import { LazyMount } from "./lazy-mount.tsx"
+import type { ComponentProps, ReactNode } from "react"
 
 /** A landing section: the page's measure and vertical rhythm. Children may shrink, so wide code scrolls inside. */
 export function Section({ className, ...props }: ComponentProps<"section">) {
@@ -46,18 +44,29 @@ export function Highlight({ children }: { readonly children: ReactNode }) {
   return <span className="bg-[linear-gradient(90deg,#c3bbff,#8f7dff)] bg-clip-text text-transparent">{children}</span>
 }
 
-const IconTile = lazy(() => import("@namera-ai/ui/three/icon-tile").then((module) => ({ default: module.IconTile })))
+/** The section tiles recorded as looping images (the uikit art studio's `?render=tile:<kind>`). */
+export type TileKind = "mcp" | "passkey" | "sdk"
 
-/** A rendered 3D object above a section title. It holds its box while the 3D loads, so nothing shifts. */
-export function Tile3D({ kind, size = 104 }: { readonly kind: ObjectKind; readonly size?: number }) {
-  const slot = <div style={{ width: size, height: size }} />
+/**
+ * A 3D object tile above a section title, as a looping animated image rather than a live canvas, so the page runs
+ * no WebGL for it. The recording includes the tile's glow, a sixth of its size past each edge. Under reduced
+ * motion it shows the first frame.
+ */
+export function Tile3D({ kind, size = 104 }: { readonly kind: TileKind; readonly size?: number }) {
   return (
-    <div className="relative" style={{ width: size, height: size }}>
-      <LazyMount margin="300px" fallback={slot}>
-        <Suspense fallback={slot}>
-          <IconTile kind={kind} size={size} idle standalone />
-        </Suspense>
-      </LazyMount>
+    <div aria-hidden="true" className="relative" style={{ width: size, height: size }}>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={`/tiles/${kind}-still.webp`} />
+        <img
+          src={`/tiles/${kind}.webp`}
+          alt=""
+          width={274}
+          height={274}
+          loading="lazy"
+          decoding="async"
+          className="absolute -inset-[16%] size-[132%] max-w-none [mask-image:radial-gradient(closest-side,#000_82%,transparent)]"
+        />
+      </picture>
     </div>
   )
 }
@@ -67,7 +76,7 @@ export function SectionTitle(
   { title, lede, tile, align = "center", className, children }: {
     readonly title: ReactNode
     readonly lede?: ReactNode
-    readonly tile?: ObjectKind
+    readonly tile?: TileKind
     readonly align?: "center" | "start"
     readonly className?: string
     readonly children?: ReactNode
