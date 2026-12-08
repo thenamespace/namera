@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Feed } from "feed"
-import { publishedPosts } from "../lib/blog.ts"
+import { postAuthors, publishedPosts } from "../lib/blog.ts"
 import { absoluteUrl, site } from "../lib/site.ts"
 
 export const Route = createFileRoute("/rss.xml")({
@@ -22,8 +22,10 @@ export const Route = createFileRoute("/rss.xml")({
             id: absoluteUrl(post.url),
             link: absoluteUrl(post.url),
             description: post.data.description ?? site.description,
-            date: new Date(post.data.date),
-            author: post.data.authors.map((name) => ({ name }))
+            date: new Date(post.data.updated ?? post.data.date),
+            published: new Date(post.data.date),
+            author: postAuthors(post.data.authors).map(({ name }) => ({ name })),
+            category: [{ name: post.data.category }]
           })
         }
         return new Response(feed.rss2(), { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } })

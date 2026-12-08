@@ -1,57 +1,143 @@
+import { Icon } from "@namera-ai/ui/icons/icon"
+import { NotificationIcon, SearchIcon } from "@namera-ai/ui/icons/set"
+import { cn } from "@namera-ai/ui/lib/cn"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
-import { IndexShell } from "../../features/content/article.tsx"
-import { publishedPosts } from "../../lib/blog.ts"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { PostCard } from "../../features/blog/post-card.tsx"
+import { Footer } from "../../features/shell/footer.tsx"
+import { postSummary, publishedPosts } from "../../lib/blog.ts"
 import { seo } from "../../lib/seo.ts"
+import { absoluteUrl } from "../../lib/site.ts"
+import { blogCategories, type BlogCategory } from "../../lib/taxonomy.ts"
 
-const listPosts = createServerFn({ method: "GET" }).handler(() =>
-  publishedPosts().map((page) => ({
-    url: page.url,
-    title: page.data.title,
-    description: page.data.description,
-    date: page.data.date
-  }))
-)
+const BlogSearch = lazy(() => import("../../features/blog/blog-search.tsx").then((m) => ({ default: m.BlogSearch })))
+
+const listPosts = createServerFn({ method: "GET" }).handler(() => publishedPosts().map(postSummary))
+
+type Filter = "featured" | "all" | BlogCategory
+const isFilter = (value: unknown): value is Filter =>
+  value === "featured" || value === "all" || blogCategories.includes(value as BlogCategory)
 
 export const Route = createFileRoute("/blog/")({
+  validateSearch: (search: Record<string, unknown>): { category?: Filter } =>
+    isFilter(search["category"]) ? { category: search["category"] } : {},
   loader: () => listPosts(),
-  head: () =>
-    seo({
+  head: () => ({
+    ...seo({
       title: "Blog",
       description: "Notes on agent permissions, smart accounts and building Namera.",
-      path: "/blog"
-    }),
+      path: "/blog",
+      jsonLd: { "@context": "https://schema.org", "@type": "Blog", name: "Namera blog", url: absoluteUrl("/blog") }
+    })
+  }),
   component: BlogIndex
 })
 
-const dateFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+const label = (filter: Filter) => filter.charAt(0).toUpperCase() + filter.slice(1)
 
 function BlogIndex() {
   const posts = Route.useLoaderData()
+  const { category } = Route.useSearch()
+  const [searching, setSearching] = useState(false)
+  const [searchMounted, setSearchMounted] = useState(false)
+  const openSearch = useCallback(() => {
+    setSearchMounted(true)
+    setSearching(true)
+  }, [])
+  // "/" opens the blog's search, as on most blogs; ⌘K stays the site search.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (event.key !== "/" || target?.closest("input, textarea, [contenteditable]")) return
+      event.preventDefault()
+      openSearch()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [openSearch])
+
+  const featured = posts.filter((post) => post.featured)
+  // Only filters with posts behind them show; Featured is the default while any post is featured.
+  const present = blogCategories.filter((c) => posts.some((post) => post.category === c))
+  const filters: ReadonlyArray<Filter> = [...(featured.length > 0 ? ["featured" as const] : []), "all", ...present]
+  const active: Filter = category !== undefined && filters.includes(category) ? category : filters[0] ?? "all"
+  const top = active === "featured" ? featured.slice(0, 2) : []
+  const rest = active === "featured"
+    ? posts.filter((post) => !top.includes(post))
+    : active === "all"
+    ? posts
+    : posts.filter((post) => post.category === active)
+
   return (
-    <IndexShell
-      eyebrow="Blog"
-      title={
-        <>
-          Notes <em>from</em> the build.
-        </>
-      }
-      lede="Agent permissions, smart accounts, and how Namera is made."
-    >
-      <div className="grid max-w-3xl">
-        {posts.length === 0 && <p className="text-fg-3">The first posts are on their way.</p>}
-        {posts.map((post) => (
-          <Link key={post.url} to={post.url} className="group grid gap-2 border-t border-line-1 py-7">
-            <time dateTime={post.date} className="font-mono text-[12px] text-fg-4">
-              {dateFormat.format(new Date(post.date))}
-            </time>
-            <span className="font-sans text-[22px] font-medium tracking-[-0.02em] text-fg-1 group-hover:underline">
-              {post.title}
-            </span>
-            {post.description !== undefined && <span className="text-fg-2">{post.description}</span>}
-          </Link>
-        ))}
-      </div>
-    </IndexShell>
+    <>
+      <main id="main" className="mx-auto w-full max-w-7xl px-5 pt-16 pb-28 sm:px-8">
+        <header className="flex flex-wrap items-end justify-between gap-6">
+          <h1 className="m-0 font-display text-[clamp(56px,7vw,96px)] leading-none tracking-[-0.01em] text-fg-1">
+            Blog
+          </h1>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openSearch}
+              className="flex h-10 w-[min(260px,52vw)] cursor-pointer items-center gap-2.5 rounded-xl bg-ink-0 px-3 text-left text-[14px] text-fg-3 shadow-hairline transition-colors hover:text-fg-2 focus-visible:focus-ring"
+            >
+              <Icon icon={SearchIcon} size={15} />
+              Search…
+              <kbd className="ml-auto rounded-md bg-ink-2 px-1.5 font-sans text-[11px] text-fg-3">/</kbd>
+            </button>
+            <a
+              href="/rss.xml"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-0 px-3.5 text-[14px] font-medium text-fg-1 no-underline shadow-hairline transition-colors hover:bg-ink-1 focus-visible:focus-ring"
+            >
+              <Icon icon={NotificationIcon} size={15} />
+              Subscribe
+            </a>
+          </div>
+        </header>
+
+        <nav aria-label="Categories" className="mt-12 flex flex-wrap gap-2">
+          {filters.map((filter) => (
+            <Link
+              key={filter}
+              to="/blog"
+              search={filter === filters[0] ? {} : { category: filter }}
+              aria-current={filter === active ? "page" : undefined}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-[14px] no-underline transition-colors focus-visible:focus-ring",
+                filter === active ? "bg-fg-1 text-ink-0" : "text-fg-2 shadow-hairline hover:text-fg-1"
+              )}
+            >
+              {label(filter)}
+            </Link>
+          ))}
+        </nav>
+
+        {posts.length === 0 && <p className="mt-16 text-fg-3">The first posts are on their way.</p>}
+
+        {top.length > 0 && (
+          <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2">
+            {top.map((post) => <PostCard key={post.url} post={post} large />)}
+          </div>
+        )}
+
+        {rest.length > 0 && (
+          <section className="mt-20 grid gap-8">
+            {active === "featured" && (
+              <h2 className="m-0 text-[22px] font-medium tracking-[-0.03em] text-fg-1">Latest posts</h2>
+            )}
+            <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((post) => <PostCard key={post.url} post={post} />)}
+            </div>
+          </section>
+        )}
+      </main>
+      <Footer />
+      {searchMounted && (
+        <Suspense fallback={null}>
+          <BlogSearch open={searching} onOpenChange={setSearching} posts={posts} />
+        </Suspense>
+      )}
+    </>
   )
 }

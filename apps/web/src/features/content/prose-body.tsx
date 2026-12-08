@@ -3,12 +3,12 @@ import type { MDXComponents } from "mdx/types"
 import type { ReactNode } from "react"
 import { docsMdxComponents } from "../docs/docs-mdx.tsx"
 
-export interface ProjectBodyProps {
+export interface ProseBodyProps {
   readonly Body: (props: { readonly components: MDXComponents }) => ReactNode | Promise<ReactNode>
 }
 
-/** A case study's MDX, set like the docs: Fumadocs typography and components (code, callouts, tabs, cards, diagrams). */
-export default function ProjectBody({ Body }: ProjectBodyProps) {
+/** Long-form MDX (a post, a case study) set like the docs: Fumadocs typography and components. */
+export default function ProseBody({ Body }: ProseBodyProps) {
   return (
     <DocsBody>
       <Body components={docsMdxComponents} />

@@ -12,10 +12,13 @@ const body = (
 ) => <Body components={mdxComponents} />
 
 export const policyContent = browserCollections.policies.createClientLoader({ id: "policies", component: body })
-// Case studies render with the docs' Fumadocs components; they load with the page, not with every route.
-const ProjectBody = lazy(() => import("../features/content/project-body.tsx"))
+// Case studies and posts render with the docs' Fumadocs components; they load with the page, not with every route.
+const ProseBody = lazy(() => import("../features/content/prose-body.tsx"))
 export const ecosystemContent = browserCollections.ecosystem.createClientLoader({
   id: "ecosystem",
-  component: ({ default: Body }) => <ProjectBody Body={Body} />
+  component: ({ default: Body }) => <ProseBody Body={Body} />
 })
-export const blogContent = browserCollections.blog.createClientLoader({ id: "blog", component: body })
+export const blogContent = browserCollections.blog.createClientLoader({
+  id: "blog",
+  component: ({ default: Body }) => <ProseBody Body={Body} />
+})

@@ -57,7 +57,7 @@ export function ogContentFor(path: string): OgContent | undefined {
   }
   if (section === "blog") {
     const page = publishedPosts().find((post) => post.url === path)
-    return page && { section: "Blog", title: page.data.title, tile: "mark", path }
+    return page && { section: `Blog / ${page.data.category}`, title: page.data.title, tile: "mark", path }
   }
   return undefined
 }

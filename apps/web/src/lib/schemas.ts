@@ -1,6 +1,7 @@
 import { pageSchema } from "fumadocs-core/source/schema"
 import { z } from "zod"
-import { ecosystemCategories, policyKinds } from "./taxonomy.ts"
+import { authorIds } from "./authors.ts"
+import { blogCategories, ecosystemCategories, policyKinds } from "./taxonomy.ts"
 
 /**
  * A docs page. `type` says which kind of page it is (see DOCS_STYLE.md); generated reference pages are `reference`.
@@ -50,8 +51,17 @@ export type EcosystemFrontmatter = z.infer<typeof ecosystemSchema>
 
 /** A blog post. Drafts build in development only. */
 export const blogSchema = pageSchema.extend({
+  /** First published, YYYY-MM-DD. */
   date: z.iso.date(),
-  authors: z.array(z.string()).min(1),
+  /** Last meaningfully changed, YYYY-MM-DD. */
+  updated: z.iso.date().optional(),
+  /** Ids from src/lib/authors.ts. */
+  authors: z.array(z.enum(authorIds)).min(1),
+  category: z.enum(blogCategories),
+  /** Shown large at the top of the blog. */
+  featured: z.boolean().default(false),
+  /** A 1200 × 630 image under public/; without one the post's generated OG image stands in. */
+  cover: z.string().optional(),
   tags: z.array(z.string()).default([]),
   draft: z.boolean().default(false)
 })
