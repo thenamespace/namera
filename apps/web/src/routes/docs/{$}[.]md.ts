@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { captureAgentRead } from "../../lib/analytics/server.ts"
 import { AGENT_CACHE, gzipped } from "../../lib/cache.ts"
-import { docsLlms } from "../../lib/source.ts"
+import { docsLlms } from "../../lib/llms.ts"
 
 export const Route = createFileRoute("/docs/{$}.md")({
   server: {

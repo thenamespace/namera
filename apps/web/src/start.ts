@@ -5,10 +5,12 @@ import { cacheKey, MISSING_CACHE, PAGE_CACHE, ResponseCache } from "./lib/cache.
 
 const csrf = createCsrfMiddleware({ filter: (context) => context.handlerType === "serverFn" })
 
-// An agent asking for Markdown (`Accept: text/markdown`) gets a docs page's `.md` twin instead of its HTML.
+// An agent asking for Markdown (`Accept: text/markdown`) gets a page's `.md` twin instead of its HTML: docs pages,
+// policies, case studies and posts.
 const markdownForAgents = createMiddleware().server(({ next, request }) => {
   const url = new URL(request.url)
-  if (url.pathname.startsWith("/docs/") && !/\.(md|txt)$/.test(url.pathname) && isMarkdownPreferred(request)) {
+  const hasTwin = /^\/docs\/|^\/(policies|ecosystem|blog)\/[^/]+$/.test(url.pathname)
+  if (hasTwin && !/\.(md|txt)$/.test(url.pathname) && isMarkdownPreferred(request)) {
     url.pathname += ".md"
     throw redirect({ href: url.href, headers: { Vary: "Accept" } })
   }

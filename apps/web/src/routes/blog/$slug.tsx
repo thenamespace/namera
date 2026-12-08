@@ -5,6 +5,7 @@ import { Byline } from "../../features/blog/byline.tsx"
 import { formatLongDate } from "../../features/blog/format.ts"
 import { PostCard } from "../../features/blog/post-card.tsx"
 import { useReadTracking } from "../../features/blog/read-tracking.tsx"
+import { AgentDirective } from "../../features/content/agent-directive.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { postSummary, publishedPosts, wordCount } from "../../lib/blog.ts"
 import { blogContent } from "../../lib/content.tsx"
@@ -121,6 +122,7 @@ function PostPage() {
         </nav>
 
         <article ref={article} data-analytics-location="blog" className="mt-14">
+          <AgentDirective markdownUrl={`${post.url}.md`} />
           <header className="mx-auto grid max-w-6xl justify-items-center gap-6 text-center">
             <p className="m-0 text-[15px] text-fg-3">
               <time dateTime={post.date}>{formatLongDate(post.date)}</time>

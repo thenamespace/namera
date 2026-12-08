@@ -3,6 +3,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import type { MDXComponents } from "mdx/types"
 import { type ReactNode, useEffect } from "react"
 import { trackView } from "../../lib/analytics/client.ts"
+import { AgentDirective } from "../content/agent-directive.tsx"
 import { docsMdxComponents } from "./docs-mdx.tsx"
 import { DocsFeedback } from "./feedback.tsx"
 import { PageActions } from "./page-actions.tsx"
@@ -29,6 +30,7 @@ export default function DocsPageView({ Body, description, prompt, title, toc, ur
   }, [slug, title])
   return (
     <DocsPage toc={toc}>
+      <AgentDirective markdownUrl={`${url}.md`} />
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription className="mb-2">{description}</DocsDescription>
       <PageActions markdownUrl={`${url}.md`} title={title} description={description} prompt={prompt} />

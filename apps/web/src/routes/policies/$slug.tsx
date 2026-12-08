@@ -4,6 +4,7 @@ import { ArrowUpRightIcon } from "@namera-ai/ui/icons/set"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useEffect } from "react"
+import { AgentDirective } from "../../features/content/agent-directive.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { track, trackView } from "../../lib/analytics/client.ts"
 import { policyContent } from "../../lib/content.tsx"
@@ -99,6 +100,7 @@ function PolicyPage() {
         </nav>
 
         <article className="mx-auto mt-12 max-w-6xl">
+          <AgentDirective markdownUrl={`${policy.url}.md`} />
           <header className="mx-auto grid max-w-[46rem] justify-items-center gap-5 text-center">
             <p className="m-0 text-[15px] text-fg-3">{KIND_LABELS[policy.kind]}</p>
             <h1 className="m-0 bg-[linear-gradient(to_right_bottom,#fff_30%,rgb(255_255_255/0.55))] bg-clip-text pb-[0.08em] font-display text-[clamp(40px,5.4vw,68px)] leading-[1.04] font-normal tracking-[-0.012em] text-balance text-transparent">

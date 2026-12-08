@@ -1,11 +1,11 @@
 /*
  * How the site caches what it renders on demand. Content only changes with a deploy, so shared caches (a CDN, Vercel's
- * edge) may keep pages for an hour and serve a stale copy while they refresh; browsers always revalidate, so a deploy
+ * edge) may keep pages for ten minutes and serve a stale copy while they refresh; browsers always revalidate, so a deploy
  * shows at once. Without a CDN in front, the server keeps its own copy of each rendered page (`pageCache`).
  */
 
 /** HTML pages, sitemap, RSS and the search index. */
-export const PAGE_CACHE = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"
+export const PAGE_CACHE = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400"
 
 /** OG images: a week at the edge, a day in browsers. Not immutable: a page's card changes when the page does. */
 export const IMAGE_CACHE = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800"

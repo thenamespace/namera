@@ -18,13 +18,16 @@ import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml"
 import { Route as ApiSearchRouteImport } from "./routes/api/search"
 import { Route as BlogIndexRouteImport } from "./routes/blog/index"
 import { Route as BlogSlugRouteImport } from "./routes/blog/$slug"
+import { Route as BlogChar123slugChar125DotmdRouteImport } from "./routes/blog/{$slug}[.]md"
 import { Route as DocsSplatRouteImport } from "./routes/docs/$"
 import { Route as DocsChar123Char125DotmdRouteImport } from "./routes/docs/{$}[.]md"
 import { Route as EcosystemIndexRouteImport } from "./routes/ecosystem/index"
 import { Route as EcosystemSlugRouteImport } from "./routes/ecosystem/$slug"
+import { Route as EcosystemChar123slugChar125DotmdRouteImport } from "./routes/ecosystem/{$slug}[.]md"
 import { Route as OgSplatRouteImport } from "./routes/og/$"
 import { Route as PoliciesIndexRouteImport } from "./routes/policies/index"
 import { Route as PoliciesSlugRouteImport } from "./routes/policies/$slug"
+import { Route as PoliciesChar123slugChar125DotmdRouteImport } from "./routes/policies/{$slug}[.]md"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -71,6 +74,12 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: "/blog/$slug",
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogChar123slugChar125DotmdRoute =
+  BlogChar123slugChar125DotmdRouteImport.update({
+    id: "/blog/{$slug}.md",
+    path: "/blog/{$slug}.md",
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DocsSplatRoute = DocsSplatRouteImport.update({
   id: "/docs/$",
   path: "/docs/$",
@@ -91,6 +100,12 @@ const EcosystemSlugRoute = EcosystemSlugRouteImport.update({
   path: "/ecosystem/$slug",
   getParentRoute: () => rootRouteImport,
 } as any)
+const EcosystemChar123slugChar125DotmdRoute =
+  EcosystemChar123slugChar125DotmdRouteImport.update({
+    id: "/ecosystem/{$slug}.md",
+    path: "/ecosystem/{$slug}.md",
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const OgSplatRoute = OgSplatRouteImport.update({
   id: "/og/$",
   path: "/og/$",
@@ -106,6 +121,12 @@ const PoliciesSlugRoute = PoliciesSlugRouteImport.update({
   path: "/policies/$slug",
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoliciesChar123slugChar125DotmdRoute =
+  PoliciesChar123slugChar125DotmdRouteImport.update({
+    id: "/policies/{$slug}.md",
+    path: "/policies/{$slug}.md",
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
@@ -116,11 +137,14 @@ export interface FileRoutesByFullPath {
   "/sitemap.xml": typeof SitemapDotxmlRoute
   "/api/search": typeof ApiSearchRoute
   "/blog/$slug": typeof BlogSlugRoute
+  "/blog/{$slug}.md": typeof BlogChar123slugChar125DotmdRoute
   "/docs/$": typeof DocsSplatRoute
   "/docs/{$}.md": typeof DocsChar123Char125DotmdRoute
   "/ecosystem/$slug": typeof EcosystemSlugRoute
+  "/ecosystem/{$slug}.md": typeof EcosystemChar123slugChar125DotmdRoute
   "/og/$": typeof OgSplatRoute
   "/policies/$slug": typeof PoliciesSlugRoute
+  "/policies/{$slug}.md": typeof PoliciesChar123slugChar125DotmdRoute
   "/blog/": typeof BlogIndexRoute
   "/ecosystem/": typeof EcosystemIndexRoute
   "/policies/": typeof PoliciesIndexRoute
@@ -134,11 +158,14 @@ export interface FileRoutesByTo {
   "/sitemap.xml": typeof SitemapDotxmlRoute
   "/api/search": typeof ApiSearchRoute
   "/blog/$slug": typeof BlogSlugRoute
+  "/blog/{$slug}.md": typeof BlogChar123slugChar125DotmdRoute
   "/docs/$": typeof DocsSplatRoute
   "/docs/{$}.md": typeof DocsChar123Char125DotmdRoute
   "/ecosystem/$slug": typeof EcosystemSlugRoute
+  "/ecosystem/{$slug}.md": typeof EcosystemChar123slugChar125DotmdRoute
   "/og/$": typeof OgSplatRoute
   "/policies/$slug": typeof PoliciesSlugRoute
+  "/policies/{$slug}.md": typeof PoliciesChar123slugChar125DotmdRoute
   "/blog": typeof BlogIndexRoute
   "/ecosystem": typeof EcosystemIndexRoute
   "/policies": typeof PoliciesIndexRoute
@@ -153,11 +180,14 @@ export interface FileRoutesById {
   "/sitemap.xml": typeof SitemapDotxmlRoute
   "/api/search": typeof ApiSearchRoute
   "/blog/$slug": typeof BlogSlugRoute
+  "/blog/{$slug}.md": typeof BlogChar123slugChar125DotmdRoute
   "/docs/$": typeof DocsSplatRoute
   "/docs/{$}.md": typeof DocsChar123Char125DotmdRoute
   "/ecosystem/$slug": typeof EcosystemSlugRoute
+  "/ecosystem/{$slug}.md": typeof EcosystemChar123slugChar125DotmdRoute
   "/og/$": typeof OgSplatRoute
   "/policies/$slug": typeof PoliciesSlugRoute
+  "/policies/{$slug}.md": typeof PoliciesChar123slugChar125DotmdRoute
   "/blog/": typeof BlogIndexRoute
   "/ecosystem/": typeof EcosystemIndexRoute
   "/policies/": typeof PoliciesIndexRoute
@@ -173,11 +203,14 @@ export interface FileRouteTypes {
     | "/sitemap.xml"
     | "/api/search"
     | "/blog/$slug"
+    | "/blog/{$slug}.md"
     | "/docs/$"
     | "/docs/{$}.md"
     | "/ecosystem/$slug"
+    | "/ecosystem/{$slug}.md"
     | "/og/$"
     | "/policies/$slug"
+    | "/policies/{$slug}.md"
     | "/blog/"
     | "/ecosystem/"
     | "/policies/"
@@ -191,11 +224,14 @@ export interface FileRouteTypes {
     | "/sitemap.xml"
     | "/api/search"
     | "/blog/$slug"
+    | "/blog/{$slug}.md"
     | "/docs/$"
     | "/docs/{$}.md"
     | "/ecosystem/$slug"
+    | "/ecosystem/{$slug}.md"
     | "/og/$"
     | "/policies/$slug"
+    | "/policies/{$slug}.md"
     | "/blog"
     | "/ecosystem"
     | "/policies"
@@ -209,11 +245,14 @@ export interface FileRouteTypes {
     | "/sitemap.xml"
     | "/api/search"
     | "/blog/$slug"
+    | "/blog/{$slug}.md"
     | "/docs/$"
     | "/docs/{$}.md"
     | "/ecosystem/$slug"
+    | "/ecosystem/{$slug}.md"
     | "/og/$"
     | "/policies/$slug"
+    | "/policies/{$slug}.md"
     | "/blog/"
     | "/ecosystem/"
     | "/policies/"
@@ -228,11 +267,14 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiSearchRoute: typeof ApiSearchRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  BlogChar123slugChar125DotmdRoute: typeof BlogChar123slugChar125DotmdRoute
   DocsSplatRoute: typeof DocsSplatRoute
   DocsChar123Char125DotmdRoute: typeof DocsChar123Char125DotmdRoute
   EcosystemSlugRoute: typeof EcosystemSlugRoute
+  EcosystemChar123slugChar125DotmdRoute: typeof EcosystemChar123slugChar125DotmdRoute
   OgSplatRoute: typeof OgSplatRoute
   PoliciesSlugRoute: typeof PoliciesSlugRoute
+  PoliciesChar123slugChar125DotmdRoute: typeof PoliciesChar123slugChar125DotmdRoute
   BlogIndexRoute: typeof BlogIndexRoute
   EcosystemIndexRoute: typeof EcosystemIndexRoute
   PoliciesIndexRoute: typeof PoliciesIndexRoute
@@ -303,6 +345,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/blog/{$slug}.md": {
+      id: "/blog/{$slug}.md"
+      path: "/blog/{$slug}.md"
+      fullPath: "/blog/{$slug}.md"
+      preLoaderRoute: typeof BlogChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/docs/$": {
       id: "/docs/$"
       path: "/docs/$"
@@ -331,6 +380,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof EcosystemSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/ecosystem/{$slug}.md": {
+      id: "/ecosystem/{$slug}.md"
+      path: "/ecosystem/{$slug}.md"
+      fullPath: "/ecosystem/{$slug}.md"
+      preLoaderRoute: typeof EcosystemChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/og/$": {
       id: "/og/$"
       path: "/og/$"
@@ -352,6 +408,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PoliciesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/policies/{$slug}.md": {
+      id: "/policies/{$slug}.md"
+      path: "/policies/{$slug}.md"
+      fullPath: "/policies/{$slug}.md"
+      preLoaderRoute: typeof PoliciesChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -364,11 +427,14 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiSearchRoute: ApiSearchRoute,
   BlogSlugRoute: BlogSlugRoute,
+  BlogChar123slugChar125DotmdRoute: BlogChar123slugChar125DotmdRoute,
   DocsSplatRoute: DocsSplatRoute,
   DocsChar123Char125DotmdRoute: DocsChar123Char125DotmdRoute,
   EcosystemSlugRoute: EcosystemSlugRoute,
+  EcosystemChar123slugChar125DotmdRoute: EcosystemChar123slugChar125DotmdRoute,
   OgSplatRoute: OgSplatRoute,
   PoliciesSlugRoute: PoliciesSlugRoute,
+  PoliciesChar123slugChar125DotmdRoute: PoliciesChar123slugChar125DotmdRoute,
   BlogIndexRoute: BlogIndexRoute,
   EcosystemIndexRoute: EcosystemIndexRoute,
   PoliciesIndexRoute: PoliciesIndexRoute,

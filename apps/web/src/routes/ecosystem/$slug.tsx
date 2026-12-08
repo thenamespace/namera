@@ -5,6 +5,7 @@ import { cn } from "@namera-ai/ui/lib/cn"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { type ReactNode, useEffect } from "react"
+import { AgentDirective } from "../../features/content/agent-directive.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { GitHubMark } from "../../features/shell/github-mark.tsx"
 import { track, trackView } from "../../lib/analytics/client.ts"
@@ -97,6 +98,7 @@ function ProjectPage() {
           <span aria-hidden="true">‹</span> Ecosystem
         </Link>
 
+        <AgentDirective markdownUrl={`${project.url}.md`} />
         <header className="mt-10 grid gap-6">
           <div className="flex items-center gap-4">
             {project.logo !== undefined && (

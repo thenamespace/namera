@@ -1,4 +1,4 @@
-import { llms, loader } from "fumadocs-core/source"
+import { loader } from "fumadocs-core/source"
 import { toFumadocsSource } from "fumadocs-mdx/runtime/server"
 import { blog, docs, ecosystem, policies } from "../../.source/server.ts"
 
@@ -9,8 +9,3 @@ export const docsSource = loader({ source: docs.toFumadocsSource(), baseUrl: "/d
 export const policySource = loader({ source: toFumadocsSource(policies, []), baseUrl: "/policies" })
 export const ecosystemSource = loader({ source: toFumadocsSource(ecosystem, []), baseUrl: "/ecosystem" })
 export const blogSource = loader({ source: toFumadocsSource(blog, []), baseUrl: "/blog" })
-
-/** `llms.txt`, `llms-full.txt` and the `.md` twin of every docs page. */
-export const docsLlms = llms(docsSource, {
-  renderPage: async (page) => `# ${page.data.title} (${page.url})\n\n${await page.data.getText("processed")}`
-})

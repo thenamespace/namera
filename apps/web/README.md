@@ -14,14 +14,14 @@ PORT=3200 node apps/web/.output/server/index.mjs   # run the production build lo
 Nothing is prerendered: pages, OG images, feeds and the search index render when first requested, so new content
 needs no full rebuild and the server sees every request. Content only changes with a deploy, so (`src/lib/cache.ts`):
 
-| What                                     | `Cache-Control`                                    | In the server                     |
-| ---------------------------------------- | -------------------------------------------------- | --------------------------------- |
-| Pages, sitemap, RSS, robots, search      | `max-age=0, s-maxage=3600, stale-while-revalidate` | kept after the first render, gzip |
-| OG images (`/og/<path>.webp`, Takumi)    | a day in browsers, a week at the edge              | kept after the first render       |
-| `llms.txt`, `llms-full.txt`, `.md` pages | `max-age=300`, never at the edge                   | gzipped per request, counted      |
-| 404 pages                                | `s-maxage=60`                                      | not kept                          |
+| What                                     | `Cache-Control`                                   | In the server                     |
+| ---------------------------------------- | ------------------------------------------------- | --------------------------------- |
+| Pages, sitemap, RSS, robots, search      | `max-age=0, s-maxage=600, stale-while-revalidate` | kept after the first render, gzip |
+| OG images (`/og/<path>.webp`, Takumi)    | a day in browsers, a week at the edge             | kept after the first render       |
+| `llms.txt`, `llms-full.txt`, `.md` pages | `max-age=300`, never at the edge                  | gzipped per request, counted      |
+| 404 pages                                | `s-maxage=60`                                     | not kept                          |
 
-Browsers always revalidate pages, so a deploy shows at once; a CDN in front keeps them for an hour. The server's own
+Browsers always revalidate pages, so a deploy shows at once; a CDN in front keeps them for ten minutes. The server's own
 cache (bounded, least recently used) is cleared by each deploy. Responses report `x-cache: hit` or `miss`.
 
 ## Content
@@ -43,8 +43,11 @@ We review the contract and the page before merging.
 
 - `/og/<path>.webp`: the page's Open Graph image (Takumi), rendered on first request.
 - `/api/search`: the search index, one document downloaded on first search.
-- `/llms.txt`, `/llms-full.txt`, `/docs/<page>.md`: the docs for agents. A request with `Accept: text/markdown` to a
-  docs page redirects to its `.md`.
+- For agents (`src/lib/llms.ts`): `/llms.txt` (llmstxt.org structure, absolute links), `/llms-full.txt`, and a
+  Markdown twin of every docs page, policy, case study and post at its URL plus `.md`; `Accept: text/markdown` on those
+  pages redirects to the twin. Each twin opens with a pointer to `llms.txt`, and each HTML page carries a visually
+  hidden one. `npx afdocs check <url>` audits all of it (24 of 28 checks pass, 2 skipped; the docs sidebar puts content
+  10 to 50% down the HTML, a warning).
 - `/sitemap.xml`, `/robots.txt`, `/rss.xml`.
 
 ## Analytics
