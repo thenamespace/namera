@@ -127,11 +127,13 @@ function PostPage() {
                 </>
               )}
             </p>
-            <h1 className="m-0 bg-[linear-gradient(to_right_bottom,#fff_30%,rgb(255_255_255/0.55))] bg-clip-text pb-[0.08em] font-display text-[clamp(40px,6vw,80px)] leading-[1.04] font-normal tracking-[-0.012em] text-balance text-transparent">
+            <h1 className="m-0 bg-[linear-gradient(to_right_bottom,#fff_30%,rgb(255_255_255/0.55))] bg-clip-text pb-[0.08em] font-display text-[clamp(36px,5vw,64px)] leading-[1.06] font-normal tracking-[-0.012em] text-balance text-transparent">
               {post.title}
             </h1>
             {post.description !== undefined && (
-              <p className="m-0 max-w-[64ch] text-[18px] leading-relaxed text-balance text-fg-2">{post.description}</p>
+              <p className="m-0 max-w-[64ch] text-[16.5px] leading-relaxed text-balance text-fg-2">
+                {post.description}
+              </p>
             )}
             <address className="not-italic">
               <Byline authors={post.authors} size={28} className="justify-center" />
