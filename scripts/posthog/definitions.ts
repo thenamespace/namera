@@ -67,6 +67,7 @@ const PROPERTIES: { readonly [K in CatalogueProperty | CommonProperty]: readonly
   message: ["String", "The route error's message."],
   app: ["String", COMMON_PROPERTIES.app],
   app_env: ["String", COMMON_PROPERTIES.app_env],
+  release: ["String", COMMON_PROPERTIES.release],
   taxonomy_version: ["Numeric", COMMON_PROPERTIES.taxonomy_version],
   page_type: ["String", COMMON_PROPERTIES.page_type],
   page_slug: ["String", COMMON_PROPERTIES.page_slug],

@@ -80,9 +80,19 @@ jobs:
         env:
           IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
           SITE_URL: ${{ inputs.environment == 'prod' && 'https://namera.ai' || 'https://staging.namera.ai' }}
+          # Public project key and id, as repository variables; the personal API key (source map upload) is a secret.
+          POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
         run: |
           image="${region}-docker.pkg.dev/${project_id}/${artifact_repository}/${app_name}:${IMAGE_TAG}"
-          docker build -f apps/web/Dockerfile --build-arg SITE_URL="$SITE_URL" -t "$image" .
+          DOCKER_BUILDKIT=1 docker build -f apps/web/Dockerfile \
+            --build-arg SITE_URL="$SITE_URL" \
+            --build-arg GIT_SHA="$(git rev-parse HEAD)" \
+            --build-arg POSTHOG_KEY="$POSTHOG_KEY" \
+            --build-arg POSTHOG_PROJECT_ID="$POSTHOG_PROJECT_ID" \
+            --secret id=posthog_personal_api_key,env=POSTHOG_PERSONAL_API_KEY \
+            -t "$image" .
           docker push "$image"
 
       - name: Ask the infra repository to roll it out
@@ -96,3 +106,17 @@ jobs:
             "infra_app": "namera-core",
             "image_tag": "${{ steps.meta.outputs.image_tag }}",
             "environment": "${{ inputs.environment }}"}
+
+      # Marks the release on PostHog's charts. Best effort: a failed annotation never fails the deploy.
+      - name: Annotate the release in PostHog
+        if: ${{ vars.POSTHOG_PROJECT_ID != '' }}
+        continue-on-error: true
+        env:
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          [[ -n "$POSTHOG_PERSONAL_API_KEY" ]] || exit 0
+          curl -fsS -X POST "https://eu.posthog.com/api/projects/${POSTHOG_PROJECT_ID}/annotations/" \
+            -H "Authorization: Bearer ${POSTHOG_PERSONAL_API_KEY}" -H "Content-Type: application/json" \
+            -d "{\"content\": \"namera.ai ${DEPLOY_ENVIRONMENT} $(git rev-parse --short=12 HEAD)\", \"date_marker\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\", \"scope\": \"project\"}"

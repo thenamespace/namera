@@ -22,7 +22,15 @@ ARG SITE_URL="https://namera.ai"
 # The PostHog project key is public (it ships in the browser bundle); without it analytics is off.
 ARG POSTHOG_KEY=""
 ARG POSTHOG_HOST="https://t.namespace.ninja"
-RUN VITE_SITE_URL="$SITE_URL" VITE_POSTHOG_KEY="$POSTHOG_KEY" VITE_POSTHOG_HOST="$POSTHOG_HOST" \
+# The commit, as the release events and error stack traces are tagged with.
+ARG GIT_SHA="dev"
+ARG POSTHOG_PROJECT_ID=""
+# Source maps go to PostHog error tracking when the build gets the personal API key as a BuildKit secret
+# (`--secret id=posthog_personal_api_key`): a secret never lands in an image layer, unlike a build argument.
+RUN --mount=type=secret,id=posthog_personal_api_key \
+  VITE_SITE_URL="$SITE_URL" VITE_POSTHOG_KEY="$POSTHOG_KEY" VITE_POSTHOG_HOST="$POSTHOG_HOST" GIT_SHA="$GIT_SHA" \
+  POSTHOG_PROJECT_ID="$POSTHOG_PROJECT_ID" \
+  POSTHOG_PERSONAL_API_KEY="$(cat /run/secrets/posthog_personal_api_key 2>/dev/null)" \
   pnpm --filter @namera-ai/web build
 # The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.
 RUN mkdir -p /app/og-fonts \

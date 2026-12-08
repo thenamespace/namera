@@ -65,7 +65,12 @@ async function load() {
       if (new URLSearchParams(window.location.search).has("__posthog_debug")) instance.debug()
     }
   })
-  posthog.register({ app: "web", app_env: appEnv(), taxonomy_version: TAXONOMY_VERSION })
+  posthog.register({
+    app: "web",
+    app_env: appEnv(),
+    release: import.meta.env.VITE_RELEASE,
+    taxonomy_version: TAXONOMY_VERSION
+  })
   return posthog
 }
 

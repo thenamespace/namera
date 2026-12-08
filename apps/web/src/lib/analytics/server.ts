@@ -33,7 +33,7 @@ export const agentFamily = (userAgent: string): AgentFamily =>
 /** Records one Markdown read; never throws and never waits more than a second. */
 export async function captureAgentRead(request: Request, content: AgentContent): Promise<void> {
   const url = new URL(request.url)
-  // Prerendering and local runs request from localhost: not reads.
+  // Local runs and checks request from localhost: not reads.
   if (key === "" || url.hostname === "localhost" || url.hostname === "127.0.0.1") return
   const agent = agentFamily(request.headers.get("user-agent") ?? "")
   const capture = posthog().captureImmediate({
@@ -46,6 +46,7 @@ export async function captureAgentRead(request: Request, content: AgentContent):
       agent,
       app: "web",
       app_env: url.hostname === "namera.ai" ? "production" : "preview",
+      release: import.meta.env.VITE_RELEASE,
       taxonomy_version: TAXONOMY_VERSION,
       $current_url: url.href,
       $process_person_profile: false

@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_POSTHOG_HOST?: string
   /** The PostHog app the proxy fronts. */
   readonly VITE_POSTHOG_UI_HOST?: string
+  /** The deploy's commit (12 characters), or "dev"; set by vite.config.ts. */
+  readonly VITE_RELEASE: string
 }
 
 interface ImportMeta {

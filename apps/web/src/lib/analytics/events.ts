@@ -193,6 +193,7 @@ export const EVENT_DEFINITIONS: {
 export const COMMON_PROPERTIES = {
   app: "Always 'web': namera.ai, as opposed to other Namera surfaces.",
   app_env: "'production' on namera.ai, 'preview' on any other host.",
+  release: "The deploy's commit (12 characters), or 'dev'.",
   taxonomy_version: "The event catalogue's version (TAXONOMY_VERSION).",
   page_type:
     "The kind of page: home, docs, docs_reference, blog_index, blog_post, policies_index, policy, ecosystem_index, ecosystem_project, other.",
