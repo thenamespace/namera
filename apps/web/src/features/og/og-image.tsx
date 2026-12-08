@@ -1,11 +1,14 @@
 import { MARK_HEIGHT, MARK_PATHS, MARK_WIDTH } from "@namera-ai/ui/components/brand/mark"
+import { MONO, SANS, SERIF } from "./fonts.ts"
 import type { TileKind } from "./og-tiles.ts"
 
-/* The brand kit's OG template (Social, OG images): black with an off-centre pool of light, the wordmark, a mono
-   section, a serif headline with one italic word, the page's 3D tile on the right, and its path at the bottom. */
+/* The brand kit's OG template (Social, OG images), set in the site's faces. A docs page: black with an off-centre pool
+   of light, the wordmark, a mono section, a serif headline with one italic word, a line about the page, its 3D tile
+   on the right and its path at the bottom. A section page (`feature`): only the wordmark, a large headline and a
+   large tile. */
 
 export interface OgContent {
-  /** Mono capitals above the headline: "Docs / SDK". */
+  /** Mono capitals above the headline: "Docs / SDK". Unused on a section page. */
   readonly section: string
   readonly title: string
   /** The word set in italic; the title's last word when unset. */
@@ -16,13 +19,14 @@ export interface OgContent {
   readonly path: string
   /** A line under the headline; long ones are cut at a word. */
   readonly description?: string | undefined
-  /** A section page's composed background (`public/og-grounds/<name>.webp`), in place of the black pool and tile. */
-  readonly ground?: string | undefined
+  /** A section page's card: the headline and the tile, large. */
+  readonly feature?: boolean | undefined
 }
 
 const fg1 = "#f0f0f0"
 const fg2 = "#a3aaad"
 const fg3 = "#6e7679"
+const headlineColor = "#f4f4f5"
 
 const MAX_DESCRIPTION = 140
 
@@ -30,11 +34,17 @@ const MAX_DESCRIPTION = 140
 const shorten = (text: string) =>
   text.length <= MAX_DESCRIPTION ? text : `${text.slice(0, MAX_DESCRIPTION).replace(/\s+\S*$/, "")}…`
 
-function Mark({ size, color }: { readonly size: number; readonly color: string }) {
+function Wordmark({ size }: { readonly size: number }) {
+  const markSize = size * 0.88
   return (
-    <svg width={(size * MARK_WIDTH) / MARK_HEIGHT} height={size} viewBox={`0 0 ${MARK_WIDTH} ${MARK_HEIGHT}`}>
-      {MARK_PATHS.map((d) => <path key={d} d={d} fill={color} />)}
-    </svg>
+    <div style={{ display: "flex", alignItems: "center", gap: size * 0.36 }}>
+      <svg width={(markSize * MARK_WIDTH) / MARK_HEIGHT} height={markSize} viewBox={`0 0 ${MARK_WIDTH} ${MARK_HEIGHT}`}>
+        {MARK_PATHS.map((d) => <path key={d} d={d} fill={fg1} />)}
+      </svg>
+      <span style={{ fontFamily: SANS, fontSize: size, fontWeight: 500, letterSpacing: "-0.03em", color: fg1 }}>
+        Namera
+      </span>
+    </div>
   )
 }
 
@@ -51,17 +61,39 @@ function splitTitle(title: string, emphasis: string | undefined): readonly [stri
   return match === null ? [title, "", ""] : [match[1] ?? "", match[2] ?? "", match[3] ?? ""]
 }
 
-const headlineSize = (title: string) => (title.length <= 22 ? 84 : title.length <= 40 ? 72 : 60)
+const headlineSize = (title: string) => (title.length <= 22 ? 80 : title.length <= 40 ? 68 : 56)
 
-export function OgImage(
-  { description, emphasis, groundImage, image, path, section, title }: OgContent & {
-    readonly image: string | undefined
-    readonly groundImage?: string | undefined
-  }
+function Headline(
+  { title, emphasis, size }: { readonly title: string; readonly emphasis?: string | undefined; readonly size: number }
 ) {
   const [before, em, after] = splitTitle(title, emphasis)
-  // A section page leaves the right half to its art, so its copy is narrower and its headline larger.
-  const grounded = groundImage !== undefined
+  return (
+    <div
+      style={{
+        display: "block",
+        fontFamily: SERIF,
+        fontSize: size,
+        lineHeight: 1.04,
+        letterSpacing: "-0.02em",
+        // The kit fades headlines with a clipped gradient; Takumi can't clip a background to text, so a solid white.
+        color: headlineColor,
+        textWrap: "balance"
+      }}
+    >
+      {before}
+      {em !== "" && <span style={{ fontStyle: "italic", paddingRight: "0.04em" }}>{em}</span>}
+      {after}
+    </div>
+  )
+}
+
+const pool = (x: string, y: string, strength: number) =>
+  `radial-gradient(48% 70% at ${x} ${y}, rgba(255,255,255,${strength}), rgba(255,255,255,${
+    strength / 4
+  }) 55%, rgba(255,255,255,0) 100%)`
+
+/** A section page: the wordmark, then a large headline on the left and a large tile on the right. */
+function FeatureCard({ emphasis, image, title }: OgContent & { readonly image: string | undefined }) {
   return (
     <div
       style={{
@@ -70,68 +102,61 @@ export function OgImage(
         display: "flex",
         position: "relative",
         backgroundColor: "#000000",
-        ...(grounded
-          ? { backgroundImage: `url(${groundImage})`, backgroundSize: "100% 100%" }
-          : {
-            backgroundImage:
-              "radial-gradient(46% 62% at 20% 45%, rgba(255,255,255,0.055), rgba(255,255,255,0.015) 55%, rgba(255,255,255,0) 100%)"
-          })
+        backgroundImage: pool("76%", "50%", 0.07)
       }}
     >
-      <div style={{ position: "absolute", left: 72, top: 64, display: "flex", alignItems: "center", gap: 12 }}>
-        <Mark size={30} color={fg1} />
-        <span style={{ fontFamily: "Inter", fontSize: 34, fontWeight: 500, letterSpacing: "-0.045em", color: fg1 }}>
-          Namera
-        </span>
+      <div style={{ position: "absolute", left: 80, top: 72, display: "flex" }}>
+        <Wordmark size={32} />
       </div>
       <div
-        style={{
-          position: "absolute",
-          left: 72,
-          top: grounded ? 172 : 176,
-          width: grounded ? 580 : 640,
-          display: "flex",
-          flexDirection: "column"
-        }}
+        style={{ position: "absolute", left: 80, top: 0, bottom: 0, width: 590, display: "flex", alignItems: "center" }}
       >
+        <div style={{ display: "flex", width: 590, paddingTop: 40 }}>
+          <Headline title={title} emphasis={emphasis} size={title.length <= 22 ? 96 : 88} />
+        </div>
+      </div>
+      {image !== undefined && (
+        <img src={image} alt="" width={430} height={430} style={{ position: "absolute", right: 72, top: 100 }} />
+      )}
+    </div>
+  )
+}
+
+export function OgImage(props: OgContent & { readonly image: string | undefined }) {
+  if (props.feature === true) return <FeatureCard {...props} />
+  const { description, emphasis, image, path, section, title } = props
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        position: "relative",
+        backgroundColor: "#000000",
+        backgroundImage: pool("20%", "45%", 0.055)
+      }}
+    >
+      <div style={{ position: "absolute", left: 72, top: 64, display: "flex" }}>
+        <Wordmark size={32} />
+      </div>
+      <div style={{ position: "absolute", left: 72, top: 176, width: 640, display: "flex", flexDirection: "column" }}>
         <span
-          style={{
-            fontFamily: "JetBrains Mono",
-            fontSize: 18,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: fg3
-          }}
+          style={{ fontFamily: MONO, fontSize: 18, letterSpacing: "0.08em", textTransform: "uppercase", color: fg3 }}
         >
           {section}
         </span>
-        <div
-          style={{
-            marginTop: 30,
-            display: "block",
-            fontFamily: "Instrument Serif",
-            fontSize: grounded ? (title.length <= 22 ? 88 : 72) : headlineSize(title),
-            lineHeight: 1,
-            letterSpacing: "-0.012em",
-            // The kit fades headlines with a clipped gradient; Takumi can't clip a background to text, so a solid white.
-            color: "#f4f4f5",
-            textWrap: "balance"
-          }}
-        >
-          {before}
-          {em !== "" && <span style={{ fontStyle: "italic", paddingRight: "0.04em" }}>{em}</span>}
-          {after}
+        <div style={{ marginTop: 30, display: "flex" }}>
+          <Headline title={title} emphasis={emphasis} size={headlineSize(title)} />
         </div>
         {description !== undefined && description !== "" && (
           <p
             style={{
               margin: 0,
               marginTop: 26,
-              width: grounded ? 540 : 600,
-              fontFamily: "Inter",
+              width: 600,
+              fontFamily: SANS,
               fontSize: 24,
               lineHeight: 1.4,
-              letterSpacing: "-0.01em",
               color: fg2,
               textWrap: "pretty"
             }}
@@ -143,9 +168,7 @@ export function OgImage(
       {image !== undefined && (
         <img src={image} alt="" width={300} height={300} style={{ position: "absolute", right: 84, top: 160 }} />
       )}
-      <span
-        style={{ position: "absolute", left: 72, bottom: 56, fontFamily: "JetBrains Mono", fontSize: 20, color: fg3 }}
-      >
+      <span style={{ position: "absolute", left: 72, bottom: 56, fontFamily: MONO, fontSize: 20, color: fg3 }}>
         namera.ai{path === "/" ? "" : path}
       </span>
     </div>

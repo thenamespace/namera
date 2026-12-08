@@ -3,38 +3,12 @@ import { docsSource, ecosystemSource, policySource } from "../../lib/source.ts"
 import type { OgContent } from "./og-image.tsx"
 import { docsTile, type TileKind } from "./og-tiles.ts"
 
-// The section pages draw on the hero's charcoal ground, with their art composed into it (`public/og-grounds`).
+// The section pages: a large headline and their tile, nothing else.
 const fixed: Record<string, Omit<OgContent, "path">> = {
-  "/": {
-    section: "Agent permissions",
-    title: "Give agents a budget, not your keys.",
-    emphasis: "not",
-    description: "Agents spend within limits you set, enforced on-chain.",
-    tile: "key",
-    ground: "index"
-  },
-  "/policies": {
-    section: "Policies",
-    title: "What an agent may do.",
-    emphasis: "may",
-    description: "Every rule a session enforces on chain: calls, spending, rate, gas and signatures.",
-    tile: "policy",
-    ground: "policies"
-  },
-  "/ecosystem": {
-    section: "Ecosystem",
-    title: "Built with Namera.",
-    description: "Products whose agents act inside Namera permissions, and the policies they use.",
-    tile: "agent",
-    ground: "ecosystem"
-  },
-  "/blog": {
-    section: "Blog",
-    title: "Notes from the build.",
-    description: "Engineering, product and security notes from the team building Namera.",
-    tile: "mark",
-    ground: "blog"
-  }
+  "/": { section: "", title: "Give agents a budget, not your keys.", emphasis: "not", tile: "key", feature: true },
+  "/policies": { section: "", title: "What an agent may do.", emphasis: "may", tile: "policy", feature: true },
+  "/ecosystem": { section: "", title: "Built with Namera.", tile: "agent", feature: true },
+  "/blog": { section: "", title: "Notes from the build.", tile: "mark", feature: true }
 }
 
 const PACKAGE_NAMES: Record<string, string> = { sdk: "SDK", contracts: "Contracts" }
@@ -65,7 +39,7 @@ export function ogContentFor(path: string): OgContent | undefined {
     return {
       section: pkg === undefined ? area : `${area} / ${pkg}`,
       title: page.data.title,
-      description: page.data.description,
+      description: page.data.summary ?? page.data.description,
       tile: reference && rest[1] === "sdk" ? "sdk" : docsTile(rest.join("/")),
       path
     }

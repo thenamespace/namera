@@ -44,12 +44,6 @@ function publicImage(path: string): Promise<string | undefined> {
 /** The tile still as a data URL, or `undefined` if the file is missing. */
 export const tileImage = (kind: TileKind): Promise<string | undefined> => publicImage(`og-tiles/${kind}.webp`)
 
-/**
- * A section page's whole background: the hero's charcoal ground (its floor and light) with the page's art blended in,
- * composed once offline into `public/og-grounds` since OG images can't blend layers.
- */
-export const groundImage = (name: string): Promise<string | undefined> => publicImage(`og-grounds/${name}.webp`)
-
 /** Which tile a docs page shows, from the words in its path; the first rule that matches wins. */
 const DOCS_TILES: ReadonlyArray<readonly [RegExp, TileKind]> = [
   [/revoke/, "revoke"],

@@ -2,8 +2,13 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { Renderer } from "takumi-js/node"
 
-// Fonts for OG images: the site's own faces. Development and builds read them from their Fontsource packages (the app
-// root is the working directory); the production image copies them to `og-fonts/` beside the server (see Dockerfile).
+// Fonts for OG images: the site's faces, ABC Favorit and Domaine Display, from `public/fonts` (the working directory
+// is the app root in development and the build's output in production, and both hold `public/`). The Domaine test
+// files carry only basic Latin letters, digits and ",-.", so Instrument Serif stands in for any other character, and
+// JetBrains Mono sets the small labels. Those two come from Fontsource in development and builds, and from `og-fonts/`
+// beside the server in the production image (see Dockerfile).
+
+const publicFont = (file: string) => [join(process.cwd(), "public", "fonts", file)]
 
 const fontsource = (pkg: string, file: string) => [
   join(process.cwd(), "node_modules", pkg, "files", file),
@@ -15,22 +20,22 @@ const readFirst = async (paths: ReadonlyArray<string>) => {
     const data = await readFile(path).catch(() => undefined)
     if (data !== undefined) return data
   }
-  return undefined
+  throw new Error(`OG font missing: ${paths.join(", ")}`)
 }
 
-const files: ReadonlyArray<
-  readonly [name: string, paths: ReadonlyArray<string>, weight: number, style?: "italic"]
-> = [
-  ["Instrument Serif", fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff2"), 400],
-  [
-    "Instrument Serif",
-    fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-italic.woff2"),
-    400,
-    "italic"
-  ],
-  ["Inter", fontsource("@fontsource-variable/inter", "inter-latin-wght-normal.woff2"), 500],
-  ["JetBrains Mono", fontsource("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2"), 400]
+const files: ReadonlyArray<readonly [name: string, paths: ReadonlyArray<string>, style?: "italic"]> = [
+  ["ABC Favorit", publicFont("ABCFavoritVariable.ttf")],
+  ["Domaine Display", publicFont("DomaineDisplayVF-Roman.ttf")],
+  ["Domaine Display", publicFont("DomaineDisplayVF-Italic.ttf"), "italic"],
+  ["Instrument Serif", fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff2")],
+  ["Instrument Serif", fontsource("@fontsource/instrument-serif", "instrument-serif-latin-400-italic.woff2"), "italic"],
+  ["JetBrains Mono", fontsource("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2")]
 ]
+
+/** The headline's face, with Instrument Serif for the characters the Domaine test files lack. */
+export const SERIF = "Domaine Display, Instrument Serif"
+export const SANS = "ABC Favorit"
+export const MONO = "JetBrains Mono"
 
 let renderer: Promise<Renderer> | undefined
 
@@ -39,10 +44,9 @@ export function ogRenderer(): Promise<Renderer> {
   renderer ??= (async () => {
     const instance = new Renderer()
     await Promise.all(
-      files.map(async ([name, paths, weight, style]) => {
-        const data = await readFirst(paths)
-        if (data !== undefined) await instance.registerFont({ name, data, weight, ...(style ? { style } : {}) })
-      })
+      files.map(async ([name, paths, style]) =>
+        instance.registerFont({ name, data: await readFirst(paths), ...(style ? { style } : {}) })
+      )
     )
     return instance
   })()

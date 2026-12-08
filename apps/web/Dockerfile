@@ -37,11 +37,11 @@ RUN --mount=type=secret,id=posthog_personal_api_key \
   pnpm --filter @namera-ai/web build
 # Source maps are uploaded and deleted; none may ship.
 RUN test -z "$(find apps/web/.output -name '*.map' -print -quit)"
-# The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.
+# The OG route renders on demand for pages added after the build. ABC Favorit and Domaine Display ship in public/; the
+# fallback serif and the mono labels come from Fontsource, so they're copied beside the server.
 RUN mkdir -p /app/og-fonts \
     && cp -L apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2 \
       apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2 \
-      apps/web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 \
       apps/web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2 \
       /app/og-fonts/
 
