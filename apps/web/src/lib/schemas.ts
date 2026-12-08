@@ -37,7 +37,9 @@ export const ecosystemSchema = pageSchema.extend({
   chains: z.array(z.string()).min(1),
   policies: z.array(z.string()).default([]),
   status: z.enum(["live", "beta", "hackathon"]),
-  logo: z.string().optional()
+  logo: z.string().optional(),
+  /** A 3D render of the product's mark, in the kit's object style, for its ecosystem card. */
+  icon: z.string().optional()
 })
 export type EcosystemFrontmatter = z.infer<typeof ecosystemSchema>
 
