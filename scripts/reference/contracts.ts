@@ -15,6 +15,7 @@ import {
   tableCell
 } from "./mdx.ts"
 import type { MemberKind, NatSpec } from "./natspec.ts"
+import { referenceSummaries } from "./summaries.ts"
 
 /** One version of a contract in `@namera-ai/contracts`: label, address, ABI and the chains it is deployed on. */
 export interface ContractVersion {
@@ -224,7 +225,12 @@ export const renderContractPage = (
 
   const description = contractDescription(contract, docs.contract)
   const blocks = [
-    frontmatter({ title: contract.name, description, type: "reference" }),
+    frontmatter({
+      title: contract.name,
+      description,
+      summary: referenceSummaries.get(`contracts/${contract.slug}`),
+      type: "reference"
+    }),
     // The description is the notice's first sentence; a longer notice is shown whole.
     ...prose(
       docs.contract?.notice !== undefined && plainLine(docs.contract.notice) === description

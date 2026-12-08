@@ -1,6 +1,7 @@
 ---
 title: Control what it signs
 description: "Let an AI agent's session key sign one kind of EIP-712 typed data, such as a USDC permit, with conditions on its fields using Namera's Policy.signTypedData."
+summary: "Allow a session key to sign one EIP-712 type, such as a USDC permit, with conditions on fields."
 prompt: "Read https://namera.ai/docs/sdk/control-what-it-signs.md. Add a Policy.signTypedData to the Namera session in this project so the agent may sign only the one EIP-712 struct it needs, for one domain with a verifyingContract. Put conditions on the spender and the amount, bound any deadline by the session's end, and show me the diff."
 type: guide
 ---

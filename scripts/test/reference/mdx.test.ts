@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 
-import { codeBlock, escapeMdx, inlineCode, kebabCase, tableCell } from "../../reference/mdx.ts"
+import { codeBlock, escapeMdx, frontmatter, inlineCode, kebabCase, tableCell } from "../../reference/mdx.ts"
 
 describe("escapeMdx", () => {
   it("escapes braces and angle brackets in prose", () => {
@@ -70,5 +70,14 @@ describe("kebabCase", () => {
     assert.strictEqual(kebabCase("ECDSASessionValidator"), "ecdsa-session-validator")
     assert.strictEqual(kebabCase("WebAuthnValidator"), "webauthn-validator")
     assert.strictEqual(kebabCase("PolicyViolationError"), "policy-violation-error")
+  })
+})
+
+describe("frontmatter", () => {
+  it("writes fields in order as JSON strings and leaves out undefined ones", () => {
+    assert.strictEqual(
+      frontmatter({ title: "A: b", summary: undefined, type: "reference" }),
+      "---\ntitle: \"A: b\"\ntype: \"reference\"\n---"
+    )
   })
 })

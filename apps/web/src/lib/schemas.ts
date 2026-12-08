@@ -10,7 +10,9 @@ import { blogCategories, ecosystemCategories, policyKinds } from "./taxonomy.ts"
 export const docsPageSchema = pageSchema.extend({
   type: z.enum(["tutorial", "guide", "concept", "reference"]).optional(),
   /** What the page's "Copy prompt" button copies: a request a reader pastes into their coding agent. */
-  prompt: z.string().optional()
+  prompt: z.string().optional(),
+  /** One line under the title on the page's OG image, at most 100 characters; the description is for search. */
+  summary: z.string().max(100).optional()
 })
 
 /**

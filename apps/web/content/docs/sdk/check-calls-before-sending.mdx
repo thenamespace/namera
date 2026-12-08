@@ -1,6 +1,7 @@
 ---
 title: Check calls before sending
 description: "Check whether a Namera grant's session would allow calls with Grant.check, without the session key, and read each refusal by tag, such as SpendLimitExceeded."
+summary: "Dry-run calls with Grant.check, no session key needed, and read each refusal by tag."
 prompt: "Read https://namera.ai/docs/sdk/check-calls-before-sending.md. Before this project's agent sends an operation, check its calls with Grant.check and decide the next step from each violation's tag: wait for a reset, ask the owner for a new grant, or show the hint. Treat the check as advisory, since the chain still decides."
 type: guide
 ---

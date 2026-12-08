@@ -1,6 +1,7 @@
 ---
 title: Act as the agent
 description: "Turn a Namera grant into a viem smart account with Grant.toAccount, sign with the AI agent's session key, and send ERC-4337 operations through a bundler."
+summary: "Turn a grant into a viem account with Grant.toAccount and send operations with the session key."
 prompt: "Read https://namera.ai/docs/sdk/act-as-the-agent.md. On the agent's side of this project, parse the grant, build the agent's account with Grant.toAccount and its session key, and send operations through a viem bundler client. Load the grant and the session key from the environment, keep the pre-send policy check on, and handle PolicyViolationError."
 type: guide
 ---

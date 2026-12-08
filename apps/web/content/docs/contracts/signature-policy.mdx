@@ -1,6 +1,7 @@
 ---
 title: SignaturePolicy
 description: "How Namera's SignaturePolicy contract limits what a session key signs through the smart account's ERC-1271, by verifier, EIP-712 type and single fields."
+summary: "Restrict what a session key signs through ERC-1271, by verifier, EIP-712 type and field."
 prompt: "Read https://namera.ai/docs/contracts/signature-policy.md. Explain what the session key in this project may sign under SignaturePolicy, and flag any rule with verifiers but no type, any uncapped permit field, or a nested field such as a Permit2 amount. Remember signed permits aren't counted by SpendPolicy, and propose fixes before changing anything."
 type: concept
 ---

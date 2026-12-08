@@ -77,10 +77,20 @@ export const table = (header: ReadonlyArray<string>, rows: ReadonlyArray<Readonl
     "\n"
   )
 
-/** The frontmatter of a page. Values are JSON strings, which YAML reads as double-quoted scalars. */
-export const frontmatter = (fields: Readonly<Record<string, string>>): string =>
+/**
+ * The frontmatter of a page, in the order of `fields`; an undefined field is left out. Values are JSON strings, which
+ * YAML reads as double-quoted scalars.
+ */
+export const frontmatter = (fields: Readonly<Record<string, string | undefined>>): string =>
   Arr.join(
-    ["---", ...Arr.map(Object.entries(fields), ([key, value]) => `${key}: ${JSON.stringify(value)}`), "---"],
+    [
+      "---",
+      ...Arr.flatMap(
+        Object.entries(fields),
+        ([key, value]) => value === undefined ? [] : [`${key}: ${JSON.stringify(value)}`]
+      ),
+      "---"
+    ],
     "\n"
   )
 

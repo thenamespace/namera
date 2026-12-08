@@ -1,6 +1,7 @@
 ---
 title: Write an execution policy
 description: "Write a Solidity execution policy on Namera's ExecutionPolicyBase that checks what an AI agent's operation did, such as a balance loss, for a session."
+summary: "Build a policy on ExecutionPolicyBase that checks what an operation did, like a balance loss."
 prompt: "Read https://namera.ai/docs/contracts/write-an-execution-policy.md. Write the execution policy I describe in this project's Foundry setup by inheriting ExecutionPolicyBase, with state keyed by id, multiplexer and account, and tests. Measure outcomes rather than trusting calldata, keep gas bounded, then add it to the session with Policy.execution plus Policy.rateLimit and Policy.gas."
 type: guide
 ---

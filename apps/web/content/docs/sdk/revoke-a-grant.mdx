@@ -1,6 +1,7 @@
 ---
 title: Revoke a grant
 description: "Revoke a Namera grant on every chain it covers with Grant.revoke, end every session of a smart account with Grant.revokeAll, or batch it with other owner calls."
+summary: "End a grant on every chain with Grant.revoke, or all sessions at once with Grant.revokeAll."
 prompt: "Read https://namera.ai/docs/sdk/revoke-a-grant.md. Add an owner-side revoke to this project that calls Grant.revokeSync with one owner bundler client per chain the grant covers, plus a Grant.revokeAll panic path that passes every grant we issued. Confirm the result with Grant.getStatus, and keep the owner's key out of the agent's code."
 type: guide
 ---

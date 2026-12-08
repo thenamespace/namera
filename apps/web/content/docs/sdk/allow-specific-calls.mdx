@@ -1,6 +1,7 @@
 ---
 title: Allow specific calls
 description: "Allow an AI agent's Namera session to call only chosen contract functions with Policy.function, Policy.erc20Transfer or Policy.call, deny by default."
+summary: "Permit only the contract functions you list; every other call is denied by default."
 prompt: "Read https://namera.ai/docs/sdk/allow-specific-calls.md. Add call policies to the Namera session in this project so the agent may call only the contract functions it needs, preferring Policy.function or Policy.erc20Transfer with argument conditions. Follow least privilege: don't use Policy.anyCall, keep one policy per call, and show me the diff."
 type: guide
 ---

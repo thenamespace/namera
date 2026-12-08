@@ -2,6 +2,7 @@ import * as Arr from "effect/Array"
 
 import { codeBlock, escapeMdx, frontmatter, heading, inlineCode, plainLine, table, tableCell } from "./mdx.ts"
 import type { SdkExport, SdkModule, SdkNamespaceMember } from "./sdk.ts"
+import { referenceSummaries } from "./summaries.ts"
 import { firstParagraph, tagValue, type TsDoc } from "./tsdoc.ts"
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -109,7 +110,12 @@ export const renderModulePage = (module: SdkModule): string => {
       ...examples(module.doc)
     ]
   const blocks = [
-    frontmatter({ title: module.title, description: moduleDescription(module), type: "reference" }),
+    frontmatter({
+      title: module.title,
+      description: moduleDescription(module),
+      summary: referenceSummaries.get(`sdk/${module.slug}`),
+      type: "reference"
+    }),
     ...overview,
     codeBlock("ts", `import { ${module.name} } from "${module.entry}"`),
     ...Arr.flatMap(categories, (category) => [

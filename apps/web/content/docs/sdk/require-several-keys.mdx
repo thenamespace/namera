@@ -1,6 +1,7 @@
 ---
 title: Require several keys
 description: "Make a Namera session key that needs several keys or passkeys to sign each operation with SessionKey.ecdsaThreshold, so one stolen agent key can't act alone."
+summary: "Need several keys or passkeys to sign each operation, so one stolen agent key can't act alone."
 prompt: "Read https://namera.ai/docs/sdk/require-several-keys.md. Change the agent's session key in this project to a threshold session key with SessionKey.ecdsaThreshold, or SessionKey.passkeyThreshold for passkeys, using the keys and threshold I give you. Keep each key in its own store, pass at least the threshold of signers to Grant.toAccount, and show me the diff."
 type: guide
 ---

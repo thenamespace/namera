@@ -1,6 +1,7 @@
 ---
 title: GasPolicy
 description: "How Namera's GasPolicy contract limits the gas an AI agent's session may consume per period, counting each ERC-4337 operation at its worst case."
+summary: "Counts each operation's worst-case gas cost against a session's budget per period."
 prompt: "Read https://namera.ai/docs/contracts/gas-policy.md. Explain how GasPolicy charges the operations this project's agent sends, using our bundler's gas limits and maxFeePerGas, and check that the session's Policy.gas budget fits the operations it needs per period. Don't change any code until I agree."
 type: concept
 ---

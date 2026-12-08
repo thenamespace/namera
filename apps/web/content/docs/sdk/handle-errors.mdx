@@ -1,6 +1,7 @@
 ---
 title: Handle errors
 description: "Catch Namera SDK errors with NameraError.decode, match them by tag in the Promise and Effect APIs, explain refused operations, and retry only when safe."
+summary: "Decode failures with NameraError.decode, match them by tag, and retry only what is safe."
 prompt: "Read https://namera.ai/docs/sdk/handle-errors.md. Add error handling to this project's agent: decode failed viem calls with NameraError.decode, match families with their guards and reasons by tag, and turn a PolicyViolationError into a message for the user. Retry only the failures the page marks as safe, and never resend an operation that may still be included."
 type: guide
 ---

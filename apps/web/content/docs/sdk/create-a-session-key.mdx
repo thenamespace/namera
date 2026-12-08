@@ -1,6 +1,7 @@
 ---
 title: Create a session key
 description: "Generate an AI agent's key in a Keystore and turn its address into a Namera session key with SessionKey.ecdsa, so the private key never leaves the agent."
+summary: "Generate the agent's key in a Keystore and wrap it with SessionKey.ecdsa, kept on the agent."
 prompt: "Read https://namera.ai/docs/sdk/create-a-session-key.md. On the agent's side of this project, create a secp256k1 key in a Keystore, derive its address with Key.address and make the session key with SessionKey.ecdsa. Send only the address to the owner, never the private key, and sign later with Keystore.toAccount."
 type: guide
 ---

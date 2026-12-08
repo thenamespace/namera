@@ -1,6 +1,7 @@
 ---
 title: Use as an EIP-1193 provider
 description: "Wrap an AI agent's Namera account in an EIP-1193 provider with Grant.toProvider, and send EIP-5792 batches with wallet_sendCalls from wallet tools."
+summary: "Wrap the agent's account with Grant.toProvider and send EIP-5792 batches via wallet_sendCalls."
 prompt: "Read https://namera.ai/docs/sdk/use-as-an-eip-1193-provider.md. Expose the agent's account in this project as an EIP-1193 provider with Grant.toProvider and a Bundler helper, and send calls through a viem wallet client with wallet_sendCalls. Always pass a timeout to waitForCallsStatus, and read refusals back with NameraError.fromJSON."
 type: guide
 ---

@@ -1,6 +1,7 @@
 ---
 title: Let an agent ask for access
 description: "Have an AI agent propose the session it needs as a Namera grant request with GrantRequest.create, then review, tighten and sign it with Grant.create."
+summary: "The agent proposes a session with GrantRequest.create; the owner reviews, tightens and signs."
 prompt: "Read https://namera.ai/docs/sdk/let-an-agent-ask-for-access.md. Make this project's agent build a grant request with GrantRequest.create for the session it needs, and on the owner's side parse it, show GrantRequest.describe, and create the grant. Approve only what the described lines allow, tighten the session to least privilege, and refuse expired requests."
 type: guide
 ---

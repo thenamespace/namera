@@ -1,6 +1,7 @@
 ---
 title: Run operations in parallel
 description: "Send an AI agent's ERC-4337 operations in parallel on separate nonce lanes with Grant.toAccount's lane option, and find an operation's lane with Grant.laneOf."
+summary: "Send operations side by side on separate nonce lanes, and look up the lane each one used."
 prompt: "Read https://namera.ai/docs/sdk/run-operations-in-parallel.md. Let this project's agent send operations in parallel by giving each worker its own lane in Grant.toAccount. Enable the session with one operation on a single lane first, then send one operation at a time per lane, waiting for each receipt."
 type: guide
 ---

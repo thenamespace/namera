@@ -1,6 +1,7 @@
 ---
 title: RateLimitPolicy
 description: "How Namera's RateLimitPolicy contract limits how many operations a session sends per period, alone or shared across sessions under a usage key, and its gotchas."
+summary: "Caps operations per period for one session, or across sessions that share a usage key."
 prompt: "Read https://namera.ai/docs/contracts/rate-limit-policy.md. Explain how RateLimitPolicy counts the operations this project's agent sends, including failed ones and bursts across period boundaries, and whether our Policy.rateLimit should share its count with a usage key. Don't change any code until I agree."
 type: concept
 ---

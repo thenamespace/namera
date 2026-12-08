@@ -1,6 +1,7 @@
 ---
 title: Allow token approvals
 description: "Let an AI agent approve ERC-20 and Permit2 spenders with Namera's Policy.erc20Approve, and cap every approval's spender and amount with Policy.approvals."
+summary: "Let an agent approve ERC-20 and Permit2 spenders, with a cap on each spender and amount."
 prompt: "Read https://namera.ai/docs/sdk/allow-token-approvals.md. Let the agent in this project approve only the spenders it needs, with Policy.erc20Approve per token and one Policy.approvals that caps each token's approval amount. Approve no more than the next call uses, keep a Policy.spend on the token, and show me the diff."
 type: guide
 ---
