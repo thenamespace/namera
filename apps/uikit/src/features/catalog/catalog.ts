@@ -52,7 +52,8 @@ const titles: Record<string, string> = {
   "og-images": "OG images",
   profiles: "Profile pictures",
   banners: "Banners and headers",
-  posts: "Post templates"
+  posts: "Post templates",
+  "blog-covers": "Blog covers"
 }
 
 const toTitle = (slug: string) =>
