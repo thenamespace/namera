@@ -70,12 +70,12 @@ function piece(up: boolean) {
 }
 
 /** bluechip's mark as a thick disc split in two by its rising chart line, in greyscale like the rest of the art:
-    satin steel above the line, gunmetal below. `lift` raises the upper half clear of the lower along the line. */
-export default function Bluechip({ lift = 0 }: { readonly lift?: number }) {
+    satin steel above the line, gunmetal below. */
+export default function Bluechip() {
   const [top, bottom] = useMemo(() => [extrude(piece(true), 0.16, 0.02, 8), extrude(piece(false), 0.16, 0.02, 8)], [])
   return (
     <group>
-      <mesh geometry={top} position={[lift * 0.35, lift, 0]} rotation-z={lift * 0.6}>
+      <mesh geometry={top}>
         <meshPhysicalMaterial {...SATIN_STEEL} />
       </mesh>
       <mesh geometry={bottom}>
