@@ -22,8 +22,37 @@ const PRESETS: ReadonlyArray<Preset> = [
     name: "Partner",
     format: "cover",
     composition: compose({
-      text: { eyebrow: "Namera × 1Claw", title: "Managed wallets\nfor *AI agents*" },
-      object: { id: pickObject("oneclaw", "key") }
+      layout: "split",
+      text: { eyebrow: "Namera × 1Claw", title: "Managed wallets\nfor *AI agents*", size: 76, width: 46 },
+      backdrop: { field: pickField("spheres"), fieldOpacity: 0.3, blur: 1.5, fieldX: 70, beamX: 30, vignette: 0.85 },
+      ui: {
+        diagram: { on: true, x: 74, y: 50, scale: 1.15, nodes: "Agent\nNamera\n1Claw vault\n~Chain" }
+      }
+    })
+  },
+  {
+    name: "Case study",
+    format: "cover",
+    composition: compose({
+      layout: "headline",
+      text: { eyebrow: "Built with Namera", title: "Agents trade stocks.\nYou set the *limits*.", size: 56, dy: -22 },
+      backdrop: {
+        field: pickField("ribbed-cylinders", "cylinders"),
+        fieldOpacity: 0.5,
+        blur: 3,
+        beamX: 50,
+        beamAngle: 0
+      },
+      ui: {
+        window: {
+          on: true,
+          x: 50,
+          y: 80,
+          scale: 1.15,
+          title: "bluechip agent",
+          stats: "Per trade: 500 USDC\nPer day: 2,000 USDC\nWeekly loss: 750 USDC"
+        }
+      }
     })
   },
   {
