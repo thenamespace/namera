@@ -46,7 +46,7 @@ export const shotViewBox = ([x, y, width]: Shot) => {
 }
 
 export const mono = "JetBrains Mono Variable, ui-monospace, monospace"
-export const sans = "Inter Variable, sans-serif"
+export const sans = "ABC Favorit, sans-serif"
 
 export function OnPlate({ z, children }: { readonly z: number; readonly children: ReactNode }) {
   return <g transform={`matrix(${C} ${S} ${-C} ${S} 0 ${-z})`}>{children}</g>

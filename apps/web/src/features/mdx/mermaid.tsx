@@ -2,12 +2,12 @@ import { useEffect, useId, useState } from "react"
 
 /* Mermaid diagrams in MDX. ```mermaid blocks become `<Mermaid chart="…" />` at build (Fumadocs' remark plugin); the
    chart is drawn in the browser. Mermaid itself is large, so it loads only on pages that have a diagram, and the
-   frame holds its place meanwhile. The theme follows the site: ink panels, fine lines, Inter and JetBrains Mono. */
+   frame holds its place meanwhile. The theme follows the site: ink panels, fine lines, ABC Favorit and JetBrains Mono. */
 
 const theme = {
   darkMode: true,
   background: "#000000",
-  fontFamily: "'ABC Favorit', 'Inter Variable', sans-serif",
+  fontFamily: "'ABC Favorit', sans-serif",
   fontSize: "14px",
   primaryColor: "#141517",
   primaryTextColor: "#f0f0f0",
