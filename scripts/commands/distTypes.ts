@@ -7,7 +7,8 @@ import { Tools } from "../services/Tools.ts"
 
 /**
  * Type-checks every built declaration file with `skipLibCheck: false`, as a consumer's compiler does:
- * a broken public type fails here, not in a user's project. Run after `pnpm build`.
+ * a broken public type fails here, not in a user's project. Run after `pnpm build`. Private packages are skipped:
+ * no consumer compiles them, and their dependencies' own typings (framer-motion's, under `ui`) need not pass.
  */
 const run = Effect.fn("distTypes")(
   function*() {
@@ -16,8 +17,15 @@ const run = Effect.fn("distTypes")(
     const tools = yield* Tools
     const root = process.cwd()
 
-    const declarations = globSync("packages/*/dist/**/*.d.ts", { cwd: root, absolute: true })
-    const unbuilt = globSync("packages/*/", { cwd: root, absolute: true }).filter(
+    const published: Array<string> = []
+    for (const folder of globSync("packages/*/", { cwd: root, absolute: true })) {
+      const manifest = JSON.parse(yield* fs.readFileString(path.join(folder, "package.json"))) as {
+        readonly private?: boolean
+      }
+      if (manifest.private !== true) published.push(folder)
+    }
+    const declarations = published.flatMap((folder) => globSync("dist/**/*.d.ts", { cwd: folder, absolute: true }))
+    const unbuilt = published.filter(
       (folder) => !declarations.some((file) => file.startsWith(path.join(folder, "dist") + path.sep))
     )
     if (unbuilt.length > 0) {
