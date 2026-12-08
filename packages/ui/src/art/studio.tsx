@@ -41,7 +41,7 @@ function ArtCamera({ position, target = ORIGIN, fov = 30, fStop = 0 }: ArtCamera
 
 /** Emissive panels light the scene the way softboxes do: the path tracer samples them as area lights. Each faces
     the subject at the origin. */
-function Softbox(
+export function Softbox(
   { position, scale, intensity }: {
     readonly position: readonly [number, number, number]
     readonly scale: readonly [number, number]

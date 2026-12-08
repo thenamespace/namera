@@ -1,6 +1,7 @@
 import { ART_FIELDS } from "@namera-ai/ui/art/fields/index"
 import { ART_OBJECTS } from "@namera-ai/ui/art/objects/index"
-import { ArtStage } from "@namera-ai/ui/art/studio"
+import Mark from "@namera-ai/ui/art/objects/mark"
+import { ArtStage, Softbox } from "@namera-ai/ui/art/studio"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
@@ -13,8 +14,34 @@ const done = () => {
   ;(window as unknown as { artDone?: boolean }).artDone = true
 }
 
-/** `?render=field:<id>` or `?render=object:<id>`, with `samples`: one still filling the window, for the capture script. */
+/**
+ * The home hero's render: the mark framed for the right half of the hero, with a dim softbox in front so its gloss
+ * faces carry a sheen. `turn` (0 to 1) is one frame of the hero's loop: a slow sway, back where it started at 1.
+ */
+function HeroRender({ samples, turn }: { readonly samples: number; readonly turn: number }) {
+  const angle = turn * Math.PI * 2
+  return (
+    <ArtStage
+      className="fixed inset-0 z-50"
+      camera={{ position: [0.1, 0.3, 3.5], fov: 26 }}
+      light="left"
+      samples={samples}
+      onComplete={done}
+    >
+      <Softbox position={[-4.5, 1.6, 4]} scale={[6, 5]} intensity={6} />
+      <group rotation={[0.14 + Math.sin(angle) * 0.04, -0.42 + Math.sin(angle) * 0.16, 0.02]}>
+        <Mark />
+      </group>
+    </ArtStage>
+  )
+}
+
+/** `?render=field:<id>` or `?render=object:<id>`, with `samples`: one still filling the window, for the capture script.
+    `?render=hero` with `turn` renders a frame of the home hero. */
 function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id: string; readonly samples: number }) {
+  if (kind === "hero") {
+    return <HeroRender samples={samples} turn={Number(new URLSearchParams(location.search).get("turn") ?? 0)} />
+  }
   const field = ART_FIELDS[id]
   if (kind === "field" && field !== undefined) {
     const Field = field.default
