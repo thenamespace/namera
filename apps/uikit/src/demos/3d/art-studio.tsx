@@ -1,5 +1,5 @@
-import { type FieldId, FIELDS } from "@namera-ai/ui/art/fields"
-import { type ArtObjectId, OBJECTS } from "@namera-ai/ui/art/objects"
+import { ART_FIELDS } from "@namera-ai/ui/art/fields/index"
+import { ART_OBJECTS } from "@namera-ai/ui/art/objects/index"
 import { ArtStage } from "@namera-ai/ui/art/studio"
 import { Preview } from "../../features/docs/preview.tsx"
 
@@ -15,8 +15,9 @@ const done = () => {
 
 /** `?render=field:<id>` or `?render=object:<id>`, with `samples`: one still filling the window, for the capture script. */
 function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id: string; readonly samples: number }) {
-  if (kind === "field" && id in FIELDS) {
-    const Field = FIELDS[id as FieldId]
+  const field = ART_FIELDS[id]
+  if (kind === "field" && field !== undefined) {
+    const Field = field.default
     return (
       <ArtStage
         className="fixed inset-0 z-50"
@@ -28,8 +29,9 @@ function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id:
       </ArtStage>
     )
   }
-  if (kind === "object" && id in OBJECTS) {
-    const ArtObject = OBJECTS[id as ArtObjectId]
+  const object = ART_OBJECTS[id]
+  if (kind === "object" && object !== undefined) {
+    const ArtObject = object.default
     return (
       <ArtStage
         className="fixed inset-0 z-50"

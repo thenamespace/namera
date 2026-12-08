@@ -1,22 +1,9 @@
 import { useMemo } from "react"
 import * as THREE from "three"
-import { BrushedSteel, DarkSteel, PolishedSteel } from "./materials.tsx"
+import { BrushedSteel, DarkSteel, PolishedSteel } from "../materials.tsx"
+import { type ArtObjectMeta, extrude } from "./shared.ts"
 
-/* Hand-modelled objects for editorial art. Each is built from its own outline, not an icon: a polished frame, a
-   recessed brushed face, real cut-outs, rounded bevels. One unit tall. */
-
-const extrude = (shapes: THREE.Shape | Array<THREE.Shape>, depth: number, bevel: number, segments = 12) => {
-  const geometry = new THREE.ExtrudeGeometry(shapes, {
-    depth,
-    bevelEnabled: bevel > 0,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: segments,
-    curveSegments: 64
-  })
-  geometry.translate(0, 0, -depth / 2)
-  return geometry
-}
+export const meta: ArtObjectMeta = { name: "Shield", group: "Security" }
 
 /** A shield outline: a top edge that dips gently between two rounded shoulders, full sides swelling to a soft
     point. `inset` pulls it in evenly for the frame's inner edge and the face. */
@@ -49,7 +36,7 @@ function keyhole() {
 }
 
 /** A shield with a keyhole: a thick polished frame around a recessed brushed face, the keyhole cut through. */
-export function Shield() {
+export default function Shield() {
   const [frame, face] = useMemo(() => {
     const outer = shieldOutline()
     outer.holes = [shieldOutline(0.085)]
@@ -72,6 +59,3 @@ export function Shield() {
     </group>
   )
 }
-
-export const OBJECTS = { shield: Shield } as const
-export type ArtObjectId = keyof typeof OBJECTS
