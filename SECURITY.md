@@ -9,7 +9,10 @@ documented limits before relying on a policy:
 
 - "What the limits can't see" and "The fallback action" in the contracts README's
   [Policies](./contracts/README.md#policies) section;
-- the [known limitations of SmartSession](./contracts/README.md#known-limitations).
+- the [known limitations of SmartSession](./contracts/README.md#known-limitations);
+- the docs' [trust model](https://namera.ai/docs/contracts/trust-model),
+  [audits and reviews](https://namera.ai/docs/contracts/audits-and-reviews) and
+  [security checklist](https://namera.ai/docs/sdk/security-checklist).
 
 A report of a behaviour that these documents already describe is welcome, but it is not a new vulnerability.
 
@@ -50,10 +53,9 @@ Out of scope:
 
 ## Report a vulnerability
 
-Report privately, never in a public issue, pull request or discussion:
-
-- **GitHub:** [private vulnerability reporting](https://github.com/thenamespace/namera/security/advisories/new);
-- **Email:** `[PLACEHOLDER: security contact address, to be set by the maintainer before publishing]`.
+Report privately through GitHub's
+[private vulnerability reporting](https://github.com/thenamespace/namera/security/advisories/new), never in a public
+issue, pull request or discussion.
 
 Include the affected package or contract, its version or address and chain, a minimal reproduction (a Foundry test
 or a script against a local devnet is ideal), what you expected and what happened, and the impact. Redact API keys,
@@ -62,11 +64,15 @@ tokens, credentials and personal data.
 Test only on local chains, testnets, or mainnet accounts you own. Don't access other users' funds or data, don't
 disrupt public services, and don't exploit a vulnerability beyond what proving it takes.
 
+## What to expect
+
+- The maintainer acknowledges the report in its private advisory and keeps you informed there while investigating.
+- If the report is confirmed, the maintainer coordinates the fix and its disclosure with you.
+- There is no bounty and no guaranteed response time.
+
 ## Disclosure
 
-- The maintainer investigates privately, keeps you informed, and coordinates the fix and its disclosure with you.
 - Keep the details private until a fix is released, or for 90 days after your report, whichever comes first, unless
   we agree on another date. Deployed contracts are immutable, so a contract fix is a new deployment, and users need
   time to move to it: the agreed date may then be later.
 - A fix is released as a new version with a GitHub security advisory, and you are credited unless you ask not to be.
-- There is no bounty and no guaranteed response time.
