@@ -20,17 +20,21 @@ function claw(d: string) {
 }
 
 /** 1Claw's two claws as thick slabs with rounded edges, in greyscale like the rest of the art: the left in dark
-    gunmetal, the right in satin steel. */
-export default function OneClaw() {
+    gunmetal, the right in satin steel. `half` draws one claw alone, for scenes that pull the mark apart. */
+export default function OneClaw({ half }: { readonly half?: "left" | "right" }) {
   const [left, right] = useMemo(() => [extrude(claw(LEFT), 0.14, 0.022, 8), extrude(claw(RIGHT), 0.14, 0.022, 8)], [])
   return (
     <group scale={1.05}>
-      <mesh geometry={left}>
-        <meshPhysicalMaterial {...finish.gunmetal} />
-      </mesh>
-      <mesh geometry={right}>
-        <meshPhysicalMaterial {...SATIN_STEEL} />
-      </mesh>
+      {half !== "right" && (
+        <mesh geometry={left}>
+          <meshPhysicalMaterial {...finish.gunmetal} />
+        </mesh>
+      )}
+      {half !== "left" && (
+        <mesh geometry={right}>
+          <meshPhysicalMaterial {...SATIN_STEEL} />
+        </mesh>
+      )}
     </group>
   )
 }
