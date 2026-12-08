@@ -371,6 +371,9 @@ importers:
       '@fontsource/instrument-serif':
         specifier: 'catalog:'
         version: 5.3.0
+      '@namera-ai/contracts':
+        specifier: workspace:^
+        version: link:../../packages/contracts
       '@namera-ai/ui':
         specifier: workspace:^
         version: link:../../packages/ui

@@ -1,5 +1,5 @@
 /** Policy kinds, in the order the registry shows them. */
-export const policyKinds = ["call", "limit", "signing", "execution"] as const
+export const policyKinds = ["call", "limit", "signing", "execution", "custom"] as const
 export type PolicyKind = (typeof policyKinds)[number]
 
 /** Categories of ecosystem projects. */

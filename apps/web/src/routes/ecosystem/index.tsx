@@ -9,8 +9,8 @@ import { seo } from "../../lib/seo.ts"
 import { ecosystemSource } from "../../lib/source.ts"
 import { ecosystemCategories, type EcosystemCategory } from "../../lib/taxonomy.ts"
 
-const ProjectSearch = lazy(() =>
-  import("../../features/ecosystem/project-search.tsx").then((m) => ({ default: m.ProjectSearch }))
+const ContentSearch = lazy(() =>
+  import("../../features/content/content-search.tsx").then((m) => ({ default: m.ContentSearch }))
 )
 
 const listProjects = createServerFn({ method: "GET" }).handler(() =>
@@ -124,7 +124,18 @@ function EcosystemIndex() {
       <Footer />
       {searchMounted && (
         <Suspense fallback={null}>
-          <ProjectSearch open={searching} onOpenChange={setSearching} projects={projects} />
+          <ContentSearch
+            open={searching}
+            onOpenChange={setSearching}
+            label="Search the ecosystem"
+            placeholder="Search projects…"
+            entries={projects.map((project) => ({
+              url: project.url,
+              title: project.title,
+              meta: label(project.category),
+              keywords: [project.tagline, ...project.chains]
+            }))}
+          />
         </Suspense>
       )}
     </>

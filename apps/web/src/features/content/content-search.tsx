@@ -14,34 +14,37 @@ import { ArrowUpRightIcon } from "@namera-ai/ui/icons/set"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 
-export interface ProjectSummary {
+/** One page a listing's search can find. */
+export interface SearchEntry {
   readonly url: string
   readonly title: string
-  readonly tagline: string
-  readonly category: string
-  readonly chains: ReadonlyArray<string>
+  /** Shown on the right of the result, such as its category. */
+  readonly meta: string
+  /** More text the query matches, such as a summary or a builder's name. */
+  readonly keywords: ReadonlyArray<string>
 }
 
-/** Search the ecosystem's projects by name, tagline, category and chain. */
-export function ProjectSearch(
-  { open, onOpenChange, projects }: {
+/** Search one listing's pages (the ecosystem, the policies) by title and keywords, in a command dialog. */
+export function ContentSearch(
+  { entries, label, onOpenChange, open, placeholder }: {
     readonly open: boolean
     readonly onOpenChange: (open: boolean) => void
-    readonly projects: ReadonlyArray<ProjectSummary>
+    readonly entries: ReadonlyArray<SearchEntry>
+    /** What the dialog searches, for its accessible name: "Search the ecosystem". */
+    readonly label: string
+    readonly placeholder: string
   }
 ) {
   const navigate = useNavigate()
   const [query, setQuery] = useState("")
   const needle = query.trim().toLowerCase()
   const results = needle === "" ?
-    projects :
-    projects.filter((project) =>
-      [project.title, project.tagline, project.category, ...project.chains].some((text) =>
-        text.toLowerCase().includes(needle)
-      )
+    entries :
+    entries.filter((entry) =>
+      [entry.title, entry.meta, ...entry.keywords].some((text) => text.toLowerCase().includes(needle))
     )
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Search the ecosystem">
+    <CommandDialog open={open} onOpenChange={onOpenChange} title={label}>
       <Command
         filter={false}
         query={query}
@@ -51,14 +54,14 @@ export function ProjectSearch(
           void navigate({ to: url })
         }}
       >
-        <CommandInput aria-label="Search the ecosystem" placeholder="Search projects…" />
-        <CommandEmpty>No projects match.</CommandEmpty>
+        <CommandInput aria-label={label} placeholder={placeholder} />
+        <CommandEmpty>Nothing matches.</CommandEmpty>
         <CommandList>
-          {results.map((project) => (
-            <CommandItem key={project.url} value={project.url} label={project.title}>
+          {results.map((entry) => (
+            <CommandItem key={entry.url} value={entry.url} label={entry.title}>
               <Icon icon={ArrowUpRightIcon} size={14} className="text-fg-3" />
-              <CommandItemText>{project.title}</CommandItemText>
-              <span className="ml-auto shrink-0 text-[12.5px] text-fg-3 capitalize">{project.category}</span>
+              <CommandItemText>{entry.title}</CommandItemText>
+              <span className="ml-auto shrink-0 text-[12.5px] text-fg-3">{entry.meta}</span>
             </CommandItem>
           ))}
         </CommandList>
