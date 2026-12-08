@@ -7,12 +7,8 @@
     "@effect-kit/oxc/oxlint",
     "./scripts/oxlint/namera.ts",
     {
-      "name": "landmines-testing",
-      "specifier": "@interfere/landmines/testing"
-    },
-    {
-      "name": "landmines-structure",
-      "specifier": "@interfere/landmines/structure"
+      "name": "landmines",
+      "specifier": "@interfere/landmines"
     }
   ],
   "ignorePatterns": [
@@ -47,12 +43,12 @@
         "checkRelativeIndexImports": true
       }
     ],
-    "landmines-testing/no-fixed-sleep": "error",
-    "landmines-testing/no-flake-masking": "off",
-    "landmines-testing/no-test-doubles": "error",
-    "landmines-testing/no-unsignaled-poll": "error",
-    "landmines-testing/strict-msw": "error",
-    "landmines-structure/test-file-names": "error"
+    "landmines/no-fixed-sleep": "error",
+    "landmines/no-flake-masking": "off",
+    "landmines/no-test-doubles": "error",
+    "landmines/no-unsignaled-poll": "error",
+    "landmines/strict-msw": "error",
+    "landmines/test-file-names": "error"
   },
   "overrides": [
     {

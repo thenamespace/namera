@@ -36,7 +36,7 @@ export const codegen = Effect.fn("codegen")(
     const outputs = new Map<string, string>()
     const problems: Array<string> = []
 
-    const indexes = yield* fs.glob("**/index.ts", { root: src, exclude: ["**/internal/**"] })
+    const indexes = yield* fs.glob(["**/index.ts", "!**/internal/**"], { root: src })
     for (const index of indexes) {
       const file = path.join(src, index)
       const barrel = parseBarrel(yield* fs.readFileString(file))
@@ -46,7 +46,7 @@ export const codegen = Effect.fn("codegen")(
       }
 
       const folder = path.dirname(file)
-      const matched = yield* fs.glob(barrel.pattern, { root: folder, exclude: ["**/index.ts", "**/internal/**"] })
+      const matched = yield* fs.glob([barrel.pattern, "!**/index.ts", "!**/internal/**"], { root: folder })
       const modules: Array<BarrelModule> = []
       for (const module of matched) {
         const metadata = moduleMetadata(yield* fs.readFileString(path.join(folder, module)))
