@@ -50,10 +50,7 @@ export function BuiltWith() {
                 className="absolute top-1/2 -left-[22%] size-[80%] -translate-y-1/2 bg-white opacity-[0.06] transition-opacity duration-(--duration-base) group-hover:opacity-[0.11]"
                 style={{ maskImage: `url(${project.logo})`, maskSize: "contain", maskRepeat: "no-repeat" }}
               />
-              <span className="relative flex items-center gap-2.5">
-                <img src={project.logo} alt="" width={32} height={32} />
-                <span className="text-[30px] font-medium tracking-[-0.04em] text-white">{project.name}</span>
-              </span>
+              <span className="relative text-[40px] font-medium tracking-[-0.045em] text-white">{project.name}</span>
               {/* Revealed on hover: a soft glow from below and the way in. */}
               <span
                 aria-hidden="true"
