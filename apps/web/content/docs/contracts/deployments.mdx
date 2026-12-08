@@ -1,0 +1,113 @@
+---
+title: Deployments
+description: "Every Namera contract's CREATE2 address, the chains it is deployed on, including Base and Base Sepolia, and how to read them from @namera-ai/contracts."
+summary: "CREATE2 addresses for every contract, the chains they run on, and how to read them in code."
+prompt: "Read https://namera.ai/docs/contracts/deployments.md. Replace any hard-coded Namera contract addresses or ABIs in this project with imports from @namera-ai/contracts@rc, using the contract subpath exports where bundle size matters. Check v1.deployments for each chain we use, and show me the diff."
+type: concept
+---
+
+Every Namera contract is deployed with CREATE2 from a fixed label, so it has the same address on every chain it is
+deployed on.
+
+## Addresses
+
+| Contract | Label | Address |
+| --- | --- | --- |
+| `SmartSession` | `namera.smart-session.v1` | `0x32651a86C9da0C494f6DE9F0A681c5f083f999f4` |
+| `ECDSASessionValidator` | `namera.ecdsa-session-validator.v1` | `0xd26719b4D7F8E6D9De598A70AE73e864C114ca72` |
+| `WebAuthnValidator` | `namera.webauthn-validator.v1` | `0x2E041Cf8D0374D339EBaa86774baEEA36Af241a0` |
+| `SessionHook` | `namera.session-hook.v1` | `0xC4a0D4dB5F4f51E19F4D164389Dbdd35c9743519` |
+| `AllowPolicy` | `namera.allow-policy.v1` | `0xd2d2fb17d1893f632cBE0a41c2478029F7Cb1a5c` |
+| `ArgPolicy` | `namera.arg-policy.v1` | `0x5c12812bE8997f12572f6703Ddd9DE99823e6E6c` |
+| `SpendPolicy` | `namera.spend-policy.v1` | `0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567` |
+| `ValuePolicy` | `namera.value-policy.v1` | `0xeb186EFBE61F3258d823C20C0A45CB7Fd0e59a28` |
+| `RateLimitPolicy` | `namera.rate-limit-policy.v1` | `0x0d7D46FE986c05b19f541b3F1F633a2236aD261e` |
+| `GasPolicy` | `namera.gas-policy.v1` | `0x58FA6Ddd566d0BE633d7e1e9Cc716e96ffa3AD7d` |
+| `ApprovalPolicy` | `namera.approval-policy.v1` | `0xCD61C853bA1CC646BE4081b1C2BaA4e52361275E` |
+| `SignaturePolicy` | `namera.signature-policy.v1` | `0x25DAEFfbe1e99Ed50098C5228ecA59961f62d519` |
+
+## Chains
+
+All twelve contracts are deployed at the addresses in the table, and verified on Sourcify and Etherscan, on these
+chains:
+
+| Chain | Chain id |
+| --- | --- |
+| Base | 8453 |
+| Sepolia | 11155111 |
+| Base Sepolia | 84532 |
+| Arbitrum Sepolia | 421614 |
+| OP Sepolia | 11155420 |
+
+Ethereum, Arbitrum, Optimism, Polygon and Avalanche are planned for the final release. The contracts are not
+deployed there yet. See [Supported chains](/docs/sdk/supported-chains).
+
+The contracts build on two external systems with fixed addresses: EntryPoint v0.7 at
+`0x0000000071727De22E5E9d8BAf0edAc6f37da032`, and Kernel 3.3, whose factory is
+`0x2577507b78c2008Ff367261CB6285d44ba5eF2E9`.
+
+## How the address is fixed
+
+The address of a contract is `CREATE2(factory, keccak256(label), keccak256(initcode))`:
+
+- **The factory** is the Arachnid deterministic deployer, `0x4e59b44847b379578588920cA78FbF26c0B4956C`, present at
+  that address on every chain Namera supports.
+- **The salt** is the hash of the versioned label, such as `keccak256("namera.spend-policy.v1")`.
+- **The initcode** is the compiled contract. The compiler settings are part of it, and metadata hashes are disabled,
+  so the same source always builds the same bytecode.
+
+Anyone can deploy the same initcode through the factory, and it lands at the same address. Code at one of these
+addresses can only have come from Namera's initcode.
+
+During the release candidate, labels stay at `v1`. A contract whose code changes is redeployed under the same label
+to a new address. From the first stable release, changed code gets a new label, such as `namera.spend-policy.v2`, and
+therefore a new address. A label is then never reused.
+
+## Deployment records
+
+Each chain has a record in `contracts/deployments/<chainId>.json` with, for every contract, its address, factory,
+salt, initcode hash, the hash of the runtime code read from the chain, the deploying transaction, and the source
+commit and compiler settings. The transaction is absent when the code was already on chain before Namera's pipeline
+ran there.
+
+## Read them from TypeScript
+
+`@namera-ai/contracts` publishes every contract's ABI, address and deployment records, generated from the build and
+the records. Each contract is a namespace with one export per version.
+
+```sh
+pnpm add @namera-ai/contracts@rc viem
+```
+
+```ts title="addresses.ts"
+import { External, SessionHook, SmartSession, SpendPolicy } from "@namera-ai/contracts"
+
+SmartSession.v1.address // => "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
+SmartSession.v1.label // => "namera.smart-session.v1"
+SpendPolicy.v1.address // => "0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567"
+SessionHook.v1.deployments[84532]?.runtimeCodeHash !== undefined // => true
+
+External.entryPoint["0.7"].entryPoint // => "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
+External.kernel["3.3"].factory // => "0x2577507b78c2008Ff367261CB6285d44ba5eF2E9"
+```
+
+`v1.deployments` is keyed by chain id and lists only the chains the contract is deployed on. A missing entry means
+the contract isn't deployed on that chain.
+
+Each part of a version is also its own export: `abiV1`, `errorsV1`, `addressV1` and `deploymentsV1`. Import them from
+the contract's subpath when bundle size matters, so the bundle keeps only the part you use.
+
+```ts title="address-only.ts"
+import { addressV1 } from "@namera-ai/contracts/SmartSession"
+
+addressV1 // => "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
+```
+
+The package is `@stability experimental`: its shape may change before the stable release. The types are
+`Contract.Version`, `Contract.Deployment` and `Contract.Compiler`.
+
+## Next steps
+
+- [Read session state](/docs/contracts/read-session-state): use the ABIs with viem.
+- [Use from Solidity](/docs/contracts/use-from-solidity): call the contracts from your own.
+- [Audits and reviews](/docs/contracts/audits-and-reviews): what has been checked.

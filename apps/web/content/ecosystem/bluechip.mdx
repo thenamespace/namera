@@ -1,0 +1,213 @@
+---
+title: bluechip
+tagline: AI agents trading tokenized US stocks on Base, from your own smart account, inside rules Base enforces.
+category: trading
+url: https://bluechip.markets
+chains: [Base]
+policies: [any-call, custom, execution, rate-limit, gas, sign-typed-data]
+status: live
+logo: /ecosystem/bluechip/logo.svg
+cover: /ecosystem/bluechip/cover.webp
+---
+
+bluechip is a trading app for tokenized US stocks on Base. Stocks are priced by Chainlink and traded against USDC on
+Aerodrome, or through Kyber and 0x routes. You can trade yourself, or create agents that trade for you: a stock picker,
+a weekly buyer, a rebalancer, a stop-loss guard.
+
+Every agent in bluechip is a Namera session on your account. Its rules are policies that Base checks on every operation
+it sends, so the most an agent can do is fixed when you lock it, not when bluechip's server decides. This page walks
+through how bluechip builds on Namera, from the account to recovery.
+
+| Piece    | What bluechip uses                                                                    |
+| -------- | ------------------------------------------------------------------------------------- |
+| Account  | A Kernel smart account per person, owned by passkeys on Namera's `WebAuthnValidator`  |
+| Agents   | One Namera session per agent: an ECDSA session key and its policies, on Smart Sessions |
+| Rules    | bluechip's `TradeGuard` as a custom policy, plus Namera's rate limit and gas policies |
+| Gas      | Sponsored through Alchemy, or paid in USDC through Circle's paymaster                 |
+| Recovery | A second Namera session, held by a recovery passkey, behind a 48-hour delay           |
+
+## The account
+
+When you sign up, bluechip creates a Kernel account for you on Base and makes your passkey its owner. Owners are
+passkeys on Namera's `WebAuthnValidator`, Kernel's root validator, with a threshold of one: any of your passkeys
+signs for the account, and adding or removing one is a call the account makes on the validator.
+
+The account is yours. bluechip never holds a key that can move your money. Everything an owner signs, such as your own
+trades, withdrawals and locking an agent's rules, goes through Face ID or Touch ID on your device.
+
+## An agent is a session
+
+An agent starts as a spec: the stocks it may trade, whether it buys, sells or both, the most it spends at once and in
+a day, and the rules you add (a cash reserve, a weekly loss limit, a stop-loss floor, a target mix). bluechip compiles
+that spec into a Namera session:
+
+```ts
+import * as Policy from "@namera-ai/sdk/Policy"
+import * as Session from "@namera-ai/sdk/Session"
+import * as SessionKey from "@namera-ai/sdk/keys/SessionKey"
+
+const session = Session.from({
+  signer: SessionKey.ecdsa(agentAddress),
+  validUntil, // 90 days from now
+  sponsored: true, // every operation goes through a paymaster
+  policies: [
+    // TradeGuard checks every call itself, more strictly than an allowlist.
+    Policy.anyCall({ unsafe: true }),
+    // Before it runs: stocks, venues, direction, most at once, the day's budget, the lane.
+    Policy.custom({ kind: "limit", address: tradeGuard, initData }),
+    // Around the operation: measures what moved and runs the agent's rules.
+    Policy.execution({ address: tradeGuard, initData }),
+    // Namera's own limits, counted per agent across all of its sessions.
+    Policy.rateLimit({ count: tradesPerDay, period: "day", usageKey: agentKey }),
+    Policy.gas({ maxCost: gasPerDay, period: "day", usageKey: agentKey }),
+    // Lets the key pay gas in USDC: a permit to Circle's paymaster for at most $1.
+    Policy.signTypedData({
+      domain: { name: "USD Coin", version: "2", chainId: base.id, verifyingContract: usdc },
+      types: PERMIT_TYPES,
+      primaryType: "Permit",
+      message: { spender: circlePaymaster, value: { lte: 1_000_000n } }
+    })
+  ]
+})
+```
+
+Each policy has one job:
+
+| Policy                 | Where it comes from | What it enforces                                                                    |
+| ---------------------- | ------------------- | ----------------------------------------------------------------------------------- |
+| [`Policy.anyCall`](/policies/any-call) | Namera              | Calls are allowed here, because `TradeGuard` inspects every call of every operation |
+| [`Policy.custom`](/policies/custom) | bluechip            | `TradeGuard` validates the operation before it runs                                 |
+| [`Policy.execution`](/policies/execution) | bluechip            | `TradeGuard` runs around the operation and checks what actually moved               |
+| [`Policy.rateLimit`](/policies/rate-limit) | Namera              | Trades a day, per UTC day                                                           |
+| [`Policy.gas`](/policies/gas) | Namera              | The agent's gas budget, per UTC day                                                 |
+| [`Policy.signTypedData`](/policies/sign-typed-data) | Namera              | The only thing the key may sign: a USDC permit to Circle's paymaster, at most $1    |
+
+`TradeGuard` is bluechip's contract, plugged into Namera through the custom and execution slots. Before an operation,
+it checks the agent's stocks and venues against the chain's catalog, its direction, its most at once, the day's
+budget and the agent's lane. After the calls, it measures what moved in and out of the account, values it against
+Chainlink, and runs the agent's rules: the fair price check, the most in one stock, the cash reserve, the stop-loss
+floor, the target mix, the weekly loss limit and share limits. It has no owner and no admin key, so bluechip can't
+change an agent's limits after you lock them.
+
+Nothing in the session lets the key send money out of the account, add an owner, or change its own rules. Those are
+owner operations, and only your passkey signs them.
+
+### One usage key per agent
+
+The rate limit and gas policies take a `usageKey`, which bluechip sets to a hash of the agent's id. Every session of the
+agent counts against the same key: the one you locked, each change to it and each renewal. Renewing an agent with a new
+session key in the middle of the day keeps what it already traded and spent that day, so a renewal is never a way
+around a daily limit. Two agents have different keys, so each has its own budget.
+
+## Locking the rules
+
+Before you lock an agent, bluechip shows you the worst case in plain words: the most it can spend on its worst day,
+the most at once, the stocks it may touch, the most it can lose to prices in a week. Then you lock the rules with Face
+ID.
+
+![bluechip's review step: the agent's rules at a glance, the worst case in plain words, and the button that locks them with Face ID](/ecosystem/bluechip/lock-rules.webp)
+
+Locking is an owner operation that calls Smart Sessions' `enableSessions` with the compiled session. It has to be the
+owner's operation rather than the agent's first one, because `TradeGuard` publishes the agent's configuration as it
+is installed. Once it lands, bluechip keeps the session as a Namera grant, which the agent trades with and the owner
+changes or revokes.
+
+The agent's page shows the same rules for as long as the session lives, and when it expires.
+
+![An agent's rules on its page in bluechip: the stocks it may trade, its daily and per-trade limits, and the rules checked onchain](/ecosystem/bluechip/agent-rules.webp)
+
+## How an agent trades
+
+Every trade is an intent: who asked, what it is, and how it ended. For an agent's intent, bluechip's server:
+
+1. Plans a route through Aerodrome, Kyber or 0x.
+2. Simulates the operation as the agent, against the chain, with the session's own contracts.
+3. Sends it signed by the agent's session key, through `Grant.toAccount`, on the agent's lane.
+
+The simulation is the decision. bluechip never keeps a TypeScript copy of a contract's rule; it asks the chain. When
+a policy refuses the operation, the intent ends blocked, with the refusing rule named in words, and nothing is sent.
+A trade Base would refuse never reaches a block, so it costs no gas.
+
+![bluechip's activity: trades waiting for cash, shares or gas, and a trade blocked by the agent's trades-a-day limit](/ecosystem/bluechip/activity.webp)
+
+Some intents wait instead. "Blocked by Trades a day" is Namera's rate limit policy at work. "Waiting for gas" means
+gas costs more right now than the agent's gas budget allows, so it tries again later rather than fail on chain.
+
+A trade over the agent's most at once is never sent by the agent at all. It waits for you, and you approve or decline
+it with Face ID. Approving sends it as your own operation, signed by your passkey, outside the agent's session.
+
+![bluechip's approvals: trades over an agent's limit, waiting for the owner to approve them with Face ID](/ecosystem/bluechip/approvals.webp)
+
+### Lanes
+
+Every agent gets a lane when it is created: a number from 0 to 65,535 that is the key of its operations' nonce.
+`Grant.toAccount` sends on that lane, so two agents of one account send at the same time without waiting on each
+other's nonce. `TradeGuard` refuses an operation whose nonce key ends with another lane, so one agent's key can't take
+another's sequence. Your own operations use a nonce key of their own too, so operations prepared before any is signed
+never collide.
+
+## Changing, renewing and removing
+
+Editing an agent's rules doesn't replace its session. bluechip compiles the old and new specs, diffs the two lists of
+policies, and passes only what changed to `Grant.updateCalls`. The session key and permission stay the same, so
+Namera's counters carry on. A new `validUntil` renews it, even after it has expired. Removing an agent revokes
+its grant with `Grant.revokeCalls`. Each is one owner operation, signed with Face ID.
+
+Smart Sessions holds an account's sessions by permission id, and an app other than bluechip could enable one too.
+Once a day bluechip lists every account's sessions with `Grant.list`, compares them with the ones it made, and tells
+you about any other.
+
+## Gas
+
+bluechip pays gas in one of two ways: Alchemy sponsors it, or the operation pays in USDC through Circle's paymaster
+with a permit the session key signs. The session is `sponsored: true`, which Smart Sessions requires for an operation
+that uses any paymaster, and the permit policy caps what the key can approve at $1 an operation. Changing your gas
+setting doesn't change the session.
+
+At startup, bluechip's server checks its bundler and paymaster with Namera's `Compat.check` and refuses to start when
+the compatibility matrix says they don't work together on Base.
+
+## Recovery
+
+If you lose every passkey, a recovery key gets you back in. The recovery key is a second passkey, and it holds its own
+Namera session on your account. That session may change the account's owners only through bluechip's
+`RecoveryDelayPolicy`: a request waits 48 hours on chain before it can go through, and lapses 14 days after it is
+due. During the wait you can cancel it from any signed-in device: a third session, which bluechip holds, may only
+cancel requests, so cancelling needs no Face ID.
+
+![bluechip's recovery settings: a recovery request waiting out its 48 hours, with the option to cancel it](/ecosystem/bluechip/recovery.webp)
+
+## Contracts
+
+bluechip's contracts are deployed on Base by CREATE2 and labelled `v0` until their external audit. The ones an agent's
+session runs:
+
+| Contract              | Address                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `TradeGuard`          | [`0x51438Fac3DE15641F92178464bb18FDC08854B42`](https://basescan.org/address/0x51438Fac3DE15641F92178464bb18FDC08854B42) |
+| `StandardRules`       | [`0x76821CF6b2D5885C71F357E0282b559b7eD8CE93`](https://basescan.org/address/0x76821CF6b2D5885C71F357E0282b559b7eD8CE93) |
+| `AgentConfigs`        | [`0x80AcddE695187A91752B8907c34329B591017d59`](https://basescan.org/address/0x80AcddE695187A91752B8907c34329B591017d59) |
+| `RecoveryDelayPolicy` | [`0x0B32C87EAE4a29D110d932B6091E9b2Bb6Da461c`](https://basescan.org/address/0x0B32C87EAE4a29D110d932B6091E9b2Bb6Da461c) |
+
+## Build something like it
+
+<Cards>
+  <Card title="Write a custom policy" href="/docs/sdk/write-a-custom-policy">
+    Plug your own contract into a session, as bluechip does with `TradeGuard`.
+  </Card>
+  <Card title="Limit how often" href="/docs/sdk/limit-how-often">
+    Bound how many operations an agent sends in a period.
+  </Card>
+  <Card title="Cap gas" href="/docs/sdk/cap-gas">
+    Give each agent a gas budget that resets every period.
+  </Card>
+  <Card title="Run operations in parallel" href="/docs/sdk/run-operations-in-parallel">
+    Give each agent its own nonce lane.
+  </Card>
+  <Card title="Renew, extend or update a grant" href="/docs/sdk/renew-extend-or-update-a-grant">
+    Change a session's policies without a new key.
+  </Card>
+  <Card title="Sponsor gas with a paymaster" href="/docs/sdk/sponsor-gas-with-a-paymaster">
+    Pay gas through a sponsor or in USDC.
+  </Card>
+</Cards>

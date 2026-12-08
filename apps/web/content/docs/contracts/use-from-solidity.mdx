@@ -1,0 +1,192 @@
+---
+title: Use from Solidity
+description: "Read a Namera session's state and limit usage from your own Solidity contract, and verify an AI agent's session key signature through ERC-1271."
+summary: "Read session state and verify an agent's ERC-1271 signature from your own contract."
+prompt: "Read https://namera.ai/docs/contracts/use-from-solidity.md. In this project's Solidity contracts, declare only the Namera interfaces we call, then read whether an agent's session is active and what it spent, or verify its signature through the account's isValidSignature. Verify signatures in execution, never during validation, and add Foundry tests."
+type: guide
+---
+
+This guide calls Namera's contracts from your own: it reads whether a session is active and what it has spent, and
+verifies a signature an agent made with its session key.
+
+## Prerequisites
+
+- A contract project with Solidity 0.8.20 or later. The interfaces in this guide are your own, so any compiler that
+  supports them works.
+- The addresses from [Deployments](/docs/contracts/deployments). They are the same on every deployed chain.
+- A session's permission id and its account. The SDK's `Session.getPermissionId` returns the id.
+
+## Declare the interfaces you call
+
+The Solidity sources aren't published as a package, and they pin Solidity 0.8.38. Declare only the functions you
+call, with the ABI of the deployed contracts. Smart Sessions' `PermissionId` is a user-defined `bytes32` type, so
+`bytes32` gives the same selectors.
+
+```solidity title="src/INamera.sol"
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity ^0.8.20;
+
+interface ISmartSessionViews {
+    function isPermissionEnabled(bytes32 permissionId, address account) external view returns (bool);
+
+    function getSessionValidity(bytes32 permissionId, address account)
+        external
+        view
+        returns (uint48 validAfter, uint48 validUntil);
+
+    function getUserOpPolicies(address account, bytes32 permissionId)
+        external
+        view
+        returns (address[] memory);
+}
+
+interface ILimitPolicy {
+    function usage(
+        bytes32 configId,
+        address multiplexer,
+        address account,
+        bytes32 tag,
+        uint256 period,
+        uint256 time
+    ) external view returns (uint256);
+}
+```
+
+You can also import Namera's own interfaces: `ISmartSession.sol`, `policies/interfaces/IPolicy.sol` and
+`hooks/interfaces/IExecutionPolicy.sol`. They need Solidity 0.8.38 and Solady 0.1.26.
+
+## Read a session's state
+
+Smart Sessions stores every session under its account, so its views take the account and the permission id. A limit
+policy's `usage` takes the session's **configuration id**, `keccak256(abi.encodePacked(account, permissionId))`, and
+Smart Sessions' address as the multiplexer.
+
+```solidity title="src/AgentBudget.sol"
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity ^0.8.20;
+
+import {ILimitPolicy, ISmartSessionViews} from "./INamera.sol";
+
+contract AgentBudget {
+    ISmartSessionViews internal constant SMART_SESSION =
+        ISmartSessionViews(0x32651a86C9da0C494f6DE9F0A681c5f083f999f4);
+    ILimitPolicy internal constant SPEND_POLICY =
+        ILimitPolicy(0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567);
+
+    /// @notice Whether `account`'s session `permissionId` is enabled and inside its window.
+    function isActive(address account, bytes32 permissionId) public view returns (bool) {
+        if (!SMART_SESSION.isPermissionEnabled(permissionId, account)) return false;
+        (uint48 validAfter, uint48 validUntil) =
+            SMART_SESSION.getSessionValidity(permissionId, account);
+        return block.timestamp >= validAfter && (validUntil == 0 || block.timestamp <= validUntil);
+    }
+
+    /// @notice What the session has spent of `token` in today's UTC day, under a daily limit.
+    function spentToday(address account, bytes32 permissionId, address token)
+        external
+        view
+        returns (uint256)
+    {
+        bytes32 configId = keccak256(abi.encodePacked(account, permissionId));
+        bytes32 tag = bytes32(uint256(uint160(token)));
+        return SPEND_POLICY.usage(
+            configId, address(SMART_SESSION), account, tag, 1 days, block.timestamp
+        );
+    }
+}
+```
+
+`isActive` mirrors the check the EntryPoint and Smart Sessions make: `validAfter <= now <= validUntil`, with a
+`validUntil` of 0 meaning no expiry.
+
+`spentToday` reads one counter. `tag` is the token for `SpendPolicy`; for the other limits it is
+`keccak256("namera.value")`, `keccak256("namera.gas")` or `keccak256("namera.rate-limit")`. The period must be one the
+session's limit uses, here `1 days`: a counter is keyed by its period, so another period reads 0. A session with a
+usage key reads the shared counter through the same call.
+
+## Verify an agent's signature
+
+A session key signs for apps through the account's ERC-1271 `isValidSignature`, so your contract verifies it as it
+would any smart account's signature. The session must allow your contract as a verifier, with `Policy.signTypedData`
+naming your contract as the domain's `verifyingContract`.
+
+```solidity title="src/AgentOrders.sol"
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity ^0.8.20;
+
+interface IERC1271 {
+    function isValidSignature(bytes32 hash, bytes calldata signature) external view returns (bytes4);
+}
+
+contract AgentOrders {
+    bytes32 internal constant ORDER_TYPEHASH =
+        keccak256("Order(address account,uint256 amount,uint256 nonce)");
+    bytes32 public immutable DOMAIN_SEPARATOR;
+
+    mapping(address account => uint256) public nonces;
+
+    error InvalidSignature();
+
+    constructor() {
+        DOMAIN_SEPARATOR = keccak256(
+            abi.encode(
+                keccak256(
+                    "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
+                ),
+                keccak256("AgentOrders"),
+                keccak256("1"),
+                block.chainid,
+                address(this)
+            )
+        );
+    }
+
+    function submit(address account, uint256 amount, bytes calldata signature) external {
+        uint256 nonce = nonces[account]++;
+        bytes32 digest = keccak256(
+            abi.encodePacked(
+                "\x19\x01",
+                DOMAIN_SEPARATOR,
+                keccak256(abi.encode(ORDER_TYPEHASH, account, amount, nonce))
+            )
+        );
+        if (IERC1271(account).isValidSignature(digest, signature) != IERC1271.isValidSignature.selector) {
+            revert InvalidSignature();
+        }
+        // act on the order
+    }
+}
+```
+
+The account routes the signature to Smart Sessions, which checks the session's window, the app domain and content
+name, every ERC-1271 policy, and the session key. Your contract sees only the ERC-1271 answer. See
+[SignaturePolicy](/docs/contracts/signature-policy).
+
+<Callout tone="warn" title="Not during another operation's validation">
+  Smart Sessions reads `block.timestamp` to check the session's window, which ERC-7562 bans during validation. Verify
+  a session-key signature in execution, such as in `submit`, never in an account's or a paymaster's validation.
+</Callout>
+
+## What you can't do from another contract
+
+Every write to Smart Sessions, the policies and `SessionHook` is keyed by `msg.sender`, the account. Only the account
+itself can enable, change or remove its sessions. A contract can read any account's state, but can't change it.
+
+## Troubleshooting
+
+### `usage` returns 0 for a session that has spent
+
+The period or the tag doesn't match the session's limit. Read the limit's configuration from the session, or use
+the SDK's `Grant.getStatus`, which reads each limit with its own period and tag.
+
+### `isValidSignature` returns `0xffffffff`
+
+The session doesn't allow your contract as a verifier, the signed type or a field rule doesn't match, the session is
+outside its window, or the signature was made for another chain or account. Check the session's
+`Policy.signTypedData` against your contract's domain.
+
+## Next steps
+
+- [Read session state](/docs/contracts/read-session-state): the same reads from TypeScript.
+- [Write an execution policy](/docs/contracts/write-an-execution-policy): check operations as they run.
+- [SmartSession reference](/docs/reference/contracts/smart-session).

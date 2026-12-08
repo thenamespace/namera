@@ -1,16 +1,17 @@
-.data
-admin-scripts
+# Docker builds use the repository root as context; keep it to sources.
 .git
-.turbo
-**/.turbo
+**/node_modules
 **/dist
 **/.output
 **/.nitro
 **/.vercel
-**/node_modules
+**/.tanstack
+**/.source
 **/.env*
+**/coverage
+research
 gha-creds-*.json
-coverage
-out
-progress
 *.log
+contracts/lib
+contracts/out
+contracts/cache

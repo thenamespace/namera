@@ -1,0 +1,32 @@
+{
+  "title": "Contracts",
+  "description": "The Solidity contracts on chain",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "index",
+    "architecture",
+    "deployments",
+    "---Policies---",
+    "spend-policy",
+    "value-policy",
+    "gas-policy",
+    "rate-limit-policy",
+    "allow-policy",
+    "arg-policy",
+    "approval-policy",
+    "signature-policy",
+    "---Validators---",
+    "ecdsa-session-validator",
+    "webauthn-validator",
+    "---Execution policies---",
+    "session-hook",
+    "write-an-execution-policy",
+    "---Integrate---",
+    "use-from-solidity",
+    "read-session-state",
+    "---Security---",
+    "trust-model",
+    "audits-and-reviews"
+  ]
+}

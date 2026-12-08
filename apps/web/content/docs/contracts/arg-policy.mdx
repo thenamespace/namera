@@ -1,0 +1,102 @@
+---
+title: ArgPolicy
+description: "How Namera's ArgPolicy contract puts on-chain conditions on a call's static arguments and value, how its rules are encoded, and what it can't compare."
+summary: "On-chain conditions on a call's static arguments and value, and how the rules are encoded."
+prompt: "Read https://namera.ai/docs/contracts/arg-policy.md. Explain the ArgPolicy rules the argument conditions in this project's Namera sessions compile to, and flag any condition on a dynamic or signed argument, or a lower bound on a narrow integer without a range rule. If we encode rules by hand, check the offsets against the ABI."
+type: concept
+---
+
+`ArgPolicy` is an action policy that puts conditions on a call's arguments and on the value it sends. Every rule must
+hold, or the call fails.
+
+## What it enforces
+
+A **rule** compares one 32-byte word of the call, as an unsigned integer, against reference values:
+
+- the word at `offset` bytes after the selector: a static argument, or a field of a static struct;
+- or the call's value, when `offset` is `VALUE` (`type(uint256).max`).
+
+| Condition | Value | Holds when |
+| --- | --- | --- |
+| `Eq` | 0 | `x == refs[0]` |
+| `Neq` | 1 | `x != refs[0]` |
+| `Lt` | 2 | `x < refs[0]` |
+| `Lte` | 3 | `x <= refs[0]` |
+| `Gt` | 4 | `x > refs[0]` |
+| `Gte` | 5 | `x >= refs[0]` |
+| `Between` | 6 | `refs[0] <= x <= refs[1]` |
+| `OneOf` | 7 | `x` is one of `refs` |
+
+Calldata too short to hold a rule's word fails that rule.
+
+## Configuration
+
+`initData` is `abi.encode(Rule[])`:
+
+```solidity title="ArgPolicy.sol"
+struct Rule {
+    Conditions.Condition condition; // a uint8, the values in the table
+    uint256 offset; // bytes after the selector, or VALUE for the call's value
+    bytes32[] refs;
+}
+```
+
+- A comparison takes exactly one reference, `Between` an ordered pair, and `OneOf` at least one.
+- An offset must be below 2^216 − 1, besides `VALUE`.
+- A configuration holds at most 65,535 words: one per rule and one per reference.
+
+A malformed rule reverts with `InvalidRule(index)` when the session is enabled.
+
+For example, the rules that allow a USDC `transfer(to, amount)` of at most 50 USDC to one recipient compare the
+words at offsets 0 and 32:
+
+```ts title="transfer-rules.ts"
+import { encodeAbiParameters, numberToHex, pad, parseUnits } from "viem"
+
+const merchant = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+
+const initData = encodeAbiParameters(
+  [{
+    type: "tuple[]",
+    components: [
+      { name: "condition", type: "uint8" },
+      { name: "offset", type: "uint256" },
+      { name: "refs", type: "bytes32[]" }
+    ]
+  }],
+  [[
+    { condition: 0, offset: 0n, refs: [pad(merchant)] },
+    { condition: 3, offset: 32n, refs: [numberToHex(parseUnits("50", 6), { size: 32 })] }
+  ]]
+)
+```
+
+The SDK builds the same rules from `Policy.erc20Transfer({ token, to: [merchant], amount: { lte: parseUnits("50", 6) } })`.
+
+## State
+
+The policy stores each action's rules, keyed by the account. It keeps no counters: each call is checked on its own.
+
+## In the SDK
+
+The SDK compiles argument and value conditions to `ArgPolicy`: `args` and `value` in `Policy.function`, `to` and
+`amount` in `Policy.erc20Transfer`, `spender` and `amount` in `Policy.erc20Approve`, and `value` in
+`Policy.nativeTransfer` and `Policy.call`. See [Check call arguments](/docs/sdk/check-call-arguments).
+
+<Callout tone="warn" title="Whole words, unsigned only">
+  `ArgPolicy` compares 32-byte words as unsigned integers. A lower bound on an integer narrower than 256 bits passes a
+  word with bits set above the type, which some contracts ignore. The SDK adds a range rule to every such bound; add
+  one yourself when you encode rules by hand.
+</Callout>
+
+## Gotchas
+
+- **Dynamic arguments aren't supported.** Arrays, `bytes` and strings sit at an offset the call chooses, so a rule
+  can't find them. Signed integers can't be compared either.
+- **The SDK refuses what can't be checked.** Conditions on dynamic or signed parameters are refused before signing.
+
+## Next steps
+
+- [ApprovalPolicy](/docs/contracts/approval-policy): limit approvals.
+- [AllowPolicy](/docs/contracts/allow-policy): allow a call without conditions.
+- [ArgPolicy reference](/docs/reference/contracts/arg-policy).

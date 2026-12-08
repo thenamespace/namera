@@ -1,125 +1,164 @@
 ---
 title: Overview
-icon: BookOpen01Icon
-description: Build with Namera in TypeScript.
+description: "Overview of the Namera TypeScript SDK: give an AI agent a session key for a Kernel 3.3 smart account, with policies enforced on chain, in Promise or Effect."
+summary: "Give an AI agent a session key for a Kernel 3.3 account, with policies enforced on chain."
+prompt: "Read https://namera.ai/docs/sdk.md. Explain how the SDK's model of account, owner, session, grant and session key maps onto this project, and whether the Promise or the Effect API fits our code better. Recommend the next pages to follow, and don't change any code yet."
+type: concept
 ---
 
-import { Card, Cards } from "fumadocs-ui/components/card";
+`@namera-ai/sdk` is a TypeScript library that gives an **agent** a **session key** for your smart account, accepted
+only within limits you set. The owner signs once, off chain. The agent acts within the limits, and the account
+enforces them on chain, whatever the agent's code does.
 
-The Namera SDK lets your backend provision accounts and session keys with explicit
-workspace permissions, then send transactions and sign within session authority.
-
-## Quick Examples
-
-Create a client with your API key:
-
-```ts title="index.ts"
-import { NameraClient } from "@namera-ai/sdk";
-
-const namera = new NameraClient({
-  apiKey: process.env.NAMERA_API_KEY!,
-});
+```mermaid
+sequenceDiagram
+  participant O as Owner
+  participant A as Agent
+  participant C as Account on chain
+  O->>O: KernelAccount.from, Session.from
+  O->>O: Grant.create (signs, sends nothing)
+  O->>A: grant token
+  A->>A: Grant.parse, Grant.toAccount
+  A->>C: operation, through a bundler
+  C->>C: Smart Sessions checks every policy
 ```
 
-### Create an Account
+## The model
 
-With an API key explicitly granted `wallet:create`:
+- An **account** is the owner's Kernel 3.3 smart account. Its **owner** is a key or one or more passkeys.
+- A **session** is a session key, a time window and a list of **policies**. It is deny by default: the agent may make
+  only the calls a policy allows.
+- A **grant** is a session bound to the account by the owner's signature. It is plain data that you hand to the
+  agent as a token or as JSON.
+- The agent's first **operation** on a chain **enables** the session there. Every operation after that is checked
+  against the session's policies on chain.
+- The owner can **revoke** the grant at any time with one owner operation.
 
-```ts title="index.ts"
-const result = await namera.wallets.create({
-  namespace: "eip155",
-  metadata: { version: 1, name: "Backend treasury" },
-  owner: { type: "namera-managed", provider: "1claw" },
-});
-if (!result.success) throw new Error(result.error.message);
+See [How Namera works](/docs/sdk/how-namera-works) for the whole flow.
 
-console.log(result.data);
+## What it runs on
+
+The SDK supports one account: Kernel 3.3 on EntryPoint 0.7, deployed through its factory or on an EOA with EIP-7702.
+See [Smart accounts](/docs/sdk/smart-accounts).
+
+Namera's contracts are deployed on these chains, at the same addresses on each:
+
+| Chain            | Chain id   |
+| ---------------- | ---------- |
+| Base             | 8453       |
+| Sepolia          | 11155111   |
+| Base Sepolia     | 84532      |
+| Arbitrum Sepolia | 421614     |
+| OP Sepolia       | 11155420   |
+
+The SDK builds on viem: every account it returns is a viem smart account, and bundlers and paymasters are viem
+configuration. It runs on Node, Bun, Deno, Cloudflare Workers and browsers. See
+[Installation](/docs/sdk/installation) and [Supported chains](/docs/sdk/supported-chains).
+
+## Two APIs
+
+The SDK has the same modules, names and options in two forms. The **Promise API** (`@namera-ai/sdk`) returns
+promises and throws Namera's errors. The **Effect API** (`@namera-ai/sdk/effect`) returns an `Effect` whose error
+channel lists the same errors by tag. Pick one per project; both create the same grants.
+
+<Tabs items={["Promise","Effect"]}>
+<Tab value="Promise">
+
+```ts title="grant.ts"
+import { Grant, KernelAccount, Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { createPublicClient, http, parseEther, parseUnits } from "viem"
+import type { Hex } from "viem"
+import { privateKeyToAccount } from "viem/accounts"
+import { baseSepolia } from "viem/chains"
+
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const owner = privateKeyToAccount(process.env.OWNER_KEY as Hex)
+const account = await KernelAccount.from({ client, owner })
+
+const session = Session.from({
+  signer: SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"),
+  validUntil: Session.expiresIn({ days: 7 }),
+  policies: [
+    Policy.erc20Transfer({
+      token: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      to: ["0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"],
+      amount: { lte: parseUnits("25", 6) }
+    }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+
+const grant = await Grant.create({ account, session })
+
+console.log(Grant.serialize(grant, { format: "token" }).slice(0, 5))
 ```
 
-Continue with [session creation and explicit installation](/docs/sdk/guides/accounts/create-session-keys).
+</Tab>
+<Tab value="Effect">
 
-### List Accounts
+```ts title="grant.ts"
+import { Grant, KernelAccount, Policy, Session, SessionKey } from "@namera-ai/sdk/effect"
+import { Effect } from "effect"
+import { createPublicClient, http, parseEther, parseUnits } from "viem"
+import type { Hex } from "viem"
+import { privateKeyToAccount } from "viem/accounts"
+import { baseSepolia } from "viem/chains"
 
-```ts title="index.ts"
-const result = await namera.wallets.list();
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const owner = privateKeyToAccount(process.env.OWNER_KEY as Hex)
 
-if (result.success) {
-  console.log(result.data);
-}
+const program = Effect.gen(function*() {
+  const account = yield* KernelAccount.from({ client, owner })
+  const session = yield* Session.from({
+    signer: yield* SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"),
+    validUntil: yield* Session.expiresIn({ days: 7 }),
+    policies: [
+      Policy.erc20Transfer({
+        token: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        to: ["0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"],
+        amount: { lte: parseUnits("25", 6) }
+      }),
+      Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+    ]
+  })
+  return yield* Grant.create({ account, session })
+})
+
+const grant = await Effect.runPromise(program)
+
+console.log(Grant.serialize(grant, { format: "token" }).slice(0, 5))
 ```
 
-### Sign a Message
+</Tab>
+</Tabs>
 
-Use the `session` selected in [Getting Started](/docs/sdk/getting-started#list-session-keys).
-
-```ts title="index.ts"
-const result = await namera.sign({
-  namespace: "eip155",
-  walletId: session.walletId,
-  sessionKeyId: session.id,
-  chainId: "eip155:84532",
-  type: "message",
-  message: "Hello from Namera",
-});
-
-if (result.success) {
-  console.log(result.data);
-}
+```text title="Output"
+nmr1_
 ```
 
-The session needs onchain signature authority and an API signature policy that
-allows this message on Base Sepolia.
+In the Effect API, functions that can fail or read the clock return an `Effect`, such as `Session.from` and
+`SessionKey.ecdsa`. Functions that can't fail, such as the `Policy` builders, are the same values in both APIs. See
+[The Effect API](/docs/sdk/the-effect-api).
 
-### Execute a Transaction
-
-Use the `session` selected in [Getting Started](/docs/sdk/getting-started#list-session-keys).
-Replace the example recipient with the wallet allowed by that key.
-This sends 0.001 test ETH on Base Sepolia.
-
-```ts title="index.ts"
-import { parseEther } from "viem";
-
-const result = await namera.executions.execute({
-  namespace: "eip155",
-  walletId: session.walletId,
-  sessionKeyId: session.id,
-  chainId: "eip155:84532",
-  calls: [
-    {
-      to: "0x2222222222222222222222222222222222222222",
-      value: parseEther("0.001"),
-      data: "0x",
-    },
-  ],
-  sponsor: true,
-});
-
-if (result.success) {
-  console.log(result.data.submissionId);
-}
-```
-
-Follow [Getting Started](/docs/sdk/getting-started#execute-a-transaction) for
-funding, permissions, and checking the submission status.
-
-## What You Can Build
+## Where to start
 
 <Cards>
-  <Card
-    title="Accounts & Session Keys"
-    description="Read accounts and inspect the permissions granted to your integration."
-  />
-  <Card
-    title="Transactions"
-    description="Simulate contract calls, submit transactions, and track their status."
-  />
-  <Card
-    title="Signatures"
-    description="Sign messages and typed data, then verify smart-account signatures."
-  />
+  <Card title="Quickstart" href="/docs/sdk/quickstart">
+    A session, a grant and the agent's first operation on Base Sepolia.
+  </Card>
+  <Card title="How Namera works" href="/docs/sdk/how-namera-works">
+    The system end to end, from the owner's signature to enforcement on chain.
+  </Card>
+  <Card title="Define a session" href="/docs/sdk/define-a-session">
+    Choose what an agent may call, spend and sign.
+  </Card>
+  <Card title="Create a grant" href="/docs/sdk/create-a-grant">
+    Have the owner sign a session and hand it to an agent.
+  </Card>
+  <Card title="Act as the agent" href="/docs/sdk/act-as-the-agent">
+    Send operations with a grant and a session key.
+  </Card>
+  <Card title="Security checklist" href="/docs/sdk/security-checklist">
+    What to check before an agent touches real funds.
+  </Card>
 </Cards>
-
-## Start Building
-
-[Install the SDK](/docs/sdk/installation), then follow
-[Getting Started](/docs/sdk/getting-started) to connect your workspace.

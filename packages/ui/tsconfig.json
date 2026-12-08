@@ -1,8 +1,10 @@
 {
-  "extends": ["../../tsconfig.json", "klarity/tsconfig/library/react"],
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
   "compilerOptions": {
-    "customConditions": ["namera-source"],
-    "rootDir": "src"
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // `import.meta.glob` for the bundled logos (src/assets); every app that uses the kit is built with Vite.
+    "types": ["vite/client"]
+  }
 }

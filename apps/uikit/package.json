@@ -1,0 +1,35 @@
+{
+  "name": "@namera-ai/uikit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Showcase of @namera-ai/ui: every token, component, icon, shader and 3D object, rendered live.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource/geist": "5.3.0",
+    "@fontsource/geist-mono": "5.3.0",
+    "@fontsource/instrument-serif": "catalog:",
+    "@fontsource/inter": "5.3.0",
+    "@namera-ai/ui": "workspace:^",
+    "@paper-design/shaders-react": "catalog:",
+    "@tanstack/react-router": "1.170.46",
+    "modern-screenshot": "4.7.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/react-router-devtools": "1.167.4",
+    "@tanstack/router-plugin": "1.170.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "catalog:",
+    "vite": "8.3.8"
+  }
+}

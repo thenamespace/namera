@@ -1,0 +1,96 @@
+---
+title: Supported chains
+description: "The chains Namera's session contracts are deployed on today, including Base and Base Sepolia, the chains planned for the stable release, and how to check."
+summary: "Where the session contracts run today, including Base, which chains come next and how to check."
+prompt: "Read https://namera.ai/docs/sdk/supported-chains.md. Check that every chain this project uses has Namera's session contracts, a bundler and, if we sponsor gas, a paymaster, using Compat.matrix and Compat.check. Tell me which chains work today and which are only planned."
+type: concept
+---
+
+A **supported chain** is one where Namera's session contracts are deployed, so a grant can be enabled and an agent can
+act there.
+
+The release candidate is deployed on five chains. Namera's twelve contracts, from Smart Sessions to the policies, are at
+the same address on each, so a session compiles the same way everywhere.
+
+## Deployed
+
+| Chain            | Chain ID   | Network |
+| ---------------- | ---------- | ------- |
+| Base             | `8453`     | Mainnet |
+| Sepolia          | `11155111` | Testnet |
+| Base Sepolia     | `84532`    | Testnet |
+| Arbitrum Sepolia | `421614`   | Testnet |
+| OP Sepolia       | `11155420` | Testnet |
+
+Smart Sessions is at `0x32651a86C9da0C494f6DE9F0A681c5f083f999f4` on each. Every address, with its deployment
+transaction and source commit, is in `@namera-ai/contracts` and on [Deployments](/docs/contracts/deployments).
+
+Base Sepolia is the network the guides use. Base is the only mainnet in the release candidate, and its contracts have
+had internal security reviews only, with no external audit. See
+[Audits and reviews](/docs/contracts/audits-and-reviews).
+
+## Planned for the stable release
+
+The stable release is planned to cover six chains. Base is deployed today. The other five are planned, not deployed,
+and a grant can't be enabled on them yet.
+
+| Chain     | Chain ID | Status                  |
+| --------- | -------- | ----------------------- |
+| Ethereum  | `1`      | Planned                 |
+| Base      | `8453`   | Deployed                |
+| Arbitrum  | `42161`  | Planned                 |
+| Optimism  | `10`     | Planned                 |
+| Polygon   | `137`    | Planned                 |
+| Avalanche | `43114`  | Planned                 |
+
+## What else must be on the chain
+
+Namera's contracts are one part. An agent also needs the account and the infrastructure:
+
+- **The account:** Kernel 3.3 on EntryPoint 0.7, deployed through its factory or on an EOA with EIP-7702.
+- **A bundler** with an endpoint on the chain. `Bundler.alchemy` knows Alchemy's networks by name, so it covers
+  Ethereum, Base, Arbitrum, OP, Polygon, Avalanche and their testnets. The other helpers take the chain ID.
+- **A paymaster**, if you sponsor gas. Circle's USDC paymaster for EntryPoint 0.7 is on Base, Base Sepolia and
+  Arbitrum Sepolia.
+
+See [Choose a bundler](/docs/sdk/choose-a-bundler) and
+[Sponsor gas with a paymaster](/docs/sdk/sponsor-gas-with-a-paymaster).
+
+## Checking a chain
+
+`Compat.matrix()` lists the chains the installed `@namera-ai/contracts` records session contracts for:
+
+```ts title="chains.ts"
+import { Compat } from "@namera-ai/sdk"
+
+Compat.matrix().account.sessionChains // => [8453, 84532, 421614, 11155111, 11155420]
+```
+
+`Compat.check` reports `NOT_ON_CHAIN` for a chain without them, when it checks an agent's account or session. It also
+reports a bundler or paymaster with no endpoint Namera knows on the chain.
+
+```ts title="chains.ts"
+import { Compat, Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { parseEther } from "viem"
+import { polygon } from "viem/chains"
+
+const session = Session.from({
+  signer: SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"),
+  validUntil: Session.expiresIn({ days: 7 }),
+  policies: [
+    Policy.nativeTransfer({ to: "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65" }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+
+Compat.check({ account: { session }, bundler: "pimlico", chainId: polygon.id }).problems
+// => [{ code: "NOT_ON_CHAIN", message: "Namera's session contracts are not on chain 137" }]
+```
+
+The list follows the package version you have installed. A newer `@namera-ai/contracts` can add chains. See
+[Check compatibility](/docs/sdk/check-compatibility).
+
+## Multichain grants
+
+One grant can cover several of these chains: the owner signs once per chain. See
+[Multichain grants](/docs/sdk/multichain-grants).

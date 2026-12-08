@@ -1,0 +1,67 @@
+---
+title: RateLimitPolicy
+description: "How Namera's RateLimitPolicy contract limits how many operations a session sends per period, alone or shared across sessions under a usage key, and its gotchas."
+summary: "Caps operations per period for one session, or across sessions that share a usage key."
+prompt: "Read https://namera.ai/docs/contracts/rate-limit-policy.md. Explain how RateLimitPolicy counts the operations this project's agent sends, including failed ones and bursts across period boundaries, and whether our Policy.rateLimit should share its count with a usage key. Don't change any code until I agree."
+type: concept
+---
+
+`RateLimitPolicy` is a user operation policy that allows at most a set number of operations per period. Each
+operation of the session counts one, whatever it calls.
+
+## Configuration
+
+`initData` is `abi.encode(uint256 count, uint256 period)`, or `abi.encode(uint256 count, uint256 period, bytes32
+usageKey)` to share the count with other sessions of the account.
+
+- `count` is the number of operations per period. A count above 2^207 − 1 is stored as 2^207 − 1.
+- `period` is in seconds, `0` for the session's lifetime. A period above 2^47 − 1 is refused.
+- `initData` must be exactly two or three words, and a usage key can't be zero. Anything else reverts with
+  `InvalidLimit(0)`.
+
+## How limits reset
+
+Periods are aligned to the Unix epoch, and a period of `0` never resets. Every operation counts, so every operation
+of a session with a periodic rate limit must state the time it sends at. See
+[SpendPolicy](/docs/contracts/spend-policy#how-limits-reset).
+
+## Shared counts
+
+With a usage key, 32 non-zero bytes the owner chooses, every session of the account configured with the same key and
+period draws on one count. A renewed agent, with a new session and a new key, keeps the day's count instead of
+starting over.
+
+- Each session still checks the shared count against its own `count`.
+- Only the owner sets a session's policies, so a session can't join a key.
+- The count is per account. The same key on another account counts apart.
+
+See [Shared budgets](/docs/contracts/spend-policy#shared-budgets).
+
+## State
+
+The policy keeps one counter per scope and period, keyed by the account. `usage` and `usageOfKey` read it with the
+tag `keccak256("namera.rate-limit")`. See [Read session state](/docs/contracts/read-session-state).
+
+## In the SDK
+
+`Policy.rateLimit({ count, period, usageKey })` compiles to `RateLimitPolicy`. The SDK requires one, with a
+`GasPolicy`, on a session with execution policies. See [Limit how often](/docs/sdk/limit-how-often) and the
+[`Policy` reference](/docs/reference/sdk/policy).
+
+<Callout tone="warn" title="Failed operations count">
+  An operation counts when it is validated. One whose execution fails still uses a slot, under a usage key for every
+  session sharing it.
+</Callout>
+
+## Gotchas
+
+- **Fixed windows allow bursts.** A session can send its full count at the end of one period and again at the start
+  of the next.
+- **Changing the period starts a new count.** Counters are keyed by the period, not the budget. Changing only the
+  count keeps the usage.
+
+## Next steps
+
+- [GasPolicy](/docs/contracts/gas-policy): limit what the operations cost.
+- [SessionHook](/docs/contracts/session-hook): checks that run around the calls.
+- [RateLimitPolicy reference](/docs/reference/contracts/rate-limit-policy).

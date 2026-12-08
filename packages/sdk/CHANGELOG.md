@@ -1,173 +1,278 @@
 # @namera-ai/sdk
 
-## 1.8.0
+## 2.0.0-rc.2
 
 ### Patch Changes
 
-- @namera-ai/api@1.8.0
-  - @namera-ai/protocol@1.8.0
+- `Keystore.from` is ready for managed signers (AWS or GCP KMS, Turnkey, Privy):
+  
+  - `create`, `list` and `remove` are optional; without them the store fails those with the new `KeystoreError`
+    reason `Unsupported`. Keys a provider manages are used by id through `get`.
+  - Public keys may be uncompressed, compressed, raw `x ‖ y` or SubjectPublicKeyInfo DER; they are checked to be on the
+    curve (`InvalidKey`) and returned uncompressed. Before, a compressed key gave a wrong EVM address.
+  - Signatures may be DER or 64 or 65 bytes: they are normalized to a low `s` (secp256k1 `v` recovered from the public
+    key) and verified against the key (`InvalidSignature`), so KMS signatures work with `ECDSASessionValidator`.
+  - Every operation receives an `AbortSignal`; `sign` also receives a `SignRequest` saying what the digest is of
+    (`digest`, `message`, `typedData`, `transaction`, `authorization`). A provider holding a signature for approval fails
+    with `KeystoreError.approvalRequired({ requestId })`.
+  - `name` names a custom store in errors (`Store: kms (custom)`).
+  - `Keystore.toJson` on a store other than `encryptedJson` now fails with `Unsupported` instead of `Unavailable`.
+- `Policy.spend` and `Policy.value` take a `usageKey`, as `Policy.rateLimit` and `Policy.gas` do: every session of the
+  account configured with the same key shares the spending (per token and period) or the native value sent, each
+  checking it against its own budget, so a renewed, rotated or second agent doesn't get a fresh budget. The check before
+  signing, `Grant.getStatus` and `Grant.getRemainingLimit` read the shared counter, also before the new session is
+  enabled. A session's spend limits share one key or none (`Session.validate`: `CONFLICTING_LIMITS`). Needs the
+  redeployed `SpendPolicy` and `ValuePolicy`.
+- Grant lifecycle helpers for owners:
 
-## 1.7.0
+  - `Grant.update` takes `validAfter` and `validUntil`, and `Grant.extend` / `extendSync` move a grant's window alone:
+    the same session, agent and permission id, so its limits keep what they used.
+  - `Grant.renew` / `renewSync` / `renewCalls` give a grant a new session key in one owner operation: the old session is
+    removed and one with the same policies, a new key and a new permission id is enabled. Limits with a `usageKey` keep
+    counting; a limit without one is refused with the new `GrantError` reason `UsageNotShared`, unless `resetUsage:
+    true`.
+  - `Grant.revokeAll` / `revokeAllSync` revoke every session Smart Sessions has enabled for the owner's account, grants
+    at hand or not, plus the unused enable signatures of the `grants` passed: the panic button for a compromised agent.
+  - The viem decorator's `client.namera.grant` has all six.
+- `GrantRequest`: an agent asks an owner for a session. `GrantRequest.create({ session, account?, chainIds?, requester?,
+  reason?, expiresAt? })` builds a request around the session the agent proposes (with its session key);
+  `GrantRequest.serialize` writes canonical JSON or a compact `nmrq1_` token for a link or a QR code;
+  `GrantRequest.parse` reads either back, checking every field and rebuilding the session (`GrantError` `Malformed` or
+  `VersionUnsupported` otherwise); `GrantRequest.describe` puts it in plain language for the owner's review. The owner
+  signs `request.session`, or a tightened one, with `Grant.create`.
+- `Session.fromErc7715(request, { gas, recipients?, usageKey?, sponsored?, validUntil? })` reads an ERC-7715 permission
+  request (`wallet_requestExecutionPermissions`, the EIP's shape or MetaMask's Advanced Permissions) into a session for
+  its session account, with the chain, the account asked for, the justification and whether adjustments are allowed.
+  `native-token-allowance`, `native-token-periodic`, `erc20-token-allowance` and `erc20-token-periodic` become a transfer
+  policy and a `Policy.value` or `Policy.spend` limit; streams, `token-approval-revocation` and other types are refused
+  with the new problem code `UNSUPPORTED_PERMISSION`.
+- Updated dependencies [[`adae518`](https://github.com/thenamespace/namera/commit/adae5184c8373cc08c90ddded4c637abd8870c2f)]:
+  - @namera-ai/contracts@2.0.0-rc.2
 
-### Minor Changes
-
-- bbf4ae3: Support Arc mainnet and testnet network identifiers and USDC-denominated gas quotes. Add Arc to CLI network selection and preserve existing ETH quote decoding.
-
-### Patch Changes
-
-- Updated dependencies [bbf4ae3]
-  - @namera-ai/protocol@1.7.0
-  - @namera-ai/api@1.7.0
-
-## 1.6.0
-
-### Minor Changes
-
-- b60f9d6: Add explicit workspace API-key permissions for account and session provisioning,
-  installation, removal, and revocation. Expose SDK management and owner-approval
-  methods with internally managed idempotency and operation recovery. Support
-  actor-bound passkey registration on approved application origins.
-
-### Patch Changes
-
-- Updated dependencies [b60f9d6]
-  - @namera-ai/api@1.6.0
-  - @namera-ai/protocol@1.6.0
-
-## 1.5.0
-
-### Patch Changes
-
-- Updated dependencies [955539e]
-  - @namera-ai/api@1.5.0
-  - @namera-ai/protocol@1.5.0
-
-## 1.4.0
-
-### Minor Changes
-
-- 2182be1: Replace the pre-launch session creation payload's shared onchain configuration
-  with `onchain.installations`. Each entry supplies `chainId`, `validAfter`,
-  `validUntil`, `permissions`, and optional `allowSignatures`. Session-level API
-  `policies` remain separate. The old request shape is no longer accepted.
-
-  Registration verification now matches each response installation to the reviewed
-  configuration for its chain, including its permissions, dates and signature flag.
-  Existing stored sessions, encrypted exports and local signing bindings remain
-  compatible. SDK list/get and CLI commands are unchanged; the four packages release
-  together in the existing fixed version group.
+## 2.0.0-rc.1
 
 ### Patch Changes
 
-- Updated dependencies [2182be1]
-  - @namera-ai/protocol@1.4.0
-  - @namera-ai/api@1.4.0
+- **Upgrading from 2.0.0-rc.0.** The session contracts were redeployed at new addresses (see `@namera-ai/contracts`), so
+  nothing made for the rc.0 contracts carries over. Upgrade `@namera-ai/sdk` and `@namera-ai/contracts` together, then:
+  
+  - **Re-create every grant** with `Grant.create`. `Grant.parse` and `Grant.toAccount` recognise an rc.0 grant with an
+    ECDSA session key by its id and refuse it, before any request, with `GrantError` `Malformed`, the new
+    `recreate: true` and a hint to create a new grant. An rc.0 grant with a **passkey** session key can't be told apart
+    (that encoding didn't change): it still names the rc.0 contracts and won't work with this SDK, so re-create it by hand.
+  - **Grants stay `version: 1`** through the release candidates; `isGrant`, `Grant.parse` and `Grant.toAccount` read and
+    write version 1.
+  - **New counterfactual addresses.** Kernel's `initData` installs Smart Sessions, so `KernelAccount.from` computes a
+    different address for the same owner and `index` than rc.0 did. An account that rc.0 deployed keeps its address:
+    pass it as `address`.
+  - **Accounts that rc.0 deployed have rc.0's Smart Sessions installed**, and SessionHook refuses to bind a second Smart
+    Sessions module (`InvalidInstall`), so `SmartAccount.installSessions` fails on them. The owner first uninstalls
+    rc.0's modules in the same operation, which also ends every rc.0 session on the account:
+  
+    ```ts
+    import { SessionHook } from "@namera-ai/contracts"
+    import { SmartAccount } from "@namera-ai/sdk"
+    import { encodeFunctionData, parseAbi } from "viem"
+  
+    const kernel = parseAbi(["function uninstallModule(uint256 moduleType, address module, bytes deInitData)"])
+    const uninstall = (moduleType: bigint, module: `0x${string}`) => ({
+      to: account.address,
+      data: encodeFunctionData({ abi: kernel, functionName: "uninstallModule", args: [moduleType, module, "0x"] })
+    })
+  
+    await bundler.sendUserOperation({
+      calls: [
+        uninstall(1n, "0x26e62071c25F003BA503898e0d716Cd98CEF6e80"), // rc.0's SmartSession (validator)
+        uninstall(4n, SessionHook.v1.address), // SessionHook (hook), unchanged address
+        ...SmartAccount.installSessionsCalls(account)
+      ]
+    })
+    ```
+  
+  - **New limits:** up to 115 ECDSA session signers (69 before); an agent's first operation over ERC-7562's 8,192 bytes
+    is refused with `GrantError` `EnableTooLarge` (enable it from the owner first, `Grant.install`); `Session.validate`
+    reports `CONFIG_TOO_LARGE` past the new `ArgPolicy` and `SpendPolicy` limits; a `Policy.rateLimit` or `Policy.gas`
+    budget above 2^207 − 1 counts as 2^207 − 1.
+  - **New options:** `usageKey` on `Policy.rateLimit` and `Policy.gas`, `verificationGasLimit` on `Paymaster.circle`
+    (now 300,000 by default), and `Grant.lanes`, `Grant.laneNonceKey` and `Grant.laneOf`.
 
-## 1.3.0
+- Follows the cheaper session contracts (see `@namera-ai/contracts`): sessions enable for about 30% less gas and are used
+  for 7–9% less.
+  
+  - **ECDSA session keys are packed** (`SessionKey.toValidatorData`: `threshold ‖ signers`, 21 bytes for 1-of-1) and take
+    up to 115 signers.
+  - **ENABLE operations are uncompressed.** The agent's first operation carries the whole session, so one over
+    ERC-7562's 8,192-byte limit is refused before the session key signs, with the new `GrantError` reason
+    `EnableTooLarge` (`size`, `max`): enable such a session from the owner first (`Grant.install`).
+  - `Session.validate` reports `CONFIG_TOO_LARGE` for more than 32,767 `Policy.spend` limits, and for call conditions an
+    `ArgPolicy` can't hold (offsets from 2^216 − 1, more than 65,535 words).
 
-### Minor Changes
+- `Policy.rateLimit` and `Policy.gas` take `usageKey` (32 non-zero bytes of hex): the limit is then counted with every
+  session of the account configured with the same key and period, so renewing an agent (a new session and key, the same
+  policies) no longer resets its daily count and gas. Each session checks the shared usage against its own budget; only
+  the owner chooses keys, and usage stays per account. The pre-sign check, `Grant.getStatus` (each limit's new
+  `usageKey`) and `Grant.check` read the shared counter, before the new session is enabled too. `Session.validate`
+  refuses a malformed or zero key (`INVALID_DATA`).
 
-- 7f71f55: Automatically resolve imported local session keys in Node.js for `executions.execute()`
-  and `sign()`, without requiring `resolveSessionSigner`. SDK, CLI, and local MCP now
-  share the same encrypted files, OS-keyring unlock, and trusted installation bindings.
+- `Paymaster.circle` asks for 300,000 paymaster verification gas instead of 200,000, and takes `verificationGasLimit` to
+  change it. Circle's check of an agent's permit (an ERC-1271 check through the session) measured 181,000 to 218,000 gas,
+  so agents' operations could fail with AA33. Unused verification gas isn't charged (EntryPoint 0.7 penalises only
+  unused call and postOp gas); it raises the operation's prefund, the permitted USDC (refunded) and `Policy.gas`'s
+  worst-case count by 100,000 × `maxFeePerGas`. Overrides of the paymaster's gas after building it can go.
 
-  Keep browser bundles free of native keyring dependencies through conditional exports.
-  Custom resolvers remain supported, and `localSigning: false` disables automatic
-  key-store access. Managed operations do not load the local key store. Add Node-only
-  storage APIs at `@namera-ai/sdk/node` for custom import workflows.
+- New `Grant.laneNonceKey(lane)`, `Grant.laneOf(nonceKey)` and `Grant.lanes` (in both the Promise and the Effect entries):
+  how a `Grant.toAccount` lane maps to Kernel's EntryPoint nonce key for Smart Sessions (`0x00 ‖ 0x01 ‖ SmartSession ‖
+  lane`), so integrators no longer reimplement Kernel's nonce-key layout.
 
-  Accept plain IDs and hex addresses in SDK client inputs while preserving typed
-  namespaces, supported chain IDs, and bigint amounts. Export SDK input types and
-  validate inputs against protocol schemas before requests or signing.
+- A session made without `sponsored: true` refuses every paymaster, and the SDK now says so:
+  
+  - the bundler helpers refuse an agent's account with a paymaster when its session isn't sponsored, before signing
+    (`CompatError`, new code `SESSION_NOT_SPONSORED`, also in `Compat.check` and `Compat.matrix()`, version 2026-11-30);
+  - `Session.validate(session, { paymaster })` warns `SESSION_NOT_SPONSORED`;
+  - Smart Sessions' `PaymasterValidationNotEnabled` still decodes to `PolicyViolationError` `PaymasterNotAllowed`, whose
+    message and hint now name the `sponsored: true` flag.
+- Updated dependencies [`0507663`, `0507663`, `0507663`]:
+  - @namera-ai/contracts@2.0.0-rc.1
 
-- 4b4bfc5: Replace legacy address enrichment with Alchemy portfolios. Remove address-metadata endpoints and models, add exact per-asset USD values, and support explicit portfolio refresh with five-minute account caching. Clients must stop reading `addressMetadata` and use asset metadata instead.
-- e87b570: Add 1Claw-managed smart-account owners and session keys, including custody-aware creation, owner approvals, execution, and signing. Support local and managed session keys with either passkey-owned or 1Claw-managed accounts.
-
-  Use the same SDK execution and signing methods, CLI commands, and MCP tools for both session-key custody types. Managed session keys require no local key import or signer resolver; local keys continue signing on the client. Add public custody and signing-method schemas and fix managed smart-account signature verification.
-
-  For self-funded managed executions, configure `maxGasCostWei` on `NameraClient`. Managed signature completion is not automatically retried: retrying a lost result with a new signing request may consume another signature allowance.
-
-### Patch Changes
-
-- Updated dependencies [4b4bfc5]
-- Updated dependencies [e87b570]
-  - @namera-ai/protocol@1.3.0
-  - @namera-ai/api@1.3.0
-
-## 1.2.0
-
-### Patch Changes
-
-- Updated dependencies [33c0e76]
-- Updated dependencies [ad5a126]
-- Updated dependencies [5afe5dc]
-  - @namera-ai/protocol@1.2.0
-  - @namera-ai/api@1.2.0
-
-## 1.1.1
-
-### Patch Changes
-
-- c21bde9: Update repository, issue tracker, and documentation links to thenamespace/namera.
-- Updated dependencies [c21bde9]
-  - @namera-ai/api@1.1.1
-  - @namera-ai/protocol@1.1.1
-
-## 1.1.0
-
-### Minor Changes
-
-- 1e14605: Add optional flags and guided wallet/session-key selection for execution, simulation, signing, and signature verification. Improve validation and recovery instructions, transaction summaries, and MCP connection output while preserving structured JSON responses.
-
-  Expose `client.executions.get(executionId)` in the SDK for full execution details, including transaction hashes, account, session key, and actor information.
-
-- 69c4a6a: Migrate to Effect 4.0.1 stable and refresh runtime dependencies. Effect-based
-  consumers must also upgrade from the release candidate to 4.0.1 and use the
-  stable module paths, including `effect/http-api` instead of
-  `effect/unstable/httpapi`. Public HTTP routes and payloads are unchanged.
-
-  Refresh the CLI's pinned npm dependency tree and retain existing signing formats
-  and encrypted credential storage behavior across the dependency upgrades.
-
-### Patch Changes
-
-- Updated dependencies [69c4a6a]
-  - @namera-ai/api@1.1.0
-  - @namera-ai/protocol@1.1.0
-
-## 1.0.3
-
-### Patch Changes
-
-- @namera-ai/api@1.0.3
-  - @namera-ai/protocol@1.0.3
-
-## 1.0.2
-
-### Patch Changes
-
-- @namera-ai/api@1.0.2
-  - @namera-ai/protocol@1.0.2
-
-## 1.0.1
-
-### Patch Changes
-
-- f20b191: Align Effect dependencies on 4.0.0-rc.117 and update the corresponding runtime APIs. Lock the CLI's published dependency tree to prevent incompatible transitive prereleases from breaking startup. Verify release tarballs through clean npm installations, including CLI login/MCP commands and SDK imports.
-- Updated dependencies [f20b191]
-  - @namera-ai/api@1.0.1
-  - @namera-ai/protocol@1.0.1
-
-## 1.0.0
+## 2.0.0-rc.0
 
 ### Major Changes
 
-- 395dcb1: Release Namera 1.0.0 with self-custodial smart accounts, locally stored session keys,
-  scoped execution and signing, and a local stdio MCP server with browser authorization.
-  Use https://api.namera.ai by default. This replaces the pre-1.0 client interfaces.
+- Namera v2: a rewrite on viem and Effect, with no compatibility with 1.x. This is a release candidate, and the
+  contracts it uses are unaudited (internal security reviews only).
+  
+  - **One account:** Kernel 3.3 on EntryPoint 0.7, deployed through its factory or on an EOA through EIP-7702. Namera's
+    contracts are deployed on Base, Sepolia, Base Sepolia, Arbitrum Sepolia and OP Sepolia.
+  - **Two mirrored APIs:** the Promise API (`@namera-ai/sdk`) and the Effect API (`@namera-ai/sdk/effect`), with every
+    module also importable on its own (`@namera-ai/sdk/Grant`), plus the `./node`, `./browser`, `./decorators` and
+    `./otel` entries. `effect` (^4.1.5) and `viem` (^2.58.4) are peers. The SDK depends on the exact `ox` its viem
+    uses (0.14.67), so an app bundles one ox: upgrade viem and the SDK together.
+  - **Errors:** one `Data.TaggedError` class per failure family, with a tagged `reason`: `ChainError`, `AccountError`,
+    `SessionError`, `GrantError`, `PolicyViolationError`, `KeystoreError`, `SessionKeyError`, `BundlerError`,
+    `PaymasterError`, `CompatError` and `SerializationError`. Each carries viem's error fields, where it happened
+    (`ChainError` has `method`, `chainId` and `url`) and a hint, never an endpoint's credentials. Raw viem and ox errors
+    become a `ChainError` with the original as the `cause`. `NameraError` holds the union, `isNameraError` (safe across
+    duplicate copies of the package) and `decode`.
+  - `Session.now()` returns the current time in the seconds sessions use; the Effect form reads `Clock`.
+
+### Minor Changes
+
+- Policies and sessions. `Policy.*` builders cover calls with conditions inferred from the ABI (`call`,
+  `erc20Transfer`, `erc20Approve`, `nativeTransfer`, `anyCall`), spend, value, rate and gas limits, `approvals` with a
+  cap per token, typed-data signing with field conditions, execution policies and custom policies. `Session.from`,
+  `Session.expiresIn`, `Session.validate` (every problem with a stable code), `Session.describe`,
+  `Session.getPermissionId` and `Session.toSmartSession`, which compiles a session to Namera's contracts. Failures are
+  `SessionError` (`InvalidSession`).
+  
+  - Every session needs `Policy.gas` (`GAS_LIMIT_REQUIRED`): the agent sets the fees, which the account pays without a
+    paymaster.
+  - `Policy.spend` always counts approvals of its token, so approving then pulling can't bypass the budget.
+  - A lower bound on an integer narrower than 256 bits also caps the word at the type's range.
+  - `Session.validate` refuses a policy listed twice (`DUPLICATE_POLICY`). Given `paymaster` and `chainId`, it warns
+    `SESSION_PERMIT_REQUIRED` for Circle's paymaster without a permit policy.
+
+- Keys and session keys for agents.
+  
+  - `Key`: a key's public half, with its addresses per chain namespace (`Key.address`, `Key.caip10`; `eip155` now,
+    `tron` and `solana` reserved).
+  - `Keystore`: stores that hold keys by curve (secp256k1, ed25519, p256) and sign inside the store. `memory`,
+    `encryptedJson` (exported with `toJson`) and `from` (your own backend) work everywhere; `Keystore.file` and
+    `Keystore.osKeychain` (with the optional peer `@napi-rs/keyring`) are in `@namera-ai/sdk/node`, and
+    `Keystore.webCrypto` in `@namera-ai/sdk/browser`. `Keystore.toAccount` turns a secp256k1 key into a viem account.
+  - The Effect API's `Keystore.CurrentKeystore` service carries a key store through a program's context:
+    `Keystore.layer(store)`, `layerMemory` and `layerEncryptedJson(options)`, with `layerFile` and `layerOsKeychain` in
+    `@namera-ai/sdk/effect/node` and `layerWebCrypto` in `@namera-ai/sdk/effect/browser`. Where an API takes both a
+    store option and the service, the service wins.
+  - `SessionKey.ecdsa` and `SessionKey.ecdsaThreshold` (up to 69 signers), checked by `ECDSASessionValidator`, and
+    `SessionKey.passkey` and `SessionKey.passkeyThreshold` (up to 16 passkeys), checked by `WebAuthnValidator` from the
+    session's own config; `SessionKey.toValidatorData`.
+  - Failures are `KeystoreError` and `SessionKeyError`.
+
+- Kernel 3.3 accounts as viem `SmartAccount`s: `KernelAccount.from`, and `KernelAccount.fromEip7702` for an EOA
+  delegated to Kernel, built on `SmartAccount.from`, which takes viem's `toSmartAccount` options.
+  
+  - Owners are local keys, JSON-RPC wallets or passkeys (viem's `WebAuthnAccount`, through Namera's `WebAuthnValidator`):
+    one, or `{ passkeys, threshold }` for up to 16 passkeys of which `threshold` sign each operation.
+    `SmartAccount.signUserOperations` signs user operations on several chains with one prompt per passkey, prepared with
+    `SmartAccount.getMultichainStubSignature`.
+  - New accounts install Smart Sessions and SessionHook in their deploying operation (`sessions`, default `true`), and
+    deploy through ZeroDev's FactoryStaker, which is staked in the EntryPoint, so bundlers that enforce ERC-7562 accept
+    the deploying operation.
+  - `SmartAccount.detect` reads whether an address holds a Kernel 3.3 account (deployed or through EIP-7702) and whether
+    sessions are installed; any other account is `unsupported`. `SmartAccount.fromAddress` connects to Kernel accounts
+    other SDKs created. `SmartAccount.installSessions`, `installSessionsSync`, `installSessionsCalls` and
+    `isSessionsInstalled`.
+  - Owners after creation: `SmartAccount.getOwners`, and `addOwner`, `removeOwner`, `setThreshold`, `replaceOwner` and
+    `addOwnerValidator`, each also as `…Calls` to batch and `…Sync` to wait.
+  - Failures are `AccountError` (`NotSupported`, `SessionsNotInstalled`, `SigningFailed`, `InvalidOptions`,
+    `ChainMismatch`, `OwnerNotFound`, `OwnerExists`, `ThresholdUnreachable`, `OperationNotSupported`).
+
+- Grants: a session the owner signed for an agent.
+  
+  - `Grant.create`, `prepare` and `from`: the owner signs the session's EIP-712 `MultiChainSession` through the account,
+    once per chain (Kernel binds the chain in its ERC-1271 domain), and nothing is sent. `install` and `installSync`
+    enable it on chain now; otherwise the agent's first operation does.
+  - `Grant.verify` checks the session digests and the owner's signature (ERC-6492 for undeployed accounts).
+    `serialize` and `parse` read and write canonical JSON or a compact `nmr1_` token, and `parse` refuses anything
+    else, unknown fields included. `describe` lists what a grant allows.
+  - After a grant: `revoke`, `revokeSync` and `revokeCalls` remove an enabled session, or revoke an unused grant's
+    enable signature, on one chain or every chain. `update`, `updateSync` and `updateCalls` add and remove policies in
+    place and revoke the old enable signature. Reads need no key: `getStatus`, `getRemainingLimit`, `isEnabled`,
+    `getUsage` (operations from the EntryPoint's logs), `list` and `watchStatus`.
+  - Failures are `GrantError` (`Malformed`, `VersionUnsupported`, `InvalidSignature`, `SignerMismatch`,
+    `ChainNotCovered`, `DigestMismatch`, `PolicyNotFound`, `RemovalWidens`: removing a call policy while
+    `Policy.anyCall` stays).
+
+- `Grant.toAccount`: the agent's viem smart account under a grant. It sends user operations through viem's bundler
+  client on 2^16 parallel nonce lanes (the first enables the session, and deploys the account when its factory allows
+  it), and signs typed data with ERC-7739 session signatures bound to the session's permission id. Before the session
+  key signs, each operation and signature is checked against the session's policies, with the limits' usage read from
+  the chain, and a breach is refused with `PolicyViolationError` (`CallNotAllowed`, `ArgumentRejected`,
+  `SpendLimitExceeded`, `SessionRevoked`, …). `Grant.check` runs the same check without a key.
+
+- `Grant.toProvider({ grant, signer, client, bundler, paymaster? })` (and the Effect API's `Grant.toProvider`) wraps the
+  agent's account in an EIP-1193 provider for wagmi, viem's `custom` transport and other wallet-expecting tools. It
+  answers the account and chain, EIP-5792 2.0.0 (`wallet_sendCalls` as one atomic user operation, with ERC-7677
+  `paymasterService` sponsorship through `Paymaster.erc7677`; `wallet_getCallsStatus` with 100 pending, 200 confirmed,
+  400 dropped and 500 reverted; `wallet_getCapabilities`), `eth_signTypedData_v4` with session signatures, and forwards
+  reads to the client's node. Anything that would sign or send otherwise is refused with 4200, and policy refusals are
+  4100 with `NameraError.toJSON(error)` as `data`.
+
+- Bundlers, paymasters and combinations, as viem configuration. `Bundler.pimlico`, `alchemy` (with Alchemy's bundler
+  sponsorship), `candide`, `zerodev` (with UltraRelay), `etherspot` and `from` return `{ transport, userOperation }` for
+  `createBundlerClient`: the vendor's endpoint for the client's chain, fees from the vendor's own method, and its
+  estimate quirks. `Paymaster.pimlico`, `pimlicoErc20`, `alchemy`, `candide`, `zerodev`, `etherspot`, `circle` and
+  `erc7677` return viem paymasters: stub requests with zeroed gas, missing paymaster gas filled in, signed fields never
+  changed, and Circle's USDC permit signed by the account (the owner, or an agent's session key under a
+  `Policy.signTypedData`).
+  
+  `Compat.check` and `Compat.matrix` hold the combination rules from Namera's live tests on Base Sepolia and Sepolia
+  (`PAYMASTER_BUNDLER_BOUND`, `PAYMASTER_AGENT_UNSUPPORTED`, `SPONSORSHIP_BUNDLER_BOUND`, `EIP7702_UNSUPPORTED`,
+  `SLOW_INCLUSION`, `SESSION_PERMIT_REQUIRED`, `NOT_ON_CHAIN`), and the bundler helpers refuse a combination that can't
+  work with `CompatError` before signing (`strict: false` sends anyway). `NameraError.decode` turns bundler and
+  paymaster failures into `PolicyViolationError`, `BundlerError` (`Rejected`, `Unsupported`, `Dropped`),
+  `PaymasterError` (`Rejected`, `PolicyInactive`, `InsufficientBalance`, `BundlerBound`) and `CompatError`
+  (`Incompatible`), with API keys kept out of every error.
+
+- `@namera-ai/sdk/decorators`: `client.extend(nameraActions())` adds Namera's network functions under `client.namera`
+  (`grant` and `account`), each bound to the client and forwarding to the standalone function. Public clients get the
+  reads; bundler clients also get the owner operations (`grant.revoke`, `account.installSessions`, …), which are a type
+  error on a public client. The decorator's types infer only whether the client has bundler actions, so decorating a
+  client costs about 600 type instantiations.
+
+- `@namera-ai/sdk/otel`: `Otel.install()` (Promise API) and `Otel.layer` (Effect API) send Namera's spans
+  (`Namera.Grant.create`, `Namera.SmartAccount.detect`, …) to the app's global OpenTelemetry tracer provider, nested
+  under the active span. Spans carry `namera.chain.id`, `namera.account.type` and `namera.grant.id`, never keys,
+  signatures or URLs, and failures are recorded with URLs redacted, including those in a `ChainError`'s viem cause.
+  `@effect/opentelemetry` and `@opentelemetry/api` are optional peers; without `./otel`, no span code is bundled.
+
+- `NameraError.toJSON(error)` and `NameraError.fromJSON(json)` send errors across process boundaries: plain, versioned
+  JSON (`format: 1`) with the family and reason tags and fields, a `{ name, message }` summary of the cause and viem's
+  error fields, never keys, signatures or URLs with credentials; read back as the same family and reason classes, so
+  `instanceof`, the guards and `Effect.catchReason` work on the other side. Input that isn't a serialized error fails with
+  the new `SerializationError` (`Malformed`, `VersionUnsupported`), which joins the `NameraError` union.
 
 ### Patch Changes
 
-- Updated dependencies [395dcb1]
-  - @namera-ai/api@1.0.0
-  - @namera-ai/protocol@1.0.0
+- Updated dependencies [`6b33b78`, `6b33b78`, `6b33b78`, `6b33b78`]:
+  - @namera-ai/contracts@2.0.0-rc.0

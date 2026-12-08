@@ -1,0 +1,131 @@
+---
+title: SpendPolicy
+description: "How Namera's SpendPolicy contract limits ERC-20 spending per token and period on chain, what it counts, how budgets reset, and what it can't see."
+summary: "ERC-20 budgets per token and period, what counts toward them and when they reset."
+prompt: "Read https://namera.ai/docs/contracts/spend-policy.md. Explain how SpendPolicy counts what the agent in this project spends, when its budgets reset, and which token movements it can't see, such as signed permits or old allowances. Check our Policy.spend limits against that and propose changes before making them."
+type: concept
+---
+
+`SpendPolicy` is a user operation policy that limits how much of each ERC-20 token a session may spend per period,
+across every call of an operation. It counts transfers, and approvals when the limit says so.
+
+## What it counts
+
+For each limit, the policy reads every call of the operation and adds up the amount each call moves of the limit's
+token:
+
+| Call | Counts |
+| --- | --- |
+| `transfer(to, amount)` on the token | `amount` |
+| `transferFrom(from, to, amount)` on the token | `amount` |
+| `approve(spender, amount)` or `increaseAllowance(spender, amount)` on the token | `amount`, when `countApprovals` is set |
+| Permit2's `approve(token, spender, amount, expiration)` for the token | `amount`, when `countApprovals` is set |
+| Any other function of the token | Unlimited, so the budget fails |
+| Empty calldata to the token | Nothing |
+| Calls to other contracts | Nothing |
+
+The policy can't tell what an unknown function of a limited token moves, such as `transferAndCall`, so it fails
+closed. Calldata too short to hold its amount fails the same way.
+
+The amount requested counts, not the amount that moved. A fee-on-transfer or rebasing token counts what was asked.
+
+## Configuration
+
+`initData` is `abi.encode(Limit[])`, or `abi.encode(Limit[], bytes32 usageKey)` to share the spending with other
+sessions:
+
+```solidity title="SpendPolicy.sol"
+struct Limit {
+    address token;
+    uint256 amount; // the budget per period, in the token's units
+    uint256 period; // seconds; 0 is the session's lifetime
+    bool countApprovals;
+}
+```
+
+- A token may have several limits with different periods, such as a daily budget and a lifetime one. Each limit is
+  checked and charged.
+- Two limits on the same token and period are refused, since they would share one counter.
+- A configuration holds at most 32,767 limits, and the token can't be the zero address.
+- An amount above 2^208 − 1 is stored as 2^208 − 1. A period above 2^47 − 1 seconds is refused.
+- `initData` must be exactly the ABI encoding, with no trailing bytes. A usage key needs at least one limit and can't
+  be zero.
+
+A malformed configuration reverts with `InvalidLimit(index)` when the session is enabled.
+
+## How limits reset
+
+Periods are aligned to the Unix epoch: a period of `86400` is a UTC day, from midnight to midnight. A period of `0`
+is the session's lifetime and never resets.
+
+ERC-7562 bans reading the clock during validation, so the agent states the time it sends at. It appends one 32-byte
+word after the ABI encoding of the account's `execute` calldata. The session key's signature covers that word.
+
+- The policy charges the period containing the stated time.
+- It returns that period's first and last second as validation data, so the EntryPoint accepts the operation only
+  inside that period. A false time can't charge the wrong period.
+- An operation that spends nothing needs no stated time. An operation that spends in a periodic limit without one
+  fails.
+
+Each counter keeps only its latest period. The first charge in a new period starts the count again from zero.
+
+## Shared budgets
+
+With a **usage key**, 32 non-zero bytes the owner chooses, every limit counts under that key for the account instead
+of under the session's own configuration. Sessions of the same account with the same key share each token's and
+period's spending, so a renewed or second agent doesn't get a fresh budget.
+
+- Each session checks the shared spending against its own `amount`. The largest budget under a key is the real
+  limit, and a session with a smaller one is refused once the shared spending passes it.
+- Only the owner configures a session's policies, so a session can't join a key.
+- Counters stay keyed by the account and by Smart Sessions, so a key never reaches another account.
+
+Without a key, each session counts its own. Re-enabling a session, or changing only its budget, keeps its usage.
+Changing a limit's period starts a new counter, with a full budget.
+
+## State
+
+The policy stores each session's configuration and one counter per scope, token and period, all keyed by the account.
+Two views read the counters:
+
+- `usage(configId, multiplexer, account, tag, period, time)` returns what the session has used in the period
+  containing `time`.
+- `usageOfKey(usageKey, multiplexer, account, tag, period, time)` reads a usage key's shared counter, even before any
+  session under it is enabled.
+
+For `SpendPolicy`, `tag` is the token address, left-padded to 32 bytes. See
+[Read session state](/docs/contracts/read-session-state).
+
+## In the SDK
+
+`Policy.spend({ token, amount, period, usageKey })` compiles to `SpendPolicy`. The SDK always sets `countApprovals`,
+since `ApprovalPolicy` caps each approval but not their total. All of a session's spend limits go in one
+`SpendPolicy` configuration and share one usage key or none. See [Limit spending](/docs/sdk/limit-spending) and the
+[`Policy.spend` reference](/docs/reference/sdk/policy#spend).
+
+<Callout tone="danger" title="Spending outside calls isn't counted">
+  **An agent can move tokens the policy never sees.** A spender pulling with an allowance given before the session,
+  a signed approval (ERC-2612 `permit`, Permit2 permits, EIP-3009) and a token paymaster's `postOp` aren't calls, so
+  they aren't counted. Keep signing narrow with `SignaturePolicy`, or add an execution policy that measures balances.
+</Callout>
+
+## Gotchas
+
+- **Unlimited approvals are refused.** Budgets cap at 2^208 − 1, so an approval of `type(uint256).max` never fits a
+  limit that counts approvals. Approve a finite amount.
+- **A failed execution keeps its charge.** Budgets are charged during validation. A reverted operation is still
+  included and paid for, so its spending stays counted, under a usage key for every session sharing it.
+- **Budgets reset at fixed times.** A session can spend a full budget at the end of one period and again at the start
+  of the next.
+- **Approvals count in the period that grants them.** Approvals staged over several periods can be pulled in one.
+- **A limit covers one token address.** A token that moves the same balance through a second address is counted only
+  at the listed one.
+- **Under a shared key, a later period wins.** Once one session charges the next period, another session's operation
+  stated in the earlier period fails. Its agent restates the time and resends.
+
+## Next steps
+
+- [ValuePolicy](/docs/contracts/value-policy): a budget for native currency.
+- [ApprovalPolicy](/docs/contracts/approval-policy): cap each approval.
+- [Read session state](/docs/contracts/read-session-state): read what a session has spent.
+- [SpendPolicy reference](/docs/reference/contracts/spend-policy).

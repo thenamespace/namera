@@ -1,188 +1,119 @@
 # @namera-ai/sdk
 
-TypeScript client for Namera's programmable wallets. Create and manage accounts and session keys with explicitly permitted workspace
-API keys, or simulate calls, submit transactions, and sign within delegated
-permissions. Methods return promises with typed success and error results.
+Session keys with on-chain policies for AI agents, on Kernel 3.3 smart accounts, built on viem.
 
-## Requirements
+The owner signs a session once, off chain: which calls an agent's key may make, how much it may spend, how often, and
+how much gas it may use. The account's contracts check every operation against it, and the owner revokes it with one
+signature. Works with Kernel 3.3 on EntryPoint 0.7, deployed through its factory or on an EOA with EIP-7702.
 
-Node.js 24.14+ or a browser with Fetch and Web Crypto. Issue an API key in the
-dashboard. Execution needs grants to installed active sessions; provisioning needs
-explicit workspace management permissions. Keep API
-keys in server-side applications, never public browser bundles.
+> **Unaudited release candidate.** Version 2 is a rewrite, not compatible with 1.x. Its contracts have had internal
+> security reviews only, no external audit, and there is no bug bounty. Use small amounts. Report vulnerabilities as
+> [`SECURITY.md`](../../SECURITY.md) describes.
 
-## Installation
+## Install
 
-Choose your package manager:
-
-```sh
-npm install @namera-ai/sdk
-pnpm add @namera-ai/sdk
-yarn add @namera-ai/sdk
-bun add @namera-ai/sdk
-```
-
-## Quick start
-
-Set `NAMERA_API_KEY` in your environment. Save this as `index.ts` and run
-`node index.ts`:
-
-```ts
-import { NameraClient } from "@namera-ai/sdk";
-
-const apiKey = process.env.NAMERA_API_KEY;
-if (!apiKey) throw new Error("Set NAMERA_API_KEY");
-
-const namera = new NameraClient({ apiKey });
-const result = await namera.wallets.list();
-
-if (result.success) {
-  console.log(result.data);
-} else {
-  console.error(result.error.message);
-}
-```
-
-The default API is `https://api.namera.ai`. Set `baseUrl` for another deployment.
-
-## Create and manage accounts
-
-Issue a key with `wallet:create`, `wallet:read`, `session-key:create`,
-`session-key:read`, and `session-key:install` for a provisioning backend. These
-permissions cover all existing and future accounts in that workspace. Creation
-and installation can grant full control of managed accounts; use execution-only
-session grants for restricted agents.
-
-```ts
-const account = await namera.wallets.create({
-  namespace: "eip155",
-  metadata: { version: 1, name: "Backend treasury" },
-  owner: { type: "namera-managed", provider: "1claw" },
-});
-if (!account.success) throw new Error(account.error.message);
-console.log(account.data);
-```
-
-`wallets.createPasskeyRegistrationOptions()` starts a passkey ceremony on an
-origin allowlisted when issuing the key. Your authenticated backend relays options
-and browser responses; the API key never enters the browser. Finish through
-`wallets.create({ owner: { type: "passkey", verificationId, response }, ... })`.
-
-`sessionKeys.create()` accepts a local public key or provisions a managed 1Claw
-signer. It grants this API-key actor access but leaves installation pending.
-Use [`@namera-ai/templates`](https://namera.ai/docs/sdk/guides/templates) to build reusable
-permissions and spread its output into the same creation input.
-`prepareOperation({ sessionKeyId, chainId, kind: "install" })` prepares the exact
-stored configuration. Review and validate it, then explicitly call
-`approveOperation()` with managed approval or a browser passkey assertion.
-`getOperation()` tracks confirmation, `getActiveOperation()` recovers interrupted
-approval, and `cancelOperation()` cancels unsigned work.
-
-The SDK generates provisioning/preparation idempotency keys internally and reuses
-them across supported transient retries. A new invocation is a new request.
-Passkey account creation and local session registration do not automatically retry.
-
-`sessionKeys.revoke()` disables server grants; it does not remove onchain authority.
-Use `kind: "uninstall"` with `session-key:uninstall` to explicitly remove each
-installed network, then wait for receipt confirmation.
-
-See [account management guides](https://namera.ai/docs/sdk/guides/accounts/create-accounts).
-
-## Simulate a transaction
-
-This example checks a zero-value call on Base Sepolia without submitting it.
-Replace the example wallet ID, session-key ID, and recipient. The selected key
-must have installed authority on that network and permit the call.
-
-```ts
-import { NameraClient, type ExecuteRequest } from "@namera-ai/sdk";
-
-const namera = new NameraClient({ apiKey: process.env.NAMERA_API_KEY! });
-const request = {
-  namespace: "eip155",
-  walletId: "0199dfe1-0000-7000-8000-000000000001",
-  sessionKeyId: "0199dfe1-0000-7000-8000-000000000002",
-  chainId: "eip155:84532",
-  calls: [{ to: "0x2222222222222222222222222222222222222222", value: 0n, data: "0x" }],
-  sponsor: true,
-} satisfies ExecuteRequest;
-
-const result = await namera.executions.simulate(request);
-if (result.success) console.log(result.data);
-else console.error(result.error.message);
-```
-
-When ready to submit, pass the request to `namera.executions.execute()`.
-Its successful response contains a `submissionId`; poll
-`namera.executions.getStatus(submissionId)` for confirmation. Submission is not
-confirmation. Repeating `execute()` creates a separate attempt.
-
-## Authentication
-
-Configure exactly one of `apiKey`, `accessToken`, or `getAccessToken`. An
-asynchronous supplier lets your application refresh OAuth tokens:
-
-```ts
-import { NameraClient } from "@namera-ai/sdk";
-
-const namera = new NameraClient({
-  getAccessToken: async () => {
-    const token = process.env.NAMERA_ACCESS_TOKEN;
-    if (!token) throw new Error("Set NAMERA_ACCESS_TOKEN");
-    return token;
-  },
-});
-
-const result = await namera.sessionKeys.list();
-if (result.success) console.log(result.data);
-else console.error(result.error.message);
-```
-
-Authentication does not bypass grants, policies, or onchain installation checks.
-
-## Signing and fees
-
-Local and 1Claw-managed sessions use the same `executions.execute()` and `sign()`
-methods. Managed sessions need no local key. For local sessions, import the
-dashboard's encrypted export with the CLI:
+The release candidate is published under the `rc` tag; `latest` is still 1.x.
 
 ```sh
-npx @namera-ai/cli session-key import <encrypted-export> --host https://api.namera.ai
+pnpm add @namera-ai/sdk@rc viem effect
 ```
 
-The Node SDK opens that encrypted store only when local signing is needed. It
-must run as the same OS user against the same API origin, with an accessible
-keyring. There is no plaintext fallback. Browser integrations use an explicit
-`resolveSessionSigner`; `localSigning: false` disables Node's automatic resolver.
+`viem` and `effect` are peer dependencies, needed even for the Promise API. Optional peers: `@napi-rs/keyring` for the
+OS keychain key store, `@effect/opentelemetry` and `@opentelemetry/api` for `@namera-ai/sdk/otel`. See
+[Installation](https://namera.ai/docs/sdk/installation).
 
-The SDK validates prepared calls, account, network, authority, expiry, and fee
-consent before local signing. Custom signer bindings must come from the
-owner-approved configuration, not the server preparation being validated.
+## Quickstart
 
-Gas sponsorship defaults to `true`. Self-funded execution requires an explicit
-`maxGasCostWei` ceiling on the client, or on a custom local signer. Sponsorship
-pays gas, not transferred value. Message signing requires separate signature
-permission; transaction expiry does not revoke existing onchain signature authority.
+The owner defines a session for the agent's key and signs a grant. The agent turns the grant into a viem smart account
+at the owner's address and sends operations the session allows.
 
-## Results and retries
+```ts
+import { Bundler, Grant, KernelAccount, Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { createPublicClient, erc20Abi, http, parseEther, parseUnits } from "viem"
+import type { Hex } from "viem"
+import { createBundlerClient } from "viem/account-abstraction"
+import { privateKeyToAccount } from "viem/accounts"
+import { baseSepolia } from "viem/chains"
 
-Successful calls return `{ success: true, data }`. Failures return
-`{ success: false, error }`; `error.kind` distinguishes API, contract, network,
-signer, and unexpected failures. Declared API failures retain their typed `cause`.
+const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+const MERCHANT = "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const agentKey = privateKeyToAccount(process.env.AGENT_KEY as Hex)
 
-Preparation retries reuse one idempotency key. Execution completion retries reuse
-the same submission and signature. Managed signature completion is not retried
-automatically: a new signing call after a lost response may consume another
-signature allowance. Low-level `prepare`/`complete` methods expose transport;
-callers must independently validate any payload they sign.
+// The owner: a Kernel account, a session for the agent's key, and one signature.
+const account = await KernelAccount.from({ client, owner: privateKeyToAccount(process.env.OWNER_KEY as Hex) })
+const session = Session.from({
+  signer: SessionKey.ecdsa(agentKey.address),
+  validUntil: Session.expiresIn({ days: 7 }),
+  policies: [
+    Policy.erc20Transfer({ token: USDC, to: [MERCHANT], amount: { lte: parseUnits("25", 6) } }),
+    Policy.spend({ token: USDC, amount: parseUnits("100", 6), period: "day" }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+const grant = await Grant.create({ account, session })
 
-Authenticated requests reject redirects. Configure the final API URL. An injected
-`fetch` is trusted with credentials and must honor the manual redirect policy.
+// The agent: acts from the owner's account, within the session.
+const agent = await Grant.toAccount(client, { grant, signer: agentKey })
+const bundler = createBundlerClient({
+  account: agent,
+  client,
+  ...Bundler.pimlico({ apiKey: process.env.PIMLICO_API_KEY as string })
+})
+await bundler.sendUserOperation({
+  calls: [{ to: USDC, abi: erc20Abi, functionName: "transfer", args: [MERCHANT, parseUnits("10", 6)] }]
+})
+```
 
-## Documentation
+The SDK checks each operation against the session before the session key signs, and the contracts on chain refuse
+anything outside it. The [quickstart](https://namera.ai/docs/sdk/quickstart) runs this step by step on Base Sepolia.
 
-- [SDK guides and reference](https://namera.ai/docs/sdk)
-- [Client architecture](https://github.com/thenamespace/namera/blob/main/architecture/integrations/sdk.md)
-- [Local key storage](https://github.com/thenamespace/namera/blob/main/architecture/integrations/local-keys.md)
+## Concepts
 
-Use matching versions of the SDK, API, protocol, and CLI packages.
+- **Account:** a Kernel 3.3 smart account, `KernelAccount.from` or `KernelAccount.fromEip7702`, with a key or passkey
+  owner. [Smart accounts](https://namera.ai/docs/sdk/smart-accounts)
+- **Session key:** the agent's key, held in a `Keystore` (memory, encrypted JSON, files, OS keychain or WebCrypto).
+  [Session keys](https://namera.ai/docs/sdk/session-keys)
+- **Session and policies:** the key, a validity window and `Policy.*` limits: allowed calls, argument checks, spend,
+  native value, rate and gas limits, signatures. Deny by default.
+  [Sessions and policies](https://namera.ai/docs/sdk/sessions-and-policies),
+  [policy registry](https://namera.ai/policies)
+- **Grant:** the session bound to the account by the owner's signature, serialized as a token for the agent. Its
+  first operation enables it on chain. [Grants](https://namera.ai/docs/sdk/grants)
+- **Lifecycle:** `Grant.getStatus` reads usage and remaining limits; `Grant.revoke` ends it.
+  [Grant lifecycle](https://namera.ai/docs/sdk/grant-lifecycle), [Revoke a grant](https://namera.ai/docs/sdk/revoke-a-grant)
+- **Infrastructure:** `Bundler.*` and `Paymaster.*` presets for common vendors, and `Compat.check` to refuse a
+  combination that can't work before signing. [Choose a bundler](https://namera.ai/docs/sdk/choose-a-bundler)
+
+## Entry points
+
+| Entry point                 | What it exports                                                     |
+| --------------------------- | ------------------------------------------------------------------- |
+| `@namera-ai/sdk`            | The Promise API: `Session`, `Policy`, `Grant`, accounts, keys, ...  |
+| `@namera-ai/sdk/effect`     | The same modules and names, returning an `Effect` with typed errors |
+| `@namera-ai/sdk/node`       | File and OS keychain key stores (Node, Bun, Deno)                   |
+| `@namera-ai/sdk/browser`    | WebCrypto key store (browsers)                                      |
+| `@namera-ai/sdk/decorators` | `nameraActions()`, the optional viem client decorator               |
+| `@namera-ai/sdk/otel`       | `Otel`, the optional OpenTelemetry bridge                           |
+
+The Effect API mirrors the Promise API module for module, with tagged errors and services such as
+`Keystore.CurrentKeystore`. See [The Effect API](https://namera.ai/docs/sdk/the-effect-api).
+
+## Supported
+
+- **Account:** Kernel 3.3 on EntryPoint 0.7 only.
+- **Chains:** Base, Sepolia, Base Sepolia, Arbitrum Sepolia and OP Sepolia. See
+  [Supported chains](https://namera.ai/docs/sdk/supported-chains).
+- **Runtimes:** Node 22.19 and later, Bun, Deno, Cloudflare Workers and browsers.
+
+## Links
+
+- [Documentation](https://namera.ai/docs/sdk)
+- [API reference](https://namera.ai/docs/reference)
+- [Security checklist](https://namera.ai/docs/sdk/security-checklist)
+- [`@namera-ai/contracts`](https://www.npmjs.com/package/@namera-ai/contracts): ABIs and deployment addresses
+- [Changelog](./CHANGELOG.md)
+
+## License
+
+[Apache-2.0](./LICENSE)

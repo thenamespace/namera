@@ -1,13 +1,4 @@
 {
-  "title": "Documentation",
-  "pages": [
-    "index",
-    "why-namera",
-    "getting-started",
-    "---Core Concepts---",
-    "...concepts",
-    "sdk",
-    "cli",
-    "mcp"
-  ]
+  "title": "Docs",
+  "pages": ["sdk", "contracts", "reference"]
 }

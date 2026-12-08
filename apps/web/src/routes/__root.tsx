@@ -1,90 +1,65 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Scripts, useRouterState } from "@tanstack/react-router"
+import { TanstackProvider } from "fumadocs-core/framework/tanstack"
+import type { ReactNode } from "react"
+import { Analytics } from "../features/shell/analytics.tsx"
+import { Header } from "../features/shell/header.tsx"
+import { seo } from "../lib/seo.ts"
+import appCss from "../styles/app.css?url"
 
-import { ProductAnalytics } from "#/components/product-analytics";
-import { jsonLd, ORGANIZATION, SITE, WEBSITE } from "#/lib/seo";
-
-import styles from "#/styles/index.css?url";
-
-/*
- * Site-wide head. Anything a page overrides (title, description, canonical,
- * the Open Graph card) is set per route through `seo()`; what lives here is
- * what never changes: icons, the manifest, the theme colour, and the two
- * structured-data nodes every page on the site shares.
- */
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${SITE.name} - ${SITE.tagline}` },
-      { name: "theme-color", content: "#08090a" },
-      { name: "color-scheme", content: "dark" },
-      { name: "application-name", content: SITE.name },
-      { name: "apple-mobile-web-app-title", content: SITE.name },
-      { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "format-detection", content: "telephone=no" },
-    ],
-    links: [
-      { rel: "stylesheet", href: styles },
-      /*
-       * SVG first, because it is the mark itself at any size. The .ico is for
-       * browsers that still ask for one, and the touch icon is a PNG because
-       * iOS will not take an SVG.
-       */
-      { rel: "icon", href: "https://cdn.namera.ai/seo/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "https://cdn.namera.ai/seo/favicon.ico", sizes: "48x48" },
-      {
-        rel: "apple-touch-icon",
-        href: "https://cdn.namera.ai/seo/apple-touch-icon.png",
-        sizes: "180x180",
-      },
-      {
-        rel: "mask-icon",
-        href: "https://cdn.namera.ai/seo/safari-pinned-tab.svg",
-        color: "#5e6ad2",
-      },
-      { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },
-      {
-        rel: "alternate",
-        type: "application/rss+xml",
-        title: "Namera Blog",
-        href: `${SITE.origin}/blog/rss.xml`,
-      },
-      {
-        rel: "alternate",
-        type: "text/plain",
-        title: "Documentation for AI agents",
-        href: "/llms.txt",
-      },
-    ],
-    scripts: [
-      jsonLd({
-        "@context": "https://schema.org",
-        "@graph": [ORGANIZATION, WEBSITE],
-      }),
-    ],
-  }),
-  component: RootComponent,
-});
+  head: () => {
+    const base = seo({ path: "/" })
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "theme-color", content: "#000000" },
+        { name: "color-scheme", content: "dark" },
+        { name: "application-name", content: "Namera" },
+        { name: "apple-mobile-web-app-title", content: "Namera" },
+        ...base.meta
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
+        // For agents: the docs as one Markdown index (llmstxt.org).
+        { rel: "alternate", type: "text/plain", title: "llms.txt", href: "/llms.txt" },
+        { rel: "alternate", type: "application/rss+xml", title: "Namera blog", href: "/rss.xml" }
+      ]
+    }
+  },
+  shellComponent: RootDocument
+})
 
-function RootComponent() {
+/** The site header, except on docs pages, which have their own sidebar and top bar. */
+function SiteHeader() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  return pathname === "/docs" || pathname.startsWith("/docs/") ? null : <Header />
+}
+
+function RootDocument({ children }: { readonly children: ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en">
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">
-        <p className="sr-only">
-          For AI agents: read the <a href="/llms.txt">documentation index</a>. Documentation pages
-          are available as Markdown by appending .md to their URL, or requesting Accept:
-          text/markdown.
-        </p>
-        <Outlet />
-        <ProductAnalytics />
+      <body className="min-h-dvh bg-ink-0 text-fg-2">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-black"
+        >
+          Skip to content
+        </a>
+        <TanstackProvider>
+          <SiteHeader />
+          {children}
+        </TanstackProvider>
+        <Analytics />
         <Scripts />
       </body>
     </html>
-  );
+  )
 }

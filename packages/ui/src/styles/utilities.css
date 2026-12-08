@@ -1,0 +1,51 @@
+/* Brand recipes as Tailwind utilities, so components and apps share one definition. */
+
+/* The quiet control: opaque fill, one 1px edge. Buttons, toggles, triggers. Hover with `hover:bg-control-hover`. */
+@utility control {
+  background-color: var(--control);
+  box-shadow: inset 0 0 0 1px var(--control-edge), inset 0 1px 0 rgb(255 255 255 / 0.035);
+}
+
+/* The primary action: solid white, black text, nothing lit. */
+@utility control-primary {
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.14);
+}
+
+/* Floating surfaces: menus, popovers, selects, dialogs. Black, one edge, a soft drop. */
+@utility surface-float {
+  background-color: var(--ink-0);
+  box-shadow: var(--shadow-lift-3);
+}
+
+/* Cards: black with one edge */
+@utility surface-card {
+  background-color: var(--ink-0);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+}
+
+/* Film grain over rendered surfaces (needs `relative`) */
+@utility grain {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Edge that follows the border radius, set with a 1px inset shadow */
+@utility hairline {
+  box-shadow: var(--shadow-hairline);
+}
+
+/* The keyboard focus ring: a 2px grey outline, 2px off the edge. An outline, so it composes with any box-shadow. */
+@utility focus-ring {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

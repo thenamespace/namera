@@ -1,25 +1,12 @@
 ---
 title: "Namera × 1Claw: Managed Wallets for AI Agents"
-description: "Namera accounts and session keys can now be owned by a key that lives inside 1Claw's HSM-backed vault. Here is why we added it and how the integration works."
-tags: ["Product", "Agent wallets", "Security"]
-cover: blog/managed-accounts-on-namera-backed-by-1claw/cover.webp
-authors:
-  - name: Vedant Chainani
-    url: https://envoy1084.xyz
-date: "2026-10-16"
-seo:
-  keywords:
-    [
-      "managed agent wallets",
-      "1Claw integration",
-      "HSM signing keys",
-      "agent wallet custody",
-      "ERC-4337 smart account owner",
-      "session keys for AI agents",
-      "envelope encryption",
-      "managed session keys",
-      "Namera managed accounts",
-    ]
+description: Namera accounts and session keys can now be owned by a key that lives inside 1Claw's HSM-backed vault. Here is why we added it and how the integration works.
+date: 2026-10-16
+authors: [vedant]
+category: announcements
+featured: true
+cover: /blog/managed-accounts-on-namera-backed-by-1claw/cover.webp
+tags: [agent wallets, security, 1claw, integrations]
 ---
 
 Every Namera account has an owner. The owner is the only identity that can install or remove the onchain permissions an agent runs under. Until now that owner was always a passkey, held by a person, approved through a WebAuthn prompt in the dashboard.
@@ -182,6 +169,6 @@ Managed session keys behave the same way from the agent's side. The SDK, CLI, or
 
 In the dashboard, **Create account** now offers **User-owned passkey** and **1Claw Managed**. **Create session key** has a custody selector with **User Owned** and **1Claw Managed**. The free plan includes three managed accounts and five managed session keys per workspace, separate from the allowances for passkey accounts and local keys.
 
-If you are provisioning from a backend, the [SDK documentation](https://namera.ai/docs/sdk) covers both owner types. The integration itself is open source in the [Namera repository](https://github.com/thenamespace/namera).
+If you are provisioning from a backend, the [SDK documentation](/docs/sdk) covers both owner types. The integration itself is open source in the [Namera repository](https://github.com/thenamespace/namera).
 
 Managed custody is not a replacement for passkeys and local keys. It is the option for the cases where those did not fit, built on a provider whose only job is keeping keys where they cannot be read.

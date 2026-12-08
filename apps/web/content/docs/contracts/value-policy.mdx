@@ -1,0 +1,69 @@
+---
+title: ValuePolicy
+description: "How Namera's ValuePolicy contract limits the native currency, such as ETH, that an AI agent's session sends per period across every call, gas excluded."
+summary: "Caps the ETH a session sends per period across all its calls, with gas left out."
+prompt: "Read https://namera.ai/docs/contracts/value-policy.md. Explain how ValuePolicy counts the native value this project's agent sends, and check that our Policy.value budget and our Policy.gas together bound every way ETH can leave the account. Don't change any code until I agree."
+type: concept
+---
+
+`ValuePolicy` is a user operation policy that limits how much native currency a session may send per period. It adds
+up the value of every call in an operation and charges it against one budget.
+
+## What it counts
+
+The policy reads the calls of the account's `execute`, single or batch, and sums their `value`. A call to any other
+account function counts no value.
+
+It counts call values, not gas. The agent sets each operation's fees, and without a paymaster the account pays them
+from its balance or EntryPoint deposit. [`GasPolicy`](/docs/contracts/gas-policy) limits that cost.
+
+## Configuration
+
+`initData` is `abi.encode(uint256 amount, uint256 period)`, or `abi.encode(uint256 amount, uint256 period, bytes32
+usageKey)` to share the budget with other sessions of the account.
+
+- `amount` is in wei. An amount above 2^207 − 1 is stored as 2^207 − 1.
+- `period` is in seconds, `0` for the session's lifetime. A period above 2^47 − 1 is refused.
+- `initData` must be exactly two or three words, and a usage key can't be zero. Anything else reverts with
+  `InvalidLimit(0)`.
+
+## How limits reset
+
+`ValuePolicy` resets like every Namera limit. Periods are aligned to the Unix epoch, a period of `0` never resets,
+and the agent states the time it sends at so the policy charges the right period without reading the clock. An
+operation that sends no value needs no stated time. See [SpendPolicy](/docs/contracts/spend-policy#how-limits-reset).
+
+With a usage key, every session of the account with the same key and period draws on one counter, each checking it
+against its own `amount`. See [Shared budgets](/docs/contracts/spend-policy#shared-budgets).
+
+## State
+
+The policy keeps one counter per scope and period, keyed by the account. `usage` and `usageOfKey` read it with the
+tag `keccak256("namera.value")`. See [Read session state](/docs/contracts/read-session-state).
+
+## In the SDK
+
+`Policy.value({ amount, period, usageKey })` compiles to `ValuePolicy`. A session takes one. It limits value the
+session's call policies already allow, such as `Policy.nativeTransfer`. See
+[Send native value](/docs/sdk/send-native-value) and the
+[`Policy.value` reference](/docs/reference/sdk/policy#value).
+
+<Callout tone="danger" title="Value is not the only way native currency leaves">
+  **The gas fee isn't counted.** An agent without a gas limit can spend the account's balance on fees. Every session
+  needs a `GasPolicy`; the SDK refuses one without.
+</Callout>
+
+## Gotchas
+
+- **A failed execution keeps its charge.** The budget is charged during validation, so a reverted operation's value
+  stays counted.
+- **Budgets reset at fixed times.** A session can send a full budget at the end of one period and again at the start
+  of the next.
+- **Native and wrapped currency are separate.** On a chain whose native coin also has an ERC-20 interface, the
+  native value and the ERC-20 are separate budgets.
+
+## Next steps
+
+- [GasPolicy](/docs/contracts/gas-policy): limit the fees.
+- [SpendPolicy](/docs/contracts/spend-policy): limit ERC-20 tokens.
+- [ValuePolicy reference](/docs/reference/contracts/value-policy).

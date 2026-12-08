@@ -1,0 +1,5 @@
+# The faces the site loads are tracked; other font files in public/fonts stay local.
+public/fonts/*
+!public/fonts/ABCFavoritVariable.ttf
+!public/fonts/DomaineDisplayVF-Roman.ttf
+!public/fonts/DomaineDisplayVF-Italic.ttf

@@ -1,0 +1,122 @@
+---
+title: SessionHook
+description: "How Namera's SessionHook contract runs a session's execution policies before and after its calls on a Kernel account, and ties each operation to its session."
+summary: "Runs a session's execution policies around its calls and tags each operation with its session."
+prompt: "Read https://namera.ai/docs/contracts/session-hook.md. Explain how SessionHook would run the execution policies in this project's sessions, how the calldata tag ties each operation to its session, and why a rejected execution still costs gas. Check that every session with Policy.execution also has Policy.rateLimit and Policy.gas."
+type: concept
+---
+
+`SessionHook` is the contract that runs a session's **execution policies**: checks that run around an operation's
+calls instead of during validation, so they can see what the operation actually did.
+
+## Why execution policies
+
+Validation policies run during `validateUserOp`, before the calls happen. ERC-7562 forbids them from reading oracles,
+balances or the clock there. Execution policies run in the execution phase, where those rules don't apply: a policy
+can record balances before the calls and compare them after.
+
+Namera ships the infrastructure. Applications write the policies. See
+[Write an execution policy](/docs/contracts/write-an-execution-policy).
+
+## Two roles in one contract
+
+`SessionHook` is two things at once:
+
+- **A user operation policy of the session.** Its `initData`, `abi.encode(ExecutionPolicyData[])`, lists the
+  session's execution policies and their configuration, at most 8. The owner's session signature covers it.
+- **The hook Kernel binds to Smart Sessions' validation.** Kernel runs every Smart Sessions operation through
+  `executeUserOp` and calls the hook's `preCheck` before and `postCheck` after. Its install data is
+  `abi.encode(address smartSession)`.
+
+```solidity title="SessionHook.sol"
+struct ExecutionPolicyData {
+    address policy;
+    bytes initData;
+}
+```
+
+When Smart Sessions enables the session, the hook stores the list and calls each policy's
+`initializeWithMultiplexer`. A listed contract that doesn't report `IExecutionPolicy` through ERC-165 is refused
+with `NotExecutionPolicy`.
+
+## The tag
+
+Calldata, not state, carries the session from validation to execution. A session operation with execution policies
+ends with a **tag**:
+
+```text title="userOp.callData"
+executeUserOp ‖ execute(…) ‖ time ‖ permissionId ‖ keccak256("namera.session-hook.tag")
+```
+
+`tag(permissionId)` returns the tail. The session key signs every byte of the calldata, so a tag can't be stripped or
+swapped, and the account executes exactly those bytes.
+
+**During validation**, `SessionHook`'s check requires:
+
+- the tag naming its own session;
+- a plain `execute`, wrapped in `executeUserOp`;
+- no call to the hook, the account, Smart Sessions, the EntryPoint or the session's execution policies, which could
+  reset what the policies measure;
+- the hook still bound to Smart Sessions on the account.
+
+Smart Sessions also rejects a tag naming another session, with `InvalidSessionHookTag`.
+
+**During execution**, `preCheck` reads the tag, checks the session is still enabled with the hook among its
+policies, and runs each policy's `preCheck`. After the calls, `postCheck` runs each policy's `postCheck` with the
+context its `preCheck` returned.
+
+An untagged operation, such as one from a session without execution policies, passes through.
+
+## The lock
+
+While a session operation runs, between `preCheck` and `postCheck`, the hook holds a lock for the account in
+transient storage. During it:
+
+- `onInstall`, `onUninstall` and `initializeWithMultiplexer` revert with `ReentrantCheck`, so the operation can't
+  change the policies it is measured by;
+- a nested check for the same account reverts.
+
+The hook holds the lock around every Smart Sessions operation, tagged or not, since Kernel doesn't report a
+validator's hook as installed. Once installed for one Smart Sessions module, it can't be reinstalled for another
+without an uninstall.
+
+## Failures
+
+The hook never catches a failure. A policy that reverts, or runs out of gas, rejects the operation. On Kernel the
+receipt carries `ExecutionPolicyViolation(permissionId, policy, reason)`; a revert inside one of the operation's own
+calls is reported as `ExecutionReverted()` instead, so simulate to explain it.
+
+<Callout tone="warn" title="A rejected execution still costs gas">
+  An execution policy rejects the operation after it is included, so the account pays for it, unlike a validation
+  failure. The SDK requires `Policy.rateLimit` and `Policy.gas` on every session with execution policies.
+</Callout>
+
+## Views
+
+| Function | Returns |
+| --- | --- |
+| `getExecutionPolicies(account, permissionId)` | The session's execution policies |
+| `getSmartSession(account)` | The Smart Sessions module the hook serves, or zero when not installed |
+| `isInitialized(account)` | Whether the hook is installed on the account |
+| `configId(account, permissionId)` | The configuration id Smart Sessions gives the hook for the session |
+| `policyConfigId(sessionConfigId, index)` | The configuration id of the session's `index`th execution policy |
+| `tag(permissionId)` | The tail a session operation's calldata ends with |
+
+## In the SDK
+
+`Policy.execution({ address, initData })` adds an execution policy to a session, and the SDK appends the tag to
+every operation of that session. A new Kernel account installs Smart Sessions with `SessionHook` bound. See
+[Write a custom policy](/docs/sdk/write-a-custom-policy) and the
+[`Policy.execution` reference](/docs/reference/sdk/policy#execution).
+
+## Gotchas
+
+- **Remove sessions with execution policies before uninstalling the hook.** An operation validated earlier in the
+  same bundle would execute after the uninstall without them.
+- **Balance checks don't see the gas fee.** The fee leaves during validation, before `preCheck`.
+
+## Next steps
+
+- [Write an execution policy](/docs/contracts/write-an-execution-policy).
+- [Architecture](/docs/contracts/architecture): the whole check.
+- [SessionHook reference](/docs/reference/contracts/session-hook).

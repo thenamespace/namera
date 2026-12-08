@@ -1,62 +1,70 @@
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import posthog from "@posthog/rollup-plugin"
+import tailwindcss from "@tailwindcss/vite"
+import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import react from "@vitejs/plugin-react"
+import { fumadocsMdx } from "fumadocs-mdx/vite"
+import { nitro } from "nitro/vite"
+import { defineConfig, loadEnv } from "vite"
 
-import posthog from "@posthog/rollup-plugin";
-import tailwindcss from "@tailwindcss/vite";
-import viteReact from "@vitejs/plugin-react";
-import { fumadocsMdx } from "fumadocs-mdx/vite";
-import { nitro } from "nitro/vite";
-import { defaultClientConditions, defineConfig } from "vite";
+// The site's origin: `VITE_SITE_URL` when set; on Vercel, its production domain or the deployment's own URL, so a
+// preview's canonical links, OG tags, sitemap and robots point at the preview. Unset, the site is https://namera.ai.
+const vercelHost = process.env["VERCEL_ENV"] === "production"
+  ? process.env["VERCEL_PROJECT_PRODUCTION_URL"]
+  : process.env["VERCEL_BRANCH_URL"] ?? process.env["VERCEL_URL"]
+const siteUrl = process.env["VITE_SITE_URL"] ?? (vercelHost === undefined ? undefined : `https://${vercelHost}`)
 
-const posthogProjectId = process.env.POSTHOG_CLI_PROJECT_ID ?? "";
-const posthogRelease = process.env.POSTHOG_RELEASE_VERSION ?? "";
-if (process.env.POSTHOG_CLI_API_KEY && (!posthogProjectId || !posthogRelease)) {
-  throw new Error("PostHog source-map uploads require a project ID and release version");
+// The deploy's commit ties analytics events and error stack traces to a release: the Docker build's GIT_SHA, or
+// Vercel's. Local builds are "dev".
+const release = (process.env["GIT_SHA"] ?? process.env["VERCEL_GIT_COMMIT_SHA"] ?? "dev").slice(0, 12)
+
+/**
+ * Source maps go to PostHog error tracking from deploy builds that hold a personal API key and a project id; they are
+ * deleted after upload, so the site never serves them. The keys have no `VITE_` prefix, so they are read with
+ * `loadEnv` (the environment or .env.local), and a local build ("dev" release) never uploads.
+ */
+function sourceMaps(mode: string) {
+  const env = loadEnv(mode, process.cwd(), "POSTHOG_")
+  // The Docker build passes every variable, empty when it isn't configured: empty counts as missing.
+  const personalApiKey = env["POSTHOG_PERSONAL_API_KEY"] || undefined
+  const projectId = env["POSTHOG_PROJECT_ID"] || undefined
+  if (personalApiKey === undefined || projectId === undefined || release === "dev") return []
+  return [
+    posthog({
+      personalApiKey,
+      projectId,
+      host: env["POSTHOG_APP_HOST"] ?? "https://eu.posthog.com",
+      sourcemaps: { enabled: true, releaseName: "namera-web", releaseVersion: release, deleteAfterUpload: true }
+    })
+  ]
 }
 
-export default defineConfig({
-  resolve: {
-    conditions: ["namera-source", ...defaultClientConditions],
-    /*
-     * The app's React comes from the workspace source condition, while a
-     * pre-bundled dependency resolves its own peer copy out of .vite/deps.
-     * Two Reacts means every hook a dependency calls throws "Invalid hook
-     * call", which is what @paper-design/shaders-react hit. Pin both to one.
-     */
-    dedupe: ["react", "react-dom"],
-    tsconfigPaths: true,
+export default defineConfig(({ mode }) => ({
+  define: {
+    "import.meta.env.VITE_RELEASE": JSON.stringify(release),
+    ...(siteUrl === undefined ? {} : { "import.meta.env.VITE_SITE_URL": JSON.stringify(siteUrl) })
   },
   plugins: [
-    fumadocsMdx({
-      index: { target: "vite" },
-      macro: false,
-      // Keep the existing legal renderer and use processed Markdown for blog search.
-      globalOptions: { mdxOptions: { rehypeCodeOptions: false, remarkStructureOptions: false } },
-    }),
+    // Compiles the MDX collections in source.config.ts into `.source/`; must run before the app plugins.
+    fumadocsMdx(),
     tailwindcss(),
-    tanstackStart(),
-    // Keep Shiki's JS WASM loader; native unwasm exports conflict with Vite 8.
+    // Every page renders on demand and is cached (see src/lib/cache.ts): nothing is prerendered, so a new page, OG
+    // image or feed entry needs no full rebuild, and the server sees every request (agent reads are counted).
+    tanstackStart({ router: { quoteStyle: "double", semicolons: false } }),
+    react(),
+    // A Node server in a Docker image (apps/web/Dockerfile), or Vercel's output when built there. Static assets ship
+    // with .br and .gz copies. No WebAssembly: Takumi stays an external, traced package and loads its native binary
+    // (bundled, it pulls in the WASM build), and the wasm condition would swap shiki/core for its Oniguruma build.
     nitro({
+      preset: process.env["VERCEL"] === "1" ? "vercel" : "node-server",
+      compressPublicAssets: { gzip: true, brotli: true },
       wasm: false,
-      // Use Takumi's native Node backend and retain package-relative runtime assets.
-      exportConditions: ["namera-source", "!unwasm"],
-      rolldownConfig: { external: ["takumi-js/response"] },
-      traceDeps: ["takumi-js"],
+      exportConditions: ["!unwasm"],
+      rolldownConfig: { external: ["takumi-js/response", "takumi-js/node"] },
+      traceDeps: ["takumi-js"]
     }),
-    viteReact(),
-    ...(process.env.POSTHOG_CLI_API_KEY
-      ? [
-          posthog({
-            personalApiKey: process.env.POSTHOG_CLI_API_KEY,
-            projectId: posthogProjectId,
-            host: "https://eu.posthog.com",
-            sourcemaps: {
-              enabled: true,
-              releaseName: "namera-web",
-              releaseVersion: posthogRelease,
-              deleteAfterUpload: true,
-            },
-          }),
-        ]
-      : []),
+    ...sourceMaps(mode)
   ],
-});
+  server: { port: 3000, strictPort: true },
+  // The production server, run locally, binds IPv4 so local checks reach it.
+  preview: { host: "127.0.0.1" }
+}))

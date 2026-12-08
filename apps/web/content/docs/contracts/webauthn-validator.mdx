@@ -1,0 +1,89 @@
+---
+title: WebAuthnValidator
+description: "How Namera's WebAuthnValidator contract checks passkeys as smart account owners and as session keys, and what it verifies in a WebAuthn assertion."
+summary: "Verifies passkeys as account owners and as session keys, and what it checks in an assertion."
+prompt: "Read https://namera.ai/docs/contracts/webauthn-validator.md. Explain how WebAuthnValidator checks the passkeys this project uses, as owners or as session keys. If we build passkey signatures outside the SDK, check the header, assertion order, user verification flag and P-256 backend against the page."
+type: concept
+---
+
+`WebAuthnValidator` is a contract that checks passkey signatures in two roles: as an ERC-7579 validator (module type
+1) for the account's passkey owners, and as a stateless session validator (module type 7) for passkey session keys.
+
+## Passkey owners
+
+Installed on the account, the validator holds up to 16 passkeys and a threshold: how many of them must sign.
+
+- `onInstall(data)` takes `abi.encode(uint256 threshold, Passkey[] passkeys)`, and replaces any state an earlier
+  install left.
+- The account calls `addPasskey`, `removePasskey(credentialId)` and `setThreshold(threshold)` to manage them. A
+  removal that would leave fewer passkeys than the threshold reverts.
+- `getPasskeys(account)` returns the threshold, the credential ids and the passkeys.
+
+```solidity title="WebAuthnAssertion.sol"
+struct Passkey {
+    bytes32 x; // the P-256 public key
+    bytes32 y;
+    bool requireUserVerification; // require the UV flag: biometrics or a PIN
+    bytes32 rpIdHash; // sha256(rpId) to pin, or zero for any
+}
+```
+
+A passkey's credential id is `keccak256(abi.encode(x, y))`. A key that isn't a point on the P-256 curve is refused.
+
+For ERC-1271, the passkeys sign `replaySafeHash(account, hash)`, an EIP-712 digest in the validator's domain that
+binds the signature to the account and the chain. See [Add a passkey owner](/docs/sdk/add-a-passkey-owner).
+
+## Passkey session keys
+
+As a session validator, it reads the passkeys from the session's configuration instead of storage, so nothing is
+installed on the account. The configuration is `abi.encode(uint256 threshold, Passkey[] passkeys)`, as for
+`onInstall`, and the SDK caps it at 16 passkeys. See
+[Use a passkey as a session key](/docs/sdk/use-a-passkey-as-a-session-key).
+
+## The signature
+
+A signature holds a header and at least `threshold` assertions, packed, with every length checked:
+
+```text title="signature"
+mode (1) ‖ backend (1) ‖ [multichain: root (32) ‖ proofLength (1) ‖ proof (32 × proofLength)]
+  ‖ count (1) ‖ assertion × count
+
+assertion := credentialId (32) ‖ r (32) ‖ s (32) ‖ challengeIndex (2) ‖ typeIndex (2)
+  ‖ authenticatorDataLength (2) ‖ authenticatorData ‖ clientDataJSONLength (2) ‖ clientDataJSON
+```
+
+- **Mode 0, direct.** Every assertion signs the hash being validated.
+- **Mode 1, multichain.** Every assertion signs `multichainChallenge(root)`, and the proof shows the operation hash
+  is a leaf of `root`. One passkey prompt then covers operations on several chains. It works for the owner's
+  operations only, not for ERC-1271 or session keys.
+- **Backend.** `0` verifies P-256 with the precompile at `0x100` (RIP-7212 or EIP-7951), `1` in Solidity. The signer
+  chooses, and must pick the precompile only where the chain has it.
+- **Assertions** are ordered by strictly increasing credential id, so a passkey counts once.
+
+Trailing bytes make the signature invalid.
+
+## What it checks in an assertion
+
+Following WebAuthn Level 3 where it means something on chain:
+
+- `clientDataJSON` has `"type":"webauthn.get"` at `typeIndex`, and the base64url challenge at `challengeIndex`;
+- `authenticatorData` is at least 37 bytes and has the User Present flag;
+- it has the User Verified flag when the passkey requires it;
+- Backup State isn't set without Backup Eligible;
+- it starts with `rpIdHash` when the passkey pins one;
+- the P-256 signature over `sha256(authenticatorData ‖ sha256(clientDataJSON))` is valid, with `s` in the lower half
+  of the curve order.
+
+The origin, the top origin, the signature counter and extensions are not checked. The browser and the authenticator
+enforce the origin, and the rest needs state or has no meaning on chain.
+
+<Callout tone="warn" title="The precompile backend needs a real precompile">
+  On a chain without P-256 at `0x100`, choose the Solidity backend. Namera's deploy pre-flight requires a chain's
+  `0x100` to reject an invalid P-256 signature before it deploys there.
+</Callout>
+
+## Next steps
+
+- [ECDSASessionValidator](/docs/contracts/ecdsa-session-validator): secp256k1 session keys.
+- [Manage owners](/docs/sdk/manage-owners): add and remove passkeys.
+- [WebAuthnValidator reference](/docs/reference/contracts/webauthn-validator).

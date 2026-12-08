@@ -8,344 +8,444 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as BlogRouteRouteImport } from './routes/blog/route'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as legalPrivacyPolicyRouteImport } from './routes/(legal)/privacy-policy'
-import { Route as legalTermsRouteImport } from './routes/(legal)/terms'
-import { Route as seoRobotsDottxtRouteImport } from './routes/(seo)/robots[.]txt'
-import { Route as seoSitemapDotxmlRouteImport } from './routes/(seo)/sitemap[.]xml'
-import { Route as BlogIndexRouteImport } from './routes/blog/index'
-import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
-import { Route as BlogRssDotxmlRouteImport } from './routes/blog/rss[.]xml'
-import { Route as DocsSplatRouteImport } from './routes/docs/$'
-import { Route as ApiDocsSearchRouteImport } from './routes/api/docs/search'
-import { Route as seoOgDocsSplatRouteImport } from './routes/(seo)/og/docs/$'
-import { Route as ApiDocsMarkdownSplatRouteImport } from './routes/api/docs/markdown/$'
+import { Route as rootRouteImport } from "./routes/__root"
+import { Route as IndexRouteImport } from "./routes/index"
+import { Route as LlmsFullDottxtRouteImport } from "./routes/llms-full[.]txt"
+import { Route as LlmsDottxtRouteImport } from "./routes/llms[.]txt"
+import { Route as RobotsDottxtRouteImport } from "./routes/robots[.]txt"
+import { Route as RssDotxmlRouteImport } from "./routes/rss[.]xml"
+import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml"
+import { Route as ApiSearchRouteImport } from "./routes/api/search"
+import { Route as BlogIndexRouteImport } from "./routes/blog/index"
+import { Route as BlogSlugRouteImport } from "./routes/blog/$slug"
+import { Route as BlogChar123slugChar125DotmdRouteImport } from "./routes/blog/{$slug}[.]md"
+import { Route as DocsSplatRouteImport } from "./routes/docs/$"
+import { Route as DocsChar123Char125DotmdRouteImport } from "./routes/docs/{$}[.]md"
+import { Route as EcosystemIndexRouteImport } from "./routes/ecosystem/index"
+import { Route as EcosystemSlugRouteImport } from "./routes/ecosystem/$slug"
+import { Route as EcosystemChar123slugChar125DotmdRouteImport } from "./routes/ecosystem/{$slug}[.]md"
+import { Route as OgSplatRouteImport } from "./routes/og/$"
+import { Route as PoliciesIndexRouteImport } from "./routes/policies/index"
+import { Route as PoliciesSlugRouteImport } from "./routes/policies/$slug"
+import { Route as PoliciesChar123slugChar125DotmdRouteImport } from "./routes/policies/{$slug}[.]md"
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogRouteRoute = BlogRouteRouteImport.update({
-  id: '/blog',
-  path: '/blog',
+const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
+  id: "/llms-full.txt",
+  path: "/llms-full.txt",
   getParentRoute: () => rootRouteImport,
 } as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: "/llms.txt",
+  path: "/llms.txt",
   getParentRoute: () => rootRouteImport,
 } as any)
-const legalPrivacyPolicyRoute = legalPrivacyPolicyRouteImport.update({
-  id: '/(legal)/privacy-policy',
-  path: '/privacy-policy',
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: "/robots.txt",
+  path: "/robots.txt",
   getParentRoute: () => rootRouteImport,
 } as any)
-const legalTermsRoute = legalTermsRouteImport.update({
-  id: '/(legal)/terms',
-  path: '/terms',
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: "/rss.xml",
+  path: "/rss.xml",
   getParentRoute: () => rootRouteImport,
 } as any)
-const seoRobotsDottxtRoute = seoRobotsDottxtRouteImport.update({
-  id: '/(seo)/robots.txt',
-  path: '/robots.txt',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: "/sitemap.xml",
+  path: "/sitemap.xml",
   getParentRoute: () => rootRouteImport,
 } as any)
-const seoSitemapDotxmlRoute = seoSitemapDotxmlRouteImport.update({
-  id: '/(seo)/sitemap.xml',
-  path: '/sitemap.xml',
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: "/api/search",
+  path: "/api/search",
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => BlogRouteRoute,
+  id: "/blog/",
+  path: "/blog/",
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => BlogRouteRoute,
+  id: "/blog/$slug",
+  path: "/blog/$slug",
+  getParentRoute: () => rootRouteImport,
 } as any)
-const BlogRssDotxmlRoute = BlogRssDotxmlRouteImport.update({
-  id: '/rss.xml',
-  path: '/rss.xml',
-  getParentRoute: () => BlogRouteRoute,
-} as any)
+const BlogChar123slugChar125DotmdRoute =
+  BlogChar123slugChar125DotmdRouteImport.update({
+    id: "/blog/{$slug}.md",
+    path: "/blog/{$slug}.md",
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DocsSplatRoute = DocsSplatRouteImport.update({
-  id: '/docs/$',
-  path: '/docs/$',
+  id: "/docs/$",
+  path: "/docs/$",
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiDocsSearchRoute = ApiDocsSearchRouteImport.update({
-  id: '/api/docs/search',
-  path: '/api/docs/search',
+const DocsChar123Char125DotmdRoute = DocsChar123Char125DotmdRouteImport.update({
+  id: "/docs/{$}.md",
+  path: "/docs/{$}.md",
   getParentRoute: () => rootRouteImport,
 } as any)
-const seoOgDocsSplatRoute = seoOgDocsSplatRouteImport.update({
-  id: '/(seo)/og/docs/$',
-  path: '/og/docs/$',
+const EcosystemIndexRoute = EcosystemIndexRouteImport.update({
+  id: "/ecosystem/",
+  path: "/ecosystem/",
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiDocsMarkdownSplatRoute = ApiDocsMarkdownSplatRouteImport.update({
-  id: '/api/docs/markdown/$',
-  path: '/api/docs/markdown/$',
+const EcosystemSlugRoute = EcosystemSlugRouteImport.update({
+  id: "/ecosystem/$slug",
+  path: "/ecosystem/$slug",
   getParentRoute: () => rootRouteImport,
 } as any)
+const EcosystemChar123slugChar125DotmdRoute =
+  EcosystemChar123slugChar125DotmdRouteImport.update({
+    id: "/ecosystem/{$slug}.md",
+    path: "/ecosystem/{$slug}.md",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OgSplatRoute = OgSplatRouteImport.update({
+  id: "/og/$",
+  path: "/og/$",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesIndexRoute = PoliciesIndexRouteImport.update({
+  id: "/policies/",
+  path: "/policies/",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesSlugRoute = PoliciesSlugRouteImport.update({
+  id: "/policies/$slug",
+  path: "/policies/$slug",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesChar123slugChar125DotmdRoute =
+  PoliciesChar123slugChar125DotmdRouteImport.update({
+    id: "/policies/{$slug}.md",
+    path: "/policies/{$slug}.md",
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/blog': typeof BlogRouteRouteWithChildren
-  '/pricing': typeof PricingRoute
-  '/privacy-policy': typeof legalPrivacyPolicyRoute
-  '/terms': typeof legalTermsRoute
-  '/robots.txt': typeof seoRobotsDottxtRoute
-  '/sitemap.xml': typeof seoSitemapDotxmlRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/blog/rss.xml': typeof BlogRssDotxmlRoute
-  '/docs/$': typeof DocsSplatRoute
-  '/blog/': typeof BlogIndexRoute
-  '/api/docs/search': typeof ApiDocsSearchRoute
-  '/og/docs/$': typeof seoOgDocsSplatRoute
-  '/api/docs/markdown/$': typeof ApiDocsMarkdownSplatRoute
+  "/": typeof IndexRoute
+  "/llms-full.txt": typeof LlmsFullDottxtRoute
+  "/llms.txt": typeof LlmsDottxtRoute
+  "/robots.txt": typeof RobotsDottxtRoute
+  "/rss.xml": typeof RssDotxmlRoute
+  "/sitemap.xml": typeof SitemapDotxmlRoute
+  "/api/search": typeof ApiSearchRoute
+  "/blog/$slug": typeof BlogSlugRoute
+  "/blog/{$slug}.md": typeof BlogChar123slugChar125DotmdRoute
+  "/docs/$": typeof DocsSplatRoute
+  "/docs/{$}.md": typeof DocsChar123Char125DotmdRoute
+  "/ecosystem/$slug": typeof EcosystemSlugRoute
+  "/ecosystem/{$slug}.md": typeof EcosystemChar123slugChar125DotmdRoute
+  "/og/$": typeof OgSplatRoute
+  "/policies/$slug": typeof PoliciesSlugRoute
+  "/policies/{$slug}.md": typeof PoliciesChar123slugChar125DotmdRoute
+  "/blog/": typeof BlogIndexRoute
+  "/ecosystem/": typeof EcosystemIndexRoute
+  "/policies/": typeof PoliciesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/pricing': typeof PricingRoute
-  '/privacy-policy': typeof legalPrivacyPolicyRoute
-  '/terms': typeof legalTermsRoute
-  '/robots.txt': typeof seoRobotsDottxtRoute
-  '/sitemap.xml': typeof seoSitemapDotxmlRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/blog/rss.xml': typeof BlogRssDotxmlRoute
-  '/docs/$': typeof DocsSplatRoute
-  '/blog': typeof BlogIndexRoute
-  '/api/docs/search': typeof ApiDocsSearchRoute
-  '/og/docs/$': typeof seoOgDocsSplatRoute
-  '/api/docs/markdown/$': typeof ApiDocsMarkdownSplatRoute
+  "/": typeof IndexRoute
+  "/llms-full.txt": typeof LlmsFullDottxtRoute
+  "/llms.txt": typeof LlmsDottxtRoute
+  "/robots.txt": typeof RobotsDottxtRoute
+  "/rss.xml": typeof RssDotxmlRoute
+  "/sitemap.xml": typeof SitemapDotxmlRoute
+  "/api/search": typeof ApiSearchRoute
+  "/blog/$slug": typeof BlogSlugRoute
+  "/blog/{$slug}.md": typeof BlogChar123slugChar125DotmdRoute
+  "/docs/$": typeof DocsSplatRoute
+  "/docs/{$}.md": typeof DocsChar123Char125DotmdRoute
+  "/ecosystem/$slug": typeof EcosystemSlugRoute
+  "/ecosystem/{$slug}.md": typeof EcosystemChar123slugChar125DotmdRoute
+  "/og/$": typeof OgSplatRoute
+  "/policies/$slug": typeof PoliciesSlugRoute
+  "/policies/{$slug}.md": typeof PoliciesChar123slugChar125DotmdRoute
+  "/blog": typeof BlogIndexRoute
+  "/ecosystem": typeof EcosystemIndexRoute
+  "/policies": typeof PoliciesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/blog': typeof BlogRouteRouteWithChildren
-  '/pricing': typeof PricingRoute
-  '/(legal)/privacy-policy': typeof legalPrivacyPolicyRoute
-  '/(legal)/terms': typeof legalTermsRoute
-  '/(seo)/robots.txt': typeof seoRobotsDottxtRoute
-  '/(seo)/sitemap.xml': typeof seoSitemapDotxmlRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/blog/rss.xml': typeof BlogRssDotxmlRoute
-  '/docs/$': typeof DocsSplatRoute
-  '/blog/': typeof BlogIndexRoute
-  '/api/docs/search': typeof ApiDocsSearchRoute
-  '/(seo)/og/docs/$': typeof seoOgDocsSplatRoute
-  '/api/docs/markdown/$': typeof ApiDocsMarkdownSplatRoute
+  "/": typeof IndexRoute
+  "/llms-full.txt": typeof LlmsFullDottxtRoute
+  "/llms.txt": typeof LlmsDottxtRoute
+  "/robots.txt": typeof RobotsDottxtRoute
+  "/rss.xml": typeof RssDotxmlRoute
+  "/sitemap.xml": typeof SitemapDotxmlRoute
+  "/api/search": typeof ApiSearchRoute
+  "/blog/$slug": typeof BlogSlugRoute
+  "/blog/{$slug}.md": typeof BlogChar123slugChar125DotmdRoute
+  "/docs/$": typeof DocsSplatRoute
+  "/docs/{$}.md": typeof DocsChar123Char125DotmdRoute
+  "/ecosystem/$slug": typeof EcosystemSlugRoute
+  "/ecosystem/{$slug}.md": typeof EcosystemChar123slugChar125DotmdRoute
+  "/og/$": typeof OgSplatRoute
+  "/policies/$slug": typeof PoliciesSlugRoute
+  "/policies/{$slug}.md": typeof PoliciesChar123slugChar125DotmdRoute
+  "/blog/": typeof BlogIndexRoute
+  "/ecosystem/": typeof EcosystemIndexRoute
+  "/policies/": typeof PoliciesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/blog'
-    | '/pricing'
-    | '/privacy-policy'
-    | '/terms'
-    | '/robots.txt'
-    | '/sitemap.xml'
-    | '/blog/$slug'
-    | '/blog/rss.xml'
-    | '/docs/$'
-    | '/blog/'
-    | '/api/docs/search'
-    | '/og/docs/$'
-    | '/api/docs/markdown/$'
+    | "/"
+    | "/llms-full.txt"
+    | "/llms.txt"
+    | "/robots.txt"
+    | "/rss.xml"
+    | "/sitemap.xml"
+    | "/api/search"
+    | "/blog/$slug"
+    | "/blog/{$slug}.md"
+    | "/docs/$"
+    | "/docs/{$}.md"
+    | "/ecosystem/$slug"
+    | "/ecosystem/{$slug}.md"
+    | "/og/$"
+    | "/policies/$slug"
+    | "/policies/{$slug}.md"
+    | "/blog/"
+    | "/ecosystem/"
+    | "/policies/"
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/pricing'
-    | '/privacy-policy'
-    | '/terms'
-    | '/robots.txt'
-    | '/sitemap.xml'
-    | '/blog/$slug'
-    | '/blog/rss.xml'
-    | '/docs/$'
-    | '/blog'
-    | '/api/docs/search'
-    | '/og/docs/$'
-    | '/api/docs/markdown/$'
+    | "/"
+    | "/llms-full.txt"
+    | "/llms.txt"
+    | "/robots.txt"
+    | "/rss.xml"
+    | "/sitemap.xml"
+    | "/api/search"
+    | "/blog/$slug"
+    | "/blog/{$slug}.md"
+    | "/docs/$"
+    | "/docs/{$}.md"
+    | "/ecosystem/$slug"
+    | "/ecosystem/{$slug}.md"
+    | "/og/$"
+    | "/policies/$slug"
+    | "/policies/{$slug}.md"
+    | "/blog"
+    | "/ecosystem"
+    | "/policies"
   id:
-    | '__root__'
-    | '/'
-    | '/blog'
-    | '/pricing'
-    | '/(legal)/privacy-policy'
-    | '/(legal)/terms'
-    | '/(seo)/robots.txt'
-    | '/(seo)/sitemap.xml'
-    | '/blog/$slug'
-    | '/blog/rss.xml'
-    | '/docs/$'
-    | '/blog/'
-    | '/api/docs/search'
-    | '/(seo)/og/docs/$'
-    | '/api/docs/markdown/$'
+    | "__root__"
+    | "/"
+    | "/llms-full.txt"
+    | "/llms.txt"
+    | "/robots.txt"
+    | "/rss.xml"
+    | "/sitemap.xml"
+    | "/api/search"
+    | "/blog/$slug"
+    | "/blog/{$slug}.md"
+    | "/docs/$"
+    | "/docs/{$}.md"
+    | "/ecosystem/$slug"
+    | "/ecosystem/{$slug}.md"
+    | "/og/$"
+    | "/policies/$slug"
+    | "/policies/{$slug}.md"
+    | "/blog/"
+    | "/ecosystem/"
+    | "/policies/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BlogRouteRoute: typeof BlogRouteRouteWithChildren
-  PricingRoute: typeof PricingRoute
-  legalPrivacyPolicyRoute: typeof legalPrivacyPolicyRoute
-  legalTermsRoute: typeof legalTermsRoute
-  seoRobotsDottxtRoute: typeof seoRobotsDottxtRoute
-  seoSitemapDotxmlRoute: typeof seoSitemapDotxmlRoute
+  LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiSearchRoute: typeof ApiSearchRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogChar123slugChar125DotmdRoute: typeof BlogChar123slugChar125DotmdRoute
   DocsSplatRoute: typeof DocsSplatRoute
-  ApiDocsSearchRoute: typeof ApiDocsSearchRoute
-  seoOgDocsSplatRoute: typeof seoOgDocsSplatRoute
-  ApiDocsMarkdownSplatRoute: typeof ApiDocsMarkdownSplatRoute
+  DocsChar123Char125DotmdRoute: typeof DocsChar123Char125DotmdRoute
+  EcosystemSlugRoute: typeof EcosystemSlugRoute
+  EcosystemChar123slugChar125DotmdRoute: typeof EcosystemChar123slugChar125DotmdRoute
+  OgSplatRoute: typeof OgSplatRoute
+  PoliciesSlugRoute: typeof PoliciesSlugRoute
+  PoliciesChar123slugChar125DotmdRoute: typeof PoliciesChar123slugChar125DotmdRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+  EcosystemIndexRoute: typeof EcosystemIndexRoute
+  PoliciesIndexRoute: typeof PoliciesIndexRoute
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
+    "/": {
+      id: "/"
+      path: "/"
+      fullPath: "/"
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteRouteImport
+    "/llms-full.txt": {
+      id: "/llms-full.txt"
+      path: "/llms-full.txt"
+      fullPath: "/llms-full.txt"
+      preLoaderRoute: typeof LlmsFullDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
+    "/llms.txt": {
+      id: "/llms.txt"
+      path: "/llms.txt"
+      fullPath: "/llms.txt"
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(legal)/privacy-policy': {
-      id: '/(legal)/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/privacy-policy'
-      preLoaderRoute: typeof legalPrivacyPolicyRouteImport
+    "/robots.txt": {
+      id: "/robots.txt"
+      path: "/robots.txt"
+      fullPath: "/robots.txt"
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(legal)/terms': {
-      id: '/(legal)/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof legalTermsRouteImport
+    "/rss.xml": {
+      id: "/rss.xml"
+      path: "/rss.xml"
+      fullPath: "/rss.xml"
+      preLoaderRoute: typeof RssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(seo)/robots.txt': {
-      id: '/(seo)/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof seoRobotsDottxtRouteImport
+    "/sitemap.xml": {
+      id: "/sitemap.xml"
+      path: "/sitemap.xml"
+      fullPath: "/sitemap.xml"
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(seo)/sitemap.xml': {
-      id: '/(seo)/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof seoSitemapDotxmlRouteImport
+    "/api/search": {
+      id: "/api/search"
+      path: "/api/search"
+      fullPath: "/api/search"
+      preLoaderRoute: typeof ApiSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/': {
-      id: '/blog/'
-      path: '/'
-      fullPath: '/blog/'
+    "/blog/": {
+      id: "/blog/"
+      path: "/blog"
+      fullPath: "/blog/"
       preLoaderRoute: typeof BlogIndexRouteImport
-      parentRoute: typeof BlogRouteRoute
+      parentRoute: typeof rootRouteImport
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/$slug'
-      fullPath: '/blog/$slug'
+    "/blog/$slug": {
+      id: "/blog/$slug"
+      path: "/blog/$slug"
+      fullPath: "/blog/$slug"
       preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof BlogRouteRoute
+      parentRoute: typeof rootRouteImport
     }
-    '/blog/rss.xml': {
-      id: '/blog/rss.xml'
-      path: '/rss.xml'
-      fullPath: '/blog/rss.xml'
-      preLoaderRoute: typeof BlogRssDotxmlRouteImport
-      parentRoute: typeof BlogRouteRoute
+    "/blog/{$slug}.md": {
+      id: "/blog/{$slug}.md"
+      path: "/blog/{$slug}.md"
+      fullPath: "/blog/{$slug}.md"
+      preLoaderRoute: typeof BlogChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/docs/$': {
-      id: '/docs/$'
-      path: '/docs/$'
-      fullPath: '/docs/$'
+    "/docs/$": {
+      id: "/docs/$"
+      path: "/docs/$"
+      fullPath: "/docs/$"
       preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/docs/search': {
-      id: '/api/docs/search'
-      path: '/api/docs/search'
-      fullPath: '/api/docs/search'
-      preLoaderRoute: typeof ApiDocsSearchRouteImport
+    "/docs/{$}.md": {
+      id: "/docs/{$}.md"
+      path: "/docs/{$}.md"
+      fullPath: "/docs/{$}.md"
+      preLoaderRoute: typeof DocsChar123Char125DotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(seo)/og/docs/$': {
-      id: '/(seo)/og/docs/$'
-      path: '/og/docs/$'
-      fullPath: '/og/docs/$'
-      preLoaderRoute: typeof seoOgDocsSplatRouteImport
+    "/ecosystem/": {
+      id: "/ecosystem/"
+      path: "/ecosystem"
+      fullPath: "/ecosystem/"
+      preLoaderRoute: typeof EcosystemIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/docs/markdown/$': {
-      id: '/api/docs/markdown/$'
-      path: '/api/docs/markdown/$'
-      fullPath: '/api/docs/markdown/$'
-      preLoaderRoute: typeof ApiDocsMarkdownSplatRouteImport
+    "/ecosystem/$slug": {
+      id: "/ecosystem/$slug"
+      path: "/ecosystem/$slug"
+      fullPath: "/ecosystem/$slug"
+      preLoaderRoute: typeof EcosystemSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/ecosystem/{$slug}.md": {
+      id: "/ecosystem/{$slug}.md"
+      path: "/ecosystem/{$slug}.md"
+      fullPath: "/ecosystem/{$slug}.md"
+      preLoaderRoute: typeof EcosystemChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/og/$": {
+      id: "/og/$"
+      path: "/og/$"
+      fullPath: "/og/$"
+      preLoaderRoute: typeof OgSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/policies/": {
+      id: "/policies/"
+      path: "/policies"
+      fullPath: "/policies/"
+      preLoaderRoute: typeof PoliciesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/policies/$slug": {
+      id: "/policies/$slug"
+      path: "/policies/$slug"
+      fullPath: "/policies/$slug"
+      preLoaderRoute: typeof PoliciesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/policies/{$slug}.md": {
+      id: "/policies/{$slug}.md"
+      path: "/policies/{$slug}.md"
+      fullPath: "/policies/{$slug}.md"
+      preLoaderRoute: typeof PoliciesChar123slugChar125DotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface BlogRouteRouteChildren {
-  BlogSlugRoute: typeof BlogSlugRoute
-  BlogRssDotxmlRoute: typeof BlogRssDotxmlRoute
-  BlogIndexRoute: typeof BlogIndexRoute
-}
-
-const BlogRouteRouteChildren: BlogRouteRouteChildren = {
-  BlogSlugRoute: BlogSlugRoute,
-  BlogRssDotxmlRoute: BlogRssDotxmlRoute,
-  BlogIndexRoute: BlogIndexRoute,
-}
-
-const BlogRouteRouteWithChildren = BlogRouteRoute._addFileChildren(
-  BlogRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BlogRouteRoute: BlogRouteRouteWithChildren,
-  PricingRoute: PricingRoute,
-  legalPrivacyPolicyRoute: legalPrivacyPolicyRoute,
-  legalTermsRoute: legalTermsRoute,
-  seoRobotsDottxtRoute: seoRobotsDottxtRoute,
-  seoSitemapDotxmlRoute: seoSitemapDotxmlRoute,
+  LlmsFullDottxtRoute: LlmsFullDottxtRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiSearchRoute: ApiSearchRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  BlogChar123slugChar125DotmdRoute: BlogChar123slugChar125DotmdRoute,
   DocsSplatRoute: DocsSplatRoute,
-  ApiDocsSearchRoute: ApiDocsSearchRoute,
-  seoOgDocsSplatRoute: seoOgDocsSplatRoute,
-  ApiDocsMarkdownSplatRoute: ApiDocsMarkdownSplatRoute,
+  DocsChar123Char125DotmdRoute: DocsChar123Char125DotmdRoute,
+  EcosystemSlugRoute: EcosystemSlugRoute,
+  EcosystemChar123slugChar125DotmdRoute: EcosystemChar123slugChar125DotmdRoute,
+  OgSplatRoute: OgSplatRoute,
+  PoliciesSlugRoute: PoliciesSlugRoute,
+  PoliciesChar123slugChar125DotmdRoute: PoliciesChar123slugChar125DotmdRoute,
+  BlogIndexRoute: BlogIndexRoute,
+  EcosystemIndexRoute: EcosystemIndexRoute,
+  PoliciesIndexRoute: PoliciesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx"
+import type { startInstance } from "./start.ts"
+declare module "@tanstack/react-start" {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>

@@ -1,164 +1,111 @@
-/*
- * One place that builds a page's head.
- *
- * Every route calls `seo()` rather than hand-writing tags, so a page cannot
- * ship with a title but no description, or an Open Graph card that disagrees
- * with the title above it. Page titles are used as written, without a suffix.
- */
+import { absoluteUrl, ogImagePath, site } from "./site.ts"
 
-const siteUrl = new URL(import.meta.env.VITE_SITE_URL || "https://namera.ai");
-if (!["http:", "https:"].includes(siteUrl.protocol) || siteUrl.username || siteUrl.password) {
-  throw new Error("VITE_SITE_URL must be an HTTP(S) URL without credentials");
+export interface PageSeo {
+  /** The page's own title; the site name is appended, except on the home page. */
+  readonly title?: string
+  readonly description?: string | undefined
+  /** Path of the page, e.g. `/docs/quickstart`: sets the canonical URL and the OG image. */
+  readonly path: string
+  readonly type?: "website" | "article"
+  /** ISO date, for articles. */
+  readonly publishedTime?: string
+  /** ISO date of the last change, for articles. */
+  readonly modifiedTime?: string | undefined
+  /** Names of an article's authors. */
+  readonly authors?: ReadonlyArray<string>
+  /** An article's authors on X (`@handle`), for the card's creator. */
+  readonly authorHandles?: ReadonlyArray<string>
+  /** What the page is about, most specific first; the site's own keywords follow. */
+  readonly keywords?: ReadonlyArray<string>
+  /** An article's tags. */
+  readonly tags?: ReadonlyArray<string>
+  /** An article's section, e.g. a blog category. */
+  readonly section?: string
+  /** An image under public/ in place of the page's generated OG image. */
+  readonly image?: string
+  /** What the share image shows, for screen readers on social sites; defaults to the title. */
+  readonly imageAlt?: string
+  /** Keep the page out of search results (it is still crawlable). */
+  readonly noindex?: boolean
+  /** Structured data (schema.org), emitted as JSON-LD. */
+  readonly jsonLd?: Record<string, unknown>
 }
 
-export const SITE = {
-  name: "Namera",
-  origin: siteUrl.origin,
-  tagline: "Wallets for AI agents with permissions built in",
-  heroDescription: "Give agents the power to transact. You set what they can spend and do.",
-  /** Shared search, social and structured-data description. */
-  description:
-    "Namera gives AI agents wallets with permissions built in. Set what they can spend and do, with spending limits, scoped permissions, and access expiry.",
-  keywords: [
-    "agent wallet",
-    "AI agent wallets",
-    "wallet permissions",
-    "AI agent payments",
-    "session keys",
-    "spend limits",
-    "programmable wallets",
-    "smart accounts",
-    "ERC-4337",
-    "account abstraction",
-    "MCP wallet",
-    "agent custody",
-  ],
-  /** Shared 1200x630 artwork, published from assets/seo. */
-  ogImage: "https://cdn.namera.ai/seo/og.png",
-  ogImageAlt: "Namera logo and wordmark on a dark charcoal gradient",
-  logo: "https://cdn.namera.ai/seo/icon-512.png",
-  twitter: "@namera_ai",
-} as const;
-
-type SeoInput = {
-  /** Page title. Omit to use the home page title. */
-  readonly title?: string;
-  readonly description: string;
-  /** Path with a leading slash, used for the canonical and og:url. */
-  readonly path: string;
-  /** Pages that should not be indexed while they say "coming soon". */
-  readonly noindex?: boolean;
-  readonly type?: "website" | "article";
-  readonly image?: string;
-  readonly imageAlt?: string;
-  readonly dateModified?: string;
-};
-
-type MetaTag =
-  | { title: string }
-  | { name: string; content: string }
-  | { property: string; content: string };
-
-type LinkTag = { rel: string; href: string };
-
-export const seo = ({
-  title,
-  description,
-  path,
-  noindex = false,
-  type = "website",
-  image: imagePath,
-  imageAlt = SITE.ogImageAlt,
-  dateModified,
-}: SeoInput) => {
-  const full = title ?? `${SITE.name} - ${SITE.tagline}`;
-  const url = `${SITE.origin}${path}`;
-  const image = imagePath ? new URL(imagePath, SITE.origin).href : SITE.ogImage;
-
+/** Title, description, canonical link, Open Graph and X card tags for a route's `head()`. */
+export function seo(
+  {
+    title,
+    description = site.description,
+    path,
+    type = "website",
+    publishedTime,
+    modifiedTime,
+    authors = [],
+    authorHandles = [],
+    keywords = [],
+    tags = [],
+    section,
+    image: imagePath,
+    imageAlt,
+    noindex = false,
+    jsonLd
+  }: PageSeo
+) {
+  const fullTitle = title === undefined
+    ? `${site.name}: the permission layer for your wallet`
+    : `${title} | ${site.name}`
+  const url = absoluteUrl(path)
+  const image = absoluteUrl(imagePath ?? ogImagePath(path))
+  const allKeywords = [...new Set([...keywords, ...site.keywords])]
   return {
     meta: [
-      { title: full },
+      { title: fullTitle },
       { name: "description", content: description },
-      { name: "keywords", content: SITE.keywords.join(", ") },
-
-      { property: "og:site_name", content: SITE.name },
-      { property: "og:title", content: full },
-      { property: "og:description", content: description },
-      { property: "og:type", content: type },
-      { property: "og:url", content: url },
-      { property: "og:image", content: image },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:type", content: "image/png" },
-      { property: "og:image:alt", content: imageAlt },
-      { property: "og:locale", content: "en_US" },
-
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: SITE.twitter },
-      { name: "twitter:title", content: full },
-      { name: "twitter:description", content: description },
-      { name: "twitter:image", content: image },
-      { name: "twitter:image:alt", content: imageAlt },
-      { name: "twitter:creator", content: SITE.twitter },
-
+      { name: "keywords", content: allKeywords.join(", ") },
+      { name: "author", content: authors.length > 0 ? authors.join(", ") : site.name },
       {
         name: "robots",
         content: noindex
           ? "noindex, follow"
-          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       },
-    ] as MetaTag[],
-    links: [{ rel: "canonical", href: url }] as LinkTag[],
-    scripts: [
-      jsonLd({
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "@id": `${url}#webpage`,
-        url,
-        name: full,
-        description,
-        isPartOf: { "@id": `${SITE.origin}/#website` },
-        publisher: { "@id": `${SITE.origin}/#organization` },
-        inLanguage: "en-US",
-        ...(dateModified ? { dateModified } : {}),
-        primaryImageOfPage: { "@type": "ImageObject", url: image },
-      }),
+      { property: "og:locale", content: "en_US" },
+      { property: "og:type", content: type },
+      { property: "og:site_name", content: site.name },
+      { property: "og:title", content: title ?? fullTitle },
+      { property: "og:description", content: description },
+      { property: "og:url", content: url },
+      { property: "og:image", content: image },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:type",
+        content: image.endsWith(".png") ? "image/png" : image.endsWith(".jpg") ? "image/jpeg" : "image/webp"
+      },
+      { property: "og:image:alt", content: imageAlt ?? title ?? fullTitle },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: site.xHandle },
+      { name: "twitter:creator", content: authorHandles[0] ?? site.xHandle },
+      { name: "twitter:title", content: title ?? fullTitle },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: image },
+      { name: "twitter:image:alt", content: imageAlt ?? title ?? fullTitle },
+      ...(publishedTime === undefined ? [] : [{ property: "article:published_time", content: publishedTime }]),
+      ...(modifiedTime === undefined ? [] : [{ property: "article:modified_time", content: modifiedTime }]),
+      ...(section === undefined ? [] : [{ property: "article:section", content: section }]),
+      // TanStack keeps one meta per name or property, so several authors or tags go in one tag, comma-separated.
+      ...(authors.length === 0 ? [] : [{ property: "article:author", content: authors.join(", ") }]),
+      ...(tags.length === 0 ? [] : [{ property: "article:tag", content: tags.join(", ") }])
     ],
-  };
-};
+    links: [{ rel: "canonical", href: url }],
+    scripts: jsonLd === undefined ? [] : [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }]
+  }
+}
 
-/** Serialises a JSON-LD node for a route's `scripts`. */
-export const jsonLd = (data: Record<string, unknown>) => ({
-  type: "application/ld+json",
-  children: JSON.stringify(data).replace(/</g, "\\u003c"),
-});
-
-export const ORGANIZATION = {
-  "@type": "Organization",
-  "@id": `${SITE.origin}/#organization`,
-  name: SITE.name,
-  url: SITE.origin,
-  logo: SITE.logo,
-  description: SITE.description,
-  sameAs: [
-    "https://github.com/thenamespace/namera",
-    "https://x.com/namera_ai",
-    "https://linkedin.com/company/namera-ai",
-  ],
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "customer support",
-    email: "hey@namera.ai",
-    url: SITE.origin,
-  },
-} as const;
-
-export const WEBSITE = {
-  "@type": "WebSite",
-  "@id": `${SITE.origin}/#website`,
-  url: SITE.origin,
-  name: SITE.name,
-  description: SITE.description,
-  publisher: { "@id": `${SITE.origin}/#organization` },
-  inLanguage: "en-US",
-} as const;
+/** Adds a docs page's Markdown twin as an alternate, so agents reading the HTML find the cleaner `.md`. */
+export function withMarkdownTwin<H extends { readonly links: ReadonlyArray<Record<string, string>> }>(
+  head: H,
+  path: string
+): H {
+  return { ...head, links: [...head.links, { rel: "alternate", type: "text/markdown", href: `${path}.md` }] }
+}

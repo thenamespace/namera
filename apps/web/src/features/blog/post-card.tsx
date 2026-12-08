@@ -1,0 +1,34 @@
+import { cn } from "@namera-ai/ui/lib/cn"
+import { Link } from "@tanstack/react-router"
+import type { PostSummary } from "../../lib/blog.ts"
+import { Byline } from "./byline.tsx"
+
+/** A post as a card: its cover, title and byline. `large` for the featured row. */
+export function PostCard({ post, large = false }: { readonly post: PostSummary; readonly large?: boolean }) {
+  return (
+    <Link to={post.url} className="grid content-start gap-5 no-underline focus-visible:focus-ring">
+      <span className="relative block overflow-hidden rounded-[20px] bg-ink-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline">
+        <img
+          src={post.cover}
+          alt=""
+          width={1200}
+          height={630}
+          loading={large ? "eager" : "lazy"}
+          decoding="async"
+          className="aspect-[1200/630] w-full object-cover"
+        />
+      </span>
+      <div className="grid gap-3">
+        <h3
+          className={cn(
+            "m-0 font-medium tracking-[-0.035em] text-balance text-fg-1",
+            large ? "text-[clamp(24px,2.6vw,34px)] leading-[1.12]" : "text-[20px] leading-[1.25]"
+          )}
+        >
+          {post.title}
+        </h3>
+        <Byline authors={post.authors} date={post.date} size={large ? 26 : 22} />
+      </div>
+    </Link>
+  )
+}

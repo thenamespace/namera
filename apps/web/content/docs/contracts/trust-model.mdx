@@ -1,0 +1,114 @@
+---
+title: Trust model
+description: "Namera's trust model: what a smart account owner still trusts, what an AI agent can and can't do with a session key, and what the contracts guarantee."
+summary: "What the owner still trusts, what an agent can and can't do, and what the contracts guarantee."
+prompt: "Read https://namera.ai/docs/contracts/trust-model.md. Explain what this project's owner trusts and what its agent could do within its session, given our account, our installed modules and our session's policies. List any trust assumption we break, such as another session module on the account, and propose fixes."
+type: concept
+---
+
+The trust model is the line between what Namera's contracts enforce on chain and what the owner still has to trust.
+A session key is accepted only within its session; everything outside that line is a choice the owner makes.
+
+## The parties
+
+| Party | Holds | Can |
+| --- | --- | --- |
+| **Owner** | A key or passkey that controls the account | Sign grants, change or remove sessions, act as the account |
+| **Agent** | A session key | Send operations and sign for apps within its session |
+| **Bundler**, relayer | Nothing of the account's | Include, delay or drop operations; resend a signed one |
+| **Paymaster** | Its own deposit | Sponsor operations of a session that allows a paymaster |
+| **Namera** | Nothing on chain | Nothing: the contracts have no admin |
+
+## What the owner trusts
+
+- **The contracts' code.** They are immutable and admin-free, so no one can change their behaviour, and no one can
+  fix them in place either. They are a release candidate with internal reviews only. See
+  [Audits and reviews](/docs/contracts/audits-and-reviews).
+- **Kernel 3.3 and EntryPoint v0.7.** The contracts rely on the account to route operations and signatures to them,
+  and to run its hook around session operations.
+- **The session the owner signs.** The SDK compiles policies to contract configuration, and the owner's signature
+  covers that configuration. `Grant.describe` lists what a grant allows before the owner signs.
+- **The other modules on the account.** The owner's ENABLE signature is checked with the account's ERC-1271, which
+  any installed validator can answer.
+
+<Callout tone="danger" title="Another session module weakens every session">
+  **A validator that signs arbitrary hashes can sign an ENABLE digest.** An account with another session module
+  installed is only as safe as that module. Install only the validators you need.
+</Callout>
+
+## What the agent can do
+
+Within its session, the agent chooses:
+
+- which allowed calls to make, in what order, batched in one operation;
+- each operation's gas limits and fees, up to its `GasPolicy` budget;
+- the time it states for periodic limits, within the period the EntryPoint accepts;
+- a paymaster, when the session allows one;
+- what to sign for the apps and verifiers its `SignaturePolicy` allows.
+
+Treat every batch as written by an adversary: execution policies must measure outcomes, not trust calldata. See
+[Write an execution policy](/docs/contracts/write-an-execution-policy).
+
+## What the agent can't do
+
+- **Call outside its session.** A call needs an action whose policies all pass, or the fallback action. Without
+  either it is refused.
+- **Reach the account's infrastructure through the fallback.** The fallback action never covers the account itself,
+  Smart Sessions, the EntryPoint, or the validators and executors the account has installed. It also refuses module
+  install, uninstall and hook functions on any target, and calldata ending in the account's or the EntryPoint's
+  address.
+- **Change its own session.** Only the account writes its sessions: every write is keyed by `msg.sender`. A call into
+  Smart Sessions needs an explicit action the owner granted.
+- **Go past a limit.** Each limit is checked against the counter on chain, during validation.
+- **Act outside the window.** The EntryPoint refuses an operation outside the session's `validAfter` and
+  `validUntil`, and Smart Sessions refuses a signature outside it.
+- **Move a signature to another session.** The session key signs the permission id with every operation and
+  signature.
+- **Sign for the account itself.** A session-key signature is refused when the account asks about its own digests,
+  and personal messages aren't supported.
+
+## What the contracts guarantee
+
+- **Deny by default.** A session allows only the calls its actions or fallback action allow.
+- **Every policy passes.** One failing, reverting or malformed answer refuses the operation.
+- **Owner-signed configuration.** A session's policies come from the owner's ENABLE signature or the account's own
+  call. An unused owner signature can't restore a configuration the owner changed or removed: every change spends the
+  enable nonce.
+- **Isolation.** State is keyed by the account, and by Smart Sessions for policies, so one account's sessions never
+  reach another's.
+- **Revocation.** Removing a session stops new operations at once. It can't undo an operation already confirmed.
+
+What the limits don't count is listed on each policy's page: signed permits, allowances given before the session,
+token paymasters, and approvals staged over periods. See [SpendPolicy](/docs/contracts/spend-policy#gotchas).
+
+## Relayers and bundlers
+
+A relayer can't forge an operation, but it controls delivery:
+
+- **It can resend an ENABLE operation as USE.** When the session is already enabled, the operation then runs under
+  the configuration the owner approved earlier.
+- **It can choose between drafts.** Two owner-signed drafts of one session with the same permission id and enable
+  nonce are interchangeable. The SDK draws a random salt for every session, so each grant has its own permission id.
+  Revoke a grant before re-creating it with the same salt.
+
+## Kernel 3.3 only
+
+`SmartSession` and `SessionHook` refuse to install on any account whose ERC-7579 `accountId()` isn't
+`kernel.advanced.v0.3.3`, reverting with `UnsupportedAccount`. They depend on three behaviours of Kernel 3.3:
+
+- **Its validator-bound hook.** Kernel runs a validator's hook through `executeUserOp`, which is how `SessionHook`
+  runs around every session operation. Smart Sessions trusts `executeUserOp` to execute exactly the `execute` call it
+  wraps, which Kernel 3.3 was tested to do.
+- **Its ERC-1271 wrapper.** Kernel asks validators about `Kernel(bytes32 hash)` in its own EIP-712 domain, which the
+  ERC-7739 binding accounts for.
+- **The modules it reports.** The fallback guard asks the account which validators and executors are installed, and
+  covers what Kernel doesn't report with other rules.
+
+The contracts were tested against Kernel 3.3's deployed bytecode only. The account answers `accountId()` itself, so
+an account that lies only exposes itself. See [Smart accounts](/docs/sdk/smart-accounts).
+
+## Next steps
+
+- [Audits and reviews](/docs/contracts/audits-and-reviews): what has been checked.
+- [Security checklist](/docs/sdk/security-checklist): what to do before production.
+- [Architecture](/docs/contracts/architecture): how an operation is checked.

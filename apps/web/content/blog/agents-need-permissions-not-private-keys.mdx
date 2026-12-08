@@ -1,26 +1,12 @@
 ---
-title: "Agents Need Permissions, Not Private Keys"
-description: "Agents don't need private keys. Learn how permissioned smart accounts and session keys enable safer, scalable onchain automation."
-tags: ["Community", "Agent wallets"]
-cover: blog/agents-need-permissions-not-private-keys/cover.webp
-authors:
-  - name: Vedant Chainani
-    url: https://envoy1084.xyz
-date: "2026-04-14"
-seo:
-  keywords:
-    [
-      "smart accounts",
-      "session keys",
-      "account abstraction",
-      "automation",
-      "agents",
-      "programmable accounts",
-      "permissioned execution",
-      "how to secure crypto bots without private keys",
-      "session keys smart accounts explained",
-      "account abstraction for automation",
-    ]
+title: Agents need permissions, not private keys
+description: Agents don't need private keys. Permissioned smart accounts and session keys make onchain automation safer and easier to scale.
+date: 2026-04-14
+authors: [vedant]
+category: product
+featured: true
+cover: /blog/agents-need-permissions-not-private-keys/cover.webp
+tags: [agents, session keys, smart accounts, account abstraction]
 ---
 
 Agents don't really need private keys.
@@ -92,7 +78,7 @@ And permissions can be scoped:
 
 This is where concepts like session keys come in.
 
-A [session key](https://docs.erc4337.io/smart-accounts/session-keys-and-delegation.html?utm_source=chatgpt.com) is a delegated signer with built-in constraints. It can execute transactions on behalf of an account, but only within the rules attached to it. When the session expires, or a limit is hit, or a disallowed action is attempted, the account rejects it. Not at the application layer. At the account layer.
+A [session key](https://docs.erc4337.io/smart-accounts/session-keys-and-delegation.html) is a delegated signer with built-in constraints. It can execute transactions on behalf of an account, but only within the rules attached to it. When the session expires, or a limit is hit, or a disallowed action is attempted, the account rejects it. Not at the application layer. At the account layer.
 
 What you're giving an agent isn't access to the account. You're giving it a scoped credential that only works inside a defined boundary:
 
@@ -100,20 +86,19 @@ What you're giving an agent isn't access to the account. You're giving it a scop
 - allowed to trade up to a limit
 - restricted to a specific protocol
 
-<SequenceDiagram chart={`
+```mermaid
 sequenceDiagram
-    participant Agent
-    participant Session as Session Key
-    participant Account
-    participant Blockchain
+participant Agent
+participant Session as Session Key
+participant Account
+participant Blockchain
 
-    Agent->>Session: Request execution
-    Session->>Account: Validate permissions
-    Account->>Account: Check rules (limit, contract, time)
-    Account->>Blockchain: Execute if valid
-    Blockchain-->>Agent: Result
-
-`} />
+Agent->>Session: Request execution
+Session->>Account: Validate permissions
+Account->>Account: Check rules (limit, contract, time)
+Account->>Blockchain: Execute if valid
+Blockchain-->>Agent: Result
+```
 
 So what does this look like in practice?
 
@@ -131,35 +116,33 @@ That means a trading bot can be allowed to execute one class of trades, within a
 
 Under the hood, that becomes possible because smart accounts don't have to behave like EOAs. They can enforce rules. They can validate actions differently depending on context. They can support session keys that carry bounded authority instead of permanent control.
 
-<SequenceDiagram chart={`
+```mermaid
 sequenceDiagram
-    participant User
-    participant Account as Smart Account
-    participant Session as Session
-    participant Agent
+participant User
+participant Account as Smart Account
+participant Session as Session
+participant Agent
 
-    User->>Account: Create scoped session
-    Account->>Session: Attach rules
-    Note over Session: allowed actions<br/>spend limits<br/>time window
-    User->>Agent: Give session, not owner key
-
-`} />
+User->>Account: Create scoped session
+Account->>Session: Attach rules
+Note over Session: allowed actions<br/>spend limits<br/>time window
+User->>Agent: Give session, not owner key
+```
 
 And here's what execution looks like after that:
 
-<SequenceDiagram chart={`
+```mermaid
 sequenceDiagram
-    participant Agent
-    participant Session as Session Key
-    participant Account as Smart Account
-    participant Chain
+participant Agent
+participant Session as Session Key
+participant Account as Smart Account
+participant Chain
 
-    Agent->>Session: Request action
-    Session->>Account: Attempt execution
-    Account->>Account: Validate against rules
-    Account->>Chain: Execute if allowed
-
-`} />
+Agent->>Session: Request action
+Session->>Account: Attempt execution
+Account->>Account: Validate against rules
+Account->>Chain: Execute if allowed
+```
 
 ---
 

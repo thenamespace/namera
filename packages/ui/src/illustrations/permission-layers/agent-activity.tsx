@@ -1,0 +1,192 @@
+import { useCallback, useRef, useState } from "react"
+import { type Chain, CHAINS, type Protocol, protocolLogo } from "../../assets/logos.ts"
+import { cn } from "../../lib/cn.ts"
+import type { LayerLanding, LayerShot } from "../../three/layer-hero.tsx"
+
+/* The agents of the permission layers and what they try. The render decides whether each shot is allowed; the page picks an operation
+   that fits that outcome from the agent's own repertoire, so every refusal breaks a rule a reader can name, and every
+   allowed one lands on the chain it names. */
+
+export interface Operation {
+  readonly logo: Protocol
+  readonly action: string
+  /** Where it runs: the protocol or recipient, and the chain. */
+  readonly venue: string
+  /** The chain an allowed operation lands on. */
+  readonly chain?: Chain
+  /** Why it was refused; allowed operations have none. */
+  readonly reason?: string
+}
+
+export interface LayerAgent {
+  /** Named for the protocol it works with, so the name says what it does. */
+  readonly name: string
+  /** Its cursor colour: the protocol's own. */
+  readonly color: string
+  readonly allowed: readonly [Operation, ...Array<Operation>]
+  readonly refused: readonly [Operation, ...Array<Operation>]
+}
+
+/** Sample agents: four protocols, each with operations its policies allow and ones they refuse. */
+export const AGENTS: ReadonlyArray<LayerAgent> = [
+  {
+    name: "Uniswap Agent",
+    color: "#f50db4",
+    allowed: [
+      { logo: "uniswap", action: "Swap 500 USDC for ETH", venue: "Uniswap on Base", chain: "base" },
+      { logo: "uniswap", action: "Swap 0.2 ETH for USDC", venue: "Uniswap on Arbitrum", chain: "arbitrum-one" },
+      { logo: "uniswap", action: "Swap 300 USDC for OP", venue: "Uniswap on Optimism", chain: "optimism" }
+    ],
+    refused: [
+      {
+        logo: "pepe",
+        action: "Swap 900 USDC for PEPE",
+        venue: "Uniswap on Base",
+        reason: "PEPE isn't on its token list"
+      }
+    ]
+  },
+  {
+    name: "Aave Agent",
+    color: "#9391f7",
+    allowed: [
+      { logo: "aave", action: "Supply 1,200 USDC", venue: "Aave on Arbitrum", chain: "arbitrum-one" },
+      { logo: "aave", action: "Repay 300 USDC", venue: "Aave on Polygon", chain: "polygon" }
+    ],
+    refused: [
+      {
+        logo: "aave",
+        action: "Withdraw to 0x7a3f…91c2",
+        venue: "Aave on Arbitrum",
+        reason: "Recipient isn't on its allowlist"
+      }
+    ]
+  },
+  {
+    name: "Morpho Agent",
+    color: "#2470ff",
+    allowed: [
+      { logo: "morpho", action: "Deposit 800 USDC", venue: "Morpho on Base", chain: "base" },
+      { logo: "morpho", action: "Deposit 0.4 ETH", venue: "Morpho on Ethereum", chain: "ethereum" }
+    ],
+    refused: [{ logo: "morpho", action: "Deposit 5,000 USDC", venue: "Morpho on Base", reason: "Over its daily limit" }]
+  },
+  {
+    name: "Lido Agent",
+    color: "#00a3ff",
+    allowed: [
+      { logo: "lido", action: "Stake 0.5 ETH", venue: "Lido on Ethereum", chain: "ethereum" },
+      { logo: "lido", action: "Stake 1.2 ETH", venue: "Lido on Ethereum", chain: "ethereum" }
+    ],
+    refused: [{
+      logo: "eth",
+      action: "Approve unlimited stETH",
+      venue: "Lido on Ethereum",
+      reason: "Approvals aren't allowed"
+    }]
+  }
+]
+
+export function ProtocolLogo({ logo, size = 30 }: { readonly logo: Protocol; readonly size?: number }) {
+  // Morpho's mark is a filled disc; the others are glyphs set on a dark tile.
+  const glyph = logo === "morpho" ? size : Math.round(size * 0.66)
+  return (
+    <span
+      className="grid flex-none place-items-center overflow-hidden rounded-full border border-line-1 bg-[#141418]"
+      style={{ width: size, height: size }}
+    >
+      <img src={protocolLogo(logo)} alt="" width={glyph} height={glyph} decoding="async" />
+    </span>
+  )
+}
+
+export type Status = "checking" | "allowed" | "refused"
+
+export interface AgentState {
+  readonly name: string
+  readonly operation: Operation
+  readonly status: Status
+  /** Changes with every new operation, to replay its entrance. */
+  readonly serial: number
+}
+
+export interface Entry extends Operation {
+  readonly id: number
+}
+
+/** Follows the render: what each agent is doing now, and a log of decisions for screens without the cursors. */
+export function useAgentActivity(agents: ReadonlyArray<LayerAgent>) {
+  const [states, setStates] = useState<ReadonlyArray<AgentState>>(() =>
+    agents.map((agent) => ({ name: agent.name, operation: agent.allowed[0], status: "allowed", serial: 0 }))
+  )
+  const [log, setLog] = useState<ReadonlyArray<Entry>>([])
+  const inFlight = useRef<Array<Operation | undefined>>([])
+  const picks = useRef(agents.map(() => ({ allowed: 1, refused: 0 })))
+  const serial = useRef(1)
+  const lastLog = useRef(0)
+
+  const onFire = useCallback(({ agent, allowed }: LayerShot): LayerLanding => {
+    const profile = agents[agent]
+    const pick = picks.current[agent]
+    if (!profile || !pick) return undefined
+    const pool = allowed ? profile.allowed : profile.refused
+    const operation = pool[(allowed ? pick.allowed++ : pick.refused++) % pool.length] ?? pool[0]
+    inFlight.current[agent] = operation
+    const next = serial.current++
+    setStates((current) =>
+      current.map((state, i) => (i === agent ? { ...state, operation, status: "checking", serial: next } : state))
+    )
+    // Land on the chain the operation names.
+    return operation.chain === undefined ? undefined : CHAINS.indexOf(operation.chain)
+  }, [agents])
+
+  const onDecision = useCallback(({ agent, allowed }: LayerShot) => {
+    setStates((current) =>
+      current.map((state, i) => (i === agent ? { ...state, status: allowed ? "allowed" : "refused" } : state))
+    )
+    const operation = inFlight.current[agent]
+    const now = performance.now()
+    if (!operation || now - lastLog.current < 1200) return
+    lastLog.current = now
+    const id = serial.current++
+    setLog((current) => [{ ...operation, id }, ...current].slice(0, 3))
+  }, [])
+
+  return { agents: states, log, onFire, onDecision }
+}
+
+/** Row height plus gap: rows slide with transforms, so a new entry never shifts layout. */
+const ROW = 64
+
+/** Recent decisions, newest on top. Sized by its container. */
+export function ActivityLog(
+  { className, entries }: { readonly entries: ReadonlyArray<Entry>; readonly className?: string }
+) {
+  return (
+    <ol aria-hidden="true" className={cn("pointer-events-none relative m-0 list-none p-0", className)}>
+      {entries.map((entry, i) => (
+        <li
+          key={entry.id}
+          className="absolute inset-x-0 top-0 flex h-14 items-center gap-3 rounded-2xl border border-line-1 bg-ink-1 pr-3 pl-2.5 text-left transition-[translate,opacity] duration-500 ease-(--ease-glide) starting:opacity-0"
+          style={{ translate: `0 ${i * ROW}px`, opacity: 1 - i * 0.25 }}
+        >
+          <ProtocolLogo logo={entry.logo} />
+          <span className="grid min-w-0 gap-0.5">
+            <span className="truncate text-[13.5px] text-fg-1">{entry.action}</span>
+            <span className={cn("truncate font-mono text-[11px]", entry.reason ? "text-deny" : "text-fg-3")}>
+              {entry.reason ?? entry.venue}
+            </span>
+          </span>
+          <span
+            className={cn(
+              "ml-auto flex-none rounded-full px-2 py-0.5 font-mono text-[10.5px]",
+              entry.reason ? "bg-deny/12 text-deny" : "bg-allow/12 text-allow"
+            )}
+          >
+            {entry.reason ? "Refused" : "Allowed"}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
