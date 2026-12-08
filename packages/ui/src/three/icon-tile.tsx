@@ -70,6 +70,8 @@ interface TileSceneProps {
   readonly sweep: boolean
   /** Moves on its own: a wider sway, a light sweep every few seconds and a breathing glow. */
   readonly idle: boolean
+  /** Seconds after which the idle motion repeats exactly; for capturing it as a looping image. */
+  readonly loop: number | undefined
   readonly pointer: RefObject<PointerInput>
 }
 
@@ -78,7 +80,14 @@ type SweepMesh = THREE.Mesh<THREE.PlaneGeometry, SweepMaterial>
 /** Seconds between idle light sweeps. */
 const IDLE_CYCLE = 5.5
 
-function TileScene({ bare, idle, kind, pointer, still, sweep: sweepOn, tint }: TileSceneProps) {
+/** `rate` (radians a second) moved to the nearest one that completes whole turns in `loop` seconds. */
+const looped = (rate: number, loop: number | undefined) => {
+  if (loop === undefined) return rate
+  const step = (Math.PI * 2) / loop
+  return Math.max(1, Math.round(rate / step)) * step
+}
+
+function TileScene({ bare, idle, kind, loop, pointer, still, sweep: sweepOn, tint }: TileSceneProps) {
   const Object3D = OBJECTS[kind].component
   const tile = useRef<THREE.Group>(null)
   const group = useRef<THREE.Group>(null)
@@ -98,7 +107,8 @@ function TileScene({ bare, idle, kind, pointer, still, sweep: sweepOn, tint }: T
       if (m.sweepAt === null) m.sweepAt = t
     } else if (idle && !still) {
       // One sweep every IDLE_CYCLE seconds, offset per object so neighbours don't flash together.
-      const cycle = (t + phase * 0.37) % IDLE_CYCLE
+      const period = loop === undefined ? IDLE_CYCLE : loop / Math.max(1, Math.round(loop / IDLE_CYCLE))
+      const cycle = (t + phase * 0.37) % period
       m.sweepAt = cycle < 1.1 ? t - cycle : null
     } else m.sweepAt = null
     m.spin += p.dragSpin - m.seenDragSpin
@@ -115,12 +125,16 @@ function TileScene({ bare, idle, kind, pointer, still, sweep: sweepOn, tint }: T
     m.sy = THREE.MathUtils.damp(m.sy, p.y, 6, dt)
     const sway = still ? 0 : idle ? 2.2 : 1
     if (group.current) {
-      group.current.rotation.y = REST.y + Math.sin(t * 0.5 + phase) * 0.1 * sway + m.sx * 0.45 + m.spin
-      group.current.rotation.x = REST.x + Math.sin(t * 0.37 + phase) * 0.05 * sway - m.sy * 0.32 + p.dragX
+      group.current.rotation.y = REST.y + Math.sin(t * looped(0.5, loop) + phase) * 0.1 * sway + m.sx * 0.45 + m.spin
+      group.current.rotation.x = REST.x + Math.sin(t * looped(0.37, loop) + phase) * 0.05 * sway - m.sy * 0.32 + p.dragX
       // Idle tiles stay put: they turn in place rather than bob up and down.
-      group.current.position.y = idle ? 0 : Math.sin(t * 0.8 + phase) * 0.03 * sway
+      group.current.position.y = idle ? 0 : Math.sin(t * looped(0.8, loop) + phase) * 0.03 * sway
     }
-    if (underLight.current) underLight.current.intensity = idle && !still ? 4 + Math.sin(t * 1.3 + phase) * 1.6 : 4
+    if (underLight.current) {
+      underLight.current.intensity = idle && !still
+        ? 4 + Math.sin(t * looped(1.3, loop) + phase) * 1.6
+        : 4
+    }
     if (tile.current) {
       tile.current.rotation.y = m.sx * 0.12
       tile.current.rotation.x = -m.sy * 0.1
@@ -275,6 +289,8 @@ export interface IconTileProps {
    * few tiles sit in long scrolling pages; it pauses while off screen.
    */
   readonly standalone?: boolean
+  /** Seconds after which the idle motion repeats exactly, for recording it as a looping image. */
+  readonly loop?: number
   readonly className?: string
   readonly style?: CSSProperties
 }
@@ -291,6 +307,7 @@ export function IconTile(
     idle = false,
     interactive = false,
     kind,
+    loop,
     size = 168,
     standalone = false,
     still,
@@ -310,6 +327,7 @@ export function IconTile(
       still={still ?? reduce}
       sweep={!reduce}
       idle={idle}
+      loop={loop}
       pointer={pointer}
     />
   )
