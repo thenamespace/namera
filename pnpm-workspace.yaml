@@ -38,6 +38,8 @@ minimumReleaseAgeExclude:
 
 # Dependency install scripts are denied unless listed as true.
 allowBuilds:
+  # posthog-js pulls core-js, whose postinstall only prints a banner.
+  core-js: false
   dprint: false
   esbuild: false
   lefthook: true

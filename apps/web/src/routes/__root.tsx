@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Scripts, useRouterState } from "@tanstack/react-router"
 import { TanstackProvider } from "fumadocs-core/framework/tanstack"
 import type { ReactNode } from "react"
+import { Analytics } from "../features/shell/analytics.tsx"
 import { Header } from "../features/shell/header.tsx"
 import { seo } from "../lib/seo.ts"
 import appCss from "../styles/app.css?url"
@@ -52,6 +53,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
           <SiteHeader />
           {children}
         </TanstackProvider>
+        <Analytics />
         <Scripts />
       </body>
     </html>

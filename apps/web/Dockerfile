@@ -19,7 +19,11 @@ COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --offline --ignore-scripts --filter "@namera-ai/web..." --filter "scripts..."
 ARG SITE_URL="https://namera.ai"
-RUN VITE_SITE_URL="$SITE_URL" pnpm --filter @namera-ai/web build
+# The PostHog project key is public (it ships in the browser bundle); without it analytics is off.
+ARG POSTHOG_KEY=""
+ARG POSTHOG_HOST="https://t.namespace.ninja"
+RUN VITE_SITE_URL="$SITE_URL" VITE_POSTHOG_KEY="$POSTHOG_KEY" VITE_POSTHOG_HOST="$POSTHOG_HOST" \
+  pnpm --filter @namera-ai/web build
 # The OG route renders on demand for pages added after the build; it needs the site's fonts beside the server.
 RUN mkdir -p /app/og-fonts \
     && cp -L apps/web/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2 \
