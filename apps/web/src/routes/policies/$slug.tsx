@@ -1,7 +1,11 @@
+import { CopyButton } from "@namera-ai/ui/code/copy-button"
+import { Icon } from "@namera-ai/ui/icons/icon"
+import { ArrowUpRightIcon } from "@namera-ai/ui/icons/set"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { Footer } from "../../features/shell/footer.tsx"
 import { policyContent } from "../../lib/content.tsx"
+import { policyContract } from "../../lib/policy-contracts.ts"
 import { seo } from "../../lib/seo.ts"
 import { absoluteUrl, site } from "../../lib/site.ts"
 import { policySource } from "../../lib/source.ts"
@@ -27,7 +31,7 @@ const loadPolicy = createServerFn({ method: "GET" })
   .handler(({ data: slug }) => {
     const page = policySource.getPage([slug])
     if (page === undefined) throw notFound()
-    const { name, summary, kind } = page.data
+    const { name, summary, kind, contracts } = page.data
     const more = policySource.getPages()
       .filter((other) => other.url !== page.url && other.data.kind === kind)
       .map((other) => ({
@@ -41,6 +45,7 @@ const loadPolicy = createServerFn({ method: "GET" })
       name,
       summary,
       slug,
+      contracts: contracts.flatMap((contract) => policyContract(contract) ?? []),
       kind,
       more
     }
@@ -94,7 +99,42 @@ function PolicyPage() {
             <p className="m-0 text-[17px] leading-relaxed text-pretty text-fg-2">{policy.summary}</p>
           </header>
 
-          <div className="mx-auto mt-14 max-w-[680px]">{policyContent.useContent(policy.path)}</div>
+          <div className="mx-auto mt-14 max-w-[680px]">
+            {policyContent.useContent(policy.path)}
+            {policy.contracts.length > 0 && (
+              <section aria-labelledby="deployments" className="mt-16 grid gap-5">
+                <h2 id="deployments" className="m-0 text-[22px] font-medium tracking-[-0.03em] text-fg-1">
+                  Deployments
+                </h2>
+                <p className="m-0 text-[15px] leading-relaxed text-fg-2">
+                  The contracts that enforce it. Each has the same address on every chain it is deployed to.
+                </p>
+                {policy.contracts.map((contract) => (
+                  <div key={contract.name} className="grid gap-3 rounded-2xl p-5 shadow-hairline">
+                    <div className="flex items-center justify-between gap-3">
+                      <code className="font-mono text-[14px] text-fg-1">{contract.name}</code>
+                      <CopyButton value={contract.address} label={`Copy the ${contract.name} address`} />
+                    </div>
+                    <code className="font-mono text-[13px] break-all text-fg-2">{contract.address}</code>
+                    <div className="flex flex-wrap gap-1.5">
+                      {contract.chains.map((chain) => (
+                        <a
+                          key={chain.name}
+                          href={chain.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12.5px] text-fg-2 no-underline shadow-hairline transition-colors hover:text-fg-1"
+                        >
+                          {chain.name}
+                          <Icon icon={ArrowUpRightIcon} size={11} />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </section>
+            )}
+          </div>
         </article>
 
         {policy.more.length > 0 && (

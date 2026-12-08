@@ -21,6 +21,8 @@ export const policySchema = pageSchema.extend({
   name: z.string(),
   builder: z.string().regex(/^Policy\.\w+$/),
   kind: z.enum(policyKinds),
+  /** The `@namera-ai/contracts` modules that enforce it on chain, listed with their addresses at the page's end. */
+  contracts: z.array(z.string()).default([]),
   source: z.enum(["official", "community"]).default("official"),
   summary: z.string(),
   since: z.string().default("2.0.0"),
