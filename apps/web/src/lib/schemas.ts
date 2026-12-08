@@ -14,21 +14,14 @@ export const docsPageSchema = pageSchema.extend({
 })
 
 /**
- * A policy page. `contracts` names the modules of `@namera-ai/contracts` whose deployments render as the address table;
- * `community` policies are written by others and reviewed by us before they're merged.
+ * A policy page. `community` policies are written by others and reviewed by us before they're merged.
  */
 export const policySchema = pageSchema.extend({
   /** The policy's plain name, such as "Spending limit"; `title` stays the builder's short name. */
   name: z.string(),
   builder: z.string().regex(/^Policy\.\w+$/),
-  /** The shortest useful call, shown on the policy's card. */
-  snippet: z.string(),
-  /** The docs guide that walks through it, as a path under /docs. */
-  guide: z.string().optional(),
   kind: z.enum(policyKinds),
   source: z.enum(["official", "community"]).default("official"),
-  /** The `@namera-ai/contracts` modules that enforce it on chain, whose addresses the page lists. */
-  contracts: z.array(z.string()).default([]),
   summary: z.string(),
   since: z.string().default("2.0.0"),
   related: z.array(z.string()).default([]),

@@ -3,13 +3,8 @@ title: Gas
 name: Gas limit
 builder: Policy.gas
 kind: limit
-contracts: [GasPolicy]
-summary: Caps what the agent may spend on gas per period, counted at the worst case. Every session needs one.
-snippet: 'Policy.gas({ maxCost: parseEther("0.01"), period: "day" })'
-guide: /docs/sdk/cap-gas
+summary: What the agent may spend on gas per period. Every session needs one.
 ---
-
-## In plain words
 
 The agent sets the fees on every operation it sends, and without a paymaster your account pays them. This caps that
 cost, for example at 0.01 ETH a day, so an agent can't burn your balance on fees.

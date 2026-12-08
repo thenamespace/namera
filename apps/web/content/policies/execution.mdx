@@ -3,13 +3,8 @@ title: Execution
 name: Execution checks
 builder: Policy.execution
 kind: execution
-contracts: [SessionHook]
-summary: Runs your own check contract before and after every operation the agent sends, to enforce rules on the outcome.
-snippet: 'Policy.execution({ address: checker, initData: "0x" })'
-guide: /docs/sdk/write-a-custom-policy
+summary: Your contract checks the account before and after each operation.
 ---
-
-## In plain words
 
 Some rules are about results, not inputs: "the account must still hold 1,000 USDC afterwards", "never lose more than
 5% in one trade". An execution check is a contract that looks at the account before and after each operation and

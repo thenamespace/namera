@@ -1,15 +1,10 @@
 ---
 title: ERC-20 approve
-name: Token approval
+name: Approve a spender
 builder: Policy.erc20Approve
 kind: call
-contracts: [ArgPolicy, AllowPolicy]
-summary: Lets the agent approve a spender to use one ERC-20 token, with rules on the spender and the amount.
-snippet: 'Policy.erc20Approve({ token: USDC, spender: router, amount: { lte: 100n } })'
-guide: /docs/sdk/allow-token-approvals
+summary: Approve one token to the spenders and amounts you allow.
 ---
-
-## In plain words
 
 Many apps need permission to pull tokens from your account before they can act, such as a DEX that swaps your USDC.
 That permission is an approval. This policy lets the agent grant it, but only to the apps you name and only for

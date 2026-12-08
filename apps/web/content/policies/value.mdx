@@ -3,20 +3,15 @@ title: Value
 name: Native spending limit
 builder: Policy.value
 kind: limit
-contracts: [ValuePolicy]
-summary: Caps how much native currency, such as ETH, the agent may send per period, across every call.
-snippet: 'Policy.value({ amount: parseEther("0.1"), period: "week" })'
-guide: /docs/sdk/send-native-value
+summary: How much ETH the agent may send per period, across all calls.
 ---
-
-## In plain words
 
 A budget in ETH (or the chain's own currency). Whatever the agent does, plain sends or calls that carry value, it may
 send at most this much per period.
 
 ## When to use it
 
-- Any session that sends native currency: [Native transfer](/policies/native-transfer), or contract calls with a
+- Any session that sends native currency: [Send ETH](/policies/native-transfer), or contract calls with a
   `value`.
 - The native-currency counterpart of [Spending limit](/policies/spend).
 

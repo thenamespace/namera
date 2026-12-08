@@ -1,15 +1,10 @@
 ---
 title: ERC-20 transfer
-name: Token transfer
+name: Pay with tokens
 builder: Policy.erc20Transfer
 kind: call
-contracts: [ArgPolicy, AllowPolicy]
-summary: Lets the agent send one ERC-20 token, to the recipients you list and in the amounts you allow per transfer.
-snippet: 'Policy.erc20Transfer({ token: USDC, to: merchant, amount: { lte: 50n } })'
-guide: /docs/sdk/allow-specific-calls
+summary: Send one ERC-20 token to the recipients and amounts you allow.
 ---
-
-## In plain words
 
 The agent may pay with one token, such as USDC. You decide who it may pay and how much each payment may be. A
 checkout agent might pay one merchant at most 50 USDC per transfer, and nobody else.

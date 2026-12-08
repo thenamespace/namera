@@ -3,16 +3,11 @@ title: Call
 name: Call by selector
 builder: Policy.call
 kind: call
-contracts: [AllowPolicy, ArgPolicy]
-summary: Lets the agent call a function by its 4-byte selector, with any arguments. Prefer Contract function when you can.
-snippet: 'Policy.call({ to: contract, selector: "0xa9059cbb" })'
-guide: /docs/sdk/allow-specific-calls
+summary: A function by its 4-byte selector, with any arguments.
 ---
 
-## In plain words
-
 The agent may use one function of a contract, named by its short code (the selector), with whatever inputs it likes.
-It's the blunt version of [Contract function](/policies/function): quicker to write, but it can't check what the agent
+It's the blunt version of [Call one function](/policies/function): quicker to write, but it can't check what the agent
 passes in.
 
 ## When to use it
@@ -48,4 +43,4 @@ The session gets an action for the contract and selector, allowed by `AllowPolic
 
 ## Good to know
 
-- Any arguments pass. If a recipient or an amount matters, use [Contract function](/policies/function) instead.
+- Any arguments pass. If a recipient or an amount matters, use [Call one function](/policies/function) instead.

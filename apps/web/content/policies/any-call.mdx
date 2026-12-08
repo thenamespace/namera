@@ -1,15 +1,10 @@
 ---
 title: Any call
-name: Any call
+name: Call anything
 builder: Policy.anyCall
 kind: call
-contracts: [AllowPolicy]
-summary: Lets the agent call any contract, except your account's own machinery. Needs unsafe true, and limits still apply.
-snippet: 'Policy.anyCall({ unsafe: true })'
-guide: /docs/sdk/allow-specific-calls
+summary: Any contract except your account's own machinery. Limits still apply.
 ---
-
-## In plain words
 
 The agent may call anything, like a regular wallet, except the parts of your account that could hand it control:
 the account itself, its session system and its installed modules. Budgets, rate limits and gas limits still apply.

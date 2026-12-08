@@ -3,13 +3,8 @@ title: Rate limit
 name: Rate limit
 builder: Policy.rateLimit
 kind: limit
-contracts: [RateLimitPolicy]
-summary: Caps how many operations the agent may send per period, such as 20 an hour.
-snippet: 'Policy.rateLimit({ count: 20, period: "hour" })'
-guide: /docs/sdk/limit-how-often
+summary: How many operations the agent may send per period.
 ---
-
-## In plain words
 
 A speed limit. The agent may act, say, 20 times an hour. If it loops, gets confused or is attacked, it stops at 20
 instead of draining your budget a few cents at a time.

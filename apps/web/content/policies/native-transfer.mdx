@@ -1,15 +1,10 @@
 ---
 title: Native transfer
-name: Native transfer
+name: Send ETH
 builder: Policy.nativeTransfer
 kind: call
-contracts: [ArgPolicy, AllowPolicy]
-summary: Lets the agent send the chain's native currency, such as ETH, to the addresses you list, with a rule on the amount.
-snippet: 'Policy.nativeTransfer({ to: [treasury], value: { lte: parseEther("0.05") } })'
-guide: /docs/sdk/send-native-value
+summary: Send native currency to the addresses you list, up to a cap.
 ---
-
-## In plain words
 
 The agent may send ETH (or the chain's own currency) to the people or wallets you list, and no one else. You can cap
 each payment, for example at 0.05 ETH.
@@ -49,6 +44,6 @@ The session allows plain sends (no calldata) to each listed address, and checks 
 
 ## Good to know
 
-- Only plain sends count as native transfers. Calling a contract with value is a [Contract function](/policies/function)
+- Only plain sends count as native transfers. Calling a contract with value is a [Call one function](/policies/function)
   with a `value` condition.
 - The cap is per transfer. [Native spending limit](/policies/value) caps the total across the session.

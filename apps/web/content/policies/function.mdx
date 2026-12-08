@@ -1,15 +1,10 @@
 ---
 title: Function
-name: Contract function
+name: Call one function
 builder: Policy.function
 kind: call
-contracts: [ArgPolicy, AllowPolicy]
-summary: Lets the agent call one function of one contract, with rules on the arguments it passes and the value it sends.
-snippet: 'Policy.function({ address, abi, functionName: "swap", args: { amountIn: { lte: 50n } } })'
-guide: /docs/sdk/check-call-arguments
+summary: One function of one contract, with rules on its arguments.
 ---
-
-## In plain words
 
 The agent may use one button of one app, and only the way you allow. Say a trading app has a `swap` function: you
 can let the agent swap, but only into your own wallet and only up to 50 USDC at a time. Anything else on that contract
@@ -21,8 +16,8 @@ stays off limits.
 - You want rules on what it passes in, not just whether it may call: a fixed recipient, a maximum amount, one of a
   few pools.
 
-If the call is a plain ERC-20 transfer or approval, [Token transfer](/policies/erc20-transfer) and
-[Token approval](/policies/erc20-approve) say the same thing with less code.
+If the call is a plain ERC-20 transfer or approval, [Pay with tokens](/policies/erc20-transfer) and
+[Approve a spender](/policies/erc20-approve) say the same thing with less code.
 
 ## Use it
 

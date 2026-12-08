@@ -3,13 +3,8 @@ title: Approvals
 name: Approval cap
 builder: Policy.approvals
 kind: limit
-contracts: [ApprovalPolicy]
-summary: Caps every token approval the agent makes, ERC-20 and Permit2, to the spenders you list and a maximum amount.
-snippet: 'Policy.approvals({ tokens: [USDC], spenders: [router], maxAmount: 100n })'
-guide: /docs/sdk/allow-token-approvals
+summary: Holds every approval to listed spenders and a maximum amount.
 ---
-
-## In plain words
 
 A guard on approvals. Whatever lets the agent approve tokens, this makes sure it only approves the apps you trust and
 never for more than you set. Taking an approval back (approving zero) is always allowed.
@@ -17,7 +12,7 @@ never for more than you set. Taking an approval back (approving zero) is always 
 ## When to use it
 
 - The agent approves several tokens, or uses Permit2.
-- You allow broad calls, such as [Any call](/policies/any-call), but still want approvals held to known spenders.
+- You allow broad calls, such as [Call anything](/policies/any-call), but still want approvals held to known spenders.
 
 It allows nothing by itself: another policy must allow the approval, and this one limits it.
 

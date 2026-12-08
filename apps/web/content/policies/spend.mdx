@@ -3,13 +3,8 @@ title: Spend
 name: Spending limit
 builder: Policy.spend
 kind: limit
-contracts: [SpendPolicy]
-summary: Caps how much of one ERC-20 token the agent may spend per hour, day, week, month or ever, across transfers and approvals.
-snippet: 'Policy.spend({ token: USDC, amount: 200n, period: "day" })'
-guide: /docs/sdk/limit-spending
+summary: How much of a token the agent may spend per day, week or ever.
 ---
-
-## In plain words
 
 A budget. The agent may spend up to, say, 200 USDC a day, however it spends it: paying someone, or approving an app
 to take tokens. Once the day's budget is gone, every spending operation fails until the next day starts.

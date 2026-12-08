@@ -38,7 +38,7 @@ const listPolicies = createServerFn({ method: "GET" }).handler(() =>
       kind: page.data.kind,
       source: page.data.source,
       summary: page.data.summary,
-      snippet: page.data.snippet
+      cover: `/policies/${page.slugs.join("/")}.webp`
     }))
     .sort((a, b) => policyKinds.indexOf(a.kind) - policyKinds.indexOf(b.kind) || rank(a.builder) - rank(b.builder))
 )
@@ -106,8 +106,7 @@ function PoliciesIndex() {
               Policies
             </h1>
             <p className="m-0 max-w-[58ch] text-[17px] leading-relaxed text-fg-2">
-              The rules an agent works inside. A session allows nothing until a call policy allows it, limits cap how
-              much and how often, and your account's contracts enforce every one of them, not the agent.
+              The rules an agent works inside, enforced by your account on chain.
             </p>
           </div>
           <button
@@ -165,29 +164,23 @@ function PoliciesIndex() {
   )
 }
 
-/** A policy as a card: its call as a code tile, then its plain name, builder and what it does. */
+/** A policy as a card, like a blog post's: its cover (made in the blog cover generator), its name and what it does. */
 function PolicyCard({ policy }: { readonly policy: Policy }) {
   return (
     <Link to={policy.url} className="group grid content-start gap-5 no-underline focus-visible:focus-ring">
-      <span className="relative grid aspect-[16/9] place-items-center overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_50%_0%,#16171a,#0a0a0b_70%)] px-6 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline after:transition-shadow group-hover:after:shadow-[inset_0_0_0_1px_var(--line-3)]">
-        <span className="absolute top-4 left-4 rounded-full px-2.5 py-0.5 text-[12px] text-fg-3 shadow-hairline">
-          {KINDS[policy.kind].label}
-        </span>
-        {policy.source === "community" && (
-          <span className="absolute top-4 right-4 rounded-full px-2.5 py-0.5 text-[12px] text-fg-3 shadow-hairline">
-            Community
-          </span>
-        )}
-        <code className="max-w-full font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-fg-2 transition-colors group-hover:text-fg-1">
-          {policy.snippet}
-        </code>
+      <span className="relative block overflow-hidden rounded-[20px] bg-ink-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline after:transition-shadow group-hover:after:shadow-[inset_0_0_0_1px_var(--line-3)]">
+        <img
+          src={policy.cover}
+          alt=""
+          width={1200}
+          height={630}
+          decoding="async"
+          className="aspect-[1200/630] w-full object-cover transition-transform duration-700 ease-(--ease-glide) group-hover:scale-[1.015]"
+        />
       </span>
       <span className="grid gap-2">
-        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[20px] leading-tight font-medium tracking-[-0.03em] text-fg-1">{policy.name}</span>
-          <code className="font-mono text-[12.5px] text-fg-3">{policy.builder}</code>
-        </span>
-        <span className="text-[15px] leading-relaxed text-fg-2">{policy.summary}</span>
+        <span className="text-[20px] leading-tight font-medium tracking-[-0.03em] text-fg-1">{policy.name}</span>
+        <span className="line-clamp-2 text-[15px] leading-relaxed text-fg-2">{policy.summary}</span>
       </span>
     </Link>
   )

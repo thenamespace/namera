@@ -1,15 +1,10 @@
 ---
 title: Custom
-name: Custom policy
+name: Your own policy
 builder: Policy.custom
 kind: custom
-contracts: []
-summary: Plugs in any policy contract that implements Smart Sessions' IPolicy, for a rule the built-in policies don't cover.
-snippet: 'Policy.custom({ kind: "limit", address: myPolicy, initData })'
-guide: /docs/sdk/write-a-custom-policy
+summary: Plug in any Smart Sessions policy contract for a rule of your own.
 ---
-
-## In plain words
 
 If none of the built-in rules fits, you can write your own as a contract and add it to a session. Namera installs it
 like any other policy, and your account enforces it the same way.
