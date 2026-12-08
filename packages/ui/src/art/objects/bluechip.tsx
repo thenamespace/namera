@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import * as THREE from "three"
-import { type ArtObjectMeta, extrude } from "./shared.ts"
+import { type ArtObjectMeta, extrude, finish, SATIN_STEEL } from "./shared.ts"
 
 export const meta: ArtObjectMeta = { name: "bluechip", group: "Money", rotation: [0.08, -0.34, 0.02] }
 
@@ -69,22 +69,18 @@ function piece(up: boolean) {
   return new THREE.Shape([...edge.map(([x, y]) => new THREE.Vector2(x, y)), ...arc])
 }
 
-/** bluechip's mark as a thick disc in blue anodized aluminium, split in two by its rising chart line. */
+/** bluechip's mark as a thick disc split in two by its rising chart line, in greyscale like the rest of the art:
+    satin steel above the line, gunmetal below. */
 export default function Bluechip() {
   const [top, bottom] = useMemo(() => [extrude(piece(true), 0.16, 0.02, 8), extrude(piece(false), 0.16, 0.02, 8)], [])
   return (
     <group>
-      {[top, bottom].map((geometry) => (
-        <mesh key={geometry.uuid} geometry={geometry}>
-          <meshPhysicalMaterial
-            color="#2a5bff"
-            metalness={0.7}
-            roughness={0.32}
-            clearcoat={0.7}
-            clearcoatRoughness={0.16}
-          />
-        </mesh>
-      ))}
+      <mesh geometry={top}>
+        <meshPhysicalMaterial {...SATIN_STEEL} />
+      </mesh>
+      <mesh geometry={bottom}>
+        <meshPhysicalMaterial {...finish.gunmetal} />
+      </mesh>
     </group>
   )
 }

@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import * as THREE from "three"
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js"
-import { type ArtObjectMeta, extrude, SATIN_STEEL } from "./shared.ts"
+import { type ArtObjectMeta, extrude, finish, SATIN_STEEL } from "./shared.ts"
 
 export const meta: ArtObjectMeta = { name: "1Claw", group: "Agents", rotation: [0.05, -0.3, 0.02] }
 
@@ -19,19 +19,14 @@ function claw(d: string) {
   return new THREE.Shape(outline.map((point) => new THREE.Vector2((point.x - 588.5) / 780, (537 - point.y) / 780)))
 }
 
-/** 1Claw's two claws as thick slabs with rounded edges: the left in its crimson, anodized, the right satin steel. */
+/** 1Claw's two claws as thick slabs with rounded edges, in greyscale like the rest of the art: the left in dark
+    gunmetal, the right in satin steel. */
 export default function OneClaw() {
   const [left, right] = useMemo(() => [extrude(claw(LEFT), 0.14, 0.022, 8), extrude(claw(RIGHT), 0.14, 0.022, 8)], [])
   return (
     <group scale={1.05}>
       <mesh geometry={left}>
-        <meshPhysicalMaterial
-          color="#a5263f"
-          metalness={0.7}
-          roughness={0.36}
-          clearcoat={0.6}
-          clearcoatRoughness={0.2}
-        />
+        <meshPhysicalMaterial {...finish.gunmetal} />
       </mesh>
       <mesh geometry={right}>
         <meshPhysicalMaterial {...SATIN_STEEL} />
