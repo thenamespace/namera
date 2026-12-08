@@ -65,6 +65,72 @@ export function brushed(): THREE.Texture {
     }, { repeat: true }))
 }
 
+/** Perforated metal: round holes on a hex grid, dark in the holes (bump and roughness). Repeats per world unit. */
+export function perforated(): THREE.Texture {
+  return once("perforated", () => {
+    const texture = canvasTexture(256, (g, size) => {
+      g.fillStyle = "rgb(210,210,210)"
+      g.fillRect(0, 0, size, size)
+      const step = size / 16
+      g.fillStyle = "rgb(20,20,20)"
+      for (let row = 0; row <= 19; row++) {
+        for (let col = 0; col <= 16; col++) {
+          g.beginPath()
+          g.arc(col * step + (row % 2 === 0 ? 0 : step / 2), row * step * 0.866, step * 0.3, 0, Math.PI * 2)
+          g.fill()
+        }
+      }
+    }, { repeat: true })
+    texture.repeat.set(3, 3)
+    return texture
+  })
+}
+
+/** Sandblasted finish: an even fine grain with sparse bright flecks (bump and roughness). */
+export function sandblast(): THREE.Texture {
+  return once("sandblast", () => {
+    const texture = canvasTexture(512, (g, size) => {
+      const image = g.createImageData(size, size)
+      for (let i = 0; i < size * size; i++) {
+        const v = 110 + Math.random() * 60
+        image.data[i * 4] = image.data[i * 4 + 1] = image.data[i * 4 + 2] = v
+        image.data[i * 4 + 3] = 255
+      }
+      g.putImageData(image, 0, 0)
+      for (let i = 0; i < 1400; i++) {
+        const v = 210 + Math.random() * 45
+        g.fillStyle = `rgb(${v},${v},${v})`
+        g.fillRect(Math.random() * size, Math.random() * size, 1 + Math.random(), 1 + Math.random())
+      }
+    }, { repeat: true })
+    texture.repeat.set(2, 2)
+    return texture
+  })
+}
+
+/** Fine knurling: a tight diamond cross-hatch, as on a machined grip (bump). */
+export function knurl(): THREE.Texture {
+  return once("knurl", () => {
+    const texture = canvasTexture(128, (g, size) => {
+      g.fillStyle = "rgb(128,128,128)"
+      g.fillRect(0, 0, size, size)
+      g.strokeStyle = "rgb(40,40,40)"
+      g.lineWidth = 2.2
+      const step = size / 8
+      for (let i = -size; i <= size * 2; i += step) {
+        g.beginPath()
+        g.moveTo(i, 0)
+        g.lineTo(i + size, size)
+        g.moveTo(i, size)
+        g.lineTo(i + size, 0)
+        g.stroke()
+      }
+    }, { repeat: true })
+    texture.repeat.set(6, 6)
+    return texture
+  })
+}
+
 /** Soft radial falloff, used for halos (additive) and fake contact shadows (normal blend, black). */
 export function radial(): THREE.Texture {
   return once("radial", () =>

@@ -1,25 +1,103 @@
-import { Float } from "@react-three/drei"
+import { Environment, Float, Lightformer } from "@react-three/drei"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react"
 import * as THREE from "three"
 import { useMediaQuery } from "usehooks-ts"
 import { cn } from "../lib/cn.ts"
-import { BlendFunction, Bloom, EffectComposer, Noise, ToneMapping, ToneMappingMode, Vignette } from "./effects.tsx"
-import { Glyph, LitGlyph } from "./glyph.tsx"
-import { OBJECTS } from "./objects.tsx"
+import { BlendFunction, EffectComposer, Noise, ToneMapping, ToneMappingMode } from "./effects.tsx"
 import { markShapes } from "./shapes.tsx"
-import { Glow } from "./sprites.tsx"
-import { Studio } from "./studio.tsx"
+import { brushed, knurl, perforated, sandblast } from "./textures.tsx"
 
-/* ---------- The mark, built like the kit's 3D objects, assembling from its parts ---------- */
+/* ---------- The mark as machined blocks, assembling from its parts ---------- */
 
 /*
- * The same materials as the `mark` object (smoked-glass faces, chrome bevels, a lit dot with a halo) and the same
- * studio, so the hero reads as one of the kit's objects at cover size.
+ * Like a premium product render on charcoal: thick blocks with soft rounded edges, near-black satin, each part in its
+ * own finish (sandblast, perforated mesh, brushed, knurled), the dot in lighter brushed steel. Greyscale studio light,
+ * no glow. The canvas is transparent: the hero section paints the charcoal ground behind it.
  */
-const TINT = OBJECTS.mark.tint
-const DEPTH = 0.26
-const BEVEL = 0.025
+const DEPTH = 0.34
+const BEVEL = 0.055
+
+type Finish = "sandblast" | "perforated" | "brushed" | "knurl" | "steel"
+
+function FinishMaterial({ finish }: { readonly finish: Finish }) {
+  switch (finish) {
+    case "sandblast":
+      return (
+        <meshPhysicalMaterial
+          color="#3a3a3f"
+          metalness={0.25}
+          roughness={0.62}
+          roughnessMap={sandblast()}
+          bumpMap={sandblast()}
+          bumpScale={0.6}
+          clearcoat={0.25}
+          clearcoatRoughness={0.4}
+          envMapIntensity={1.1}
+        />
+      )
+    case "perforated":
+      return (
+        <meshPhysicalMaterial
+          color="#35353a"
+          metalness={0.55}
+          roughness={0.45}
+          roughnessMap={perforated()}
+          bumpMap={perforated()}
+          bumpScale={2.4}
+          envMapIntensity={1.2}
+        />
+      )
+    case "knurl":
+      return (
+        <meshPhysicalMaterial
+          color="#35353a"
+          metalness={0.6}
+          roughness={0.42}
+          bumpMap={knurl()}
+          bumpScale={1.4}
+          envMapIntensity={1.2}
+        />
+      )
+    case "brushed":
+    case "steel":
+      return (
+        <meshPhysicalMaterial
+          color={finish === "steel" ? "#9a9da3" : "#4a4b50"}
+          metalness={finish === "steel" ? 0.95 : 0.6}
+          roughness={0.34}
+          roughnessMap={brushed()}
+          bumpMap={brushed()}
+          bumpScale={0.3}
+          anisotropy={0.8}
+          envMapIntensity={1.3}
+        />
+      )
+  }
+}
+
+/** One piece of the mark as a thick block with soft rounded edges. */
+function Block({ finish, shape }: { readonly finish: Finish; readonly shape: THREE.Shape }) {
+  const geometry = useMemo(() => {
+    const block = new THREE.ExtrudeGeometry(shape, {
+      depth: DEPTH,
+      bevelEnabled: true,
+      bevelThickness: BEVEL,
+      bevelSize: BEVEL * 0.9,
+      bevelSegments: 10,
+      curveSegments: 12
+    })
+    block.translate(0, 0, -DEPTH / 2)
+    return block
+  }, [shape])
+  return (
+    <mesh geometry={geometry}>
+      <FinishMaterial finish={finish} />
+    </mesh>
+  )
+}
+
+const BAR_FINISHES: ReadonlyArray<Finish> = ["perforated", "brushed", "knurl"]
 
 const easeOutExpo = (k: number) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k))
 
@@ -44,14 +122,10 @@ function Part({ children, delay, from, start }: PartProps) {
 }
 
 function MarkParts({ reduce }: { readonly reduce: boolean }) {
-  // Each part is its own glyph so it can fly in; shape arrays are memoised so geometry is built once.
+  // Each part is its own block so it can fly in; shapes are memoised so geometry is built once.
   const { bars, comb, dot } = useMemo(() => {
     const shapes = markShapes()
-    return {
-      comb: [shapes.main],
-      bars: shapes.bars.slice(0, 3).map((bar) => [bar]),
-      dot: shapes.bars.slice(3)
-    }
+    return { comb: shapes.main, bars: shapes.bars.slice(0, 3), dot: shapes.bars[3] }
   }, [])
   // Under reduced motion the parts start assembled.
   const start = reduce ? -10 : 0.15
@@ -75,17 +149,18 @@ function MarkParts({ reduce }: { readonly reduce: boolean }) {
   return (
     <group ref={group} scale={1.8}>
       <Part from={[0, 0, -2.4]} delay={0} start={start}>
-        <Glyph shapes={comb} tint={TINT} glow={1.6} depth={DEPTH} bevel={BEVEL} center={false} />
+        <Block shape={comb} finish="sandblast" />
       </Part>
       {bars.map((bar, i) => (
-        <Part key={bar[0]?.uuid ?? i} from={[-2.2, 0, 0.4]} delay={0.35 + i * 0.12} start={start}>
-          <Glyph shapes={bar} tint={TINT} glow={1.6} depth={DEPTH} bevel={BEVEL} center={false} />
+        <Part key={bar.uuid} from={[-2.2, 0, 0.4]} delay={0.35 + i * 0.12} start={start}>
+          <Block shape={bar} finish={BAR_FINISHES[i] ?? "brushed"} />
         </Part>
       ))}
-      <Part from={[1.8, 0, 0.3]} delay={0.85} start={start}>
-        <LitGlyph shapes={dot} tint={TINT} intensity={2.2} depth={DEPTH} bevel={BEVEL} center={false} />
-        <Glow tint={TINT} size={0.7} opacity={0.3} position={[0.54, 0, 0.14]} />
-      </Part>
+      {dot && (
+        <Part from={[1.8, 0, 0.3]} delay={0.85} start={start}>
+          <Block shape={dot} finish="steel" />
+        </Part>
+      )}
     </group>
   )
 }
@@ -102,20 +177,36 @@ function Rig() {
   return null
 }
 
+/** Greyscale studio: a broad softbox up and to the right (where the hero's light falls), a rim strip on the left,
+    a soft top light and a dim fill, like a product shot on a charcoal sweep. */
+function Light() {
+  return (
+    <Environment resolution={256} frames={1}>
+      {/* The faces mirror the front left at this pose: a large soft panel there gives them their sheen. */}
+      <Lightformer form="rect" intensity={2.2} position={[-6, 3, 6]} scale={[7, 6, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={0.6} position={[-6, -2, 6]} scale={[7, 3, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={4} position={[5, 5, 4]} scale={[7, 5, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={2.4} position={[-6, 1, -1]} scale={[0.6, 9, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={1.2} position={[0, 7, 1]} scale={[8, 2, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={1.1} position={[0, -1, 8]} scale={[10, 4, 1]} target={[0, 0, 0]} />
+    </Environment>
+  )
+}
+
 function Scene({ reduce }: { readonly reduce: boolean }) {
   return (
     <>
-      <color attach="background" args={["#000"]} />
       <Rig />
-      <Studio tint={TINT} />
+      <Light />
+      <directionalLight position={[4, 5, 4]} intensity={1.6} />
+      <directionalLight position={[-4, 2, 5]} intensity={0.9} />
+      <hemisphereLight args={["#ffffff", "#000000", 0.35]} />
       <Float speed={reduce ? 0 : 0.9} rotationIntensity={0.12} floatIntensity={0.4} floatingRange={[-0.06, 0.06]}>
         <MarkParts reduce={reduce} />
       </Float>
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.6} luminanceSmoothing={0.2} radius={0.6} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        <Vignette offset={0.3} darkness={0.5} />
-        <Noise opacity={0.04} premultiply blendFunction={BlendFunction.ADD} />
+        <Noise opacity={0.035} premultiply blendFunction={BlendFunction.ADD} />
       </EffectComposer>
     </>
   )
@@ -142,8 +233,8 @@ export interface MarkHeroProps {
 }
 
 /**
- * The cover render: the Namera mark built like the kit's 3D objects (smoked glass, chrome, a lit dot), assembling
- * from its parts in the house studio. Its own canvas (not a shared `<Stage>` view) so it can run
+ * The cover render: the Namera mark as machined satin-black blocks in four finishes, assembling from its parts in
+ * greyscale studio light, on a transparent canvas. Its own canvas (not a shared `<Stage>` view) so it can run
  * postprocessing. It stops rendering when scrolled out of view. Decorative.
  */
 export function MarkHero({ className, reduce, style }: MarkHeroProps) {
@@ -156,7 +247,7 @@ export function MarkHero({ className, reduce, style }: MarkHeroProps) {
         dpr={[1, 2]}
         frameloop={visible ? "always" : "never"}
         camera={{ fov: 30, position: [0, 0.4, 9], near: 0.1, far: 60 }}
-        gl={{ antialias: false, powerPreference: "high-performance" }}
+        gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       >
         <Scene reduce={reduce ?? prefersReduced} />
       </Canvas>
