@@ -15,7 +15,14 @@ export interface Author {
 
 /** Everyone who writes on the blog, by the id posts list in `authors`. Add a person here before their first post. */
 export const AUTHORS = {
-  vedant: { name: "Vedant Chainani", url: "https://envoy1084.xyz", avatar: "/blog/authors/vedant.webp" },
+  vedant: {
+    name: "Vedant Chainani",
+    url: "https://envoy1084.xyz",
+    avatar: "/blog/authors/vedant.webp",
+    kind: "person",
+    x: "https://x.com/envoy1084",
+    github: "https://github.com/envoy1084"
+  },
   namera: {
     name: "Namera team",
     kind: "organization",
