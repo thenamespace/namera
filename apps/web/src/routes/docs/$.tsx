@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useFumadocsLoader } from "fumadocs-core/source/client"
-import { docsContent } from "../../features/docs/docs-content.tsx"
+import { docsLoader } from "../../features/docs/docs-content.tsx"
 import { DocsShell } from "../../features/docs/docs-shell.tsx"
 import { seo, withMarkdownTwin } from "../../lib/seo.ts"
 import { absoluteUrl } from "../../lib/site.ts"
@@ -18,6 +18,7 @@ const loadDocsPage = createServerFn({ method: "GET" })
       url: page.url,
       title: page.data.title,
       description: page.data.description,
+      prompt: page.data.prompt,
       pageTree: await docsSource.serializePageTree(docsSource.getPageTree())
     }
   })
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/docs/$")({
     // There is no docs landing: `/docs` opens the SDK overview.
     if (slugs.length === 0) throw redirect({ to: "/docs/$", params: { _splat: "sdk" }, statusCode: 308 })
     const data = await loadDocsPage({ data: slugs })
-    await docsContent.preload(data.path)
+    await docsLoader.preload(data.path)
     return data
   },
   head: ({ loaderData }) =>
@@ -64,6 +65,6 @@ export const Route = createFileRoute("/docs/$")({
 })
 
 function DocsPage() {
-  const { path, url, pageTree } = useFumadocsLoader(Route.useLoaderData())
-  return <DocsShell tree={pageTree}>{docsContent.useContent(path, { url })}</DocsShell>
+  const { path, url, title, description, prompt, pageTree } = useFumadocsLoader(Route.useLoaderData())
+  return <DocsShell tree={pageTree}>{docsLoader.useContent(path, { url, title, description, prompt })}</DocsShell>
 }

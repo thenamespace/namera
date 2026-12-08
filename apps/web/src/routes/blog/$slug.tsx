@@ -8,7 +8,7 @@ import { useReadTracking } from "../../features/blog/read-tracking.tsx"
 import { AgentDirective } from "../../features/content/agent-directive.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { postSummary, publishedPosts, wordCount } from "../../lib/blog.ts"
-import { blogContent } from "../../lib/content.tsx"
+import { blogLoader } from "../../lib/content.tsx"
 import { seo } from "../../lib/seo.ts"
 import { absoluteUrl, site } from "../../lib/site.ts"
 
@@ -86,7 +86,7 @@ function structuredData(post: Post) {
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
     const data = await loadPost({ data: params.slug })
-    await blogContent.preload(data.path)
+    await blogLoader.preload(data.path)
     return data
   },
   head: ({ loaderData: post }) =>
@@ -149,7 +149,7 @@ function PostPage() {
             </address>
           </header>
 
-          <div className="mx-auto mt-14 max-w-[680px]">{blogContent.useContent(post.path)}</div>
+          <div className="mx-auto mt-14 max-w-[680px]">{blogLoader.useContent(post.path)}</div>
         </article>
 
         {post.more.length > 0 && (

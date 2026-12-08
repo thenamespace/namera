@@ -44,8 +44,9 @@ export default defineConfig(({ mode }) => ({
     ...(siteUrl === undefined ? {} : { "import.meta.env.VITE_SITE_URL": JSON.stringify(siteUrl) })
   },
   plugins: [
-    // Compiles the MDX collections in source.config.ts into `.source/`; must run before the app plugins.
-    fumadocsMdx(),
+    // Compiles the content collections, macros (fumadocs-mdx/macro) in these two modules; must run before the app
+    // plugins.
+    fumadocsMdx({ macro: { include: ["src/lib/collections.ts", "src/lib/content-collections.ts"] } }),
     tailwindcss(),
     // Every page renders on demand and is cached (see src/lib/cache.ts): nothing is prerendered, so a new page, OG
     // image or feed entry needs no full rebuild, and the server sees every request (agent reads are counted).

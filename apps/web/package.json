@@ -9,7 +9,7 @@
     "prebuild": "cd ../.. && node scripts/bin.ts docs-reference",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "fumadocs-mdx && tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.1",
@@ -21,7 +21,7 @@
     "@tanstack/react-start": "1.170.1",
     "feed": "6.0.0",
     "fumadocs-core": "16.20.0",
-    "fumadocs-mdx": "15.6.6",
+    "fumadocs-mdx": "16.0.0",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.0",
     "mermaid": "12.4.1",
     "posthog-js": "1.457.12",

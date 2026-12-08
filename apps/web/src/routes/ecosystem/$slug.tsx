@@ -9,7 +9,7 @@ import { AgentDirective } from "../../features/content/agent-directive.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { GitHubMark } from "../../features/shell/github-mark.tsx"
 import { track, trackView } from "../../lib/analytics/client.ts"
-import { ecosystemContent } from "../../lib/content.tsx"
+import { ecosystemLoader } from "../../lib/content.tsx"
 import { seo } from "../../lib/seo.ts"
 import { absoluteUrl } from "../../lib/site.ts"
 import { ecosystemSource } from "../../lib/source.ts"
@@ -27,7 +27,7 @@ const loadProject = createServerFn({ method: "GET" })
 export const Route = createFileRoute("/ecosystem/$slug")({
   loader: async ({ params }) => {
     const data = await loadProject({ data: params.slug })
-    await ecosystemContent.preload(data.path)
+    await ecosystemLoader.preload(data.path)
     return data
   },
   head: ({ loaderData }) =>
@@ -143,7 +143,7 @@ function ProjectPage() {
           </div>
         </header>
 
-        <div className="mt-14">{ecosystemContent.useContent(project.path)}</div>
+        <div className="mt-14">{ecosystemLoader.useContent(project.path)}</div>
       </main>
       <Footer />
     </>

@@ -7,7 +7,7 @@ import { useEffect } from "react"
 import { AgentDirective } from "../../features/content/agent-directive.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { track, trackView } from "../../lib/analytics/client.ts"
-import { policyContent } from "../../lib/content.tsx"
+import { policyLoader } from "../../lib/content.tsx"
 import { policyContract } from "../../lib/policy-contracts.ts"
 import { seo } from "../../lib/seo.ts"
 import { absoluteUrl } from "../../lib/site.ts"
@@ -59,7 +59,7 @@ const loadPolicy = createServerFn({ method: "GET" })
 export const Route = createFileRoute("/policies/$slug")({
   loader: async ({ params }) => {
     const data = await loadPolicy({ data: params.slug })
-    await policyContent.preload(data.path)
+    await policyLoader.preload(data.path)
     return data
   },
   head: ({ loaderData: policy }) =>
@@ -112,7 +112,7 @@ function PolicyPage() {
           </header>
 
           <div className="mx-auto mt-14 max-w-[680px]">
-            {policyContent.useContent(policy.path)}
+            {policyLoader.useContent(policy.path)}
             {policy.contracts.length > 0 && (
               <section aria-labelledby="deployments" className="mt-16 grid gap-5">
                 <h2 id="deployments" className="m-0 text-[22px] font-medium tracking-[-0.03em] text-fg-1">
