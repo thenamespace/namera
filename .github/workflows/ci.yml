@@ -24,12 +24,14 @@ jobs:
   static:
     name: Static
     # GitHub does not run workflows on PRs the workflow token opens: the version PR is checked by
-    # dispatching CI on its branch, and again by the release before publishing.
+    # dispatching CI on its branch, and again by the release before publishing. Dependabot's PRs are
+    # checked here once their updates are applied on main, so CI skips them; every job needs this one.
     if: >-
       github.event_name != 'pull_request' ||
-      github.event.pull_request.user.login != 'github-actions[bot]' ||
+      (github.event.pull_request.user.login != 'dependabot[bot]' &&
+      (github.event.pull_request.user.login != 'github-actions[bot]' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
-      github.head_ref != 'changeset-release/main'
+      github.head_ref != 'changeset-release/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -223,6 +225,7 @@ jobs:
 
   zizmor:
     name: Workflow audit
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
