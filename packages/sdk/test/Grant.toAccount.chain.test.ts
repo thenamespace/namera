@@ -316,7 +316,9 @@ describe("Grant.toAccount and Grant.check", { concurrent: false }, () => {
   })
 
   it("checks calls without a key, and simulates them once the account is deployed", async () => {
-    const { session, sessionKey } = sessionWith([transfers, Policy.rateLimit({ count: 1, period: "hour" })])
+    // A rate limit's operations are valid until its period ends, and the bundler refuses one that expires within
+    // seconds: a day's period, not an hour's, so a run near the end of an hour doesn't fail.
+    const { session, sessionKey } = sessionWith([transfers, Policy.rateLimit({ count: 1, period: "day" })])
     const grant = await Grant.create({ account: await deployedAccount({ deploy: false }), session })
 
     assert.deepStrictEqual(await Grant.check(client, { grant, calls: [transfer(5n)] }), {

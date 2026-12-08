@@ -136,7 +136,8 @@ describe("a compiled session on a Kernel account", { concurrent: false }, () => 
       Policy.approvals({ tokens: [token], spenders: [router], maxAmount: 10n }),
       Policy.spend({ token, amount: 1n, period: "lifetime" }),
       Policy.value({ amount: 1n, period: "week" }),
-      Policy.rateLimit({ count: 3, period: "hour" }),
+      // Week and day periods: an operation near the end of an hour would expire too soon for the bundler.
+      Policy.rateLimit({ count: 3, period: "week" }),
       Policy.gas({ maxCost: 10n ** 18n, period: "day" }),
       Policy.signTypedData({
         domain: { name: "Token", version: "1", chainId: devnet.chain.id, verifyingContract: token },
