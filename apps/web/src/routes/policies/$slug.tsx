@@ -86,7 +86,7 @@ function PolicyPage() {
         </nav>
 
         <article className="mx-auto mt-12 max-w-6xl">
-          <header className="grid max-w-[46rem] gap-5">
+          <header className="mx-auto grid max-w-[46rem] justify-items-center gap-5 text-center">
             <p className="m-0 text-[15px] text-fg-3">{KIND_LABELS[policy.kind]}</p>
             <h1 className="m-0 bg-[linear-gradient(to_right_bottom,#fff_30%,rgb(255_255_255/0.55))] bg-clip-text pb-[0.08em] font-display text-[clamp(40px,5.4vw,68px)] leading-[1.04] font-normal tracking-[-0.012em] text-balance text-transparent">
               {policy.name}
@@ -94,7 +94,7 @@ function PolicyPage() {
             <p className="m-0 text-[17px] leading-relaxed text-pretty text-fg-2">{policy.summary}</p>
           </header>
 
-          <div className="mt-14 max-w-[46rem]">{policyContent.useContent(policy.path)}</div>
+          <div className="mx-auto mt-14 max-w-[680px]">{policyContent.useContent(policy.path)}</div>
         </article>
 
         {policy.more.length > 0 && (
