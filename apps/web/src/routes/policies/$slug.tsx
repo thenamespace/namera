@@ -9,8 +9,9 @@ import { track, trackView } from "../../lib/analytics/client.ts"
 import { policyContent } from "../../lib/content.tsx"
 import { policyContract } from "../../lib/policy-contracts.ts"
 import { seo } from "../../lib/seo.ts"
-import { absoluteUrl, site } from "../../lib/site.ts"
+import { absoluteUrl } from "../../lib/site.ts"
 import { policySource } from "../../lib/source.ts"
+import { breadcrumbs, graph, organizationId, websiteId } from "../../lib/structured-data.ts"
 
 const KIND_LABELS = {
   call: "Call policy",
@@ -65,15 +66,19 @@ export const Route = createFileRoute("/policies/$slug")({
       image: `/policies/${policy.slug}.webp`,
       description: policy.summary,
       path: policy.url,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: site.name, item: absoluteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Policies", item: absoluteUrl("/policies") },
-          { "@type": "ListItem", position: 3, name: policy.name, item: absoluteUrl(policy.url) }
-        ]
-      }
+      jsonLd: graph(
+        {
+          "@type": "TechArticle",
+          "@id": `${absoluteUrl(policy.url)}#article`,
+          headline: policy.name,
+          description: policy.summary,
+          url: absoluteUrl(policy.url),
+          publisher: { "@id": organizationId },
+          about: { "@id": absoluteUrl("/#sdk") },
+          isPartOf: { "@id": websiteId }
+        },
+        breadcrumbs([["Policies", "/policies"], [policy.name, policy.url]])
+      )
     }),
   component: PolicyPage
 })

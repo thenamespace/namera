@@ -7,7 +7,9 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { Footer } from "../../features/shell/footer.tsx"
 import { track } from "../../lib/analytics/client.ts"
 import { seo } from "../../lib/seo.ts"
+import { absoluteUrl } from "../../lib/site.ts"
 import { ecosystemSource } from "../../lib/source.ts"
+import { breadcrumbs, graph, websiteId } from "../../lib/structured-data.ts"
 import { ecosystemCategories, type EcosystemCategory } from "../../lib/taxonomy.ts"
 
 const ContentSearch = lazy(() =>
@@ -38,7 +40,17 @@ export const Route = createFileRoute("/ecosystem/")({
     seo({
       title: "Ecosystem",
       description: "Products that give AI agents permissions with Namera.",
-      path: "/ecosystem"
+      path: "/ecosystem",
+      jsonLd: graph(
+        {
+          "@type": "CollectionPage",
+          "@id": `${absoluteUrl("/ecosystem")}#page`,
+          name: "Built with Namera",
+          url: absoluteUrl("/ecosystem"),
+          isPartOf: { "@id": websiteId }
+        },
+        breadcrumbs([["Ecosystem", "/ecosystem"]])
+      )
     }),
   component: EcosystemIndex
 })
@@ -161,19 +173,19 @@ function ProjectCard({ project }: { readonly project: Project }) {
           />
         )}
       </span>
-      <span className="grid gap-3">
-        <span className="flex items-center gap-2.5">
+      <div className="grid gap-3">
+        <div className="flex items-center gap-2.5">
           {project.logo !== undefined && (
             <span className="grid size-7 place-items-center rounded-lg bg-white">
               <img src={project.logo} alt="" width={17} height={17} />
             </span>
           )}
-          <span className="text-[clamp(22px,2.2vw,28px)] leading-none font-medium tracking-[-0.035em] text-fg-1">
+          <h2 className="m-0 text-[clamp(22px,2.2vw,28px)] leading-none font-medium tracking-[-0.035em] text-fg-1">
             {project.title}
-          </span>
-        </span>
-        <span className="max-w-[56ch] text-[15.5px] leading-relaxed text-fg-2">{project.tagline}</span>
-      </span>
+          </h2>
+        </div>
+        <p className="m-0 max-w-[56ch] text-[15.5px] leading-relaxed text-fg-2">{project.tagline}</p>
+      </div>
     </Link>
   )
 }

@@ -17,6 +17,10 @@ export interface PageSeo {
   readonly section?: string
   /** An image under public/ in place of the page's generated OG image. */
   readonly image?: string
+  /** What the share image shows, for screen readers on social sites; defaults to the title. */
+  readonly imageAlt?: string
+  /** Keep the page out of search results (it is still crawlable). */
+  readonly noindex?: boolean
   /** Structured data (schema.org), emitted as JSON-LD. */
   readonly jsonLd?: Record<string, unknown>
 }
@@ -33,6 +37,8 @@ export function seo(
     authors = [],
     section,
     image: imagePath,
+    imageAlt,
+    noindex = false,
     jsonLd
   }: PageSeo
 ) {
@@ -45,6 +51,13 @@ export function seo(
     meta: [
       { title: fullTitle },
       { name: "description", content: description },
+      {
+        name: "robots",
+        content: noindex
+          ? "noindex, follow"
+          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      },
+      { property: "og:locale", content: "en_US" },
       { property: "og:type", content: type },
       { property: "og:site_name", content: site.name },
       { property: "og:title", content: title ?? fullTitle },
@@ -53,8 +66,17 @@ export function seo(
       { property: "og:image", content: image },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:type",
+        content: image.endsWith(".png") ? "image/png" : image.endsWith(".jpg") ? "image/jpeg" : "image/webp"
+      },
+      { property: "og:image:alt", content: imageAlt ?? title ?? fullTitle },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: site.xHandle },
+      { name: "twitter:title", content: title ?? fullTitle },
+      { name: "twitter:description", content: description },
       { name: "twitter:image", content: image },
+      { name: "twitter:image:alt", content: imageAlt ?? title ?? fullTitle },
       ...(publishedTime === undefined ? [] : [{ property: "article:published_time", content: publishedTime }]),
       ...(modifiedTime === undefined ? [] : [{ property: "article:modified_time", content: modifiedTime }]),
       ...(section === undefined ? [] : [{ property: "article:section", content: section }]),
@@ -63,4 +85,12 @@ export function seo(
     links: [{ rel: "canonical", href: url }],
     scripts: jsonLd === undefined ? [] : [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }]
   }
+}
+
+/** Adds a docs page's Markdown twin as an alternate, so agents reading the HTML find the cleaner `.md`. */
+export function withMarkdownTwin<H extends { readonly links: ReadonlyArray<Record<string, string>> }>(
+  head: H,
+  path: string
+): H {
+  return { ...head, links: [...head.links, { rel: "alternate", type: "text/markdown", href: `${path}.md` }] }
 }

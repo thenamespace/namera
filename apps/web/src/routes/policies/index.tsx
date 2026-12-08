@@ -7,7 +7,9 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { Footer } from "../../features/shell/footer.tsx"
 import { track } from "../../lib/analytics/client.ts"
 import { seo } from "../../lib/seo.ts"
+import { absoluteUrl } from "../../lib/site.ts"
 import { policySource } from "../../lib/source.ts"
+import { breadcrumbs, graph, websiteId } from "../../lib/structured-data.ts"
 import { type PolicyKind, policyKinds } from "../../lib/taxonomy.ts"
 
 const ContentSearch = lazy(() =>
@@ -56,7 +58,17 @@ export const Route = createFileRoute("/policies/")({
       title: "Policies",
       description:
         "Every rule a Namera session can enforce on chain: what an agent may call, how much it may spend, how often, and what it may sign.",
-      path: "/policies"
+      path: "/policies",
+      jsonLd: graph(
+        {
+          "@type": "CollectionPage",
+          "@id": `${absoluteUrl("/policies")}#page`,
+          name: "Namera policies",
+          url: absoluteUrl("/policies"),
+          isPartOf: { "@id": websiteId }
+        },
+        breadcrumbs([["Policies", "/policies"]])
+      )
     }),
   component: PoliciesIndex
 })
@@ -181,10 +193,10 @@ function PolicyCard({ policy }: { readonly policy: Policy }) {
           className="aspect-[1200/630] w-full object-cover transition-transform duration-700 ease-(--ease-glide) group-hover:scale-[1.015]"
         />
       </span>
-      <span className="grid gap-2">
-        <span className="text-[20px] leading-tight font-medium tracking-[-0.03em] text-fg-1">{policy.name}</span>
-        <span className="line-clamp-2 text-[15px] leading-relaxed text-fg-2">{policy.summary}</span>
-      </span>
+      <div className="grid gap-2">
+        <h2 className="m-0 text-[20px] leading-tight font-medium tracking-[-0.03em] text-fg-1">{policy.name}</h2>
+        <p className="m-0 line-clamp-2 text-[15px] leading-relaxed text-fg-2">{policy.summary}</p>
+      </div>
     </Link>
   )
 }

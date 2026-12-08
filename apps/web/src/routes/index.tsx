@@ -10,9 +10,24 @@ import { Requests } from "../features/landing/sections/requests.tsx"
 import { Security } from "../features/landing/sections/security.tsx"
 import { Footer } from "../features/shell/footer.tsx"
 import { seo } from "../lib/seo.ts"
+import { absoluteUrl, site } from "../lib/site.ts"
+import { graph, sdk, websiteId } from "../lib/structured-data.ts"
 
 export const Route = createFileRoute("/")({
-  head: () => seo({ path: "/" }),
+  head: () =>
+    seo({
+      path: "/",
+      imageAlt: "Namera: give agents a budget, not your keys",
+      jsonLd: graph({
+        "@type": "WebPage",
+        "@id": absoluteUrl("/#webpage"),
+        url: absoluteUrl("/"),
+        name: "Namera: the permission layer for your wallet",
+        description: site.description,
+        isPartOf: { "@id": websiteId },
+        about: { "@id": absoluteUrl("/#sdk") }
+      }, sdk())
+    }),
   component: Home
 })
 

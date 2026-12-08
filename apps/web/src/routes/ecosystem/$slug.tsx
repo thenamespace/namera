@@ -10,7 +10,9 @@ import { GitHubMark } from "../../features/shell/github-mark.tsx"
 import { track, trackView } from "../../lib/analytics/client.ts"
 import { ecosystemContent } from "../../lib/content.tsx"
 import { seo } from "../../lib/seo.ts"
+import { absoluteUrl } from "../../lib/site.ts"
 import { ecosystemSource } from "../../lib/source.ts"
+import { breadcrumbs, graph, organizationId, websiteId } from "../../lib/structured-data.ts"
 
 const loadProject = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
@@ -35,7 +37,20 @@ export const Route = createFileRoute("/ecosystem/$slug")({
         description: loaderData.tagline,
         path: loaderData.url,
         // The cover is the story's share image; the page itself leads with the story.
-        ...(loaderData.cover === undefined ? {} : { image: loaderData.cover })
+        ...(loaderData.cover === undefined ? {} : { image: loaderData.cover }),
+        type: "article",
+        jsonLd: graph(
+          {
+            "@type": "Article",
+            "@id": `${absoluteUrl(loaderData.url)}#article`,
+            headline: `${loaderData.title}: ${loaderData.tagline}`,
+            url: absoluteUrl(loaderData.url),
+            publisher: { "@id": organizationId },
+            about: { "@type": "SoftwareApplication", name: loaderData.title, url: loaderData.site },
+            isPartOf: { "@id": websiteId }
+          },
+          breadcrumbs([["Ecosystem", "/ecosystem"], [loaderData.title, loaderData.url]])
+        )
       }),
   component: ProjectPage
 })

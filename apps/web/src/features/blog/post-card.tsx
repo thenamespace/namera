@@ -18,17 +18,17 @@ export function PostCard({ post, large = false }: { readonly post: PostSummary; 
           className="aspect-[1200/630] w-full object-cover transition-transform duration-700 ease-(--ease-glide) group-hover:scale-[1.015]"
         />
       </span>
-      <span className="grid gap-3">
-        <span
+      <div className="grid gap-3">
+        <h3
           className={cn(
-            "font-medium tracking-[-0.035em] text-balance text-fg-1",
+            "m-0 font-medium tracking-[-0.035em] text-balance text-fg-1",
             large ? "text-[clamp(24px,2.6vw,34px)] leading-[1.12]" : "text-[20px] leading-[1.25]"
           )}
         >
           {post.title}
-        </span>
+        </h3>
         <Byline authors={post.authors} date={post.date} size={large ? 26 : 22} />
-      </span>
+      </div>
     </Link>
   )
 }

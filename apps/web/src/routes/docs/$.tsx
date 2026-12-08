@@ -3,8 +3,10 @@ import { createServerFn } from "@tanstack/react-start"
 import { useFumadocsLoader } from "fumadocs-core/source/client"
 import { docsContent } from "../../features/docs/docs-content.tsx"
 import { DocsShell } from "../../features/docs/docs-shell.tsx"
-import { seo } from "../../lib/seo.ts"
+import { seo, withMarkdownTwin } from "../../lib/seo.ts"
+import { absoluteUrl } from "../../lib/site.ts"
 import { docsSource } from "../../lib/source.ts"
+import { breadcrumbs, graph, organizationId, websiteId } from "../../lib/structured-data.ts"
 
 const loadDocsPage = createServerFn({ method: "GET" })
   .validator((slugs: Array<string>) => slugs)
@@ -32,7 +34,28 @@ export const Route = createFileRoute("/docs/$")({
   head: ({ loaderData }) =>
     loaderData === undefined
       ? {}
-      : seo({ title: loaderData.title, description: loaderData.description, path: loaderData.url }),
+      : withMarkdownTwin(
+        seo({
+          title: loaderData.title,
+          description: loaderData.description,
+          path: loaderData.url,
+          jsonLd: graph(
+            {
+              "@type": "TechArticle",
+              "@id": `${absoluteUrl(loaderData.url)}#article`,
+              headline: loaderData.title,
+              ...(loaderData.description === undefined ? {} : { description: loaderData.description }),
+              url: absoluteUrl(loaderData.url),
+              inLanguage: "en",
+              isPartOf: { "@id": websiteId },
+              publisher: { "@id": organizationId },
+              about: { "@id": absoluteUrl("/#sdk") }
+            },
+            breadcrumbs([["Docs", "/docs/sdk"], [loaderData.title, loaderData.url]])
+          )
+        }),
+        loaderData.url
+      ),
   component: DocsPage
 })
 
