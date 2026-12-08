@@ -29,6 +29,11 @@ updates:
       # TypeScript majors change the compiler API and the language service patch: move them by hand.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # The SDK pins ox to the exact version viem depends on (`pnpm ox-pin`); it moves with viem.
+      - dependency-name: "ox"
+      # fumadocs-mdx 16 rewrote its build (no CLI, new entry points): migrate the docs by hand.
+      - dependency-name: "fumadocs-mdx"
+        update-types: ["version-update:semver-major"]
     groups:
       effect:
         patterns: ["effect", "@effect/*", "@effect-kit/*"]
