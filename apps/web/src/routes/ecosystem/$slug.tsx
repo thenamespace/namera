@@ -29,7 +29,13 @@ export const Route = createFileRoute("/ecosystem/$slug")({
   head: ({ loaderData }) =>
     loaderData === undefined
       ? {}
-      : seo({ title: loaderData.title, description: loaderData.tagline, path: loaderData.url }),
+      : seo({
+        title: loaderData.title,
+        description: loaderData.tagline,
+        path: loaderData.url,
+        // The cover is the story's share image; the page itself leads with the story.
+        ...(loaderData.cover === undefined ? {} : { image: loaderData.cover })
+      }),
   component: ProjectPage
 })
 
@@ -109,16 +115,6 @@ function ProjectPage() {
             )}
           </div>
         </header>
-
-        {project.cover !== undefined && (
-          <img
-            src={project.cover}
-            alt=""
-            width={1200}
-            height={630}
-            className="mt-12 aspect-[1200/630] w-full rounded-[24px] object-cover shadow-hairline"
-          />
-        )}
 
         <div className="mt-14">{ecosystemContent.useContent(project.path)}</div>
       </main>

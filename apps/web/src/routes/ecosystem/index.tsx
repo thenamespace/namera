@@ -20,7 +20,6 @@ const listProjects = createServerFn({ method: "GET" }).handler(() =>
     tagline: page.data.tagline,
     category: page.data.category,
     chains: page.data.chains,
-    status: page.data.status,
     logo: page.data.logo,
     cover: page.data.cover
   }))
@@ -132,7 +131,7 @@ function EcosystemIndex() {
   )
 }
 
-/** A project as a card, like a blog post's: its cover, then its logo, name and tagline, and where it runs. */
+/** A project as a card, like a blog post's: its cover, then its logo, name and tagline. */
 function ProjectCard({ project }: { readonly project: Project }) {
   return (
     <Link to={project.url} className="group grid content-start gap-5 no-underline focus-visible:focus-ring">
@@ -160,13 +159,6 @@ function ProjectCard({ project }: { readonly project: Project }) {
           </span>
         </span>
         <span className="max-w-[56ch] text-[15.5px] leading-relaxed text-fg-2">{project.tagline}</span>
-        <span className="flex flex-wrap gap-1.5">
-          {[project.category, ...project.chains, project.status].map((tag) => (
-            <span key={tag} className="rounded-full px-2.5 py-0.5 text-[12.5px] text-fg-3 capitalize shadow-hairline">
-              {tag}
-            </span>
-          ))}
-        </span>
       </span>
     </Link>
   )
