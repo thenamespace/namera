@@ -32,6 +32,20 @@ const PRESETS: ReadonlyArray<Preset> = [
     })
   },
   {
+    name: "Integration",
+    format: "landscape",
+    composition: compose({
+      text: {
+        eyebrow: "Integration",
+        title: "Namera *×* 1Claw",
+        subtitle: "Accounts and session keys owned by an HSM-held key.",
+        size: 84
+      },
+      object: { id: pickObject("oneclaw", "key"), size: 0.84 },
+      ui: { logo: { on: true, x: 12, y: 12 } }
+    })
+  },
+  {
     name: "Stat",
     format: "landscape",
     composition: compose({

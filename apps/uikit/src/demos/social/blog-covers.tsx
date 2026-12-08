@@ -19,6 +19,14 @@ const PRESETS: ReadonlyArray<Preset> = [
     })
   },
   {
+    name: "Partner",
+    format: "cover",
+    composition: compose({
+      text: { eyebrow: "Namera × 1Claw", title: "Managed wallets\nfor *AI agents*" },
+      object: { id: pickObject("oneclaw", "key") }
+    })
+  },
+  {
     name: "Guide with diagram",
     format: "cover",
     composition: compose({

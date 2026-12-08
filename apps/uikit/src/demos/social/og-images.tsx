@@ -29,6 +29,15 @@ const PRESETS: ReadonlyArray<Preset> = [
     })
   },
   {
+    name: "Partner",
+    format: "og",
+    composition: compose({
+      text: { eyebrow: "Namera × 1Claw", title: "Managed wallets\nfor *AI agents*", size: 72 },
+      object: { id: pickObject("oneclaw", "key"), size: 0.86 },
+      ui: { footer: footer("namera.ai/blog", "Integration") }
+    })
+  },
+  {
     name: "Docs page",
     format: "og",
     composition: compose({
