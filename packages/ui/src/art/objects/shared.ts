@@ -1,4 +1,5 @@
 import * as THREE from "three"
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import type { ArtLight } from "../studio.tsx"
 
 /** Extrudes outlines `depth` deep, centred on z, with rounded bevels. */
@@ -211,3 +212,13 @@ export const SATIN_STEEL = { color: "#c4c7cc", metalness: 1, roughness: 0.42 } a
 
 /** Steel for rims and bevels: sharper than satin so edges carry a thin bright line, still rough enough to light. */
 export const BRIGHT_STEEL = { color: "#e0e2e6", metalness: 1, roughness: 0.22 } as const
+
+/** Averages normals across shared edges so a many-sided extrusion (a circle, a scalloped rim) shades as one
+    smooth wall instead of showing its facets. Only for round outlines: sharp corners would soften too. */
+export function smooth(geometry: THREE.BufferGeometry) {
+  geometry.deleteAttribute("normal")
+  geometry.deleteAttribute("uv")
+  const merged = mergeVertices(geometry, 1e-5)
+  merged.computeVertexNormals()
+  return merged
+}
