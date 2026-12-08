@@ -9,16 +9,16 @@
     "@rollup/plugin-node-resolve": "16.0.3",
     "effect": "catalog:",
     "esbuild": "0.28.2",
-    "glob": "14.0.6",
+    "glob": "15.0.2",
     "madge": "8.0.0",
-    "rollup": "4.68.8",
+    "rollup": "4.70.0",
     "rollup-plugin-esbuild": "6.2.1",
     "typescript-5": "npm:typescript@5.9.3",
     "viem": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@oxlint/plugins": "1.94.0",
+    "@oxlint/plugins": "1.97.0",
     "@types/madge": "5.0.3"
   }
 }
