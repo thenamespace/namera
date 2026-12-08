@@ -1,21 +1,23 @@
+import { buttonVariants } from "@namera-ai/ui/components/ui/button"
+import { Icon } from "@namera-ai/ui/icons/icon"
+import { ArrowUpRightIcon } from "@namera-ai/ui/icons/set"
+import { cn } from "@namera-ai/ui/lib/cn"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
-import { ArticleShell } from "../../features/content/article.tsx"
-import { ButtonLink } from "../../features/content/button-link.tsx"
-import { Tag } from "../../features/content/tag.tsx"
+import type { ReactNode } from "react"
+import { Footer } from "../../features/shell/footer.tsx"
+import { GitHubMark } from "../../features/shell/github-mark.tsx"
 import { ecosystemContent } from "../../lib/content.tsx"
 import { seo } from "../../lib/seo.ts"
-import { ecosystemSource, policySource } from "../../lib/source.ts"
+import { ecosystemSource } from "../../lib/source.ts"
 
 const loadProject = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
   .handler(({ data: slug }) => {
     const page = ecosystemSource.getPage([slug])
     if (page === undefined) throw notFound()
-    const { title, tagline, category, status, url: site, chains } = page.data
-    // A policy links to its page once the registry has one.
-    const policies = page.data.policies.map((slug) => ({ slug, published: policySource.getPage([slug]) !== undefined }))
-    return { path: page.path, url: page.url, title, tagline, category, status, site, chains, policies }
+    const { title, tagline, url: site, logo, cover, repo, demo, x } = page.data
+    return { path: page.path, url: page.url, title, tagline, site, logo, cover, repo, demo, x }
   })
 
 export const Route = createFileRoute("/ecosystem/$slug")({
@@ -31,43 +33,96 @@ export const Route = createFileRoute("/ecosystem/$slug")({
   component: ProjectPage
 })
 
+function PlayGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+      <path d="M4.5 3.2v9.6L12.5 8z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function XGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"
+      />
+    </svg>
+  )
+}
+
 function ProjectPage() {
   const project = Route.useLoaderData()
+  const links: ReadonlyArray<readonly [href: string | undefined, label: string, icon: ReactNode]> = [
+    [project.repo, "GitHub", <GitHubMark key="github" className="size-3.5" />],
+    [project.demo, "Watch the demo", <PlayGlyph key="demo" />],
+    [project.x, "X", <XGlyph key="x" />]
+  ]
   return (
-    <ArticleShell
-      eyebrow={project.category}
-      title={project.title}
-      lede={project.tagline}
-      meta={
-        <div className="grid gap-4">
-          <div className="flex flex-wrap gap-2">
-            <Tag>{project.status}</Tag>
-            {project.chains.map((chain) => <Tag key={chain}>{chain}</Tag>)}
+    <>
+      <main id="main" className="mx-auto w-full max-w-4xl px-5 pt-14 pb-28 sm:px-8">
+        <Link
+          to="/ecosystem"
+          className="inline-flex items-center gap-1.5 text-[14px] text-fg-3 no-underline transition-colors hover:text-fg-1"
+        >
+          <span aria-hidden="true">‹</span> Ecosystem
+        </Link>
+
+        <header className="mt-10 grid gap-6">
+          <div className="flex items-center gap-4">
+            {project.logo !== undefined && (
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white">
+                <img src={project.logo} alt="" width={32} height={32} />
+              </span>
+            )}
+            <h1 className="m-0 font-sans text-[clamp(36px,5vw,56px)] leading-none font-medium tracking-[-0.045em] text-fg-1">
+              {project.title}
+            </h1>
           </div>
+          <p className="m-0 max-w-[60ch] text-[19px] leading-relaxed text-fg-2">{project.tagline}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 font-mono text-label text-fg-4 uppercase">Policies</span>
-            {project.policies.map(({ slug, published }) =>
-              published
-                ? (
-                  <Link
-                    key={slug}
-                    to="/policies/$slug"
-                    params={{ slug }}
-                    className="font-mono text-[12.5px] text-fg-1 underline decoration-line-3 underline-offset-4"
+            <a
+              href={project.site}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(buttonVariants({ variant: "primary" }), "inline-flex items-center gap-1.5 no-underline")}
+            >
+              Visit {new URL(project.site).host}
+              <Icon icon={ArrowUpRightIcon} size={14} />
+            </a>
+            {links.map(([href, label, glyph]) =>
+              href === undefined ?
+                null :
+                (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(buttonVariants(), "inline-flex items-center gap-1.5 no-underline")}
                   >
-                    {slug}
-                  </Link>
+                    {glyph}
+                    {label}
+                  </a>
                 )
-                : <span key={slug} className="font-mono text-[12.5px] text-fg-3">{slug}</span>
             )}
           </div>
-          <div>
-            <ButtonLink href={project.site}>Visit {project.title}</ButtonLink>
-          </div>
-        </div>
-      }
-    >
-      {ecosystemContent.useContent(project.path)}
-    </ArticleShell>
+        </header>
+
+        {project.cover !== undefined && (
+          <img
+            src={project.cover}
+            alt=""
+            width={1200}
+            height={630}
+            className="mt-12 aspect-[1200/630] w-full rounded-[24px] object-cover shadow-hairline"
+          />
+        )}
+
+        <div className="mt-14">{ecosystemContent.useContent(project.path)}</div>
+      </main>
+      <Footer />
+    </>
   )
 }

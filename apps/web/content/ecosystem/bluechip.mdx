@@ -7,6 +7,7 @@ chains: [Base]
 policies: [call, gas, rate-limit, sign-typed-data, execution, custom]
 status: live
 logo: /ecosystem/bluechip/logo.svg
+cover: /ecosystem/bluechip/cover.webp
 ---
 
 ## What it is
@@ -22,3 +23,20 @@ trades it makes. Base checks every operation it sends against them, so nothing b
 agent past them. An agent can never send money out of your account or change its own rules.
 
 Each agent sends on a lane of its own, so two agents of one account never wait on each other's nonce.
+
+## Build something like it
+
+<Cards>
+  <Card title="Allow specific calls" href="/docs/sdk/allow-specific-calls">
+    Let an agent call only the contracts and functions it trades through.
+  </Card>
+  <Card title="Limit spending" href="/docs/sdk/limit-spending">
+    Cap what an agent spends at once and in a day.
+  </Card>
+  <Card title="Limit how often" href="/docs/sdk/limit-how-often">
+    Bound how many operations an agent sends in a period.
+  </Card>
+  <Card title="Run operations in parallel" href="/docs/sdk/run-operations-in-parallel">
+    Give each agent its own nonce lane.
+  </Card>
+</Cards>

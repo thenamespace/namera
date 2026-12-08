@@ -33,7 +33,14 @@ export const ecosystemSchema = pageSchema.extend({
   tagline: z.string(),
   category: z.enum(ecosystemCategories),
   url: z.url(),
+  /** Source code, shown as a GitHub link. */
   repo: z.url().optional(),
+  /** A video walkthrough. */
+  demo: z.url().optional(),
+  /** The product's X account. */
+  x: z.url().optional(),
+  /** A wide image (1200 × 630) at the top of the case study. */
+  cover: z.string().optional(),
   chains: z.array(z.string()).min(1),
   policies: z.array(z.string()).default([]),
   status: z.enum(["live", "beta", "hackathon"]),

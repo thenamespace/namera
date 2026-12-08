@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { lazy, type ReactNode } from "react"
 import browserCollections from "../../.source/browser.ts"
 import { mdxComponents } from "../features/mdx/components.tsx"
 
@@ -12,5 +12,10 @@ const body = (
 ) => <Body components={mdxComponents} />
 
 export const policyContent = browserCollections.policies.createClientLoader({ id: "policies", component: body })
-export const ecosystemContent = browserCollections.ecosystem.createClientLoader({ id: "ecosystem", component: body })
+// Case studies render with the docs' Fumadocs components; they load with the page, not with every route.
+const ProjectBody = lazy(() => import("../features/content/project-body.tsx"))
+export const ecosystemContent = browserCollections.ecosystem.createClientLoader({
+  id: "ecosystem",
+  component: ({ default: Body }) => <ProjectBody Body={Body} />
+})
 export const blogContent = browserCollections.blog.createClientLoader({ id: "blog", component: body })
