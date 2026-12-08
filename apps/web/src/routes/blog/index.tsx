@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { PostCard } from "../../features/blog/post-card.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
+import { track } from "../../lib/analytics/client.ts"
 import { postSummary, publishedPosts } from "../../lib/blog.ts"
 import { seo } from "../../lib/seo.ts"
 import { absoluteUrl } from "../../lib/site.ts"
@@ -43,6 +44,7 @@ function BlogIndex() {
   const openSearch = useCallback(() => {
     setSearchMounted(true)
     setSearching(true)
+    track("blog_search_opened", {})
   }, [])
   // "/" opens the blog's search, as on most blogs; ⌘K stays the site search.
   useEffect(() => {
@@ -83,6 +85,7 @@ function BlogIndex() {
             </button>
             <a
               href="/rss.xml"
+              onClick={() => track("blog_subscribe_clicked", { location: "blog" })}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink-0 px-3.5 text-[14px] font-medium text-fg-1 no-underline shadow-hairline transition-colors hover:bg-ink-1 focus-visible:focus-ring"
             >
               <Icon icon={NotificationIcon} size={15} />
@@ -98,6 +101,7 @@ function BlogIndex() {
               to="/blog"
               search={filter === "all" ? {} : { category: filter }}
               aria-current={filter === active ? "page" : undefined}
+              onClick={() => track("blog_category_selected", { category: filter })}
               className={cn(
                 "rounded-full px-4 py-1.5 text-[14px] no-underline transition-colors focus-visible:focus-ring",
                 filter === active ? "bg-fg-1 text-ink-0" : "text-fg-2 shadow-hairline hover:text-fg-1"

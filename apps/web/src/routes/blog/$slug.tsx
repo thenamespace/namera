@@ -1,8 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
+import { useRef } from "react"
 import { Byline } from "../../features/blog/byline.tsx"
 import { formatLongDate } from "../../features/blog/format.ts"
 import { PostCard } from "../../features/blog/post-card.tsx"
+import { useReadTracking } from "../../features/blog/read-tracking.tsx"
 import { Footer } from "../../features/shell/footer.tsx"
 import { postSummary, publishedPosts, wordCount } from "../../lib/blog.ts"
 import { blogContent } from "../../lib/content.tsx"
@@ -104,6 +106,8 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function PostPage() {
   const post = Route.useLoaderData()
+  const article = useRef<HTMLElement>(null)
+  useReadTracking(article, { slug: post.url.replace(/^\/blog\//, ""), category: post.category, minutes: post.minutes })
   return (
     <>
       <main id="main" className="w-full px-5 pt-12 pb-28 sm:px-8">
@@ -116,7 +120,7 @@ function PostPage() {
           </Link>
         </nav>
 
-        <article className="mt-14">
+        <article ref={article} data-analytics-location="blog" className="mt-14">
           <header className="mx-auto grid max-w-6xl justify-items-center gap-6 text-center">
             <p className="m-0 text-[15px] text-fg-3">
               <time dateTime={post.date}>{formatLongDate(post.date)}</time>

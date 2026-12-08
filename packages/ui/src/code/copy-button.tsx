@@ -10,6 +10,8 @@ export interface CopyButtonProps extends Omit<ComponentProps<"button">, "childre
   readonly value: string
   /** Accessible name before copying. */
   readonly label?: string
+  /** Called once the text is on the clipboard, such as to record the copy. */
+  readonly onCopied?: () => void
 }
 
 const face =
@@ -17,7 +19,7 @@ const face =
 const hidden = "scale-60 opacity-0 blur-[2px] duration-(--duration-fast) ease-exit"
 
 /** Copies `value`; the copy icon morphs into a green check, and the result is announced. */
-export function CopyButton({ value, label = "Copy code", className, ...props }: CopyButtonProps) {
+export function CopyButton({ value, label = "Copy code", className, onCopied, ...props }: CopyButtonProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
 
   useEffect(() => {
@@ -28,7 +30,10 @@ export function CopyButton({ value, label = "Copy code", className, ...props }: 
 
   const copy = () =>
     navigator.clipboard.writeText(value).then(
-      () => setStatus("copied"),
+      () => {
+        setStatus("copied")
+        onCopied?.()
+      },
       () => setStatus("failed")
     )
 

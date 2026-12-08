@@ -1,8 +1,10 @@
 import type { TOCItemType } from "fumadocs-core/toc"
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/spacious/page"
 import type { MDXComponents } from "mdx/types"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect } from "react"
+import { trackView } from "../../lib/analytics/client.ts"
 import { docsMdxComponents } from "./docs-mdx.tsx"
+import { DocsFeedback } from "./feedback.tsx"
 import { PageActions } from "./page-actions.tsx"
 
 export interface DocsPageViewProps {
@@ -16,6 +18,15 @@ export interface DocsPageViewProps {
 
 /** A docs page: title, description, actions, body and table of contents, drawn by Fumadocs. */
 export default function DocsPageView({ Body, description, prompt, title, toc, url }: DocsPageViewProps) {
+  const slug = url.replace(/^\/docs\/?/, "")
+  useEffect(() => {
+    trackView("docs_page_viewed", {
+      slug,
+      package: slug.split("/")[0] ?? "",
+      title,
+      is_reference: slug.startsWith("reference")
+    })
+  }, [slug, title])
   return (
     <DocsPage toc={toc}>
       <DocsTitle>{title}</DocsTitle>
@@ -24,6 +35,7 @@ export default function DocsPageView({ Body, description, prompt, title, toc, ur
       <DocsBody>
         <Body components={docsMdxComponents} />
       </DocsBody>
+      <DocsFeedback key={slug} slug={slug} />
     </DocsPage>
   )
 }

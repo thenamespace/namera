@@ -3,7 +3,9 @@ import { Icon } from "@namera-ai/ui/icons/icon"
 import { ArrowUpRightIcon } from "@namera-ai/ui/icons/set"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
+import { useEffect } from "react"
 import { Footer } from "../../features/shell/footer.tsx"
+import { track, trackView } from "../../lib/analytics/client.ts"
 import { policyContent } from "../../lib/content.tsx"
 import { policyContract } from "../../lib/policy-contracts.ts"
 import { seo } from "../../lib/seo.ts"
@@ -78,6 +80,7 @@ export const Route = createFileRoute("/policies/$slug")({
 
 function PolicyPage() {
   const policy = Route.useLoaderData()
+  useEffect(() => trackView("policy_viewed", { slug: policy.slug, kind: policy.kind }), [policy.slug, policy.kind])
   return (
     <>
       <main id="main" className="w-full px-5 pt-12 pb-28 sm:px-8">
@@ -113,7 +116,12 @@ function PolicyPage() {
                   <div key={contract.name} className="grid gap-3 rounded-2xl p-5 shadow-hairline">
                     <div className="flex items-center justify-between gap-3">
                       <code className="font-mono text-[14px] text-fg-1">{contract.name}</code>
-                      <CopyButton value={contract.address} label={`Copy the ${contract.name} address`} />
+                      <CopyButton
+                        value={contract.address}
+                        label={`Copy the ${contract.name} address`}
+                        onCopied={() =>
+                          track("policy_address_copied", { slug: policy.slug, contract: contract.name })}
+                      />
                     </div>
                     <code className="font-mono text-[13px] break-all text-fg-2">{contract.address}</code>
                     <div className="flex flex-wrap gap-1.5">
@@ -121,6 +129,12 @@ function PolicyPage() {
                         <a
                           key={chain.name}
                           href={chain.url}
+                          onClick={() =>
+                            track("policy_explorer_clicked", {
+                              slug: policy.slug,
+                              contract: contract.name,
+                              chain: chain.name
+                            })}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12.5px] text-fg-2 no-underline shadow-hairline transition-colors hover:text-fg-1"

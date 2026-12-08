@@ -33,7 +33,7 @@ const logos: ReadonlyArray<Logo> = [
 
 export function Logos() {
   return (
-    <section aria-label="Works with" className="px-5 py-20 sm:px-8 md:py-28">
+    <section data-section="logos" aria-label="Works with" className="px-5 py-20 sm:px-8 md:py-28">
       <div className="relative mx-auto grid max-w-6xl justify-items-center gap-14 pt-24">
         {/* An open frame: a top edge with rounded corners that fades down its sides, lit at the centre. */}
         <div

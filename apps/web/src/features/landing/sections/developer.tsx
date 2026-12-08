@@ -34,7 +34,7 @@ function Feature({ api, body, children, href, title }: FeatureProps) {
 
 export function Developer() {
   return (
-    <Section className="grid gap-14">
+    <Section data-section="developer" className="grid gap-14">
       <SectionTitle
         title="A first-class developer experience"
         lede="Every grant is plain data, every limit is readable, and every refusal tells you why."

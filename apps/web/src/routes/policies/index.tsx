@@ -5,6 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { Footer } from "../../features/shell/footer.tsx"
+import { track } from "../../lib/analytics/client.ts"
 import { seo } from "../../lib/seo.ts"
 import { policySource } from "../../lib/source.ts"
 import { type PolicyKind, policyKinds } from "../../lib/taxonomy.ts"
@@ -80,6 +81,7 @@ function PoliciesIndex() {
   const openSearch = useCallback(() => {
     setSearchMounted(true)
     setSearching(true)
+    track("policies_search_opened", {})
   }, [])
   // "/" opens the registry's search, as on the blog; ⌘K stays the site search.
   useEffect(() => {
@@ -127,6 +129,7 @@ function PoliciesIndex() {
               to="/policies"
               search={filter === "all" ? {} : { kind: filter }}
               aria-current={filter === active ? "page" : undefined}
+              onClick={() => track("policies_filter_selected", { kind: filter })}
               className={cn(
                 "rounded-full px-4 py-1.5 text-[14px] no-underline transition-colors focus-visible:focus-ring",
                 filter === active ? "bg-fg-1 text-ink-0" : "text-fg-2 shadow-hairline hover:text-fg-1"

@@ -62,7 +62,11 @@ function MarkLoop() {
  */
 export function HeroMark() {
   return (
-    <section className="relative isolate -mt-16 overflow-hidden pt-16 md:h-svh md:max-h-[950px] md:pt-0">
+    <section
+      data-section="hero"
+      data-analytics-location="hero"
+      className="relative isolate -mt-16 overflow-hidden pt-16 md:h-svh md:max-h-[950px] md:pt-0"
+    >
       <img
         src="/hero/floor.jpg"
         alt=""
@@ -88,7 +92,12 @@ export function HeroMark() {
             Namera is the permission layer for your wallets. Agents spend within the limits you set, enforced on-chain.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>
+            <Button
+              variant="primary"
+              size="lg"
+              data-cta="get-started"
+              render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}
+            >
               Get started
             </Button>
             <SetupPromptButton />

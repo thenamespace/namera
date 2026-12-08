@@ -23,7 +23,10 @@ export function MobileNavSheet(
   const close = () => onOpenChange(false)
   return (
     <Sheet side="right" open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-80 flex-col gap-6 overflow-y-auto px-3 pt-14 pb-8">
+      <SheetContent
+        data-analytics-location="mobile_menu"
+        className="flex w-80 flex-col gap-6 overflow-y-auto px-3 pt-14 pb-8"
+      >
         <SheetTitle className="sr-only">Menu</SheetTitle>
         {Object.values(NAV_GROUPS).map((group) => (
           <section key={group.label} aria-label={group.label} className="grid gap-0.5">

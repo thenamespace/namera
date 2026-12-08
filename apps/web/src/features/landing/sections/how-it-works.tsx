@@ -77,7 +77,7 @@ export function HowItWorks() {
   const [drawing, scrolled, onScreen] = useScrollScene(track)
   const stage = reduce ? 6 : scrolled
   return (
-    <section id="how-it-works" aria-label="How it works">
+    <section id="how-it-works" data-section="how-it-works" aria-label="How it works">
       {/* Desktop: a pinned, full-screen scene the page scrolls through. */}
       <div ref={track} className="relative hidden h-[600vh] lg:block">
         <div className="sticky top-16 grid h-[calc(100dvh-4rem)] overflow-hidden py-6">

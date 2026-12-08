@@ -3,7 +3,7 @@ import { Section, SectionTitle } from "../primitives.tsx"
 
 export function Requests() {
   return (
-    <Section className="grid gap-14">
+    <Section data-section="requests" className="grid gap-14">
       <SectionTitle
         tile="mcp"
         title="Agents can ask for access"

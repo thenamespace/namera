@@ -1,6 +1,8 @@
 import { CopyButton } from "@namera-ai/ui/code/copy-button"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react"
+import { track } from "../../lib/analytics/client.ts"
+import type { Location } from "../../lib/analytics/events.ts"
 
 /** A landing section: the page's measure and vertical rhythm. Children may shrink, so wide code scrolls inside. */
 export function Section({ className, ...props }: ComponentProps<"section">) {
@@ -127,7 +129,14 @@ export function SectionTitle(
 }
 
 /** The install command with a copy button. */
-export function InstallPill({ command, className }: { readonly command: string; readonly className?: string }) {
+export function InstallPill(
+  { command, className, location = "section" }: {
+    readonly command: string
+    readonly className?: string
+    /** Where it sits, for analytics. */
+    readonly location?: Location
+  }
+) {
   return (
     <div
       className={cn(
@@ -137,7 +146,11 @@ export function InstallPill({ command, className }: { readonly command: string; 
     >
       <span aria-hidden="true" className="text-fg-4">$</span>
       <code>{command}</code>
-      <CopyButton value={command} label="Copy install command" />
+      <CopyButton
+        value={command}
+        label="Copy install command"
+        onCopied={() => track("install_command_copied", { location, command })}
+      />
     </div>
   )
 }
@@ -145,7 +158,7 @@ export function InstallPill({ command, className }: { readonly command: string; 
 /** "Learn more" with a chevron, as under Resend's feature cards. */
 export function MoreLink({ href, children = "Learn more" }: { readonly href: string; readonly children?: ReactNode }) {
   return (
-    <a href={href} className="group inline-flex items-center gap-1 text-[14px] text-fg-1">
+    <a href={href} data-cta="learn-more" className="group inline-flex items-center gap-1 text-[14px] text-fg-1">
       {children}
       <span
         aria-hidden="true"

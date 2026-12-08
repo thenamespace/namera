@@ -5,6 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { Footer } from "../../features/shell/footer.tsx"
+import { track } from "../../lib/analytics/client.ts"
 import { seo } from "../../lib/seo.ts"
 import { ecosystemSource } from "../../lib/source.ts"
 import { ecosystemCategories, type EcosystemCategory } from "../../lib/taxonomy.ts"
@@ -54,6 +55,7 @@ function EcosystemIndex() {
   const openSearch = useCallback(() => {
     setSearchMounted(true)
     setSearching(true)
+    track("ecosystem_search_opened", {})
   }, [])
   // "/" opens the ecosystem's search, as on the blog; ⌘K stays the site search.
   useEffect(() => {
@@ -105,6 +107,7 @@ function EcosystemIndex() {
               to="/ecosystem"
               search={filter === "all" ? {} : { category: filter }}
               aria-current={filter === active ? "page" : undefined}
+              onClick={() => track("ecosystem_filter_selected", { category: filter })}
               className={cn(
                 "rounded-full px-4 py-1.5 text-[14px] no-underline transition-colors focus-visible:focus-ring",
                 filter === active ? "bg-fg-1 text-ink-0" : "text-fg-2 shadow-hairline hover:text-fg-1"

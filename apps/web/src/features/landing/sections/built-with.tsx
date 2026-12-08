@@ -12,7 +12,7 @@ const PROJECTS = [
 
 export function BuiltWith() {
   return (
-    <Section className="grid gap-10">
+    <Section data-section="built-with" className="grid gap-10">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="grid gap-3">
           <h2 className="m-0 text-[clamp(30px,3.4vw,44px)] leading-[1.06] font-medium tracking-[-0.045em] text-fg-1">
@@ -24,6 +24,7 @@ export function BuiltWith() {
         </div>
         <Link
           to="/ecosystem"
+          data-cta="see-ecosystem"
           className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-fg-2 transition-colors hover:text-fg-1"
         >
           See all projects
@@ -36,6 +37,7 @@ export function BuiltWith() {
             <Link
               to="/ecosystem/$slug"
               params={{ slug: project.slug }}
+              data-cta={`ecosystem-project:${project.slug}`}
               aria-label={`${project.name}: read the story`}
               className="group relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[24px] bg-black no-underline shadow-hairline transition-shadow duration-(--duration-base) hover:shadow-[inset_0_0_0_1px_var(--line-3)] focus-visible:focus-ring"
             >

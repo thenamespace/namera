@@ -17,7 +17,8 @@ import {
   TagsList,
   TagsListItem
 } from "fumadocs-ui/components/dialog/search"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { track } from "../../lib/analytics/client.ts"
 import { PACKAGES, placeOf } from "./packages.tsx"
 
 /**
@@ -32,9 +33,25 @@ export default function DocsSearchDialog(props: SharedProps) {
   useOnChange(current?.slug, setTag)
   const [kind, setKind] = useState<"guides" | "reference">(reference ? "reference" : "guides")
   const search = useStaticSearch({ from: "/api/search", tag: tag === undefined ? [kind] : [tag, kind] })
+  const query = search.search.trim()
+  useEffect(() => {
+    if (props.open) track("docs_search_opened", {})
+  }, [props.open])
+  // A query counts once the reader pauses typing.
+  useEffect(() => {
+    if (query.length < 2) return
+    const timer = setTimeout(() => track("docs_search_performed", { query, query_length: query.length }), 800)
+    return () => clearTimeout(timer)
+  }, [query])
 
   return (
-    <SearchDialog {...search} {...props}>
+    <SearchDialog
+      {...search}
+      {...props}
+      onSelect={(item) => {
+        if ("url" in item) track("docs_search_result_clicked", { result_url: item.url, query_length: query.length })
+      }}
+    >
       <SearchDialogOverlay />
       {/* The footer sits inside the content so it is portaled with the popup. */}
       <SearchDialogContent>

@@ -79,7 +79,7 @@ const frame = "h-[364px] rounded-[20px] bg-ink-1 shadow-[inset_0_0_0_1px_var(--l
 
 export function Integrate() {
   return (
-    <Section className="grid gap-12">
+    <Section data-section="integrate" className="grid gap-12">
       <SectionTitle
         tile="sdk"
         title={

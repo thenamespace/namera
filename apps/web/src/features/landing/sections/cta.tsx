@@ -14,7 +14,7 @@ const fieldMask = {
 
 export function ClosingCta() {
   return (
-    <section className="relative isolate overflow-hidden px-5 py-40 sm:px-8">
+    <section data-section="closing-cta" className="relative isolate overflow-hidden px-5 py-40 sm:px-8">
       <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-55" style={fieldMask}>
         <LazyMount margin="400px" className="size-full">
           <Suspense fallback={null}>
@@ -36,10 +36,20 @@ export function ClosingCta() {
           Set up your first agent with limits in a few minutes.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button variant="primary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}>
+          <Button
+            variant="primary"
+            size="lg"
+            data-cta="get-started"
+            render={<Link to="/docs/$" params={{ _splat: "sdk/quickstart" }} />}
+          >
             Get started
           </Button>
-          <Button variant="secondary" size="lg" render={<Link to="/docs/$" params={{ _splat: "sdk" }} />}>
+          <Button
+            variant="secondary"
+            size="lg"
+            data-cta="read-docs"
+            render={<Link to="/docs/$" params={{ _splat: "sdk" }} />}
+          >
             Read the docs
           </Button>
         </div>

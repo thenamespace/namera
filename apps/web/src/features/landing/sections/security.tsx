@@ -62,7 +62,7 @@ const features = [
 
 export function Security() {
   return (
-    <Section className="grid gap-16">
+    <Section data-section="security" className="grid gap-16">
       <SectionTitle
         tile="passkey"
         title="Security in every transaction"

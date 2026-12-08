@@ -2,6 +2,7 @@ import { Icon } from "@namera-ai/ui/icons/icon"
 import { AgentIcon, CheckIcon, CopyIcon } from "@namera-ai/ui/icons/set"
 import { buttonVariants } from "fumadocs-ui/components/ui/button"
 import { useState } from "react"
+import { track } from "../../lib/analytics/client.ts"
 import { absoluteUrl, site } from "../../lib/site.ts"
 
 /** Shows a check on a copy button for a moment after it copies. */
@@ -13,6 +14,9 @@ function useCopied() {
   }
   return [copied, flash] as const
 }
+
+/** `/docs/sdk/quickstart.md` → `sdk/quickstart`. */
+const docsSlug = (markdownUrl: string) => markdownUrl.replace(/^\/docs\/?/, "").replace(/\.md$/, "")
 
 interface PageActionsProps {
   /** The page's `.md` twin, relative to the site. */
@@ -46,7 +50,11 @@ export function PageActions({ description, markdownUrl, prompt, title }: PageAct
       <button
         type="button"
         className={button}
-        onClick={() => void navigator.clipboard.writeText(text).then(flashPrompt)}
+        onClick={() =>
+          void navigator.clipboard.writeText(text).then(() => {
+            flashPrompt()
+            track("docs_prompt_copied", { slug: docsSlug(markdownUrl), has_page_prompt: prompt !== undefined })
+          })}
       >
         <Icon icon={promptCopied ? CheckIcon : AgentIcon} />
         {promptCopied ? "Prompt copied" : "Copy prompt for your agent"}
@@ -58,7 +66,10 @@ export function PageActions({ description, markdownUrl, prompt, title }: PageAct
           void fetch(markdownUrl)
             .then((response) => response.text())
             .then((markdown) => navigator.clipboard.writeText(markdown))
-            .then(flashMarkdown)}
+            .then(() => {
+              flashMarkdown()
+              track("docs_markdown_copied", { slug: docsSlug(markdownUrl) })
+            })}
       >
         <Icon icon={markdownCopied ? CheckIcon : CopyIcon} />
         {markdownCopied ? "Copied" : "Copy Markdown"}

@@ -9,6 +9,7 @@ import {
 } from "@namera-ai/ui/components/ui/navigation-menu"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { Link, linkOptions } from "@tanstack/react-router"
+import { track } from "../../lib/analytics/client.ts"
 import { BLOG, docs, NAV_GROUPS, type NavLink } from "./nav-links.ts"
 
 /* The header's menus, Resend-style: one fixed-size panel, centred under the menu, whose content changes with the open
@@ -97,12 +98,18 @@ const policy = (label: string, slug: string): NavLink => ({
 export function MainNav() {
   const { agents, developers, product, resources } = NAV_GROUPS
   return (
-    <NavigationMenu aria-label="Main" anchor="menu">
+    <NavigationMenu
+      aria-label="Main"
+      anchor="menu"
+      onValueChange={(menu) => {
+        if (typeof menu === "string" && menu !== "") track("nav_menu_opened", { menu })
+      }}
+    >
       <NavigationMenuList>
         <NavigationMenuItem value="product">
           <NavigationMenuTrigger>{product.label}</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className={panelClass}>
+            <div data-analytics-location="header_menu" className={panelClass}>
               <Links items={product.links} columns={2} />
               <div className="grid grid-cols-2 grid-rows-2 gap-2.5">
                 <Card
@@ -125,7 +132,7 @@ export function MainNav() {
         <NavigationMenuItem value="developers">
           <NavigationMenuTrigger>{developers.label}</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className={panelClass}>
+            <div data-analytics-location="header_menu" className={panelClass}>
               <Links items={developers.links} />
               <div className="grid content-start gap-3">
                 <p className="m-0 px-1 text-[13px] text-fg-3">Runs wherever TypeScript does</p>
@@ -154,7 +161,7 @@ export function MainNav() {
         <NavigationMenuItem value="agents">
           <NavigationMenuTrigger>{agents.label}</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className={panelClass}>
+            <div data-analytics-location="header_menu" className={panelClass}>
               <Links items={agents.links} />
               <div className="grid grid-rows-2 gap-2.5">
                 <Card
@@ -175,7 +182,7 @@ export function MainNav() {
         <NavigationMenuItem value="resources">
           <NavigationMenuTrigger>{resources.label}</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className={panelClass}>
+            <div data-analytics-location="header_menu" className={panelClass}>
               <Links items={resources.links} />
               <div className="grid grid-rows-2 gap-2.5">
                 <Card

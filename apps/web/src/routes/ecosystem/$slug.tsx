@@ -4,9 +4,10 @@ import { ArrowUpRightIcon } from "@namera-ai/ui/icons/set"
 import { cn } from "@namera-ai/ui/lib/cn"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect } from "react"
 import { Footer } from "../../features/shell/footer.tsx"
 import { GitHubMark } from "../../features/shell/github-mark.tsx"
+import { track, trackView } from "../../lib/analytics/client.ts"
 import { ecosystemContent } from "../../lib/content.tsx"
 import { seo } from "../../lib/seo.ts"
 import { ecosystemSource } from "../../lib/source.ts"
@@ -16,8 +17,8 @@ const loadProject = createServerFn({ method: "GET" })
   .handler(({ data: slug }) => {
     const page = ecosystemSource.getPage([slug])
     if (page === undefined) throw notFound()
-    const { title, tagline, url: site, logo, cover, repo, demo, x } = page.data
-    return { path: page.path, url: page.url, title, tagline, site, logo, cover, repo, demo, x }
+    const { title, tagline, category, url: site, logo, cover, repo, demo, x } = page.data
+    return { path: page.path, url: page.url, slug, title, tagline, category, site, logo, cover, repo, demo, x }
   })
 
 export const Route = createFileRoute("/ecosystem/$slug")({
@@ -60,10 +61,16 @@ function XGlyph() {
 
 function ProjectPage() {
   const project = Route.useLoaderData()
-  const links: ReadonlyArray<readonly [href: string | undefined, label: string, icon: ReactNode]> = [
-    [project.repo, "GitHub", <GitHubMark key="github" className="size-3.5" />],
-    [project.demo, "Watch the demo", <PlayGlyph key="demo" />],
-    [project.x, "X", <XGlyph key="x" />]
+  useEffect(
+    () => trackView("ecosystem_project_viewed", { slug: project.slug, category: project.category }),
+    [project.slug, project.category]
+  )
+  const links: ReadonlyArray<
+    readonly [href: string | undefined, label: string, icon: ReactNode, link: "github" | "demo" | "x"]
+  > = [
+    [project.repo, "GitHub", <GitHubMark key="github" className="size-3.5" />, "github"],
+    [project.demo, "Watch the demo", <PlayGlyph key="demo" />, "demo"],
+    [project.x, "X", <XGlyph key="x" />, "x"]
   ]
   return (
     <>
@@ -90,6 +97,7 @@ function ProjectPage() {
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={project.site}
+              onClick={() => track("ecosystem_project_link_clicked", { slug: project.slug, link: "site" })}
               target="_blank"
               rel="noreferrer"
               className={cn(buttonVariants({ variant: "primary" }), "inline-flex items-center gap-1.5 no-underline")}
@@ -97,13 +105,14 @@ function ProjectPage() {
               Visit {new URL(project.site).host}
               <Icon icon={ArrowUpRightIcon} size={14} />
             </a>
-            {links.map(([href, label, glyph]) =>
+            {links.map(([href, label, glyph, link]) =>
               href === undefined ?
                 null :
                 (
                   <a
                     key={label}
                     href={href}
+                    onClick={() => track("ecosystem_project_link_clicked", { slug: project.slug, link })}
                     target="_blank"
                     rel="noreferrer"
                     className={cn(buttonVariants(), "inline-flex items-center gap-1.5 no-underline")}
