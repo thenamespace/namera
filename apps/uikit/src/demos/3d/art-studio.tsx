@@ -2,8 +2,10 @@ import { ART_FIELDS } from "@namera-ai/ui/art/fields/index"
 import { ART_OBJECTS } from "@namera-ai/ui/art/objects/index"
 import Mark from "@namera-ai/ui/art/objects/mark"
 import { ArtStage, Softbox } from "@namera-ai/ui/art/studio"
+import { MarkHero } from "@namera-ai/ui/three/hero"
 import { IconTile } from "@namera-ai/ui/three/icon-tile"
 import { type ObjectKind, OBJECTS } from "@namera-ai/ui/three/objects"
+import { useEffect, useState } from "react"
 import { Preview } from "../../features/docs/preview.tsx"
 
 export const meta = {
@@ -38,6 +40,22 @@ function HeroRender({ samples, turn }: { readonly samples: number; readonly turn
   )
 }
 
+/**
+ * The live hero scene on black, its motion looping every 12 s, for recording as the landing page's video. The capture
+ * script steps it with `window.heroTime(seconds)`, one exact point of the loop per frame.
+ */
+function LiveHero() {
+  const [time, setTime] = useState(0)
+  useEffect(() => {
+    ;(window as unknown as { heroTime?: (seconds: number) => void }).heroTime = setTime
+  }, [])
+  return (
+    <div data-capture="" className="fixed inset-0 z-50 bg-black">
+      <MarkHero className="size-full" loop={12} reduce={false} time={time} />
+    </div>
+  )
+}
+
 /** `?render=field:<id>` or `?render=object:<id>`, with `samples`: one still filling the window, for the capture script.
     `?render=hero` with `turn` renders a frame of the home hero; `?render=tile:<kind>` one looping section tile. */
 function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id: string; readonly samples: number }) {
@@ -49,6 +67,7 @@ function RenderOnly({ kind, id, samples }: { readonly kind: string; readonly id:
       </div>
     )
   }
+  if (kind === "live-hero") return <LiveHero />
   if (kind === "hero") {
     return <HeroRender samples={samples} turn={Number(new URLSearchParams(location.search).get("turn") ?? 0)} />
   }

@@ -12,30 +12,45 @@ import { cn } from "../lib/cn.ts"
  * path-traced stills. The canvas is transparent: the hero paints the floor and the light behind it.
  */
 
+/** `rate` (radians a second) moved to the nearest one that completes whole turns in `loop` seconds. */
+const looped = (rate: number, loop: number | undefined) => {
+  if (loop === undefined) return rate
+  const step = (Math.PI * 2) / loop
+  return Math.max(1, Math.round(rate / step)) * step
+}
+
 const easeOutExpo = (k: number) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k))
 
 /** The mark turning in from the side, then swaying slowly and leaning towards the pointer. */
-function Turning({ reduce }: { readonly reduce: boolean }) {
+function Turning(
+  { loop, reduce, time }: {
+    readonly reduce: boolean
+    readonly loop: number | undefined
+    readonly time: number | undefined
+  }
+) {
   const group = useRef<THREE.Group>(null)
   const pointer = useRef<readonly [number, number]>([0, 0])
   useEffect(() => {
-    if (reduce) return
+    if (reduce || loop !== undefined) return
     const move = (e: PointerEvent) => {
       pointer.current = [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1]
     }
     addEventListener("pointermove", move, { passive: true })
     return () => removeEventListener("pointermove", move)
-  }, [reduce])
+  }, [reduce, loop])
   useFrame((state, dt) => {
     if (!group.current) return
-    const t = reduce ? 0 : state.clock.elapsedTime
-    const enter = reduce ? 1 : easeOutExpo(t / 2.2)
+    const t = time ?? (reduce ? 0 : state.clock.elapsedTime)
+    const enter = reduce || loop !== undefined ? 1 : easeOutExpo(t / 2.2)
     const [px, py] = pointer.current
-    const yaw = -0.42 + Math.sin(t * 0.35) * 0.14 + px * 0.16 - (1 - enter) * 0.9
-    const pitch = 0.14 + Math.sin(t * 0.27) * 0.035 + py * 0.06
-    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, yaw, 4, dt)
-    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, pitch, 4, dt)
-    group.current.position.y = Math.sin(t * 0.6) * 0.015
+    const yaw = -0.42 + Math.sin(t * looped(0.35, loop)) * 0.14 + px * 0.16 - (1 - enter) * 0.9
+    const pitch = 0.14 + Math.sin(t * looped(0.27, loop)) * 0.035 + py * 0.06
+    // A recording sets the pose straight from the clock, so the loop closes exactly; live, it eases.
+    const { rotation } = group.current
+    rotation.y = loop === undefined ? THREE.MathUtils.damp(rotation.y, yaw, 4, dt) : yaw
+    rotation.x = loop === undefined ? THREE.MathUtils.damp(rotation.x, pitch, 4, dt) : pitch
+    group.current.position.y = Math.sin(t * looped(0.6, loop)) * 0.015
   })
   return (
     <group ref={group} rotation={[0.14, reduce ? -0.42 : -1.3, 0.02]}>
@@ -75,13 +90,17 @@ export interface MarkHeroProps {
   readonly style?: CSSProperties
   /** Hold still at the rest pose. Defaults to the reduced-motion preference. */
   readonly reduce?: boolean
+  /** Seconds after which the motion repeats exactly, with no entrance or pointer: for recording it as a video. */
+  readonly loop?: number
+  /** Seconds into the loop to show, in place of the clock: a recording sets it for each frame. */
+  readonly time?: number
 }
 
 /**
  * The cover render: Namera's mark as machined blocks in studio light, turning slowly, on a transparent canvas. It
  * stops rendering when scrolled out of view. Decorative.
  */
-export function MarkHero({ className, reduce, style }: MarkHeroProps) {
+export function MarkHero({ className, loop, reduce, style, time }: MarkHeroProps) {
   const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
   const holder = useRef<HTMLDivElement>(null)
   const visible = useInView(holder)
@@ -94,7 +113,7 @@ export function MarkHero({ className, reduce, style }: MarkHeroProps) {
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <Studio />
-        <Turning reduce={reduce ?? prefersReduced} />
+        <Turning reduce={reduce ?? prefersReduced} loop={loop} time={time} />
       </Canvas>
     </div>
   )
