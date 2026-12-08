@@ -30,8 +30,8 @@ function HeroRender({ samples, turn }: { readonly samples: number; readonly turn
       samples={samples}
       onComplete={done}
     >
-      <Softbox position={[-4.5, 1.6, 4]} scale={[6, 5]} intensity={6} />
-      <group rotation={[0.14 + Math.sin(angle) * 0.04, -0.42 + Math.sin(angle) * 0.16, 0.02]}>
+      <Softbox position={[-5.5, 1.8, 1.2]} scale={[6, 6]} intensity={6} />
+      <group rotation={[0.3 + Math.sin(angle) * 0.04, -0.72 + Math.sin(angle) * 0.2, 0.04]}>
         <Mark />
       </group>
     </ArtStage>
