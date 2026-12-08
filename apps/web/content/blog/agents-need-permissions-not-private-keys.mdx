@@ -1,96 +1,164 @@
 ---
 title: Agents need permissions, not private keys
-description: Handing an AI agent a private key gives it everything, forever. What an agent needs is a narrow, expiring, revocable right that the account itself enforces.
-date: 2026-12-08
-authors: [namera]
+description: Agents don't need private keys. Permissioned smart accounts and session keys make onchain automation safer and easier to scale.
+date: 2026-04-14
+authors: [vedant]
 category: product
 featured: true
 cover: /blog/agents-need-permissions-not-private-keys/cover.webp
-tags: [agents, session keys, smart accounts]
+tags: [agents, session keys, smart accounts, account abstraction]
 ---
 
-AI agents can now do real work with money: swap, pay invoices, rebalance a vault, buy a stock. To do any of it they
-need to sign transactions. The quickest way to let them is to give the agent a private key, or the seed of a wallet
-you funded for it.
+Agents don't really need private keys.
 
-That works until the first time it doesn't. A private key is the wrong shape for what an agent should be allowed to
-do.
+But that's what we keep giving them anyway.
 
-## A private key is all or nothing
+We're starting to rely on scripts, bots, and now full-blown agents to move funds, execute trades, manage positions, even run entire workflows onchain. And behind the scenes, most of them are doing the same thing: holding a **private key** with full control over an account.
 
-Whoever holds a private key can do anything the account can do, for as long as the key exists. There is no
-"only this token", no "at most 100 USDC a day", no "until Friday". The key signs whatever it is asked to sign.
+It works, technically. But it feels wrong.
 
-For an agent that means:
+We're taking something designed for humans, a single key with absolute ownership, and handing it to systems that don't need ownership at all. They don't need to own the account. They just need to do specific things, within specific limits, for a specific amount of time.
 
-- **Every mistake is unbounded.** A misread prompt, a bad tool call or a hallucinated address moves as much as the
-  wallet holds.
-- **Every leak is total.** The key lives in an environment variable on a server, often one run by someone else. If
-  it leaks, through a log line, a dependency or a prompt injection that talks the agent into revealing it, the
-  wallet is gone.
-- **Revoking means moving the money.** You can't take a key back. You can only empty the wallet before someone else
-  does.
+Instead, we give them everything.
 
-Splitting funds into a separate wallet for each agent limits the damage, but it doesn't change the shape. Each of
-those wallets is still all or nothing, and topping them up is manual work.
+---
 
-## What an agent actually needs
+## How We Actually Build Today
 
-An agent needs a right, not a key: permission to do one job, within limits you chose, for as long as you allow.
+If you've built anything even slightly automated in crypto, you've probably done this.
 
-> This agent may transfer USDC to these merchants, at most 25 USDC at a time and 100 USDC a day, no more than 20
-> times an hour, for the next seven days.
+You spin up a bot, give it a private key, and let it run. A trading bot sits there executing strategies with full access to funds. It doesn't need most of that power, but there's no real way to scope it down. So it just has everything.
 
-That sentence is the whole design. It names the calls the agent may make, how much it may move, how often, and
-until when. Anything it doesn't name is refused.
+Sometimes it's simpler. A script. A cron job. Something that runs every few minutes and performs a task. Same key. Same level of control as the actual user.
 
-## Put the rules on the account, not in the agent
+And now with AI agents, we're taking it further. We're giving systems that are inherently unpredictable direct signing authority. Not limited access. Not scoped permissions. A private key and full control.
 
-Rules written into the agent's prompt or its code are suggestions: the agent is the thing you are trying to limit.
-The rules have to live somewhere the agent can't argue with.
+And once the agent has the key, the account doesn't distinguish:
 
-A smart account can hold them. With Namera, your account is a Kernel smart account with the Smart Sessions module
-installed, and every operation the agent sends is checked by the account on chain before it runs. The agent signs
-with its own session key, and that key is only valid inside the session you granted:
+- valid vs intended
+- safe vs risky
+- limited vs unlimited
 
-```ts title="session.ts"
-import { Policy, Session, SessionKey } from "@namera-ai/sdk"
-import { parseEther, parseUnits } from "viem"
+Everything is just allowed.
 
-export const session = Session.from({
-  signer: SessionKey.ecdsa(agentAddress),
-  validUntil: Session.expiresIn({ days: 7 }),
-  policies: [
-    Policy.erc20Transfer({ token: USDC, to: [MERCHANT], amount: { lte: parseUnits("25", 6) } }),
-    Policy.spend({ token: USDC, amount: parseUnits("100", 6), period: "day" }),
-    Policy.rateLimit({ count: 20, period: "hour" }),
-    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
-  ]
-})
+It works. That's the thing, all of these setups work. They get the job done and they're already in production, everywhere. But if you zoom out, they all rely on the same pattern.
+
+Everything is built around a single primitive - **the private key**.
+
+---
+
+## From Keys to Permissions
+
+The pattern we just saw isn't accidental. It's a direct result of how accounts are designed today.
+
+At the core, most crypto accounts are still tied to a private key. It's a simple model, and for a long time, it worked. But it comes with a hard limitation, it assumes that whoever is using the account should have full control over it.
+
+That assumption made sense when accounts had one user. It breaks the moment you introduce automation.
+
+The key doesn't know if it's being used by its owner or by a bot running on someone else's infrastructure. It doesn't know if the transaction is intentional or the result of a bug three layers deep in an agent's reasoning chain. It just signs and executes.
+
+What we actually need is partial trust. The ability to say "this system is allowed to do this specific thing, under these specific conditions, and nothing else."
+
+## What If Accounts Could Enforce Rules?
+
+Instead of thinking of an account as something _controlled by a key_, think of it as something that _enforces rules_. Not just who can sign, but what is valid, how much can be spent, and when execution is allowed.
+
+This is what [account abstraction](https://ethereum.org/roadmap/account-abstraction/) makes possible. Rather than a single private key governing every action, accounts can define their own validation logic. The account itself becomes programmable with unique rules and policies.
+
+Instead of ownership, you issue permissions.
+
+Once you start thinking this way, the model changes completely. You don't hand over a private key anymore. You grant permissions.
+
+And permissions can be scoped:
+
+- limited to a specific contract or protocol
+- capped at a spend limit per transaction or in total
+- valid only within a defined time window
+- restricted to specific action types
+
+This is where concepts like session keys come in.
+
+A [session key](https://docs.erc4337.io/smart-accounts/session-keys-and-delegation.html) is a delegated signer with built-in constraints. It can execute transactions on behalf of an account, but only within the rules attached to it. When the session expires, or a limit is hit, or a disallowed action is attempted, the account rejects it. Not at the application layer. At the account layer.
+
+What you're giving an agent isn't access to the account. You're giving it a scoped credential that only works inside a defined boundary:
+
+- valid for 1 hour
+- allowed to trade up to a limit
+- restricted to a specific protocol
+
+```mermaid
+sequenceDiagram
+participant Agent
+participant Session as Session Key
+participant Account
+participant Blockchain
+
+Agent->>Session: Request execution
+Session->>Account: Validate permissions
+Account->>Account: Check rules (limit, contract, time)
+Account->>Blockchain: Execute if valid
+Blockchain-->>Agent: Result
 ```
 
-You sign a **grant** for that session. Signing costs nothing and sends nothing on chain; the agent takes the grant
-and its first operation enables the session. From then on, a transfer of 30 USDC, a transfer to anyone else, a call
-to any other contract or anything after the seventh day fails on chain, whatever the agent's server does.
+So what does this look like in practice?
 
-## What you get
+If accounts are supposed to be programmable, and agents are supposed to operate with permissions instead of ownership, then the missing piece is a system that actually works that way. Not as a pattern layered on top of wallets, but as the way access is defined from the start.
 
-- **Bounded mistakes.** The worst case is the session's limits, not the account's balance.
-- **A useless leak.** The session key alone can do only what the session allows. The grant alone can do nothing: it
-  holds no private key.
-- **Real revocation.** `Grant.revoke` ends the session with one owner operation on each chain it covers, and
-  `Grant.revokeAll` ends every session of the account at once. The funds never move.
-- **Expiry by default.** Every session has a window. Forgetting to clean up an agent stops mattering after it ends.
+---
 
-## What it doesn't do
+## Introducing Namera
 
-Permissions limit what an agent can do, not whether it chooses well. An agent allowed to trade can still make a bad
-trade inside its limits, so set the limits to what you are willing to lose.
+Namera is an agent-first permission layer for smart accounts. It lets you give AI agents scoped, time-bound access through sessions, without handing over the main private key and hoping the rest of your stack behaves.
 
-Namera v2 is a release candidate. Its contracts have had internal security reviews only, no external audit, so use
-small amounts while it matures.
+The core idea is simple: the account stays in control, and access becomes something you issue, constrain, and revoke. Instead of treating every actor like an owner, you treat them like what they actually are: systems with a specific job to do.
 
-## Try it
+That means a trading bot can be allowed to execute one class of trades, within a spend limit, for a fixed period of time. A backend service can settle payments without being able to move everything else. An agent can execute a workflow without quietly becoming the wallet.
 
-The [quickstart](/docs/sdk/quickstart) builds an account, a session like the one above, a grant and an agent's first
-operation on Base Sepolia in a few minutes. [How Namera works](/docs/sdk/how-namera-works) explains each piece.
+Under the hood, that becomes possible because smart accounts don't have to behave like EOAs. They can enforce rules. They can validate actions differently depending on context. They can support session keys that carry bounded authority instead of permanent control.
+
+```mermaid
+sequenceDiagram
+participant User
+participant Account as Smart Account
+participant Session as Session
+participant Agent
+
+User->>Account: Create scoped session
+Account->>Session: Attach rules
+Note over Session: allowed actions<br/>spend limits<br/>time window
+User->>Agent: Give session, not owner key
+```
+
+And here's what execution looks like after that:
+
+```mermaid
+sequenceDiagram
+participant Agent
+participant Session as Session Key
+participant Account as Smart Account
+participant Chain
+
+Agent->>Session: Request action
+Session->>Account: Attempt execution
+Account->>Account: Validate against rules
+Account->>Chain: Execute if allowed
+```
+
+---
+
+## Beyond Private Keys
+
+As more onchain activity moves from direct human action to software-driven execution, the old model starts to break down everywhere. Not just in trading bots or backend services, but in how we think about ownership itself. Crypto spent years making accounts programmable at the protocol level. The next step is making access programmable too.
+
+That matters because agents are not going away. They're becoming a real part of the stack. They'll route payments, manage treasury flows, rebalance positions, interact with protocols, and coordinate across apps faster than any human can. If that world is real, then accounts can't stay frozen in a model built around one person, one key, one level of authority.
+
+The future account is not just controlled. It is defined.
+
+That changes the shape of everything around it. Automation gets safer. Agents become composable instead of fragile. Wallets start behaving less like interfaces you manually operate, and more like infrastructure that can express rules, limits, and intent.
+
+That's the direction we're building toward with Namera.
+
+Not a wallet for agents. An account model built for them.
+
+> Agents don't need private keys.
+> They need permissions.

@@ -117,7 +117,7 @@ function PostPage() {
         </nav>
 
         <article className="mt-14">
-          <header className="mx-auto grid max-w-4xl justify-items-center gap-6 text-center">
+          <header className="mx-auto grid max-w-6xl justify-items-center gap-6 text-center">
             <p className="m-0 text-[15px] text-fg-3">
               <time dateTime={post.date}>{formatLongDate(post.date)}</time>
               {post.updated !== undefined && (
@@ -131,33 +131,14 @@ function PostPage() {
               {post.title}
             </h1>
             {post.description !== undefined && (
-              <p className="m-0 max-w-[46ch] text-[18px] leading-relaxed text-balance text-fg-2">{post.description}</p>
+              <p className="m-0 max-w-[64ch] text-[18px] leading-relaxed text-balance text-fg-2">{post.description}</p>
             )}
             <address className="not-italic">
               <Byline authors={post.authors} size={28} className="justify-center" />
             </address>
           </header>
 
-          <figure className="mx-auto mt-14 max-w-5xl">
-            <img
-              src={post.cover}
-              alt={post.title}
-              width={1200}
-              height={630}
-              fetchPriority="high"
-              className="aspect-[1200/630] w-full rounded-[24px] object-cover shadow-hairline"
-            />
-          </figure>
-
           <div className="mx-auto mt-14 max-w-[680px]">{blogContent.useContent(post.path)}</div>
-
-          {post.tags.length > 0 && (
-            <footer className="mx-auto mt-14 flex max-w-[680px] flex-wrap gap-2 border-t border-line-1 pt-8">
-              {post.tags.map((tag) => (
-                <span key={tag} className="rounded-full px-3 py-1 text-[13px] text-fg-3 shadow-hairline">{tag}</span>
-              ))}
-            </footer>
-          )}
         </article>
 
         {post.more.length > 0 && (

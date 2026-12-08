@@ -9,10 +9,13 @@ export interface Author {
   readonly avatar?: string
   readonly x?: string
   readonly github?: string
+  /** A personal site. */
+  readonly url?: string
 }
 
 /** Everyone who writes on the blog, by the id posts list in `authors`. Add a person here before their first post. */
 export const AUTHORS = {
+  vedant: { name: "Vedant Chainani", url: "https://envoy1084.xyz" },
   namera: {
     name: "Namera team",
     kind: "organization",

@@ -27,7 +27,7 @@ export const postAuthors = (ids: ReadonlyArray<AuthorId>) =>
       kind: author.kind ?? "person",
       role: author.role,
       avatar: author.avatar,
-      url: author.x ?? author.github
+      url: author.url ?? author.x ?? author.github
     }
   })
 
