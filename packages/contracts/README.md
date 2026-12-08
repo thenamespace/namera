@@ -71,6 +71,14 @@ build, `contracts/script/config/external.json` and the deployment records in [`c
 edit it by hand. `pnpm check` runs `pnpm codegen:check` (`contracts generate --check`), which fails when the
 committed sources are stale or a record sits at another address than the current build deploys to.
 
+## Links
+
+- [Contracts documentation](https://namera.ai/docs/contracts)
+- [Deployments](https://namera.ai/docs/contracts/deployments): every address, with its transaction and source commit
+- [Use from Solidity](https://namera.ai/docs/contracts/use-from-solidity)
+- [`@namera-ai/sdk`](https://www.npmjs.com/package/@namera-ai/sdk): builds sessions and grants on these contracts
+- [Contract sources](https://github.com/thenamespace/namera/tree/main/contracts)
+
 ## License
 
 [Apache-2.0](./LICENSE)

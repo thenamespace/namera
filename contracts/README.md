@@ -1,7 +1,21 @@
 # Namera contracts
 
-Foundry project for Namera's on-chain contracts. Contracts are immutable and deployed with CREATE2
-through the Arachnid deterministic deployer, so each one has the same address on every chain.
+`@namera-ai/contracts-sol`, the Foundry project for Namera's on-chain contracts: `SmartSession` (the session-key
+validator), the session validators `ECDSASessionValidator` and `WebAuthnValidator`, `SessionHook` for execution
+policies, and the policies behind the SDK's `Policy.*` builders. Private, not published: its ABIs and deployment
+addresses ship as [`@namera-ai/contracts`](../packages/contracts).
+
+Contracts are immutable and deployed with CREATE2 through the Arachnid deterministic deployer, so each one has the same
+address on every chain. See [Deployments](https://namera.ai/docs/contracts/deployments) for the addresses.
+
+> **Unaudited.** The contracts have had internal security reviews only, no external audit, and there is no bug bounty.
+> Read [Known limitations](#known-limitations) and "What the limits can't see" under [Policies](#policies). Report
+> vulnerabilities as [`SECURITY.md`](../SECURITY.md) describes.
+
+Docs: [contracts overview](https://namera.ai/docs/contracts),
+[architecture](https://namera.ai/docs/contracts/architecture), [trust model](https://namera.ai/docs/contracts/trust-model),
+[use from Solidity](https://namera.ai/docs/contracts/use-from-solidity) and the
+[contracts reference](https://namera.ai/docs/reference/contracts/smart-session).
 
 **One account: Kernel 3.3 on EntryPoint v0.7**, deployed or through EIP-7702. Smart Sessions and `SessionHook` refuse
 to install on any other account (`src/smart-sessions/lib/SupportedAccount.sol`): they depend on Kernel 3.3's
@@ -498,6 +512,10 @@ Keep every deployed label in `contracts.json`: removing one drops it from the ge
    `deployments/<chainId>.json` with the generated sources.
 
 The deployer can be any funded keystore (`cast wallet import`); it does not affect addresses.
+
+## License
+
+[Apache-2.0](../LICENSE), with the notices below.
 
 ## Third-party notices
 

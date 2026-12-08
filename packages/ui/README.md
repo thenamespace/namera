@@ -1,7 +1,8 @@
 # @namera-ai/ui
 
-Namera's internal design system (private, not published): the tokens, components and visual pieces every Namera
-interface builds from. Black canvas, monochrome, colour only for state, rendered 3D objects for ideas. The
+Namera's internal design system. Private, not published: used by [`@namera-ai/web`](../../apps/web) and showcased by
+[`@namera-ai/uikit`](../../apps/uikit). It holds the tokens, components and visual pieces every Namera interface builds
+from. Black canvas, monochrome, colour only for state, rendered 3D objects for ideas. The
 reference for the look is the v2 brand kit.
 
 ## Use it in an app
@@ -58,3 +59,11 @@ object never loads three.js.
   respects `prefers-reduced-motion`.
 - **Libraries over hand-rolled code**: ui-sdk (`@ui-sdk/react`, Vercel), TanStack (Form, Table, Virtual, Hotkeys, Pacer, Charts), usehooks-ts,
   motion, torph, skullet, glimm, Paper shaders, shiki.
+
+## Links
+
+- [`@namera-ai/uikit`](../../apps/uikit): every component rendered live (`pnpm --filter @namera-ai/uikit dev`)
+
+## License
+
+[Apache-2.0](./LICENSE)
