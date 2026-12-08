@@ -31,6 +31,9 @@ scratchpad/*
 !scratchpad/index.ts
 !scratchpad/package.json
 !scratchpad/tsconfig.json
+# PostHog provisioning: ids of the objects applied, and the dry-run plan.
+scripts/posthog/.state/
+scripts/posthog/.out/
 
 # ── Frameworks ────────────────────────────────────────────────────────────────
 # Next.js

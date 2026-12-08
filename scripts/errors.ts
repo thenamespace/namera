@@ -44,3 +44,14 @@ export class RpcFailed extends Schema.TaggedError<RpcFailed, { readonly brand: u
     message: Schema.String
   }
 ) {}
+
+/** A PostHog API request failed (`status` 0 when no response arrived). */
+export class PostHogFailed extends Schema.TaggedError<PostHogFailed, { readonly brand: unique symbol }>()(
+  "PostHogFailed",
+  {
+    method: Schema.String,
+    path: Schema.String,
+    status: Schema.Number,
+    message: Schema.String
+  }
+) {}

@@ -12,6 +12,7 @@ import { docsReference } from "./commands/docsReference.ts"
 import { lint } from "./commands/lint.ts"
 import { oxPin } from "./commands/oxPin.ts"
 import { packCheck } from "./commands/packCheck.ts"
+import { posthogCommand } from "./commands/posthog.ts"
 import { releaseCommand } from "./commands/release.ts"
 import { typeCost } from "./commands/typeCost.ts"
 
@@ -31,6 +32,7 @@ export const cli = Command.make("scripts").pipe(
     lint,
     oxPin,
     packCheck,
+    posthogCommand,
     releaseCommand,
     typeCost
   ])

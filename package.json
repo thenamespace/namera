@@ -31,6 +31,8 @@
     "lint:fix": "oxlint --fix",
     "ox-pin": "node scripts/bin.ts ox-pin",
     "pack:check": "node scripts/bin.ts pack-check",
+    "posthog:apply": "node scripts/bin.ts posthog apply",
+    "posthog:plan": "node scripts/bin.ts posthog apply --dry-run",
     "prepare": "lefthook install && effect-tsgo patch",
     "release:build": "node scripts/bin.ts release strip-internal && pnpm clean && pnpm build && pnpm check:dist",
     "release:check": "node scripts/bin.ts release check",

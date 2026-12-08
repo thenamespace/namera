@@ -9,6 +9,7 @@
   "include": [
     "./vitest.*.ts",
     "./scripts/**/*.ts",
+    "./apps/web/src/lib/analytics/events.ts",
     "./packages/*/test/**/*.ts",
     "./packages/*/test/**/*.tsx",
     "./packages/*/typetest/**/*.ts",
