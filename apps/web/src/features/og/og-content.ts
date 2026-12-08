@@ -6,9 +6,9 @@ import { docsTile, type TileKind } from "./og-tiles.ts"
 // The section pages: a large headline and their tile, nothing else.
 const fixed: Record<string, Omit<OgContent, "path">> = {
   "/": { section: "", title: "Give agents a budget, not your keys.", emphasis: "not", tile: "key", feature: true },
-  "/policies": { section: "", title: "What an agent may do.", emphasis: "may", tile: "policy", feature: true },
-  "/ecosystem": { section: "", title: "Built with Namera.", tile: "agent", feature: true },
-  "/blog": { section: "", title: "Notes from the build.", tile: "mark", feature: true }
+  "/policies": { section: "", title: "Policies", tile: "policy", feature: true },
+  "/ecosystem": { section: "", title: "Ecosystem", tile: "agent", feature: true },
+  "/blog": { section: "", title: "Blog", tile: "mark", feature: true }
 }
 
 const PACKAGE_NAMES: Record<string, string> = { sdk: "SDK", contracts: "Contracts" }

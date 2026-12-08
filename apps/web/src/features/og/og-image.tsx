@@ -4,7 +4,7 @@ import type { TileKind } from "./og-tiles.ts"
 
 /* The brand kit's OG template (Social, OG images), set in the site's faces. A docs page: black with an off-centre pool
    of light, the wordmark, a mono section, a serif headline with one italic word, a line about the page, its 3D tile
-   on the right and its path at the bottom. A section page (`feature`): only the wordmark, a large headline and a
+   on the right. A section page (`feature`): only the wordmark, a large headline and a
    large tile. */
 
 export interface OgContent {
@@ -15,7 +15,7 @@ export interface OgContent {
   readonly emphasis?: string | undefined
   /** The page's tile, drawn on the right. */
   readonly tile: TileKind
-  /** The page's path, printed at the bottom as `namera.ai/…`. */
+  /** The page's path. */
   readonly path: string
   /** A line under the headline; long ones are cut at a word. */
   readonly description?: string | undefined
@@ -101,8 +101,8 @@ function FeatureCard({ emphasis, image, title }: OgContent & { readonly image: s
         height: "100%",
         display: "flex",
         position: "relative",
-        backgroundColor: "#000000",
-        backgroundImage: pool("76%", "50%", 0.07)
+        // Plain black: a pool of light behind the tile would show its square corners.
+        backgroundColor: "#000000"
       }}
     >
       <div style={{ position: "absolute", left: 80, top: 72, display: "flex" }}>
@@ -112,11 +112,11 @@ function FeatureCard({ emphasis, image, title }: OgContent & { readonly image: s
         style={{ position: "absolute", left: 80, top: 0, bottom: 0, width: 590, display: "flex", alignItems: "center" }}
       >
         <div style={{ display: "flex", width: 590, paddingTop: 40 }}>
-          <Headline title={title} emphasis={emphasis} size={title.length <= 22 ? 96 : 88} />
+          <Headline title={title} emphasis={emphasis} size={title.length <= 12 ? 120 : title.length <= 22 ? 96 : 88} />
         </div>
       </div>
       {image !== undefined && (
-        <img src={image} alt="" width={430} height={430} style={{ position: "absolute", right: 72, top: 100 }} />
+        <img src={image} alt="" width={360} height={360} style={{ position: "absolute", right: 96, top: 135 }} />
       )}
     </div>
   )
@@ -124,7 +124,7 @@ function FeatureCard({ emphasis, image, title }: OgContent & { readonly image: s
 
 export function OgImage(props: OgContent & { readonly image: string | undefined }) {
   if (props.feature === true) return <FeatureCard {...props} />
-  const { description, emphasis, image, path, section, title } = props
+  const { description, emphasis, image, section, title } = props
   return (
     <div
       style={{
@@ -168,9 +168,6 @@ export function OgImage(props: OgContent & { readonly image: string | undefined 
       {image !== undefined && (
         <img src={image} alt="" width={300} height={300} style={{ position: "absolute", right: 84, top: 160 }} />
       )}
-      <span style={{ position: "absolute", left: 72, bottom: 56, fontFamily: MONO, fontSize: 20, color: fg3 }}>
-        namera.ai{path === "/" ? "" : path}
-      </span>
     </div>
   )
 }
