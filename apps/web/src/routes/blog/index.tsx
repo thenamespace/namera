@@ -15,9 +15,8 @@ const BlogSearch = lazy(() => import("../../features/blog/blog-search.tsx").then
 
 const listPosts = createServerFn({ method: "GET" }).handler(() => publishedPosts().map(postSummary))
 
-type Filter = "featured" | "all" | BlogCategory
-const isFilter = (value: unknown): value is Filter =>
-  value === "featured" || value === "all" || blogCategories.includes(value as BlogCategory)
+type Filter = "all" | BlogCategory
+const isFilter = (value: unknown): value is Filter => value === "all" || blogCategories.includes(value as BlogCategory)
 
 export const Route = createFileRoute("/blog/")({
   validateSearch: (search: Record<string, unknown>): { category?: Filter } =>
@@ -57,16 +56,12 @@ function BlogIndex() {
     return () => window.removeEventListener("keydown", onKey)
   }, [openSearch])
 
-  const featured = posts.filter((post) => post.featured)
-  // Only filters with posts behind them show; Featured is the default while any post is featured.
-  const present = blogCategories.filter((c) => posts.some((post) => post.category === c))
-  const filters: ReadonlyArray<Filter> = [...(featured.length > 0 ? ["featured" as const] : []), "all", ...present]
-  const active: Filter = category !== undefined && filters.includes(category) ? category : filters[0] ?? "all"
-  const top = active === "featured" ? featured.slice(0, 2) : []
-  const rest = active === "featured"
+  const filters: ReadonlyArray<Filter> = ["all", ...blogCategories]
+  const active: Filter = category ?? "all"
+  // All leads with up to two featured posts, large; a category lists its posts newest first.
+  const top = active === "all" ? posts.filter((post) => post.featured).slice(0, 2) : []
+  const rest = active === "all"
     ? posts.filter((post) => !top.includes(post))
-    : active === "all"
-    ? posts
     : posts.filter((post) => post.category === active)
 
   return (
@@ -101,7 +96,7 @@ function BlogIndex() {
             <Link
               key={filter}
               to="/blog"
-              search={filter === filters[0] ? {} : { category: filter }}
+              search={filter === "all" ? {} : { category: filter }}
               aria-current={filter === active ? "page" : undefined}
               className={cn(
                 "rounded-full px-4 py-1.5 text-[14px] no-underline transition-colors focus-visible:focus-ring",
@@ -113,7 +108,11 @@ function BlogIndex() {
           ))}
         </nav>
 
-        {posts.length === 0 && <p className="mt-16 text-fg-3">The first posts are on their way.</p>}
+        {top.length === 0 && rest.length === 0 && (
+          <p className="mt-16 text-fg-3">
+            {active === "all" ? "The first posts are on their way." : `No ${active} posts yet.`}
+          </p>
+        )}
 
         {top.length > 0 && (
           <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2">
@@ -123,7 +122,7 @@ function BlogIndex() {
 
         {rest.length > 0 && (
           <section className="mt-20 grid gap-8">
-            {active === "featured" && (
+            {top.length > 0 && (
               <h2 className="m-0 text-[22px] font-medium tracking-[-0.03em] text-fg-1">Latest posts</h2>
             )}
             <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
