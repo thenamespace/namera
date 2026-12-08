@@ -207,8 +207,8 @@ catalogs:
       specifier: 7.0.2
       version: 7.0.2
     viem:
-      specifier: 2.58.4
-      version: 2.58.4
+      specifier: 2.58.10
+      version: 2.58.10
     zod:
       specifier: 4.6.7
       version: 4.6.7
@@ -502,7 +502,7 @@ importers:
         version: 7.2.5(typescript@7.0.2)
       viem:
         specifier: 'catalog:'
-        version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+        version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
 
   packages/devnet:
     dependencies:
@@ -514,7 +514,7 @@ importers:
         version: 0.3.0(@pimlico/alto@0.0.21(patch_hash=7446dd3a195cc6e53359160ea8313f4bf2b7af05b5d99d5005ca2f359a9d1f6e)(rollup@4.70.0)(supports-color@7.2.0)(typescript@7.0.2))(debug@4.4.3(supports-color@7.2.0))
       viem:
         specifier: 'catalog:'
-        version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+        version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
@@ -527,7 +527,7 @@ importers:
         version: 4.2.1
       permissionless:
         specifier: 0.5.2
-        version: 0.5.2(typescript@7.0.2)(viem@2.58.4(typescript@7.0.2)(zod@4.6.7))
+        version: 0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       tstyche:
         specifier: 7.2.5
         version: 7.2.5(typescript@7.0.2)
@@ -579,7 +579,7 @@ importers:
         version: 26.6.11
       '@wagmi/core':
         specifier: 3.6.10
-        version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.4(typescript@7.0.2)(zod@4.6.7))
+        version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       effect:
         specifier: 'catalog:'
         version: 4.2.1
@@ -591,13 +591,13 @@ importers:
         version: 4.20260730.0(@types/node@26.6.11)
       permissionless:
         specifier: 0.5.2
-        version: 0.5.2(typescript@7.0.2)(viem@2.58.4(typescript@7.0.2)(zod@4.6.7))
+        version: 0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       tstyche:
         specifier: 7.2.5
         version: 7.2.5(typescript@7.0.2)
       viem:
         specifier: 'catalog:'
-        version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+        version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -757,7 +757,7 @@ importers:
         version: typescript@5.9.3
       viem:
         specifier: 'catalog:'
-        version: 2.58.4(typescript@5.9.3)(zod@4.6.7)
+        version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
@@ -8263,8 +8263,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  viem@2.58.4:
-    resolution: {integrity: sha512-zeYi2PliKbmJVbIvudHZrYJLh1XMXci6GBJznQLjhhGPGl9L7Hp/LmelpXhOM9VvlXwnvfW7/2PCgpjnc2j8MQ==}
+  viem@2.58.10:
+    resolution: {integrity: sha512-/jbUhu/aKTMT7E//ooGfW1UH2kcGgs42INvx1+HhsY4DHeGFiom/NU5rI/Fzl01GsMuLaMc/TflEX425AGxe4A==}
     peerDependencies:
       mppx: '>=0.17.0'
       typescript: '>=5.0.4'
@@ -10792,7 +10792,7 @@ snapshots:
       pino-pretty: 10.3.1
       prom-client: 14.2.0
       type-fest: 4.41.0
-      viem: 2.58.4(typescript@7.0.2)(zod@3.25.76)
+      viem: 2.58.10(typescript@7.0.2)(zod@3.25.76)
       yargs: 17.7.3
       zod: 3.25.76
       zod-validation-error: 1.5.0(zod@3.25.76)
@@ -12381,11 +12381,11 @@ snapshots:
 
   '@vue/shared@3.5.46': {}
 
-  '@wagmi/core@3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.4(typescript@7.0.2)(zod@4.6.7))':
+  '@wagmi/core@3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))':
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@7.0.2)
-      viem: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+      viem: 2.58.10(typescript@7.0.2)(zod@4.6.7)
       zustand: 5.0.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     optionalDependencies:
       typescript: 7.0.2
@@ -15063,10 +15063,10 @@ snapshots:
 
   pathe@2.0.3: {}
 
-  permissionless@0.5.2(typescript@7.0.2)(viem@2.58.4(typescript@7.0.2)(zod@4.6.7)):
+  permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)):
     dependencies:
       ox: 1.8.19(typescript@7.0.2)
-      viem: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+      viem: 2.58.10(typescript@7.0.2)(zod@4.6.7)
     transitivePeerDependencies:
       - typescript
 
@@ -16293,7 +16293,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  viem@2.58.4(typescript@5.9.3)(zod@4.6.7):
+  viem@2.58.10(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
@@ -16310,7 +16310,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  viem@2.58.4(typescript@7.0.2)(zod@3.25.76):
+  viem@2.58.10(typescript@7.0.2)(zod@3.25.76):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
@@ -16327,7 +16327,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  viem@2.58.4(typescript@7.0.2)(zod@4.6.7):
+  viem@2.58.10(typescript@7.0.2)(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0

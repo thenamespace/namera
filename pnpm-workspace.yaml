@@ -19,7 +19,7 @@ catalog:
   react-dom: "19.3.1"
   tailwindcss: "4.3.5"
   typescript: "7.0.2"
-  viem: "2.58.4"
+  viem: "2.58.10"
   zod: "4.6.7"
 
 engineStrict: true
