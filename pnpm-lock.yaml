@@ -632,6 +632,12 @@ importers:
       three:
         specifier: 0.187.0
         version: 0.187.0
+      three-gpu-pathtracer:
+        specifier: 0.0.30
+        version: 0.0.30(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(three-mesh-bvh@0.10.0(three@0.187.0))(three@0.187.0)
+      three-mesh-bvh:
+        specifier: 0.10.0
+        version: 0.10.0(three@0.187.0)
       torph:
         specifier: 0.2.0
         version: 0.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7814,6 +7820,24 @@ packages:
 
   thread-stream@3.2.0:
     resolution: {integrity: sha512-zLBvqpwr4Esa0kRjcrzGU6zL25lePWaCLMx0RQFrmteozIfeNdaMLpG5U7PeHzvlFkAWaRKA9/KVW4F60iB+qw==}
+
+  three-gpu-pathtracer@0.0.30:
+    resolution: {integrity: sha512-TjzSu5Q68chKLDFxJ435lrzIHdzLblpNvg2z2IdUBkCZWhsN/oPOQ/wZIBncKAF7IbyULeq/0fTHaUimbM6J6A==}
+    peerDependencies:
+      '@react-three/fiber': ^9.0.0
+      react: ^19.0.0
+      three: '>=0.187.0'
+      three-mesh-bvh: '>=0.10.0'
+    peerDependenciesMeta:
+      '@react-three/fiber':
+        optional: true
+      react:
+        optional: true
+
+  three-mesh-bvh@0.10.0:
+    resolution: {integrity: sha512-QHKCD67pgd7YkAcPa4rvuPJjeUm1shFKcFSW8QqnJ0t2uhwi+yyadLpDWI8t0VQsivfFjhVCYvf6rVk9Z0R1gQ==}
+    peerDependencies:
+      three: '>= 0.159.0'
 
   three-mesh-bvh@0.8.3:
     resolution: {integrity: sha512-4G5lBaF+g2auKX3P0yqx+MJC6oVt6sB5k+CchS6Ob0qvH0YIhuUk1eYr7ktsIpY+albCqE80/FVQGV190PmiAg==}
@@ -15929,6 +15953,18 @@ snapshots:
   thread-stream@3.2.0:
     dependencies:
       real-require: 0.2.0
+
+  three-gpu-pathtracer@0.0.30(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(three-mesh-bvh@0.10.0(three@0.187.0))(three@0.187.0):
+    dependencies:
+      three: 0.187.0
+      three-mesh-bvh: 0.10.0(three@0.187.0)
+    optionalDependencies:
+      '@react-three/fiber': 9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      react: 19.3.1
+
+  three-mesh-bvh@0.10.0(three@0.187.0):
+    dependencies:
+      three: 0.187.0
 
   three-mesh-bvh@0.8.3(three@0.187.0):
     dependencies:
