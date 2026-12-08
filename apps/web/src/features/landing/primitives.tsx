@@ -1,6 +1,6 @@
 import { CopyButton } from "@namera-ai/ui/code/copy-button"
 import { cn } from "@namera-ai/ui/lib/cn"
-import type { ComponentProps, ReactNode } from "react"
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react"
 
 /** A landing section: the page's measure and vertical rhythm. Children may shrink, so wide code scrolls inside. */
 export function Section({ className, ...props }: ComponentProps<"section">) {
@@ -44,29 +44,48 @@ export function Highlight({ children }: { readonly children: ReactNode }) {
   return <span className="bg-[linear-gradient(90deg,#c3bbff,#8f7dff)] bg-clip-text text-transparent">{children}</span>
 }
 
-/** The section tiles recorded as looping images (the uikit art studio's `?render=tile:<kind>`). */
+/** The section tiles recorded as looping videos (the uikit art studio's `?render=tile:<kind>`). */
 export type TileKind = "mcp" | "passkey" | "sdk"
 
 /**
- * A 3D object tile above a section title, as a looping animated image rather than a live canvas, so the page runs
- * no WebGL for it. The recording includes the tile's glow, a sixth of its size past each edge. Under reduced
- * motion it shows the first frame.
+ * A 3D object tile above a section title, as a recorded loop rather than a live canvas, so the page runs no WebGL
+ * for it. Its still holds the place; the video loads once the tile nears the screen and fades in when it plays.
+ * Under reduced motion only the still shows. The recording includes the tile's glow, a sixth of its size past each
+ * edge, on the page's black.
  */
 export function Tile3D({ kind, size = 104 }: { readonly kind: TileKind; readonly size?: number }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    const element = box.current
+    if (element === null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting !== true) return
+      observer.disconnect()
+      setNear(true)
+    }, { rootMargin: "300px" })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const frame = "absolute -inset-[16%] size-[132%] max-w-none"
   return (
-    <div aria-hidden="true" className="relative" style={{ width: size, height: size }}>
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcSet={`/tiles/${kind}-still.webp`} />
-        <img
-          src={`/tiles/${kind}.webp`}
-          alt=""
-          width={274}
-          height={274}
-          loading="lazy"
-          decoding="async"
-          className="absolute -inset-[16%] size-[132%] max-w-none [mask-image:radial-gradient(closest-side,#000_82%,transparent)]"
+    <div ref={box} aria-hidden="true" className="relative" style={{ width: size, height: size }}>
+      <img src={`/tiles/${kind}.webp`} alt="" width={410} height={410} loading="lazy" className={frame} />
+      {near && (
+        <video
+          src={`/tiles/${kind}.mp4`}
+          width={410}
+          height={410}
+          autoPlay
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          onPlaying={() => setPlaying(true)}
+          className={cn(frame, "transition-opacity duration-300", playing ? "opacity-100" : "opacity-0")}
         />
-      </picture>
+      )}
     </div>
   )
 }
