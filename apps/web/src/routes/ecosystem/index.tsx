@@ -41,6 +41,7 @@ export const Route = createFileRoute("/ecosystem/")({
       title: "Ecosystem",
       description: "Products that give AI agents permissions with Namera.",
       path: "/ecosystem",
+      keywords: ["Namera ecosystem", "apps built with Namera", "AI agent apps"],
       jsonLd: graph(
         {
           "@type": "CollectionPage",

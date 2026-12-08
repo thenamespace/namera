@@ -28,6 +28,7 @@ export const Route = createFileRoute("/blog/")({
       title: "Blog",
       description: "Notes on agent permissions, smart accounts and building Namera.",
       path: "/blog",
+      keywords: ["Namera blog", "AI agent security", "agent wallets", "engineering"],
       jsonLd: { "@context": "https://schema.org", "@type": "Blog", name: "Namera blog", url: absoluteUrl("/blog") }
     })
   }),

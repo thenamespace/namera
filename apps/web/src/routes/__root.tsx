@@ -15,6 +15,8 @@ export const Route = createRootRoute({
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { name: "theme-color", content: "#000000" },
         { name: "color-scheme", content: "dark" },
+        { name: "application-name", content: "Namera" },
+        { name: "apple-mobile-web-app-title", content: "Namera" },
         ...base.meta
       ],
       links: [

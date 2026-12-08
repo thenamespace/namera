@@ -22,6 +22,9 @@ const loadDocsPage = createServerFn({ method: "GET" })
     }
   })
 
+/** The docs' packages, by their URL segment, as search terms. */
+const DOCS_SECTIONS: Record<string, string> = { sdk: "SDK", contracts: "contracts", reference: "API reference" }
+
 export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }) => {
     const slugs = (params._splat ?? "").split("/").filter(Boolean)
@@ -39,6 +42,7 @@ export const Route = createFileRoute("/docs/$")({
           title: loaderData.title,
           description: loaderData.description,
           path: loaderData.url,
+          keywords: [loaderData.title, `Namera ${DOCS_SECTIONS[loaderData.url.split("/")[2] ?? ""] ?? "docs"}`],
           jsonLd: graph(
             {
               "@type": "TechArticle",

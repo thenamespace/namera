@@ -9,7 +9,17 @@ export const site = {
   x: "https://x.com/namera_ai",
   xHandle: "@namera_ai",
   telegram: "https://t.me/nameraai",
-  install: "pnpm add @namera-ai/sdk"
+  install: "pnpm add @namera-ai/sdk",
+  /** What every page is about, after its own keywords. */
+  keywords: [
+    "AI agent permissions",
+    "session keys",
+    "smart accounts",
+    "onchain policies",
+    "ERC-7579",
+    "Smart Sessions",
+    "agent wallets"
+  ]
 } as const
 
 /** An absolute URL on the site, for canonical links, feeds and OG tags. */

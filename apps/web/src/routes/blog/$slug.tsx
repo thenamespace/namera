@@ -98,6 +98,9 @@ export const Route = createFileRoute("/blog/$slug")({
       publishedTime: post.date,
       modifiedTime: post.updated,
       authors: post.authors.map((author) => author.name),
+      authorHandles: post.authors.flatMap((author) => author.x === undefined ? [] : [`@${author.x.split("/").pop()}`]),
+      keywords: [...post.tags, post.category],
+      tags: post.tags,
       section: post.category,
       ...(post.ownCover === undefined ? {} : { image: post.ownCover }),
       jsonLd: structuredData(post)

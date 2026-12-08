@@ -13,6 +13,12 @@ export interface PageSeo {
   readonly modifiedTime?: string | undefined
   /** Names of an article's authors. */
   readonly authors?: ReadonlyArray<string>
+  /** An article's authors on X (`@handle`), for the card's creator. */
+  readonly authorHandles?: ReadonlyArray<string>
+  /** What the page is about, most specific first; the site's own keywords follow. */
+  readonly keywords?: ReadonlyArray<string>
+  /** An article's tags. */
+  readonly tags?: ReadonlyArray<string>
   /** An article's section, e.g. a blog category. */
   readonly section?: string
   /** An image under public/ in place of the page's generated OG image. */
@@ -35,6 +41,9 @@ export function seo(
     publishedTime,
     modifiedTime,
     authors = [],
+    authorHandles = [],
+    keywords = [],
+    tags = [],
     section,
     image: imagePath,
     imageAlt,
@@ -47,10 +56,13 @@ export function seo(
     : `${title} | ${site.name}`
   const url = absoluteUrl(path)
   const image = absoluteUrl(imagePath ?? ogImagePath(path))
+  const allKeywords = [...new Set([...keywords, ...site.keywords])]
   return {
     meta: [
       { title: fullTitle },
       { name: "description", content: description },
+      { name: "keywords", content: allKeywords.join(", ") },
+      { name: "author", content: authors.length > 0 ? authors.join(", ") : site.name },
       {
         name: "robots",
         content: noindex
@@ -73,6 +85,7 @@ export function seo(
       { property: "og:image:alt", content: imageAlt ?? title ?? fullTitle },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: site.xHandle },
+      { name: "twitter:creator", content: authorHandles[0] ?? site.xHandle },
       { name: "twitter:title", content: title ?? fullTitle },
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: image },
@@ -80,7 +93,9 @@ export function seo(
       ...(publishedTime === undefined ? [] : [{ property: "article:published_time", content: publishedTime }]),
       ...(modifiedTime === undefined ? [] : [{ property: "article:modified_time", content: modifiedTime }]),
       ...(section === undefined ? [] : [{ property: "article:section", content: section }]),
-      ...authors.map((name) => ({ property: "article:author", content: name }))
+      // TanStack keeps one meta per name or property, so several authors or tags go in one tag, comma-separated.
+      ...(authors.length === 0 ? [] : [{ property: "article:author", content: authors.join(", ") }]),
+      ...(tags.length === 0 ? [] : [{ property: "article:tag", content: tags.join(", ") }])
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: jsonLd === undefined ? [] : [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }]

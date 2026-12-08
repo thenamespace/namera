@@ -59,6 +59,7 @@ export const Route = createFileRoute("/policies/")({
       description:
         "Every rule a Namera session can enforce on chain: what an agent may call, how much it may spend, how often, and what it may sign.",
       path: "/policies",
+      keywords: ["agent policies", "spend limits", "rate limits", "call allowlists", "gas caps"],
       jsonLd: graph(
         {
           "@type": "CollectionPage",

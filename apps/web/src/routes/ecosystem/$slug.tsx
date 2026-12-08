@@ -37,6 +37,7 @@ export const Route = createFileRoute("/ecosystem/$slug")({
         title: loaderData.title,
         description: loaderData.tagline,
         path: loaderData.url,
+        keywords: [loaderData.title, `${loaderData.category} with AI agents`, "built with Namera"],
         // The cover is the story's share image; the page itself leads with the story.
         ...(loaderData.cover === undefined ? {} : { image: loaderData.cover }),
         type: "article",

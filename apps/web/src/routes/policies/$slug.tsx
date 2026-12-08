@@ -35,7 +35,7 @@ const loadPolicy = createServerFn({ method: "GET" })
   .handler(({ data: slug }) => {
     const page = policySource.getPage([slug])
     if (page === undefined) throw notFound()
-    const { name, summary, kind, contracts } = page.data
+    const { name, summary, kind, contracts, builder } = page.data
     const more = policySource.getPages()
       .filter((other) => other.url !== page.url && other.data.kind === kind)
       .map((other) => ({
@@ -48,6 +48,7 @@ const loadPolicy = createServerFn({ method: "GET" })
       url: page.url,
       name,
       summary,
+      builder,
       slug,
       contracts: contracts.flatMap((contract) => policyContract(contract) ?? []),
       kind,
@@ -67,6 +68,7 @@ export const Route = createFileRoute("/policies/$slug")({
       image: `/policies/${policy.slug}.webp`,
       description: policy.summary,
       path: policy.url,
+      keywords: [`${policy.name} policy`, policy.builder, KIND_LABELS[policy.kind], "Namera policies"],
       jsonLd: graph(
         {
           "@type": "TechArticle",
