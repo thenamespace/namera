@@ -1,0 +1,96 @@
+---
+title: Agents need permissions, not private keys
+description: Handing an AI agent a private key gives it everything, forever. What an agent needs is a narrow, expiring, revocable right that the account itself enforces.
+date: 2026-12-08
+authors: [namera]
+category: product
+featured: true
+cover: /blog/agents-need-permissions-not-private-keys/cover.webp
+tags: [agents, session keys, smart accounts]
+---
+
+AI agents can now do real work with money: swap, pay invoices, rebalance a vault, buy a stock. To do any of it they
+need to sign transactions. The quickest way to let them is to give the agent a private key, or the seed of a wallet
+you funded for it.
+
+That works until the first time it doesn't. A private key is the wrong shape for what an agent should be allowed to
+do.
+
+## A private key is all or nothing
+
+Whoever holds a private key can do anything the account can do, for as long as the key exists. There is no
+"only this token", no "at most 100 USDC a day", no "until Friday". The key signs whatever it is asked to sign.
+
+For an agent that means:
+
+- **Every mistake is unbounded.** A misread prompt, a bad tool call or a hallucinated address moves as much as the
+  wallet holds.
+- **Every leak is total.** The key lives in an environment variable on a server, often one run by someone else. If
+  it leaks, through a log line, a dependency or a prompt injection that talks the agent into revealing it, the
+  wallet is gone.
+- **Revoking means moving the money.** You can't take a key back. You can only empty the wallet before someone else
+  does.
+
+Splitting funds into a separate wallet for each agent limits the damage, but it doesn't change the shape. Each of
+those wallets is still all or nothing, and topping them up is manual work.
+
+## What an agent actually needs
+
+An agent needs a right, not a key: permission to do one job, within limits you chose, for as long as you allow.
+
+> This agent may transfer USDC to these merchants, at most 25 USDC at a time and 100 USDC a day, no more than 20
+> times an hour, for the next seven days.
+
+That sentence is the whole design. It names the calls the agent may make, how much it may move, how often, and
+until when. Anything it doesn't name is refused.
+
+## Put the rules on the account, not in the agent
+
+Rules written into the agent's prompt or its code are suggestions: the agent is the thing you are trying to limit.
+The rules have to live somewhere the agent can't argue with.
+
+A smart account can hold them. With Namera, your account is a Kernel smart account with the Smart Sessions module
+installed, and every operation the agent sends is checked by the account on chain before it runs. The agent signs
+with its own session key, and that key is only valid inside the session you granted:
+
+```ts title="session.ts"
+import { Policy, Session, SessionKey } from "@namera-ai/sdk"
+import { parseEther, parseUnits } from "viem"
+
+export const session = Session.from({
+  signer: SessionKey.ecdsa(agentAddress),
+  validUntil: Session.expiresIn({ days: 7 }),
+  policies: [
+    Policy.erc20Transfer({ token: USDC, to: [MERCHANT], amount: { lte: parseUnits("25", 6) } }),
+    Policy.spend({ token: USDC, amount: parseUnits("100", 6), period: "day" }),
+    Policy.rateLimit({ count: 20, period: "hour" }),
+    Policy.gas({ maxCost: parseEther("0.01"), period: "day" })
+  ]
+})
+```
+
+You sign a **grant** for that session. Signing costs nothing and sends nothing on chain; the agent takes the grant
+and its first operation enables the session. From then on, a transfer of 30 USDC, a transfer to anyone else, a call
+to any other contract or anything after the seventh day fails on chain, whatever the agent's server does.
+
+## What you get
+
+- **Bounded mistakes.** The worst case is the session's limits, not the account's balance.
+- **A useless leak.** The session key alone can do only what the session allows. The grant alone can do nothing: it
+  holds no private key.
+- **Real revocation.** `Grant.revoke` ends the session with one owner operation on each chain it covers, and
+  `Grant.revokeAll` ends every session of the account at once. The funds never move.
+- **Expiry by default.** Every session has a window. Forgetting to clean up an agent stops mattering after it ends.
+
+## What it doesn't do
+
+Permissions limit what an agent can do, not whether it chooses well. An agent allowed to trade can still make a bad
+trade inside its limits, so set the limits to what you are willing to lose.
+
+Namera v2 is a release candidate. Its contracts have had internal security reviews only, no external audit, so use
+small amounts while it matures.
+
+## Try it
+
+The [quickstart](/docs/sdk/quickstart) builds an account, a session like the one above, a grant and an agent's first
+operation on Base Sepolia in a few minutes. [How Namera works](/docs/sdk/how-namera-works) explains each piece.

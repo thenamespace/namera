@@ -11,16 +11,24 @@ export const publishedPosts = () =>
 
 type Post = ReturnType<typeof publishedPosts>[number]
 
+/** Words in a post's body. */
+export const wordCount = (post: Post): number =>
+  post.data.structuredData.contents.map((block) => block.content).join(" ").split(/\s+/).filter(Boolean).length
+
 /** Minutes to read a post at 230 words a minute, at least one. */
-export const readingMinutes = (post: Post): number => {
-  const text = post.data.structuredData.contents.map((block) => block.content).join(" ")
-  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 230))
-}
+export const readingMinutes = (post: Post): number => Math.max(1, Math.round(wordCount(post) / 230))
 
 export const postAuthors = (ids: ReadonlyArray<AuthorId>) =>
   ids.map((id) => {
     const author: Author = AUTHORS[id]
-    return { id, name: author.name, role: author.role, avatar: author.avatar }
+    return {
+      id,
+      name: author.name,
+      kind: author.kind ?? "person",
+      role: author.role,
+      avatar: author.avatar,
+      url: author.x ?? author.github
+    }
   })
 
 /** What a card, the search and a byline need of a post. Plain data, so it crosses from the server. */

@@ -20,7 +20,8 @@ function Avatar({ author, size }: { readonly author: PostSummary["authors"][numb
 export function Byline(
   { authors, date, minutes, size = 24, className }: {
     readonly authors: PostSummary["authors"]
-    readonly date: string
+    /** Leave out to show only the authors. */
+    readonly date?: string
     readonly minutes?: number
     readonly size?: number
     readonly className?: string
@@ -31,9 +32,13 @@ export function Byline(
       <span className="flex -space-x-1.5">
         {authors.map((author) => <Avatar key={author.id} author={author} size={size} />)}
       </span>
-      <span className="text-fg-2">{authors.map((author) => author.name).join(", ")}</span>
-      <span aria-hidden="true" className="size-[3px] rounded-full bg-fg-4" />
-      <time dateTime={date}>{formatDate(date)}</time>
+      <span className="text-fg-1">{authors.map((author) => author.name).join(", ")}</span>
+      {date !== undefined && (
+        <>
+          <span aria-hidden="true" className="size-[3px] rounded-full bg-fg-4" />
+          <time dateTime={date}>{formatDate(date)}</time>
+        </>
+      )}
       {minutes !== undefined && (
         <>
           <span aria-hidden="true" className="size-[3px] rounded-full bg-fg-4" />

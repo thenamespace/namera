@@ -1,6 +1,8 @@
 /** A person or team who writes on the blog. */
 export interface Author {
   readonly name: string
+  /** A team writes as an organization in structured data; anyone else as a person. */
+  readonly kind?: "person" | "organization"
   /** Shown under the name on a post. */
   readonly role?: string
   /** A square image under public/; without one the byline shows the Namera mark. */
@@ -11,7 +13,12 @@ export interface Author {
 
 /** Everyone who writes on the blog, by the id posts list in `authors`. Add a person here before their first post. */
 export const AUTHORS = {
-  namera: { name: "Namera team", x: "https://x.com/namera_ai", github: "https://github.com/thenamespace/namera" }
+  namera: {
+    name: "Namera team",
+    kind: "organization",
+    x: "https://x.com/namera_ai",
+    github: "https://github.com/thenamespace/namera"
+  }
 } as const satisfies Record<string, Author>
 
 export type AuthorId = keyof typeof AUTHORS
