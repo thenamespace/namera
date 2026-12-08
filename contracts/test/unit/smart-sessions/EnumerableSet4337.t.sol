@@ -148,10 +148,11 @@ contract EnumerableSet4337Test is Test {
     }
 
     function testFuzz_holdsEachDistinctValueOnce(uint8[] memory seeds) public {
-        vm.assume(seeds.length <= 20);
+        // The first 20 seeds at most: rejecting longer arrays with `vm.assume` exhausts the fuzzer's rejection budget.
+        uint256 count = seeds.length < 20 ? seeds.length : 20;
         bool[16] memory seen;
         uint256 distinct;
-        for (uint256 i; i < seeds.length; ++i) {
+        for (uint256 i; i < count; ++i) {
             uint256 value = seeds[i] % 16;
             set.add(alice, bytes32(value));
             if (!seen[value]) {
