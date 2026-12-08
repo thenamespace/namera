@@ -1,15 +1,54 @@
 import { Button } from "@namera-ai/ui/components/ui/button"
+import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
+import { cn } from "@namera-ai/ui/lib/cn"
 import { Link } from "@tanstack/react-router"
-import { lazy, Suspense } from "react"
-import { LazyMount } from "../lazy-mount.tsx"
+import { useState } from "react"
 import { Display } from "../primitives.tsx"
 import { SetupPromptButton } from "../ui/setup-prompt-button.tsx"
 
-// The live mark (three.js) loads once the page is idle; its box is sized up front, so nothing shifts.
-const MarkHero = lazy(() => import("@namera-ai/ui/three/hero").then((module) => ({ default: module.MarkHero })))
-
 /** Both ground layers fade out towards the bottom of the screen, as on Resend's hero. */
 const groundMask = { maskImage: "linear-gradient(to top, transparent 15%, black 25%)" }
+
+/**
+ * The mark turning slowly, path-traced offline (the uikit art studio's `?render=hero`) into a looping video, so the
+ * page runs no WebGL. Its first frame holds the place until the video plays; under reduced motion only that frame
+ * shows. Lighten blends the render's black ground away, so the floor and light show through.
+ */
+function MarkLoop() {
+  const [playing, setPlaying] = useState(false)
+  const moving = !useReducedMotion()
+  return (
+    <div className="relative size-full mix-blend-lighten [mask-image:radial-gradient(closest-side,#000_75%,transparent)]">
+      <img
+        src="/hero/mark.webp"
+        alt=""
+        width={1000}
+        height={1000}
+        fetchPriority="high"
+        className="absolute inset-0 size-full"
+      />
+      {moving && (
+        <video
+          src="/hero/mark.mp4"
+          width={1000}
+          height={1000}
+          autoPlay
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          // Server-rendered, it can start before hydration and fire `playing` before React listens; the ref catches that.
+          ref={(video) => {
+            if (video !== null && !video.paused && video.readyState > 2) setPlaying(true)
+          }}
+          onPlaying={() =>
+            setPlaying(true)}
+          className={cn("absolute inset-0 size-full transition-opacity duration-500", !playing && "opacity-0")}
+        />
+      )}
+    </div>
+  )
+}
 
 /**
  * The hero with Namera's mark: the copy on the left, the mark turning slowly in studio light on the right. Its
@@ -50,12 +89,8 @@ export function HeroMark() {
             <SetupPromptButton />
           </div>
         </div>
-        <div className="relative mx-auto aspect-square w-full max-w-[380px] md:max-w-[560px]">
-          <LazyMount className="absolute inset-0" margin="0px">
-            <Suspense fallback={null}>
-              <MarkHero className="size-full animate-[fade-in_0.8s_var(--ease-glide)_both]" />
-            </Suspense>
-          </LazyMount>
+        <div aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-[380px] md:max-w-[600px]">
+          <MarkLoop />
         </div>
       </div>
     </section>
