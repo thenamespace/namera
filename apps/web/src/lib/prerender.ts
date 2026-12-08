@@ -37,7 +37,8 @@ export async function contentPaths(): Promise<Array<string>> {
 
 export async function prerenderPages(): Promise<Array<{ path: string }>> {
   const paths = await contentPaths()
-  const extra = ["/api/search", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/robots.txt", "/rss.xml"]
-  const markdown = paths.filter((path) => path.startsWith("/docs/")).map((path) => `${path}.md`)
-  return [...paths, ...paths.map(ogImagePath), ...markdown, ...extra].map((path) => ({ path }))
+  // llms.txt, llms-full.txt and the docs' `.md` twins are served, not prerendered, so the server can record which
+  // agents read them (lib/analytics/server.ts).
+  const extra = ["/api/search", "/sitemap.xml", "/robots.txt", "/rss.xml"]
+  return [...paths, ...paths.map(ogImagePath), ...extra].map((path) => ({ path }))
 }

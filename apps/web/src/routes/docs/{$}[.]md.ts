@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { captureAgentRead } from "../../lib/analytics/server.ts"
 import { docsLlms } from "../../lib/source.ts"
 
 export const Route = createFileRoute("/docs/{$}.md")({
   server: {
     handlers: {
-      GET: async ({ request }) =>
-        // Prerendering requests paths with a trailing slash.
-        (await docsLlms.serve(new URL(request.url).pathname.replace(/\/$/, ""))) ?? new Response(null, { status: 404 })
+      GET: async ({ request }) => {
+        const response = await docsLlms.serve(new URL(request.url).pathname.replace(/\/$/, ""))
+        if (response === undefined) return new Response(null, { status: 404 })
+        await captureAgentRead(request, "markdown")
+        return response
+      }
     }
   }
 })
