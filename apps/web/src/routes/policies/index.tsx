@@ -182,15 +182,15 @@ function PoliciesIndex() {
 /** A policy as a card, like a blog post's: its cover (made in the blog cover generator), its name and what it does. */
 function PolicyCard({ policy }: { readonly policy: Policy }) {
   return (
-    <Link to={policy.url} className="group grid content-start gap-5 no-underline focus-visible:focus-ring">
-      <span className="relative block overflow-hidden rounded-[20px] bg-ink-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline after:transition-shadow group-hover:after:shadow-[inset_0_0_0_1px_var(--line-3)]">
+    <Link to={policy.url} className="grid content-start gap-5 no-underline focus-visible:focus-ring">
+      <span className="relative block overflow-hidden rounded-[20px] bg-ink-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline">
         <img
           src={policy.cover}
           alt=""
           width={1200}
           height={630}
           decoding="async"
-          className="aspect-[1200/630] w-full object-cover transition-transform duration-700 ease-(--ease-glide) group-hover:scale-[1.015]"
+          className="aspect-[1200/630] w-full object-cover"
         />
       </span>
       <div className="grid gap-2">

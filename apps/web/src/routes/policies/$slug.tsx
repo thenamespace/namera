@@ -171,7 +171,7 @@ function PolicyPage() {
                 <Link
                   key={other.url}
                   to={other.url}
-                  className="grid content-start gap-2 rounded-2xl p-5 no-underline shadow-hairline transition-shadow hover:shadow-[inset_0_0_0_1px_var(--line-3)]"
+                  className="grid content-start gap-2 rounded-2xl p-5 no-underline shadow-hairline"
                 >
                   <span className="flex flex-wrap items-baseline gap-x-2.5">
                     <span className="text-[16px] font-medium tracking-[-0.02em] text-fg-1">{other.name}</span>

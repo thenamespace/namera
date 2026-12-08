@@ -160,8 +160,8 @@ function EcosystemIndex() {
 /** A project as a card, like a blog post's: its cover, then its logo, name and tagline. */
 function ProjectCard({ project }: { readonly project: Project }) {
   return (
-    <Link to={project.url} className="group grid content-start gap-5 no-underline focus-visible:focus-ring">
-      <span className="relative block overflow-hidden rounded-[20px] bg-ink-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline after:transition-shadow group-hover:after:shadow-[inset_0_0_0_1px_var(--line-3)]">
+    <Link to={project.url} className="grid content-start gap-5 no-underline focus-visible:focus-ring">
+      <span className="relative block overflow-hidden rounded-[20px] bg-ink-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-hairline">
         {project.cover !== undefined && (
           <img
             src={project.cover}
@@ -169,7 +169,7 @@ function ProjectCard({ project }: { readonly project: Project }) {
             width={1200}
             height={630}
             decoding="async"
-            className="aspect-[1200/630] w-full object-cover transition-transform duration-700 ease-(--ease-glide) group-hover:scale-[1.015]"
+            className="aspect-[1200/630] w-full object-cover"
           />
         )}
       </span>
