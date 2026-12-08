@@ -26,14 +26,32 @@ function svgShapes(svg: string): Array<THREE.Shape> {
   })
 }
 
+/** The rim's width around the face plate, in glyph heights: narrow enough for an icon's thinnest strokes. */
+const RIM = 0.018
+
+/** Polished chrome: the rim and the sides. */
+function Polished({ attach }: { readonly attach: string }) {
+  return (
+    <meshPhysicalMaterial
+      attach={attach}
+      color="#dfe1e6"
+      metalness={1}
+      roughness={0.12}
+      clearcoat={0.8}
+      clearcoatRoughness={0.05}
+      envMapIntensity={2.2}
+    />
+  )
+}
+
 function Face({ finish }: { readonly finish: GlyphFinish }) {
   if (finish === "chrome") {
     return (
       <meshPhysicalMaterial
         attach="material-0"
-        color="#b4b7bd"
+        color="#b9bcc2"
         metalness={1}
-        roughness={0.36}
+        roughness={0.5}
         roughnessMap={brushed()}
         clearcoat={0.5}
         clearcoatRoughness={0.15}
@@ -81,9 +99,10 @@ export interface ChromeGlyphProps extends Omit<ThreeElements["group"], "children
  * Any filled SVG as a solid 3D object in greyscale: extruded, with a polished chrome bevel and a face finished in
  * chrome, gunmetal or smoked glass. For editorial art (blog covers) that sits on charcoal, not for product UI.
  */
-export function ChromeGlyph({ bevel = 0.055, depth = 0.26, finish = "chrome", svg, ...props }: ChromeGlyphProps) {
-  const geometry = useMemo(() => {
-    const extruded = new THREE.ExtrudeGeometry(svgShapes(svg), {
+export function ChromeGlyph({ bevel = 0.05, depth = 0.24, finish = "chrome", svg, ...props }: ChromeGlyphProps) {
+  const [body, face] = useMemo(() => {
+    const shapes = svgShapes(svg)
+    const solid = new THREE.ExtrudeGeometry(shapes, {
       depth,
       bevelEnabled: true,
       bevelThickness: bevel,
@@ -91,21 +110,35 @@ export function ChromeGlyph({ bevel = 0.055, depth = 0.26, finish = "chrome", sv
       bevelSegments: 10,
       curveSegments: 24
     })
-    extruded.translate(0, 0, -depth / 2)
-    return extruded
+    solid.translate(0, 0, -depth / 2)
+    // The face plate: the same outline pulled in by the rim's width, a thin bevelled slab laid on the front, so a
+    // polished rim frames a brushed face, as on a machined badge.
+    const plate = new THREE.ExtrudeGeometry(shapes, {
+      depth: 0.01,
+      bevelEnabled: true,
+      bevelThickness: 0.014,
+      bevelSize: 0.014,
+      bevelOffset: -RIM,
+      bevelSegments: 6,
+      curveSegments: 24
+    })
+    plate.translate(0, 0, depth / 2 + bevel - 0.012)
+    return [solid, plate]
   }, [svg, depth, bevel])
   return (
     <group {...props}>
-      <mesh geometry={geometry}>
+      <mesh geometry={body}>
+        <Polished attach="material-0" />
+        <Polished attach="material-1" />
+      </mesh>
+      <mesh geometry={face}>
         <Face finish={finish} />
         <meshPhysicalMaterial
           attach="material-1"
-          color="#e6e8ec"
+          color="#5b5e65"
           metalness={1}
-          roughness={0.1}
-          clearcoat={0.8}
-          clearcoatRoughness={0.05}
-          envMapIntensity={2.2}
+          roughness={0.22}
+          envMapIntensity={1.6}
         />
       </mesh>
     </group>
