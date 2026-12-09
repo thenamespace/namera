@@ -196,7 +196,7 @@ contract PackedConfigsTest is Test {
     }
 
     function testFuzz_spendRoundTrips(uint256 seed, uint256 count, uint256 earlier) public {
-        count = bound(count, 0, 6);
+        count = bound(count, 1, 6);
         earlier = bound(earlier, count, 8);
         spend.initializeWithMultiplexer(account, ID, abi.encode(_limits(~seed, earlier)));
 
@@ -274,20 +274,25 @@ contract PackedConfigsTest is Test {
     // Edges
     // -----------------------------------------------------------------------------------------------------------------
 
-    /// @dev An empty configuration is one word, `CONFIGURED`: set, yet without rules, limits or caps.
+    /// @dev An empty configuration is one word, `CONFIGURED`: set, yet without rules or caps. A spend limit list can't
+    /// be empty: it would allow every spend.
     function test_emptyConfigs_areSetAndHoldNothing() public {
         AllowPolicy allow = new AllowPolicy();
         allow.initializeWithMultiplexer(account, ID, "");
         arg.initializeWithMultiplexer(account, ID, abi.encode(new ArgPolicy.Rule[](0)));
-        spend.initializeWithMultiplexer(account, ID, abi.encode(new SpendPolicy.Limit[](0)));
         approval.initializeWithMultiplexer(account, ID, _approvals(0, 0, 0));
 
         assertEq(allow.checkAction(ID, account, token, 0, ""), 0);
         assertEq(arg.stored(ID, account).length, 0);
         assertEq(arg.checkAction(ID, account, token, 1, PolicyCalls.transfer(recipient, 1)), 0);
-        assertEq(spend.stored(ID, account).length, 0);
         assertEq(approval.stored(ID, account), abi.encode(uint256(1) << 128));
         assertEq(approval.checkAction(ID, account, token, 0, PolicyCalls.approve(recipient, 0)), 1);
+    }
+
+    function test_emptySpendLimits_revert() public {
+        bytes memory empty = abi.encode(new SpendPolicy.Limit[](0));
+        vm.expectRevert(abi.encodeWithSelector(LimitPolicy.InvalidLimit.selector, 0));
+        spend.initializeWithMultiplexer(account, ID, empty);
     }
 
     /// @dev Re-initialising with fewer rules leaves the earlier rules' words in storage, where no check reads them.

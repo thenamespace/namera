@@ -4384,7 +4384,7 @@ export declare const errorsV1: readonly [{
  * @category contracts
  * @since 2.0.0
  */
-export declare const addressV1: "0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567";
+export declare const addressV1: "0x17C459486F8cd57de41F23DE47C1fBBa8799B664";
 /**
  * The record of every chain version 1 of Namera's `SpendPolicy` contract (`namera.spend-policy.v1`)
  * is deployed on, keyed by chain id: `v1.deployments`.

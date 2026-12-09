@@ -109,7 +109,7 @@ contract SpendPolicy is KeyedLimitPolicy {
     }
 
     /// @dev `abi.encode(Limit[])`, or `abi.encode(Limit[], bytes32 usageKey)`; told apart by the array's offset and
-    /// held to their exact lengths, so no trailing bytes are read as a key. A key needs a limit and isn't zero.
+    /// held to their exact lengths, so no trailing bytes are read as a key. Both hold a limit; a key isn't zero.
     function _decode(bytes calldata initData)
         private
         pure
@@ -119,10 +119,12 @@ contract SpendPolicy is KeyedLimitPolicy {
         bool keyed = uint256(bytes32(initData[:32])) == 0x40;
         if (keyed) {
             (limits, usageKey) = abi.decode(initData, (Limit[], bytes32));
-            if (usageKey == bytes32(0) || limits.length == 0) revert InvalidLimit(0);
+            if (usageKey == bytes32(0)) revert InvalidLimit(0);
         } else {
             limits = abi.decode(initData, (Limit[]));
         }
+        // No limits would allow every spend.
+        if (limits.length == 0) revert InvalidLimit(0);
         if (limits.length > MAX_LIMITS) revert InvalidLimit(MAX_LIMITS);
         if (initData.length != (keyed ? 96 : 64) + 192 * limits.length) revert InvalidLimit(0);
     }
