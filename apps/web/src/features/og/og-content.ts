@@ -5,7 +5,14 @@ import { docsTile, type TileKind } from "./og-tiles.ts"
 
 // The section pages: a large headline, a line about the section and their tile.
 const fixed: Record<string, Omit<OgContent, "path">> = {
-  "/": { section: "", title: "Give agents a budget, not your keys.", emphasis: "not", tile: "key", feature: true },
+  "/": {
+    section: "",
+    title: "Give agents a budget, not your keys.",
+    emphasis: "not",
+    tile: "key",
+    feature: true,
+    heroMark: true
+  },
   "/policies": {
     section: "",
     title: "Policies",

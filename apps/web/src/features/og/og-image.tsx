@@ -21,6 +21,8 @@ export interface OgContent {
   readonly description?: string | undefined
   /** A section page's card: a large headline at the top, the description under it and a large tile. */
   readonly feature?: boolean | undefined
+  /** Draw the hero's 3D mark in place of the tile, larger, as the home page's card. */
+  readonly heroMark?: boolean | undefined
 }
 
 const fg1 = "#f0f0f0"
@@ -93,7 +95,9 @@ const pool = (x: string, y: string, strength: number) =>
   }) 55%, rgba(255,255,255,0) 100%)`
 
 /** A section page: the wordmark, a large headline and its description at the top left, a large tile on the right. */
-function FeatureCard({ description, emphasis, image, title }: OgContent & { readonly image: string | undefined }) {
+function FeatureCard(
+  { description, emphasis, heroMark, image, title }: OgContent & { readonly image: string | undefined }
+) {
   return (
     <div
       style={{
@@ -128,7 +132,10 @@ function FeatureCard({ description, emphasis, image, title }: OgContent & { read
         )}
       </div>
       {image !== undefined && (
-        <img src={image} alt="" width={360} height={360} style={{ position: "absolute", right: 96, top: 135 }} />
+        heroMark === true
+          // The still is on pure black, as the card is, and the mark fills about half of it: drawn a little larger.
+          ? <img src={image} alt="" width={470} height={470} style={{ position: "absolute", right: 50, top: 80 }} />
+          : <img src={image} alt="" width={360} height={360} style={{ position: "absolute", right: 96, top: 135 }} />
       )}
     </div>
   )
