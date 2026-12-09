@@ -1,5 +1,32 @@
 # @namera-ai/sdk
 
+## 2.0.0-rc.3
+
+### Patch Changes
+
+- `Policy.spend({ token: "0x3600…0000" })` (Arc's USDC) also counts native USDC sent by the session, so one budget
+  covers both ways USDC moves on Arc; the check before signing counts it the same way. Spend limits count TIP-20
+  `transferWithMemo` and `transferFromWithMemo` (Tempo) like `transfer` and `transferFrom`. Needs the new `SpendPolicy`.
+
+- Arc and Tempo, and the new launch chains:
+  
+  - `Session.validate` with `chainId`, and every grant on its chains: on Arc `Policy.value` is refused
+    (`NATIVE_IS_TOKEN`; `Policy.spend` of USDC counts native sends), with a warning for native sends without a USDC
+    spend limit; on Tempo `Policy.value` and `Policy.nativeTransfer` are refused (`NATIVE_VALUE_UNSUPPORTED`), and no
+    `Policy.gas` is required, since only the bundler pays there.
+  - Bundler helpers offer zero fees on Tempo and cap Arc's priority fee at 2 gwei instead of the vendor's `fast` quote.
+    `Compat.check` refuses a paymaster on Tempo.
+  - Owner and agent accounts set Tempo's gas limits themselves (bundler estimates fail there), keeping any the caller
+    sets.
+  - `Policy.erc20Transfer({ memo: true })` also allows TIP-20 `transferWithMemo` under the same conditions.
+  - `Session.describe({ chainId })` names native amounts in the chain's currency (USDC, USD, POL, AVAX, ETH).
+  - Alchemy's bundler and Gas Manager know Robinhood and Arc, mainnet and testnet.
+
+- The README installs the SDK with `pnpm add @namera-ai/sdk@rc viem`: pnpm, npm and bun install the `effect` peer
+  themselves. Yarn users still add `effect`.
+- Updated dependencies [`0bdd7fd`, `3c878a8`]:
+  - @namera-ai/contracts@2.0.0-rc.3
+
 ## 2.0.0-rc.2
 
 ### Patch Changes
