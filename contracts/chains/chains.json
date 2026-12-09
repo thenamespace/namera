@@ -244,7 +244,7 @@
       "network": "testnet",
       "rpcEnv": "RPC_POLYGON_AMOY",
       "publicRpc": "https://polygon-amoy-bor-rpc.publicnode.com",
-      "verifiers": ["sourcify", "etherscan"]
+      "verifiers": ["sourcify"]
     },
     {
       "id": 97,
