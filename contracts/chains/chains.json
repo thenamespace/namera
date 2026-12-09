@@ -48,7 +48,7 @@
       "testnet": "polygon-amoy",
       "rpcEnv": "RPC_POLYGON",
       "publicRpc": "https://polygon.drpc.org",
-      "verifiers": ["sourcify", "etherscan"]
+      "verifiers": ["sourcify"]
     },
     {
       "id": 56,
