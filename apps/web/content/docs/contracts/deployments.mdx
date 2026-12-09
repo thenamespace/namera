@@ -1,6 +1,6 @@
 ---
 title: Deployments
-description: "Every Namera contract's CREATE2 address, the chains it is deployed on, including Base and Base Sepolia, and how to read them from @namera-ai/contracts."
+description: "Every Namera contract's CREATE2 address, the chains it is deployed on, from Base and Arbitrum to Arc and Tempo, and how to read them from @namera-ai/contracts."
 summary: "CREATE2 addresses for every contract, the chains they run on, and how to read them in code."
 prompt: "Read https://namera.ai/docs/contracts/deployments.md. Replace any hard-coded Namera contract addresses or ABIs in this project with imports from @namera-ai/contracts@rc, using the contract subpath exports where bundle size matters. Check v1.deployments for each chain we use, and show me the diff."
 type: concept
@@ -19,7 +19,7 @@ deployed on.
 | `SessionHook` | `namera.session-hook.v1` | `0xC4a0D4dB5F4f51E19F4D164389Dbdd35c9743519` |
 | `AllowPolicy` | `namera.allow-policy.v1` | `0xd2d2fb17d1893f632cBE0a41c2478029F7Cb1a5c` |
 | `ArgPolicy` | `namera.arg-policy.v1` | `0x5c12812bE8997f12572f6703Ddd9DE99823e6E6c` |
-| `SpendPolicy` | `namera.spend-policy.v1` | `0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567` |
+| `SpendPolicy` | `namera.spend-policy.v1` | `0x17C459486F8cd57de41F23DE47C1fBBa8799B664` |
 | `ValuePolicy` | `namera.value-policy.v1` | `0xeb186EFBE61F3258d823C20C0A45CB7Fd0e59a28` |
 | `RateLimitPolicy` | `namera.rate-limit-policy.v1` | `0x0d7D46FE986c05b19f541b3F1F633a2236aD261e` |
 | `GasPolicy` | `namera.gas-policy.v1` | `0x58FA6Ddd566d0BE633d7e1e9Cc716e96ffa3AD7d` |
@@ -28,19 +28,31 @@ deployed on.
 
 ## Chains
 
-All twelve contracts are deployed at the addresses in the table, and verified on Sourcify and Etherscan, on these
-chains:
+All twelve contracts are deployed at the addresses in the table on these chains. They are verified on Sourcify on
+every chain, and on Etherscan where Etherscan covers the chain:
 
 | Chain | Chain id |
 | --- | --- |
 | Base | 8453 |
+| Arbitrum One | 42161 |
+| OP Mainnet | 10 |
+| Polygon | 137 |
+| Avalanche C-Chain | 43114 |
+| Robinhood Chain | 4663 |
+| Arc | 5042 |
+| Tempo | 4217 |
 | Sepolia | 11155111 |
 | Base Sepolia | 84532 |
 | Arbitrum Sepolia | 421614 |
 | OP Sepolia | 11155420 |
+| Polygon Amoy | 80002 |
+| Avalanche Fuji | 43113 |
+| Robinhood testnet | 46630 |
+| Arc testnet | 5042002 |
+| Tempo testnet | 42431 |
 
-Ethereum, Arbitrum, Optimism, Polygon and Avalanche are planned for the final release. The contracts are not
-deployed there yet. See [Supported chains](/docs/sdk/supported-chains).
+Ethereum mainnet is planned next. The contracts are not deployed there yet. See
+[Supported chains](/docs/sdk/supported-chains).
 
 The contracts build on two external systems with fixed addresses: EntryPoint v0.7 at
 `0x0000000071727De22E5E9d8BAf0edAc6f37da032`, and Kernel 3.3, whose factory is
@@ -84,7 +96,7 @@ import { External, SessionHook, SmartSession, SpendPolicy } from "@namera-ai/con
 
 SmartSession.v1.address // => "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
 SmartSession.v1.label // => "namera.smart-session.v1"
-SpendPolicy.v1.address // => "0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567"
+SpendPolicy.v1.address // => "0x17C459486F8cd57de41F23DE47C1fBBa8799B664"
 SessionHook.v1.deployments[84532]?.runtimeCodeHash !== undefined // => true
 
 External.entryPoint["0.7"].entryPoint // => "0x0000000071727De22E5E9d8BAf0edAc6f37da032"

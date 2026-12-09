@@ -71,7 +71,7 @@ contract AgentBudget {
     ISmartSessionViews internal constant SMART_SESSION =
         ISmartSessionViews(0x32651a86C9da0C494f6DE9F0A681c5f083f999f4);
     ILimitPolicy internal constant SPEND_POLICY =
-        ILimitPolicy(0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567);
+        ILimitPolicy(0x17C459486F8cd57de41F23DE47C1fBBa8799B664);
 
     /// @notice Whether `account`'s session `permissionId` is enabled and inside its window.
     function isActive(address account, bytes32 permissionId) public view returns (bool) {
