@@ -47,8 +47,8 @@ export const shotViewBox = ([x, y, width]: Shot, aspect = ASPECT) => {
 
 /**
  * The whole machine framed tight, for small screens: framed on the plates, with the rings running off the sides, so
- * the plates fill the width; without the room the pointers need (they are written under the drawing there). Its
- * viewBox has this height over width.
+ * the plates fill the width; without the room the pointers need (none are drawn there). Its viewBox has this height
+ * over width.
  */
 export const OVERVIEW_ASPECT = 1.05
 export const OVERVIEW_SHOT: Shot = [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 83, 640]

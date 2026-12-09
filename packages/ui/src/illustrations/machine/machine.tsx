@@ -52,8 +52,8 @@ const CHIP_NOTES: Readonly<Record<string, readonly [title: string, body: string]
   PAYMASTER: ["Paymasters", "Any paymaster can cover the gas."]
 }
 
-/** What the overview (stage 6) names, for writing its pointers beside the drawing where it is drawn small. */
-export const OVERVIEW_NOTES: readonly [Note, Note, Note] = [
+/** What the overview (stage 6) names. */
+const OVERVIEW_NOTES: readonly [Note, Note, Note] = [
   ["Your agents", "Act with their own keys."],
   [NAMERA_NOTE[0], "Checks every operation."],
   ["Your account", "Enforces it on-chain."]
