@@ -217,7 +217,9 @@ function ObjectArt(
         height: size,
         opacity: object.opacity,
         transform: `rotate(${object.rotate}deg) scaleX(${object.mirror ? -1 : 1})`,
-        // The still is lit on its own black; a soft round mask hides the square it was rendered in.
+        // The still is lit on its own black: lightening drops that black into the backdrop, so the beam and pattern
+        // run up to the object, and a soft round mask hides the square it was rendered in.
+        mixBlendMode: "lighten",
         maskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)"
       }}
     />
