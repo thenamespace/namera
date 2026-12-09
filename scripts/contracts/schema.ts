@@ -28,7 +28,12 @@ export const Chain = Schema.Struct({
   network: Schema.Literals(["mainnet", "testnet"]),
   rpcEnv: Schema.String,
   publicRpc: Schema.String,
-  verifiers: Schema.Array(Schema.Literals(["sourcify", "etherscan"]))
+  verifiers: Schema.Array(Schema.Literals(["sourcify", "etherscan"])),
+  /**
+   * Forge's `--gas-estimate-multiplier` (percent) where its default of 130 doesn't fit: Tempo caps a transaction at
+   * 30M gas and `SmartSession` deploys there in 23.7M, which 130% puts over the cap.
+   */
+  gasEstimateMultiplier: Schema.optional(Schema.Int)
 })
 
 /** A chain the deploy pipeline supports. */

@@ -420,7 +420,10 @@ const deployCommand = Command.make("deploy", selection, (flags) =>
           url,
           "--account",
           account,
-          "--broadcast"
+          "--broadcast",
+          ...(chain.gasEstimateMultiplier === undefined
+            ? []
+            : ["--gas-estimate-multiplier", String(chain.gasEstimateMultiplier)])
         ])
         yield* record(chain, url)
       }))

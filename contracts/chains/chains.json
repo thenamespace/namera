@@ -168,7 +168,8 @@
       "testnet": "tempo-testnet",
       "rpcEnv": "RPC_TEMPO",
       "publicRpc": "https://rpc.tempo.xyz",
-      "verifiers": ["sourcify"]
+      "verifiers": ["sourcify"],
+      "gasEstimateMultiplier": 110
     },
     {
       "id": 4326,
@@ -351,7 +352,8 @@
       "network": "testnet",
       "rpcEnv": "RPC_TEMPO_TESTNET",
       "publicRpc": "https://rpc.moderato.tempo.xyz",
-      "verifiers": ["sourcify"]
+      "verifiers": ["sourcify"],
+      "gasEstimateMultiplier": 110
     },
     {
       "id": 6343,
