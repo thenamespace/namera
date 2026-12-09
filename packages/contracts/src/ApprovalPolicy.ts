@@ -113,6 +113,76 @@ export const addressV1 = "0xCD61C853bA1CC646BE4081b1C2BaA4e52361275E" as const
  * @since 2.0.0
  */
 export const deploymentsV1: Contract.Version<typeof abiV1>["deployments"] = {
+  10: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0xa44f32d70144c5488d94a3bb5f33723ac32b0a71ca8487324ba8f8f4ff929415",
+    "blockNumber": /* @__PURE__ */ BigInt("160613154"),
+    "blockHash": "0x79e457674baae8bf53b5eaf53ad27172af28127b7c2ea9604005e85768d38b65",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
+  137: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0x531a5c2cb937f5d444324568b2e027e50a8727f3fc8b47d6e30e4f3c2d183020",
+    "blockNumber": /* @__PURE__ */ BigInt("98746972"),
+    "blockHash": "0x74c78c013c78c76cd99a077c5364e4dd5bde732d057815341f4dc87d70d07755",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
+  4217: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0x46d98db16d0ab816a1dedd67b6067f7b8207a99fdf975e81883a6084492f5d3a",
+    "blockNumber": /* @__PURE__ */ BigInt("53014270"),
+    "blockHash": "0xd64390c23045826a9c8b16a3c2ca33545aa6028afdb46ac7bfaad8dfe1c0dcc9",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
+  4663: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0x4698cf97c465e6c45b65ba6239132e74b4c15ebaa887922ce4a133c301a3f9b7",
+    "blockNumber": /* @__PURE__ */ BigInt("133948778"),
+    "blockHash": "0xf88cd376e93477181cfc9f678c59515d5c38c7342e83dac0d38f78e88c5d0fbe",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
+  5042: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0xe52a854de79cb13c88c0f124331b89612d110bf78556deca4dd3c793822f7add",
+    "blockNumber": /* @__PURE__ */ BigInt("35469711"),
+    "blockHash": "0x12e8adea253b6b236726603df261b5d229f15185000dc338127fb773bc2f0fa8",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
   8453: {
     "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
     "transactionHash": "0x57d34e02cb067cd989f4817275407ea04fb7eae6d4ac4768d54c12025bb3eb87",
@@ -121,6 +191,20 @@ export const deploymentsV1: Contract.Version<typeof abiV1>["deployments"] = {
     "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
     "source": {
       "commit": "80905d7d8b0eb4e2ec7e2c8b58372ec20ab8209e",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
+  42161: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0x9cd1de2f0aeeaa9841329b41db60c800474fd7b08410062091f9740aa9fa6385",
+    "blockNumber": /* @__PURE__ */ BigInt("531745012"),
+    "blockHash": "0x9a066f454ba204b2fd3dc5cf2ec2740c2a1e1c18600446e06e77b436d1721d4e",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
       "compiler": "0.8.38+commit.1835d247",
       "evmVersion": "cancun",
       "optimizerRuns": 200,
@@ -145,6 +229,20 @@ export const deploymentsV1: Contract.Version<typeof abiV1>["deployments"] = {
     "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
     "source": {
       "commit": "7c93937007055d26b654fbf1d750e74763df2103",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
+  43114: {
+    "runtimeCodeHash": "0x870ae690aa8eaa08a9c97a2982d9df291578d74832e7bf92a047713276843893",
+    "transactionHash": "0x8ea9ef98886522fabab6819a74ae1636425a772b5af747c91c455b67e70e9f06",
+    "blockNumber": /* @__PURE__ */ BigInt("102666518"),
+    "blockHash": "0x92f4cb6b689dd013cee1e1ddd84960191d33ead94077a283d2ebf60dfa2a0c93",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "3c878a85ec79fcaa7e936f9c07c3204e9848ad66",
       "compiler": "0.8.38+commit.1835d247",
       "evmVersion": "cancun",
       "optimizerRuns": 200,
