@@ -225,33 +225,33 @@ function Callouts({ stage }: { readonly stage: MachineStage }) {
         size={14}
       />
 
-      {/* 6: everything, named once, sides alternating. */}
+      {/* 6: everything, named once, sides alternating; set larger, as this frame is about twice as wide. */}
       <Callout
         at={project(0, D, Z.agent)}
         side="left"
-        reach={160}
+        reach={140}
         title="Your agents"
         body="Act with their own keys."
         shown={stage === 6}
-        size={14}
+        size={24}
       />
       <Callout
         at={project(W, 0, Z.policy)}
         side="right"
-        reach={300}
+        reach={240}
         title={NAMERA_NOTE[0]}
         body="Checks every operation."
         shown={stage === 6}
-        size={14}
+        size={24}
       />
       <Callout
         at={project(0, D, Z.account)}
         side="left"
-        reach={290}
+        reach={250}
         title="Your account"
         body="Enforces it on-chain."
         shown={stage === 6}
-        size={14}
+        size={24}
       />
     </>
   )
