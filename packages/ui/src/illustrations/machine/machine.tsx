@@ -141,9 +141,9 @@ export function IsoMachine(
 function Callouts({ stage }: { readonly stage: MachineStage }) {
   return (
     <>
-      {/* 1: the agents, from the slab's right edge, where the frame has room. */}
+      {/* 1: the agents, from the slab's back edge on the right, where the frame has room. */}
       <Callout
-        at={project(W, D / 2, Z.agent)}
+        at={project(W * 0.45, 0, Z.agent)}
         side="right"
         reach={40}
         title={AGENTS_NOTE[0]}
@@ -190,7 +190,7 @@ function Callouts({ stage }: { readonly stage: MachineStage }) {
           title={ACCOUNT_NOTES[i === 0 ? 0 : 1][0]}
           body={ACCOUNT_NOTES[i === 0 ? 0 : 1][1]}
           shown={stage === 3}
-          size={10}
+          size={14}
         />
       ))}
 
