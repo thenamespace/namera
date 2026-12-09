@@ -148,7 +148,7 @@
       "testnet": "robinhood-testnet",
       "rpcEnv": "RPC_ROBINHOOD",
       "publicRpc": "https://rpc.mainnet.chain.robinhood.com",
-      "verifiers": ["sourcify", "etherscan"]
+      "verifiers": ["sourcify"]
     },
     {
       "id": 5042,
@@ -158,7 +158,7 @@
       "testnet": "arc-testnet",
       "rpcEnv": "RPC_ARC",
       "publicRpc": "https://rpc.mainnet.arc.io",
-      "verifiers": ["sourcify", "etherscan"]
+      "verifiers": ["sourcify"]
     },
     {
       "id": 4217,
