@@ -22,7 +22,11 @@ export const networks: { readonly [chainId: number]: string } = {
   137: "polygon-mainnet",
   80002: "polygon-amoy",
   43114: "avax-mainnet",
-  43113: "avax-fuji"
+  43113: "avax-fuji",
+  4663: "robinhood-mainnet",
+  46630: "robinhood-testnet",
+  5042: "arc-mainnet",
+  5042002: "arc-testnet"
 }
 
 /**

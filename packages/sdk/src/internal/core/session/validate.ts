@@ -2,11 +2,12 @@ import * as AbiParameters from "ox/AbiParameters"
 import * as Address from "ox/Address"
 import * as Hex from "ox/Hex"
 
+import { profileOf } from "../chain/profile.ts"
 import { allowsCirclePermit } from "../circle.ts"
 import { validatorData } from "../sessionKey.ts"
 import { compile, type Contracts, FALLBACK } from "./compile.ts"
 import { type Problem, problem } from "./problem.ts"
-import { resolve, VALUE_OFFSET } from "./resolve.ts"
+import { resolve, VALUE_OFFSET, VALUE_SELECTOR } from "./resolve.ts"
 import type { Session } from "./session.ts"
 
 /**
@@ -202,9 +203,46 @@ export const validate = (session: Session, options: ValidateOptions): Validation
     }
   }
 
+  // Native value, by chain: on Arc the native currency is USDC's own balance, on Tempo there is none.
+  const profile = profileOf(options.chainId)
+  const nativeSends = resolved.actions.filter((action) => action.selector === VALUE_SELECTOR)
+  if (profile.nativeToken !== undefined) {
+    for (const value of resolved.values) {
+      problems.push(
+        problem(
+          "NATIVE_IS_TOKEN",
+          `${profile.native.symbol} is this chain's native currency: limit it with Policy.spend({ token: "${profile.nativeToken}" }), which counts native sends and ERC-20 transfers as one budget`,
+          value.source
+        )
+      )
+    }
+    const nativeToken = profile.nativeToken
+    if (nativeSends.length > 0 && !resolved.spends.some((spend) => same(spend.token, nativeToken))) {
+      warnings.push(
+        problem(
+          "UNRESTRICTED_AMOUNT_ARG",
+          `native ${profile.native.symbol} sends have no limit: add Policy.spend({ token: "${nativeToken}" })`,
+          nativeSends[0]!.source
+        )
+      )
+    }
+  }
+  if (!profile.nativeValue) {
+    for (const source of [...resolved.values.map((value) => value.source), ...nativeSends.map((send) => send.source)]) {
+      problems.push(
+        problem(
+          "NATIVE_VALUE_UNSUPPORTED",
+          "this chain has no native currency: calls can't carry value, so Policy.value and Policy.nativeTransfer never apply",
+          source
+        )
+      )
+    }
+  }
+
   // Gas: the session key sets the operation's fees, and without a paymaster (which a sponsored session's agent can
-  // simply leave out) the account pays them, up to its whole balance, to whoever bundles the operation.
-  if (resolved.gas.length === 0) {
+  // simply leave out) the account pays them, up to its whole balance, to whoever bundles the operation. Where only
+  // the bundler can pay (Tempo), the account never pays.
+  if (resolved.gas.length === 0 && profile.gasPayer === "account") {
     problems.push(
       problem(
         "GAS_LIMIT_REQUIRED",

@@ -13,6 +13,7 @@ import * as Erc7739 from "../core/agent/erc7739.ts"
 import { isLane, LANES, nonceKey } from "../core/agent/nonce.ts"
 import { MAX_OPERATION_SIZE, packedSize } from "../core/agent/operationSize.ts"
 import { boundHash, ecdsaSignature, stubSignature } from "../core/agent/sessionSignature.ts"
+import { type FixedGas, fixedGasOf } from "../core/chain/profile.ts"
 import { evaluateOperation, gasCost } from "../core/evaluate/evaluate.ts"
 import { evaluateSignature } from "../core/evaluate/signature.ts"
 import { counters } from "../core/evaluate/usage.ts"
@@ -291,6 +292,9 @@ export const toAccount = Effect.fnUntraced(function*(
         if (check) yield* checkOperation(operation)
         return yield* encode(operation, stub)
       })),
+    userOperation: {
+      estimateGas: (operation: Partial<FixedGas>) => Promise.resolve(fixedGasOf(chainId, operation))
+    },
     signMessage: () =>
       Promise.reject(
         AccountError.notSupported({

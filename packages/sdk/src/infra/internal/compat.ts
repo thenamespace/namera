@@ -1,5 +1,6 @@
 import * as Predicate from "effect/Predicate"
 
+import { profileOf } from "../../internal/core/chain/profile.ts"
 import { allowsCirclePermit } from "../../internal/core/circle.ts"
 import type { Session } from "../../internal/core/session/session.ts"
 import type * as CompatError from "../CompatError.ts"
@@ -151,6 +152,16 @@ export const check = (options: Check): Result => {
     if (!onChain(paymasterEntry.chains, chainId)) {
       problems.push({ code: "NOT_ON_CHAIN", message: `${names[sponsor]} is not on chain ${chainId}` })
     }
+  }
+
+  // Without a native currency (Tempo) neither an account nor a paymaster can deposit into the EntryPoint: operations
+  // offer zero fees, which the bundler pays for.
+  if (sponsor !== undefined && profileOf(chainId).gasPayer === "bundler") {
+    problems.push({
+      code: "NOT_ON_CHAIN",
+      message:
+        `chain ${chainId} has no native currency to pay a paymaster with: send without one, at zero fees, through a bundler that pays them`
+    })
   }
 
   if (account.eip7702 === true && bundlerEntry?.eip7702 === false) {

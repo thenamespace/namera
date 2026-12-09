@@ -186,7 +186,9 @@ export declare namespace function_ {
 }
 
 /**
- * Allows ERC-20 `transfer(to, amount)` of a token, with conditions on the recipient and the amount.
+ * Allows ERC-20 `transfer(to, amount)` of a token, with conditions on the recipient and the amount. With
+ * `memo: true` it also allows TIP-20's `transferWithMemo(to, amount, memo)` (Tempo), under the same conditions and
+ * with any memo; `Policy.spend` counts both.
  *
  * **Example** (Paying one merchant at most 50 USDC per transfer)
  *
@@ -219,7 +221,8 @@ export const erc20Transfer = (options: erc20Transfer.Options): internal.Erc20Tra
  */
 export declare namespace erc20Transfer {
   /**
-   * The token, and conditions on the recipient (`to`) and the `amount`.
+   * The token, conditions on the recipient (`to`) and the `amount`, and whether TIP-20 `transferWithMemo` is
+   * allowed too (`memo`).
    *
    * @stability experimental
    * @category utility types
@@ -229,6 +232,7 @@ export declare namespace erc20Transfer {
     readonly token: `0x${string}`
     readonly to?: Equality<`0x${string}`> | undefined
     readonly amount?: Condition<bigint> | undefined
+    readonly memo?: boolean | undefined
   }
 }
 

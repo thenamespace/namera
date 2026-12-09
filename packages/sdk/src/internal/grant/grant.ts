@@ -89,10 +89,18 @@ const accountsOf = Effect.fnUntraced(function*(
   return accounts
 })
 
-/** Refuses a session `Session.validate` reports errors for. @internal */
-export const requireValid = (session: Session, account: Hex.Hex): Effect.Effect<void, SessionError.SessionError> => {
-  const validation = validate(session, { contracts, now: secondsFromMillis(Date.now()), account })
-  return validation.ok ? Effect.void : Effect.fail(SessionError.invalidSession(validation.problems))
+/** Refuses a session `Session.validate` reports errors for on any of the grant's chains. @internal */
+export const requireValid = (
+  session: Session,
+  account: Hex.Hex,
+  chainIds: ReadonlyArray<number | undefined>
+): Effect.Effect<void, SessionError.SessionError> => {
+  const now = secondsFromMillis(Date.now())
+  for (const chainId of chainIds) {
+    const validation = validate(session, { contracts, now, account, chainId })
+    if (!validation.ok) return Effect.fail(SessionError.invalidSession(validation.problems))
+  }
+  return Effect.void
 }
 
 /** Smart Sessions' enable nonce of a session on an account. @internal */
@@ -108,7 +116,7 @@ export const prepare = Effect.fnUntraced(function*(options: {
 }): Effect.fn.Return<Prepared, AccountError.AccountError | ChainError.ChainError | SessionError.SessionError> {
   const accounts = yield* accountsOf(options.account)
   const first = accounts[0]!
-  yield* requireValid(options.session, first.address)
+  yield* requireValid(options.session, first.address, accounts.map((account) => account.client.chain?.id))
 
   const id = permissionId(options.session, contracts)
   yield* annotate({
@@ -246,7 +254,7 @@ export const install = Effect.fnUntraced(function*(
   options: { readonly session: Session }
 ): Effect.fn.Return<Hex.Hex, AccountError.AccountError | ChainError.ChainError | SessionError.SessionError> {
   const account = yield* bundlerAccount(client)
-  yield* requireValid(options.session, account.address)
+  yield* requireValid(options.session, account.address, [client.chain?.id])
   yield* annotate({
     chainId: chainIdsOf(client),
     accountType: account.namera?.type,

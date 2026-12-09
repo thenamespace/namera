@@ -2,6 +2,7 @@ import * as Effect from "effect/Effect"
 import * as Predicate from "effect/Predicate"
 
 import { fromUnknown } from "../../internal/chainError.ts"
+import { profileOf } from "../../internal/core/chain/profile.ts"
 import { run } from "../../internal/promise.ts"
 import {
   type Client,
@@ -66,6 +67,17 @@ const smartAccount = (u: unknown): SmartAccount | undefined =>
   Predicate.hasProperty(u, "address") && Predicate.hasProperty(u, "isDeployed") ? u as SmartAccount : undefined
 
 const zeroFees: Fees = { maxFeePerGas: BigInt(0), maxPriorityFeePerGas: BigInt(0) }
+
+/**
+ * Keeps a vendor's fees under a chain's priority fee cap (Arc), lowering the max fee by what the cap takes off, so
+ * the base fee headroom the vendor chose stays.
+ *
+ * @internal
+ */
+export const capPriorityFee = (fees: Fees, cap: bigint | undefined): Fees =>
+  cap === undefined || fees.maxPriorityFeePerGas <= cap
+    ? fees
+    : { maxFeePerGas: fees.maxFeePerGas - (fees.maxPriorityFeePerGas - cap), maxPriorityFeePerGas: cap }
 
 /**
  * Fees from the node behind the bundler client (its `client`), as viem estimates them without a hook.
@@ -137,10 +149,13 @@ export const make = (spec: Spec): Bundler => {
       const paymaster = (parameters.bundlerClient as { readonly paymaster?: unknown }).paymaster
       const account = smartAccount(parameters.account)
       if (account !== undefined && Predicate.isObject(paymaster)) bindAccount(paymaster, account)
-      if (spec.sponsorship !== undefined) return zeroFees
+      // Where only the bundler can pay (Tempo), operations offer no fees at all.
+      const profile = profileOf(parameters.bundlerClient.chain?.id)
+      if (spec.sponsorship !== undefined || profile.gasPayer === "bundler") return zeroFees
 
       const rpc: Rpc = (method, params = []) => request(parameters.bundlerClient, method, params, endpoint)
-      return yield* spec.fees({ rpc, bundlerClient: parameters.bundlerClient })
+      const fees = yield* spec.fees({ rpc, bundlerClient: parameters.bundlerClient })
+      return capPriorityFee(fees, profile.priorityFeeCap)
     }))
 
   return { ...identity, transport, userOperation: { estimateFeesPerGas } }

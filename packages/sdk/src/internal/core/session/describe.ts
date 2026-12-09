@@ -1,6 +1,7 @@
 import * as Address from "ox/Address"
 import * as Value from "ox/Value"
 
+import { profileOf } from "../chain/profile.ts"
 import { type Comparison, Operator, type Word } from "./condition.ts"
 import type { Policy } from "./policy.ts"
 import { resolve, type Resolved } from "./resolve.ts"
@@ -18,14 +19,21 @@ export interface Tokens {
 /** @internal */
 export interface DescribeOptions {
   readonly tokens?: Tokens | undefined
+  readonly chainId?: number | undefined
+}
+
+// How amounts are named: token metadata, and the native currency's symbol (ETH, USDC on Arc, …).
+interface Units {
+  readonly tokens: Tokens | undefined
+  readonly native: string
 }
 
 const tokenOf = (tokens: Tokens | undefined, address: string) =>
   Object.entries(tokens ?? {}).find(([key]) => key.toLowerCase() === address.toLowerCase())?.[1]
 
-const amount = (value: bigint, token: string | undefined, tokens: Tokens | undefined): string => {
-  if (token === undefined) return `${Value.formatEther(value)} native`
-  const metadata = tokenOf(tokens, token)
+const amount = (value: bigint, token: string | undefined, units: Units): string => {
+  if (token === undefined) return `${Value.formatEther(value)} ${units.native}`
+  const metadata = tokenOf(units.tokens, token)
   return metadata === undefined
     ? `${value} (raw units of ${token})`
     : `${Value.format(value, metadata.decimals)} ${metadata.symbol}`
@@ -121,35 +129,41 @@ const callLine = (
   index: number,
   head: string,
   token: string | undefined,
-  tokens: Tokens | undefined
+  units: Units
 ): string => {
   const rules = resolved.actions.filter((action) => action.source === index).flatMap((action) => action.rules)
   const unique = [...new Map(rules.map((rule) => [`${rule.argument}:${rule.offset}`, rule])).values()]
   if (unique.length === 0) return `${head}, with any arguments.`
   const where = unique.map((rule) => {
     const format = rule.argument === "value"
-      ? (value: bigint) => amount(value, undefined, tokens)
+      ? (value: bigint) => amount(value, undefined, units)
       : rule.argument === "amount" && token !== undefined
-      ? (value: bigint) => amount(value, token, tokens)
+      ? (value: bigint) => amount(value, token, units)
       : String
     return `${rule.argument} ${condition(rule.comparison, rule.word, format)}`
   })
   return `${head}, where ${where.join(" and ")}.`
 }
 
-const policyLine = (policy: Policy, index: number, resolved: Resolved, tokens: Tokens | undefined): string => {
+const policyLine = (policy: Policy, index: number, resolved: Resolved, units: Units): string => {
   switch (policy.type) {
     case "function": {
       const action = resolved.actions.find((entry) => entry.source === index)!
-      return callLine(resolved, index, `May call ${policy.functionName} on ${action.target}`, undefined, tokens)
+      return callLine(resolved, index, `May call ${policy.functionName} on ${action.target}`, undefined, units)
     }
     case "erc20Transfer":
-      return callLine(resolved, index, `May transfer ${tokenName(policy.token, tokens)}`, policy.token, tokens)
+      return callLine(
+        resolved,
+        index,
+        `May transfer ${tokenName(policy.token, units)}${policy.memo === true ? " (with or without a memo)" : ""}`,
+        policy.token,
+        units
+      )
     case "erc20Approve":
-      return callLine(resolved, index, `May approve spending ${tokenName(policy.token, tokens)}`, policy.token, tokens)
+      return callLine(resolved, index, `May approve spending ${tokenName(policy.token, units)}`, policy.token, units)
     case "nativeTransfer": {
       const targets = resolved.actions.filter((action) => action.source === index).map((action) => action.target)
-      return callLine(resolved, index, `May send native currency to ${targets.join(", ")}`, undefined, tokens)
+      return callLine(resolved, index, `May send native currency to ${targets.join(", ")}`, undefined, units)
     }
     case "call":
       return callLine(
@@ -157,16 +171,16 @@ const policyLine = (policy: Policy, index: number, resolved: Resolved, tokens: T
         index,
         `May call ${policy.selector} on ${Address.checksum(policy.to)}`,
         undefined,
-        tokens
+        units
       )
     case "anyCall":
       return "May call any contract with any arguments, except the account itself (unsafe)."
     case "spend":
-      return `May spend at most ${amount(policy.amount, policy.token, tokens)} ${
+      return `May spend at most ${amount(policy.amount, policy.token, units)} ${
         period(resolved.spends.find((spend) => spend.source === index)!.period)
       }, transfers and approvals counted${shared(policy.usageKey)}.`
     case "value":
-      return `May send at most ${amount(policy.amount, undefined, tokens)} ${
+      return `May send at most ${amount(policy.amount, undefined, units)} ${
         period(resolved.values.find((entry) => entry.source === index)!.period)
       }${shared(policy.usageKey)}.`
     case "rateLimit":
@@ -174,14 +188,14 @@ const policyLine = (policy: Policy, index: number, resolved: Resolved, tokens: T
         period(resolved.rateLimits.find((entry) => entry.source === index)!.period)
       }${shared(policy.usageKey)}.`
     case "gas":
-      return `May use at most ${amount(policy.maxCost, undefined, tokens)} of gas ${
+      return `May use at most ${amount(policy.maxCost, undefined, units)} of gas ${
         period(resolved.gas.find((entry) => entry.source === index)!.period)
       }, sponsored operations included${shared(policy.usageKey)}.`
     case "approvals": {
       const approval = resolved.approvals.find((entry) => entry.source === index)!
       return `Approvals (\`approve\`, or through Permit2) only to ${
         approval.spenders.map((spender) => Address.checksum(spender)).join(", ")
-      }, for at most ${approval.tokens.map((token, i) => amount(approval.caps[i]!, token, tokens)).join(", ")}.`
+      }, for at most ${approval.tokens.map((token, i) => amount(approval.caps[i]!, token, units)).join(", ")}.`
     }
     case "signTypedData": {
       const signature = resolved.signatures.find((entry) => entry.source === index)!
@@ -206,8 +220,8 @@ const policyLine = (policy: Policy, index: number, resolved: Resolved, tokens: T
   }
 }
 
-const tokenName = (token: string, tokens: Tokens | undefined): string => {
-  const metadata = tokenOf(tokens, token)
+const tokenName = (token: string, units: Units): string => {
+  const metadata = tokenOf(units.tokens, token)
   return metadata === undefined ? Address.checksum(token) : `${metadata.symbol} (${Address.checksum(token)})`
 }
 
@@ -221,6 +235,7 @@ export const describe = (session: Session, options?: DescribeOptions): ReadonlyA
   if ("problems" in result) return result.problems.map((entry) => entry.message)
   const lines = [signer(session), window(session)]
   if (session.sponsored) lines.push("May use a paymaster to pay for gas.")
-  session.policies.forEach((policy, index) => lines.push(policyLine(policy, index, result.resolved, options?.tokens)))
+  const units: Units = { tokens: options?.tokens, native: profileOf(options?.chainId).native.symbol }
+  session.policies.forEach((policy, index) => lines.push(policyLine(policy, index, result.resolved, units)))
   return lines
 }

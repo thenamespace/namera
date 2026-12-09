@@ -28,6 +28,7 @@ export const VALUE_SELECTOR: Hex.Hex = "0xffffffff"
 /** @internal */
 export const selectors = {
   transfer: "0xa9059cbb",
+  transferWithMemo: "0x95777d59",
   approve: "0x095ea7b3",
   increaseAllowance: "0x39509351",
   permit2Approve: "0x87517c45"
@@ -352,6 +353,10 @@ const resolveOne = (policy: Policy, index: number, builder: Builder, out: Array<
         rules,
         source: index
       })
+      // TIP-20's `transferWithMemo(to, amount, memo)` (Tempo) puts `to` and `amount` where `transfer` does.
+      if (policy.type === "erc20Transfer" && policy.memo === true) {
+        builder.actions.push({ target, selector: selectors.transferWithMemo, rules, source: index })
+      }
       return
     }
     case "nativeTransfer": {

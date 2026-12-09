@@ -12,3 +12,5 @@
 - TIP-20's `transferWithMemo` and `transferFromWithMemo` count like `transfer` and `transferFrom`.
 - A batch whose amounts no budget can hold now fails the budget instead of reverting the check.
 - New bytecode, so a new `SpendPolicy` address under the same `v1` label.
+- A configuration without limits is refused (`InvalidLimit(0)`): an empty unkeyed limit list used to allow every
+  spend.

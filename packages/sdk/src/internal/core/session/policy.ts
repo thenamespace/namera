@@ -42,6 +42,7 @@ export interface Erc20TransferPolicy {
   readonly token: Hex.Hex
   readonly to?: Equality<Hex.Hex> | undefined
   readonly amount?: Condition<bigint> | undefined
+  readonly memo?: boolean | undefined
 }
 
 export interface Erc20ApprovePolicy {

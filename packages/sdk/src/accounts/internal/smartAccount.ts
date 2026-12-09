@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect"
 import type * as ChainError from "../../ChainError.ts"
 import { fromUnknown, isForeign } from "../../internal/chainError.ts"
 import type { Call } from "../../internal/core/account/erc7579.ts"
+import { type FixedGas, fixedGasOf } from "../../internal/core/chain/profile.ts"
 import { isNameraError } from "../../internal/nameraError.ts"
 import { run } from "../../internal/promise.ts"
 import { annotate, chainIdsOf, traced } from "../../internal/span.ts"
@@ -176,6 +177,9 @@ export const define = <Type extends Metadata["type"]>(
           definition.encodeCalls(deployed ? calls : [...definition.firstCalls!, ...calls])
         ))),
     getStubSignature: () => Promise.resolve(definition.stubSignature),
+    userOperation: {
+      estimateGas: (operation: Partial<FixedGas>) => Promise.resolve(fixedGasOf(client.chain.id, operation))
+    },
     signMessage: ({ message }: { message: SignableMessage }) => run(definition.signMessage(message)),
     signTypedData: (typedData: TypedDataDefinition) => run(definition.signTypedData(typedData)),
     signUserOperation: (userOperation: Parameters<SmartAccountImplementation["signUserOperation"]>[0]) =>

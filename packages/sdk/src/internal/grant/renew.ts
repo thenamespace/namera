@@ -112,7 +112,7 @@ export const renew = Effect.fnUntraced(function*(
   yield* annotate({ chainId: chainIdsOf(clients), ...ofGrant(options.grant) })
   const { grant } = options
   const session = yield* Effect.fromResult(renewedSession(grant, options))
-  yield* requireValid(session, core.accountAddress(grant))
+  yield* requireValid(session, core.accountAddress(grant), clients.map((client) => client.chain?.id))
 
   const hashes: Array<Hex.Hex> = []
   const chains: Array<core.GrantChain> = []

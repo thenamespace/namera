@@ -343,6 +343,11 @@ export declare namespace describe {
    */
   export interface Options {
     readonly tokens?: DescribeCore.Tokens | undefined
+    /**
+     * The chain the session is for, when known: native amounts are named in its currency (USDC on Arc, POL on
+     * Polygon) instead of "native".
+     */
+    readonly chainId?: number | undefined
   }
 }
 
