@@ -11,7 +11,7 @@
     "esbuild": "0.28.2",
     "glob": "15.0.2",
     "madge": "8.0.0",
-    "rollup": "4.70.0",
+    "rollup": "4.70.1",
     "rollup-plugin-esbuild": "6.2.1",
     "typescript-5": "npm:typescript@5.9.3",
     "viem": "catalog:"
