@@ -46,16 +46,12 @@ export const shotViewBox = ([x, y, width]: Shot, aspect = ASPECT) => {
 }
 
 /**
- * Tighter shots of stages 1 to 5 for small screens, each framing one part close (the pointers are written beside the
- * drawing there, not in it), with the height over width each wants.
+ * The whole machine framed tight, for small screens: framed on the plates, with the rings running off the sides, so
+ * the plates fill the width; without the room the pointers need (they are written under the drawing there). Its
+ * viewBox has this height over width.
  */
-export const CLOSE_SHOTS: ReadonlyArray<readonly [shot: Shot, aspect: number]> = [
-  [centreOn(Z.agent, 470), 0.56],
-  [centreOn(Z.policy, 470), 0.56],
-  [centreOn(Z.account, 500), 0.56],
-  [[ORBIT_CENTRE[0], ORBIT_CENTRE[1], 820], 0.6],
-  [[ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1220], 0.6]
-]
+export const OVERVIEW_ASPECT = 1.05
+export const OVERVIEW_SHOT: Shot = [ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 83, 640]
 
 export const mono = "JetBrains Mono Variable, ui-monospace, monospace"
 export const sans = "ABC Favorit, sans-serif"

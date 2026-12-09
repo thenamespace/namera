@@ -52,14 +52,12 @@ const CHIP_NOTES: Readonly<Record<string, readonly [title: string, body: string]
   PAYMASTER: ["Paymasters", "Any paymaster can cover the gas."]
 }
 
-/** What each of stages 1 to 5 names, for writing the pointers beside the drawing where it is drawn small. */
-export const STAGE_NOTES: Readonly<Record<Exclude<MachineStage, 6>, ReadonlyArray<Note>>> = {
-  1: [AGENTS_NOTE],
-  2: [NAMERA_NOTE, ...POLICY_NOTES],
-  3: ACCOUNT_NOTES,
-  4: Object.values(CHIP_NOTES),
-  5: [CHAINS_NOTE]
-}
+/** What the overview (stage 6) names, for writing its pointers beside the drawing where it is drawn small. */
+export const OVERVIEW_NOTES: readonly [Note, Note, Note] = [
+  ["Your agents", "Act with their own keys."],
+  [NAMERA_NOTE[0], "Checks every operation."],
+  ["Your account", "Enforces it on-chain."]
+]
 
 export interface IsoMachineProps {
   readonly stage?: MachineStage
@@ -230,8 +228,8 @@ function Callouts({ stage }: { readonly stage: MachineStage }) {
         at={project(0, D, Z.agent)}
         side="left"
         reach={140}
-        title="Your agents"
-        body="Act with their own keys."
+        title={OVERVIEW_NOTES[0][0]}
+        body={OVERVIEW_NOTES[0][1]}
         shown={stage === 6}
         size={24}
       />
@@ -239,8 +237,8 @@ function Callouts({ stage }: { readonly stage: MachineStage }) {
         at={project(W, 0, Z.policy)}
         side="right"
         reach={240}
-        title={NAMERA_NOTE[0]}
-        body="Checks every operation."
+        title={OVERVIEW_NOTES[1][0]}
+        body={OVERVIEW_NOTES[1][1]}
         shown={stage === 6}
         size={24}
       />
@@ -248,8 +246,8 @@ function Callouts({ stage }: { readonly stage: MachineStage }) {
         at={project(0, D, Z.account)}
         side="left"
         reach={250}
-        title="Your account"
-        body="Enforces it on-chain."
+        title={OVERVIEW_NOTES[2][0]}
+        body={OVERVIEW_NOTES[2][1]}
         shown={stage === 6}
         size={24}
       />

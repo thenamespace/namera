@@ -1,6 +1,12 @@
 import { useReducedMotion } from "@namera-ai/ui/hooks/use-reduced-motion"
-import { CLOSE_SHOTS, type Shot, SHOTS, shotViewBox } from "@namera-ai/ui/illustrations/machine/geometry"
-import { type MachineStage, STAGE_NOTES } from "@namera-ai/ui/illustrations/machine/machine"
+import {
+  OVERVIEW_ASPECT,
+  OVERVIEW_SHOT,
+  type Shot,
+  SHOTS,
+  shotViewBox
+} from "@namera-ai/ui/illustrations/machine/geometry"
+import { type MachineStage, OVERVIEW_NOTES } from "@namera-ai/ui/illustrations/machine/machine"
 import { lazy, type RefObject, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { LazyMount } from "../lazy-mount.tsx"
 
@@ -91,38 +97,30 @@ export function HowItWorks() {
         </div>
       </div>
       {
-        /* Small screens: one part at a time, framed close, its pointers written under it (in the drawing they would be
-          too small to read). */
+        /* Small screens: the whole machine, framed tight to the drawing and as wide as the screen, its pointers written
+          under it (in the drawing they would be too small to read). */
       }
-      <ol className="mx-auto m-0 grid max-w-2xl list-none gap-16 px-5 py-24 sm:px-8 lg:hidden">
-        {CLOSE_SHOTS.map(([shot, aspect], index) => {
-          const part = (index + 1) as Exclude<MachineStage, 6>
-          return (
-            <li key={part} className="grid gap-6">
-              <div className="w-full" style={{ aspectRatio: `1 / ${aspect}` }}>
-                <LazyMount margin="400px" className="size-full">
-                  <Suspense fallback={null}>
-                    <IsoMachine
-                      stage={part}
-                      callouts={false}
-                      viewBox={shotViewBox(shot, aspect)}
-                      spin={part === 5 && !reduce}
-                    />
-                  </Suspense>
-                </LazyMount>
-              </div>
-              <dl className="m-0 grid gap-4 sm:grid-cols-2">
-                {STAGE_NOTES[part].map(([title, body]) => (
-                  <div key={title} className="grid gap-1">
-                    <dt className="text-[16px] font-medium text-fg-1">{title}</dt>
-                    <dd className="m-0 text-[15px] leading-relaxed text-fg-3">{body}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          )
-        })}
-      </ol>
+      <div className="mx-auto grid max-w-3xl gap-10 py-24 lg:hidden">
+        <div className="w-full" style={{ aspectRatio: `1 / ${OVERVIEW_ASPECT}` }}>
+          <LazyMount margin="600px" className="size-full">
+            <Suspense fallback={null}>
+              <IsoMachine
+                callouts={false}
+                viewBox={shotViewBox(OVERVIEW_SHOT, OVERVIEW_ASPECT)}
+                spin={!reduce}
+              />
+            </Suspense>
+          </LazyMount>
+        </div>
+        <dl className="m-0 grid gap-5 px-5 sm:grid-cols-3 sm:px-8">
+          {OVERVIEW_NOTES.map(([title, body]) => (
+            <div key={title} className="grid gap-1">
+              <dt className="text-[16px] font-medium text-fg-1">{title}</dt>
+              <dd className="m-0 text-[15px] leading-relaxed text-fg-3">{body}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   )
 }
