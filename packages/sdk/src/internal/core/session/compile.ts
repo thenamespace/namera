@@ -1,6 +1,7 @@
 import * as AbiParameters from "ox/AbiParameters"
 import * as Hash from "ox/Hash"
 import * as Hex from "ox/Hex"
+import { ARC_USDC, ARC_USDC_NATIVE_SHIFT } from "../chain/profile.ts"
 
 import { validatorData } from "../sessionKey.ts"
 import type { CallRule, Resolved } from "./resolve.ts"
@@ -70,9 +71,11 @@ export interface Compiled {
 export const FALLBACK = { target: "0x0000000000000000000000000000000000000001", selector: "0x00000001" } as const
 
 const rules = AbiParameters.from(["(uint8 condition, uint256 offset, bytes32[] refs)[]"])
-const limits = AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"])
+const limits = AbiParameters.from([
+  "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]"
+])
 const keyedLimits = AbiParameters.from([
-  "(address token, uint256 amount, uint256 period, bool countApprovals)[]",
+  "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]",
   "bytes32"
 ])
 const amountAndPeriod = AbiParameters.from(["uint256", "uint256"])
@@ -214,7 +217,10 @@ const userOpPoliciesOf = (resolved: Resolved, contracts: Contracts): ReadonlyArr
       period: BigInt(spend.period),
       // Approvals always count: with `Policy.approvals` capping each approval but not their total, an approve
       // then a spender's pull, repeated, would leave the budget untouched (rerun review).
-      countApprovals: true
+      countApprovals: true,
+      // Arc's native USDC is the same balance as this ERC-20: one budget for both interfaces.
+      countNative: same(spend.token, ARC_USDC),
+      nativeShift: same(spend.token, ARC_USDC) ? ARC_USDC_NATIVE_SHIFT : 0
     }))
     // `Session.validate` holds every spend limit to the first one's usage key.
     const usageKey = resolved.spends[0]!.usageKey

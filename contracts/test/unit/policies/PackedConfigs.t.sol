@@ -154,8 +154,14 @@ contract PackedConfigsTest is Test {
         limits = new SpendPolicy.Limit[](count);
         for (uint256 i; i < count; ++i) {
             uint256 word = uint256(keccak256(abi.encode(seed, i)));
+            bool countNative = (word >> 1) % 2 == 0;
             limits[i] = SpendPolicy.Limit(
-                address(uint160(word | 1)), word >> 160, (word >> 8) % (1 << 47), word % 2 == 0
+                address(uint160(word | 1)),
+                word >> 160,
+                (word >> 8) % (1 << 47),
+                word % 2 == 0,
+                countNative,
+                countNative ? uint8((word >> 2) % 31) : 0
             );
         }
     }

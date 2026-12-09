@@ -218,6 +218,39 @@ describe("limits", () => {
     assert.deepStrictEqual(tags(compiled, [transfer(recipient, BigInt(11))], { state: used }), ["SpendLimitExceeded"])
   })
 
+  it("count Arc's native USDC against a limit on its ERC-20, rounded up to 6 decimals", () => {
+    const arcUsdc: Hex.Hex = "0x3600000000000000000000000000000000000000"
+    const compiled = compiledOf([
+      Policy.anyCall({ unsafe: true }),
+      Policy.spend({ token: arcUsdc, amount: BigInt(1_000_000), period: "day" })
+    ])
+    const usdcTransfer = (amount: bigint) => call(arcUsdc, AbiFunction.encodeData(erc20.transfer, [recipient, amount]))
+
+    assert.deepStrictEqual(tags(compiled, [usdcTransfer(BigInt(500_000)), call(recipient, "0x", BigInt(5e17))]), [])
+    assert.deepStrictEqual(
+      tags(compiled, [usdcTransfer(BigInt(500_000)), call(recipient, "0x", BigInt(5e17) + BigInt(1))]),
+      ["SpendLimitExceeded"]
+    )
+  })
+
+  it("count TIP-20 memo transfers like transfer and transferFrom", () => {
+    const memo = AbiFunction.from("function transferWithMemo(address to, uint256 amount, bytes32 memo)")
+    const memoFrom = AbiFunction.from(
+      "function transferFromWithMemo(address from, address to, uint256 amount, bytes32 memo)"
+    )
+    const compiled = compiledOf([
+      Policy.anyCall({ unsafe: true }),
+      Policy.spend({ token, amount: BigInt(100), period: "day" })
+    ])
+    const memoOf = (amount: bigint) =>
+      call(token, AbiFunction.encodeData(memo, [recipient, amount, `0x${"11".repeat(32)}`]))
+    const memoFromOf = (amount: bigint) =>
+      call(token, AbiFunction.encodeData(memoFrom, [account, recipient, amount, `0x${"11".repeat(32)}`]))
+
+    assert.deepStrictEqual(tags(compiled, [memoOf(BigInt(60)), memoFromOf(BigInt(40))]), [])
+    assert.deepStrictEqual(tags(compiled, [memoOf(BigInt(60)), memoFromOf(BigInt(41))]), ["SpendLimitExceeded"])
+  })
+
   it("leave no room past 2^208 - 1, which a counter can't hold, whatever the budget", () => {
     const compiled = compiledOf([
       Policy.anyCall({ unsafe: true }),

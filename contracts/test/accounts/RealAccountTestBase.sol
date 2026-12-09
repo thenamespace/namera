@@ -110,7 +110,7 @@ abstract contract RealAccountTestBase is SmartSessionTestBase {
         vm.warp(t);
 
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(address(token), 100, 1 days, true);
+        limits[0] = SpendPolicy.Limit(address(token), 100, 1 days, true, false, 0);
         Session memory session = SessionBuilder.create(
                 ISessionValidator(address(sessionValidator)),
                 SessionBuilder.ecdsaConfig(sessionSigner),

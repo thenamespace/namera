@@ -47,9 +47,11 @@ export const counterKey = (counter: Counter): string =>
   }`
 
 /** @internal */
-export const limits = AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"])
+export const limits = AbiParameters.from([
+  "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]"
+])
 const keyedLimits = AbiParameters.from([
-  "(address token, uint256 amount, uint256 period, bool countApprovals)[]",
+  "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]",
   "bytes32"
 ])
 
@@ -61,7 +63,14 @@ const keyedLimits = AbiParameters.from([
  */
 export const decodeSpend = (initData: Hex.Hex): {
   readonly entries: ReadonlyArray<
-    { readonly token: Hex.Hex; readonly amount: bigint; readonly period: bigint; readonly countApprovals: boolean }
+    {
+      readonly token: Hex.Hex
+      readonly amount: bigint
+      readonly period: bigint
+      readonly countApprovals: boolean
+      readonly countNative: boolean
+      readonly nativeShift: number
+    }
   >
   readonly usageKey?: Hex.Hex | undefined
 } => {

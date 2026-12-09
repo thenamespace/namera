@@ -76,9 +76,16 @@ const session = {
       encodeAbiParameters(
         [{
           type: "tuple[]",
-          components: [{ type: "address" }, { type: "uint256" }, { type: "uint256" }, { type: "bool" }]
+          components: [
+            { type: "address" },
+            { type: "uint256" },
+            { type: "uint256" },
+            { type: "bool" },
+            { type: "bool" },
+            { type: "uint8" }
+          ]
         }],
-        [[[token, 100n, DAY, false]]]
+        [[[token, 100n, DAY, false, false, 0]]]
       )
     ),
     policy(

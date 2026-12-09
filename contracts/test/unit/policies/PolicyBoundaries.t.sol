@@ -85,8 +85,8 @@ contract PolicyConfigTest is Test {
     function test_rejectsALimitWithoutAToken() public {
         SpendPolicy policy = new SpendPolicy();
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](2);
-        limits[0] = SpendPolicy.Limit(makeAddr("token"), 1, 0, true);
-        limits[1] = SpendPolicy.Limit(address(0), 1, 0, true);
+        limits[0] = SpendPolicy.Limit(makeAddr("token"), 1, 0, true, false, 0);
+        limits[1] = SpendPolicy.Limit(address(0), 1, 0, true, false, 0);
         vm.expectRevert(abi.encodeWithSelector(LimitPolicy.InvalidLimit.selector, 1));
         policy.initializeWithMultiplexer(account, "id", abi.encode(limits));
     }
@@ -97,8 +97,8 @@ contract PolicyConfigTest is Test {
         SpendPolicy policy = new SpendPolicy();
         address token = makeAddr("token");
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](2);
-        limits[0] = SpendPolicy.Limit(token, 100, 1 days, true);
-        limits[1] = SpendPolicy.Limit(token, 200, 1 days, false);
+        limits[0] = SpendPolicy.Limit(token, 100, 1 days, true, false, 0);
+        limits[1] = SpendPolicy.Limit(token, 200, 1 days, false, false, 0);
         vm.expectRevert(abi.encodeWithSelector(LimitPolicy.InvalidLimit.selector, 1));
         policy.initializeWithMultiplexer(account, "id", abi.encode(limits));
     }
@@ -127,7 +127,7 @@ contract PolicyConfigTest is Test {
     function test_rejectsAPeriodWithBit47Set() public {
         SpendPolicy spend = new SpendPolicy();
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(makeAddr("token"), 1, 1 << 47, true);
+        limits[0] = SpendPolicy.Limit(makeAddr("token"), 1, 1 << 47, true, false, 0);
         vm.expectRevert(abi.encodeWithSelector(LimitPolicy.InvalidLimit.selector, 0));
         spend.initializeWithMultiplexer(account, "id", abi.encode(limits));
 
@@ -353,7 +353,7 @@ contract SpendBoundaryTest is Test {
 
     function _configure(uint256 amount, uint256 period, bool countApprovals) internal {
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(token, amount, period, countApprovals);
+        limits[0] = SpendPolicy.Limit(token, amount, period, countApprovals, false, 0);
         policy.initializeWithMultiplexer(account, "id", abi.encode(limits));
     }
 

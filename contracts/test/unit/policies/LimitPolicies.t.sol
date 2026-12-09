@@ -51,7 +51,7 @@ contract SpendPolicyTest is LimitPolicyTest {
         returns (SpendPolicy.Limit[] memory limits)
     {
         limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(token, amount, period, countApprovals);
+        limits[0] = SpendPolicy.Limit(token, amount, period, countApprovals, false, 0);
     }
 
     function _configure(SpendPolicy.Limit[] memory limits) internal {
@@ -132,8 +132,8 @@ contract SpendPolicyTest is LimitPolicyTest {
 
     function test_everyLimitOfATokenMustHaveRoomAndTheBoundsIntersect() public {
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](2);
-        limits[0] = SpendPolicy.Limit(token, 100, DAY, true);
-        limits[1] = SpendPolicy.Limit(token, 150, 7 days, true);
+        limits[0] = SpendPolicy.Limit(token, 100, DAY, true, false, 0);
+        limits[1] = SpendPolicy.Limit(token, 150, 7 days, true, false, 0);
         _configure(limits);
         assertEq(policy.checkUserOpPolicy(ID, _transferAt(100, T)), _bounds(DAY, T));
         uint256 nextDay = (T / DAY + 1) * DAY;
@@ -373,7 +373,7 @@ contract SharedBudgetTest is LimitPolicyTest {
 
     function _limits(uint256 amount) internal view returns (SpendPolicy.Limit[] memory limits) {
         limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(token, amount, DAY, true);
+        limits[0] = SpendPolicy.Limit(token, amount, DAY, true, false, 0);
     }
 
     function test_spendSessionsWithOneKeyShareEachTokensBudget() public {
@@ -488,5 +488,151 @@ contract SharedBudgetTest is LimitPolicyTest {
         if (spend.checkUserOpPolicy(RENEWED, _transferAt(second, T)) != 1) spent += second;
 
         assertLe(spent, budget);
+    }
+}
+
+/// @notice SpendPolicy's native alias (Arc's USDC: one balance, native at 18 decimals over an ERC-20 at 6) and TIP-20
+/// memo transfers (Tempo).
+contract NativeAliasAndMemoTest is LimitPolicyTest {
+    SpendPolicy internal spend = new SpendPolicy();
+    uint8 internal constant SHIFT = 12;
+    bytes4 internal constant TRANSFER_WITH_MEMO = 0x95777d59;
+    bytes4 internal constant TRANSFER_FROM_WITH_MEMO = 0x929c2539;
+
+    function _aliased(uint256 amount) internal view returns (SpendPolicy.Limit[] memory limits) {
+        limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, amount, DAY, true, true, SHIFT);
+    }
+
+    function _nativeAt(uint256 value, uint256 t)
+        internal
+        view
+        returns (ERC4337.PackedUserOperation memory)
+    {
+        return _op(PolicyCalls.withTime(PolicyCalls.single(recipient, value, ""), t));
+    }
+
+    function test_countsNativeValueAgainstTheTokenLimitRoundedUp() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_aliased(1_000_000)));
+
+        assertEq(spend.checkUserOpPolicy(ID, _nativeAt(0.6e18, T)), _bounds(DAY, T));
+        assertEq(spend.checkUserOpPolicy(ID, _nativeAt(0.4e18 - 1, T)), _bounds(DAY, T));
+        // 0.4e18 - 1 wei rounded up to 400,000 units: the budget is full.
+        assertEq(
+            spend.usage(ID, address(this), account, bytes32(uint256(uint160(token))), DAY, T),
+            1_000_000
+        );
+        assertEq(spend.checkUserOpPolicy(ID, _nativeAt(1, T)), 1);
+    }
+
+    function test_oneBudgetAcrossTheTokenAndTheNativeInterface() public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_aliased(1_000_000)));
+        UserOpCalls.Call[] memory calls = new UserOpCalls.Call[](2);
+        calls[0] = UserOpCalls.Call(token, 0, PolicyCalls.transfer(recipient, 500_000));
+        calls[1] = UserOpCalls.Call(recipient, 0.5e18, "");
+
+        assertEq(
+            spend.checkUserOpPolicy(ID, _op(PolicyCalls.withTime(PolicyCalls.batch(calls), T))),
+            _bounds(DAY, T)
+        );
+        assertEq(spend.checkUserOpPolicy(ID, _transferAt(1, T)), 1);
+        assertEq(spend.checkUserOpPolicy(ID, _nativeAt(1, T)), 1);
+    }
+
+    function test_aLimitWithoutTheAliasIgnoresNativeValue() public {
+        SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, 1, DAY, true, false, 0);
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+
+        assertEq(spend.checkUserOpPolicy(ID, _nativeAt(100 ether, T)), 0);
+    }
+
+    function test_aValueTheBudgetCantHoldFailsWithoutReverting() public {
+        SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, type(uint256).max, DAY, true, true, 0);
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+        UserOpCalls.Call[] memory calls = new UserOpCalls.Call[](2);
+        calls[0] = UserOpCalls.Call(token, type(uint256).max, PolicyCalls.transfer(recipient, 1));
+        calls[1] = UserOpCalls.Call(recipient, 1, "");
+
+        assertEq(
+            spend.checkUserOpPolicy(ID, _op(PolicyCalls.withTime(PolicyCalls.batch(calls), T))), 1
+        );
+    }
+
+    function test_refusesAShiftAbove30AndAShiftWithoutTheAlias() public {
+        SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, 1, DAY, true, true, 31);
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+        limits[0] = SpendPolicy.Limit(token, 1, DAY, true, false, 12);
+        vm.expectRevert(abi.encodeWithSignature("InvalidLimit(uint256)", 0));
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+        limits[0] = SpendPolicy.Limit(token, 1, DAY, true, true, 30);
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+    }
+
+    function test_theAliasSharesAUsageKey() public {
+        bytes32 key = keccak256("agent");
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_aliased(1_000_000), key));
+        spend.initializeWithMultiplexer(account, "renewed", abi.encode(_aliased(1_000_000), key));
+
+        assertEq(spend.checkUserOpPolicy(ID, _nativeAt(1e18, T)), _bounds(DAY, T));
+        assertEq(spend.checkUserOpPolicy("renewed", _transferAt(1, T)), 1);
+    }
+
+    function test_countsTip20MemoTransfers() public {
+        SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, 100, DAY, true, false, 0);
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+        bytes memory memo =
+            abi.encodeWithSelector(TRANSFER_WITH_MEMO, recipient, 60, bytes32("invoice-42"));
+        bytes memory memoFrom = abi.encodeWithSelector(
+            TRANSFER_FROM_WITH_MEMO, account, recipient, 40, bytes32("invoice-43")
+        );
+
+        assertEq(
+            spend.checkUserOpPolicy(
+                ID, _op(PolicyCalls.withTime(PolicyCalls.single(token, 0, memo), T))
+            ),
+            _bounds(DAY, T)
+        );
+        assertEq(
+            spend.checkUserOpPolicy(
+                ID, _op(PolicyCalls.withTime(PolicyCalls.single(token, 0, memoFrom), T))
+            ),
+            _bounds(DAY, T)
+        );
+        assertEq(spend.checkUserOpPolicy(ID, _transferAt(1, T)), 1);
+    }
+
+    function test_aTruncatedMemoTransferCountsAsUnlimited() public {
+        SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
+        limits[0] = SpendPolicy.Limit(token, type(uint128).max, DAY, true, false, 0);
+        spend.initializeWithMultiplexer(account, ID, abi.encode(limits));
+        bytes memory truncated =
+            abi.encodePacked(TRANSFER_WITH_MEMO, bytes32(uint256(uint160(recipient))));
+
+        assertEq(
+            spend.checkUserOpPolicy(
+                ID, _op(PolicyCalls.withTime(PolicyCalls.single(token, 0, truncated), T))
+            ),
+            1
+        );
+    }
+
+    function testFuzz_tokenAndNativeSpendingNeverExceedTheBudget(
+        uint64 tokens,
+        uint96 native,
+        uint64 budget
+    ) public {
+        spend.initializeWithMultiplexer(account, ID, abi.encode(_aliased(budget)));
+        uint256 counted;
+        if (spend.checkUserOpPolicy(ID, _transferAt(tokens, T)) != 1) counted += tokens;
+        if (spend.checkUserOpPolicy(ID, _nativeAt(native, T)) != 1) {
+            counted += native / 1e12 + (native % 1e12 == 0 ? 0 : 1);
+        }
+
+        assertLe(counted, budget);
     }
 }

@@ -60,7 +60,7 @@ contract PoliciesIntegrationTest is SmartSessionTestBase {
 
     function _spendSession(uint256 budget) internal returns (PermissionId) {
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(address(token), budget, DAY, true);
+        limits[0] = SpendPolicy.Limit(address(token), budget, DAY, true, false, 0);
         return enableSession(
             _session()
                 .withAction(address(token), bytes4(0xa9059cbb), address(allow), "")
@@ -124,7 +124,7 @@ contract PoliciesIntegrationTest is SmartSessionTestBase {
         Session memory session;
         {
             SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-            limits[0] = SpendPolicy.Limit(address(token), 100, DAY, true);
+            limits[0] = SpendPolicy.Limit(address(token), 100, DAY, true, false, 0);
             session = _session()
                 .withAction(address(token), bytes4(0xa9059cbb), address(allow), "")
                 .withUserOpPolicy(address(spend), abi.encode(limits));

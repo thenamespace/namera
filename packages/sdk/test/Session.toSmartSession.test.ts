@@ -129,13 +129,15 @@ describe("Session.toSmartSession", () => {
 
     assert.deepStrictEqual(
       AbiParameters.decode(
-        AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"]),
+        AbiParameters.from([
+          "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]"
+        ]),
         byPolicy.get(SpendPolicy.v1.address)!,
         { checksumAddress: true }
       )[0],
       [
-        { token: USDC, amount: 200n, period: 86400n, countApprovals: true },
-        { token: DAI, amount: 5n, period: 0n, countApprovals: true }
+        { token: USDC, amount: 200n, period: 86400n, countApprovals: true, countNative: false, nativeShift: 0 },
+        { token: DAI, amount: 5n, period: 0n, countApprovals: true, countNative: false, nativeShift: 0 }
       ]
     )
     assert.deepStrictEqual(AbiParameters.decode(pair, byPolicy.get(ValuePolicy.v1.address)!), [7n, 604800n])
@@ -170,14 +172,14 @@ describe("Session.toSmartSession", () => {
     ])
     const byPolicy = new Map(struct.userOpPolicies.map((entry) => [entry.policy, entry.initData]))
     const keyedLimits = AbiParameters.from([
-      "(address token, uint256 amount, uint256 period, bool countApprovals)[]",
+      "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]",
       "bytes32"
     ])
 
     assert.deepStrictEqual(
       AbiParameters.decode(keyedLimits, byPolicy.get(SpendPolicy.v1.address)!, { checksumAddress: true }),
       [
-        [{ token: USDC, amount: 200n, period: 86400n, countApprovals: true }],
+        [{ token: USDC, amount: 200n, period: 86400n, countApprovals: true, countNative: false, nativeShift: 0 }],
         usageKey
       ]
     )
@@ -188,6 +190,27 @@ describe("Session.toSmartSession", () => {
       ),
       [7n, 604800n, usageKey]
     )
+  })
+
+  it("counts native value in a spend limit on Arc's USDC only", () => {
+    const arcUsdc = "0x3600000000000000000000000000000000000000" as const
+    const struct = compile([
+      Policy.erc20Transfer({ token: USDC, to: merchant, amount: 1n }),
+      Policy.spend({ token: arcUsdc, amount: 9n, period: "day" }),
+      Policy.spend({ token: USDC, amount: 200n, period: "day" })
+    ])
+    const byPolicy = new Map(struct.userOpPolicies.map((entry) => [entry.policy, entry.initData]))
+    const [limits] = AbiParameters.decode(
+      AbiParameters.from([
+        "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]"
+      ]),
+      byPolicy.get(SpendPolicy.v1.address)!,
+      { checksumAddress: true }
+    )
+    const of = (token: string) => limits.find((limit) => limit.token.toLowerCase() === token.toLowerCase())!
+
+    assert.include(of(arcUsdc), { countNative: true, nativeShift: 12 })
+    assert.include(of(USDC), { countNative: false, nativeShift: 0 })
   })
 
   it("puts ApprovalPolicy on approvals of its tokens, and stops spend counting them", () => {
@@ -211,7 +234,9 @@ describe("Session.toSmartSession", () => {
       [[permit2], [{ token: USDC, maxAmount: 10n }]]
     )
     const limits = AbiParameters.decode(
-      AbiParameters.from(["(address token, uint256 amount, uint256 period, bool countApprovals)[]"]),
+      AbiParameters.from([
+        "(address token, uint256 amount, uint256 period, bool countApprovals, bool countNative, uint8 nativeShift)[]"
+      ]),
       struct.userOpPolicies[0]!.initData,
       { checksumAddress: true }
     )[0]

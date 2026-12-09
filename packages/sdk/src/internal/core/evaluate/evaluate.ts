@@ -187,10 +187,31 @@ const callViolations = (
   })
 
 /**
- * What `call` spends of `token` as `SpendPolicy._spent` counts it: `transfer`, `transferFrom`, and approvals (Permit2's
- * included) when they count; any other function of the token, or a truncated amount, counts as unlimited.
+ * What `call` spends of a limit's token as `SpendPolicy._spent` counts it: through the token, plus the call's native
+ * value rounded up to the token's units when the limit counts native value (Arc's USDC).
  */
-const spent = (call: DecodedCall, token: Hex.Hex, countApprovals: boolean): bigint => {
+const spent = (
+  call: DecodedCall,
+  limit: {
+    readonly token: Hex.Hex
+    readonly countApprovals: boolean
+    readonly countNative: boolean
+    readonly nativeShift: number
+  }
+): bigint => {
+  const tokens = tokenSpent(call, limit.token, limit.countApprovals)
+  if (!limit.countNative || call.value === BigInt(0)) return tokens
+  const unit = BigInt(10) ** BigInt(limit.nativeShift)
+  const native = call.value / unit + (call.value % unit === BigInt(0) ? BigInt(0) : BigInt(1))
+  return tokens > MAX - native ? MAX : tokens + native
+}
+
+/**
+ * What `call` moves of `token` through its interface: `transfer`, `transferFrom` and TIP-20's memo variants, and
+ * approvals (Permit2's included) when they count; any other function of the token, or a truncated amount, counts as
+ * unlimited.
+ */
+const tokenSpent = (call: DecodedCall, token: Hex.Hex, countApprovals: boolean): bigint => {
   const data = call.data.toLowerCase() as Hex.Hex
   const size = Hex.size(data)
   if (same(call.to, PERMIT2)) {
@@ -204,7 +225,14 @@ const spent = (call: DecodedCall, token: Hex.Hex, countApprovals: boolean): bigi
   const selector = Hex.slice(data, 0, 4)
   const approval = selector === "0x095ea7b3" || selector === "0x39509351"
   if (approval && !countApprovals) return BigInt(0)
-  const offset = selector === "0xa9059cbb" ? 36 : selector === "0x23b872dd" ? 68 : approval ? 36 : undefined
+  // `transfer` / TIP-20 `transferWithMemo`, `transferFrom` / `transferFromWithMemo`.
+  const offset = selector === "0xa9059cbb" || selector === "0x95777d59"
+    ? 36
+    : selector === "0x23b872dd" || selector === "0x929c2539"
+    ? 68
+    : approval
+    ? 36
+    : undefined
   if (offset === undefined) return MAX
   return word(data, offset) ?? MAX
 }
@@ -244,7 +272,10 @@ const limitViolations = (
       const { entries, usageKey } = decodeSpend(initData)
       return entries.flatMap((limit): ReadonlyArray<Violation> => {
         const amount = operation.calls.reduce(
-          (sum, call) => sum + spent(call, limit.token, limit.countApprovals),
+          (sum, call) => {
+            const amount = spent(call, limit)
+            return sum > MAX - amount ? MAX : sum + amount
+          },
           BigInt(0)
         )
         const key = counterKey({ policy, tag: tokenTag(limit.token), period: limit.period, usageKey })

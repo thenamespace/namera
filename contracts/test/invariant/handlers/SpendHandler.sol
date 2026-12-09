@@ -73,7 +73,7 @@ contract SpendHandler is CommonBase, StdUtils {
 
     function _configure() internal {
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(token, BUDGET, PERIOD, true);
+        limits[0] = SpendPolicy.Limit(token, BUDGET, PERIOD, true, false, 0);
         policy.initializeWithMultiplexer(account, ID, abi.encode(limits));
     }
 }

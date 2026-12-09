@@ -19,6 +19,12 @@ import {UserOpCalls} from "./lib/UserOpCalls.sol";
 /// the session are not seen; an execution policy measuring balances covers them. A token may have several limits
 /// (a daily budget and a lifetime one); each is checked and charged. At most 32,767 limits.
 ///
+/// TIP-20 memo transfers (Tempo's `transferWithMemo` and `transferFromWithMemo`) count like `transfer` and
+/// `transferFrom`. A limit with `countNative` also counts the native value of every call, as `ceil(value /
+/// 10^nativeShift)` units of the token: on a chain whose native currency is the token itself (Arc's USDC, 18 native
+/// decimals over the 6 of its ERC-20 interface, `nativeShift` 12), the one balance has one budget whichever interface
+/// moves it. `nativeShift` is at most 30, and 0 without `countNative`.
+///
 /// With a usage key (`abi.encode(Limit[], bytes32 usageKey)`, a non-zero key and at least one limit), every limit
 /// counts under the key's scope for the account instead of the configuration's own (`KeyedLimitPolicy`): the sessions
 /// of the account whose owner configured the same key share each token's and period's spending, and each checks it
@@ -31,12 +37,18 @@ contract SpendPolicy is KeyedLimitPolicy {
         uint256 amount;
         uint256 period;
         bool countApprovals;
+        bool countNative;
+        uint8 nativeShift;
     }
 
     bytes4 internal constant TRANSFER = 0xa9059cbb;
     bytes4 internal constant TRANSFER_FROM = 0x23b872dd;
     bytes4 internal constant APPROVE = 0x095ea7b3;
     bytes4 internal constant INCREASE_ALLOWANCE = 0x39509351;
+    /// @dev TIP-20's `transferWithMemo(address,uint256,bytes32)` and `transferFromWithMemo(address,address,uint256,
+    /// bytes32)`: the amount sits where it does in `transfer` and `transferFrom`.
+    bytes4 internal constant TRANSFER_WITH_MEMO = 0x95777d59;
+    bytes4 internal constant TRANSFER_FROM_WITH_MEMO = 0x929c2539;
     /// @dev Uniswap's Permit2 (the same address on every chain) and its `approve(address,address,uint160,uint48)`.
     address internal constant PERMIT2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
     bytes4 internal constant PERMIT2_APPROVE = 0x87517c45;
@@ -45,6 +57,10 @@ contract SpendPolicy is KeyedLimitPolicy {
     uint256 internal constant MAX_LIMITS = (1 << 15) - 1;
     /// @dev Set in the first limit's head word of a configuration with a usage key (above `countApprovals`).
     uint256 internal constant KEYED_LIMITS = 1 << 161;
+    /// @dev Set in a limit's head word when it counts native value; its shift sits in the 5 bits above.
+    uint256 internal constant COUNT_NATIVE = 1 << 162;
+    uint256 internal constant NATIVE_SHIFT_SHIFT = 163;
+    uint256 internal constant MAX_NATIVE_SHIFT = 30;
 
     /// @inheritdoc IUserOpPolicy
     function checkUserOpPolicy(bytes32 id, ERC4337.PackedUserOperation calldata userOp)
@@ -61,7 +77,9 @@ contract SpendPolicy is KeyedLimitPolicy {
             Limit memory limit = _limitAt(packed, i);
             uint256 spent = 0;
             for (uint256 j; j < callCount; ++j) {
-                spent += _spent(calls[j], limit);
+                uint256 call = _spent(calls[j], limit);
+                // Saturates: an amount no budget can hold fails the budget instead of reverting the check.
+                spent = spent > type(uint256).max - call ? type(uint256).max : spent + call;
             }
             _charge(
                 c,
@@ -106,7 +124,7 @@ contract SpendPolicy is KeyedLimitPolicy {
             limits = abi.decode(initData, (Limit[]));
         }
         if (limits.length > MAX_LIMITS) revert InvalidLimit(MAX_LIMITS);
-        if (initData.length != (keyed ? 96 : 64) + 128 * limits.length) revert InvalidLimit(0);
+        if (initData.length != (keyed ? 96 : 64) + 192 * limits.length) revert InvalidLimit(0);
     }
 
     function _pack(bytes calldata initData) internal pure override returns (bytes memory packed) {
@@ -124,7 +142,16 @@ contract SpendPolicy is KeyedLimitPolicy {
                     revert InvalidLimit(i);
                 }
             }
-            uint256 head = uint256(uint160(limit.token)) | (limit.countApprovals ? 1 << 160 : 0);
+            if (
+                limit.nativeShift > MAX_NATIVE_SHIFT
+                    || (!limit.countNative && limit.nativeShift != 0)
+            ) {
+                revert InvalidLimit(i);
+            }
+            uint256 head = uint256(uint160(limit.token)) | (limit.countApprovals ? 1 << 160 : 0)
+                | (limit.countNative
+                        ? COUNT_NATIVE | (uint256(limit.nativeShift) << NATIVE_SHIFT_SHIFT)
+                        : 0);
             if (i == 0) head |= (length << COUNT_SHIFT) | (keyed ? KEYED_LIMITS : 0);
             _setWordAt(packed, 2 * i, head);
             _setWordAt(packed, 2 * i + 1, _packBudget(limit.amount, limit.period, i));
@@ -150,8 +177,8 @@ contract SpendPolicy is KeyedLimitPolicy {
         return _keyScope($.words[bytes32(uint256(key) + keyWord)][account], multiplexer);
     }
 
-    /// @dev The `index`th limit of a packed configuration: two words, `countApprovals ‖ token` (the first also the
-    /// number of limits) and the budget.
+    /// @dev The `index`th limit of a packed configuration: two words, `nativeShift ‖ countNative ‖ countApprovals ‖
+    /// token` (the first also the number of limits) and the budget.
     function _limitAt(bytes memory packed, uint256 index)
         private
         pure
@@ -162,12 +189,30 @@ contract SpendPolicy is KeyedLimitPolicy {
         // forge-lint: disable-next-line(unsafe-typecast)
         limit.token = address(uint160(head));
         limit.countApprovals = (head >> 160) & 1 != 0;
+        limit.countNative = head & COUNT_NATIVE != 0;
+        // Five bits, at most `MAX_NATIVE_SHIFT`.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        limit.nativeShift = uint8((head >> NATIVE_SHIFT_SHIFT) & 31);
         (limit.amount, limit.period) = _unpackBudget(_wordAt(packed, 2 * index + 1));
     }
 
-    /// @dev The amount `call` spends of `limit.token`. A recognised call too short to hold its amount, or a function
-    /// of the token the policy doesn't know, counts as unlimited, so it fails the budget.
+    /// @dev The amount `call` spends of `limit.token`: what it moves through the token's interface, plus its native
+    /// value for a `countNative` limit. Unlimited (`type(uint256).max`) fails the budget.
     function _spent(UserOpCalls.Call memory call, Limit memory limit)
+        private
+        pure
+        returns (uint256)
+    {
+        uint256 tokens = _tokenSpent(call, limit);
+        if (!limit.countNative || call.value == 0) return tokens;
+        uint256 unit = 10 ** limit.nativeShift;
+        uint256 native = call.value / unit + (call.value % unit == 0 ? 0 : 1);
+        return tokens > type(uint256).max - native ? type(uint256).max : tokens + native;
+    }
+
+    /// @dev The amount `call` moves of `limit.token` through its interface. A recognised call too short to hold its
+    /// amount, or a function of the token the policy doesn't know, counts as unlimited, so it fails the budget.
+    function _tokenSpent(UserOpCalls.Call memory call, Limit memory limit)
         private
         pure
         returns (uint256)
@@ -193,9 +238,9 @@ contract SpendPolicy is KeyedLimitPolicy {
         // forge-lint: disable-next-line(unsafe-typecast)
         bytes4 selector = bytes4(data);
         uint256 offset;
-        if (selector == TRANSFER) {
+        if (selector == TRANSFER || selector == TRANSFER_WITH_MEMO) {
             offset = 36;
-        } else if (selector == TRANSFER_FROM) {
+        } else if (selector == TRANSFER_FROM || selector == TRANSFER_FROM_WITH_MEMO) {
             offset = 68;
         } else if (selector == APPROVE || selector == INCREASE_ALLOWANCE) {
             if (!limit.countApprovals) return 0;

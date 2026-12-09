@@ -219,7 +219,7 @@ contract GasPathsTest is KernelSessionHookTest, WebAuthnTestBase {
 
     function _spendLimits() internal view returns (bytes memory) {
         SpendPolicy.Limit[] memory limits = new SpendPolicy.Limit[](1);
-        limits[0] = SpendPolicy.Limit(address(usdc), 100_000e6, 1 days, true);
+        limits[0] = SpendPolicy.Limit(address(usdc), 100_000e6, 1 days, true, false, 0);
         return abi.encode(limits);
     }
 
