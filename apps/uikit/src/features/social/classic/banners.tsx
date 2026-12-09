@@ -74,7 +74,7 @@ function XProfileMock() {
         <p className="m-0 mt-1 text-[20px] leading-[1.2] font-bold tracking-[-0.01em] text-fg-1">Namera</p>
         <p className="m-0 mt-0.5 text-[15px] text-fg-3">@namera_ai</p>
         <p className="m-0 mt-3 text-[15px] leading-[1.4] text-pretty text-fg-1">
-          Scoped, revocable session keys for AI agents. v2 is an unaudited release candidate.
+          Scoped, revocable session keys for AI agents. v2 is a release candidate.
         </p>
         <p className="m-0 mt-3 flex flex-wrap gap-4 text-[14px] text-fg-3">
           <span className="inline-flex items-center gap-1">
@@ -148,9 +148,9 @@ function ReadmeHeader() {
 }
 
 const BADGES = [
-  ["npm", "2.0.0-rc.2", "bg-allow/45"],
+  ["npm", "2.0.0-rc.3", "bg-allow/45"],
   ["license", "Apache-2.0", "bg-allow/45"],
-  ["audit", "none yet", "bg-warn/45"]
+  ["audit", "AI-assisted, internal", "bg-allow/45"]
 ] as const
 
 function ReadmeMock() {

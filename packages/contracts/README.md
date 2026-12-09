@@ -5,8 +5,8 @@ ABIs, CREATE2 addresses and deployment provenance of Namera's Smart Sessions con
 `ApprovalPolicy`, `SpendPolicy`, `ValuePolicy`, `RateLimitPolicy`, `GasPolicy`, `SignaturePolicy`). No runtime
 dependencies: every export is generated data.
 
-> **Unaudited release candidate.** The contracts have had internal security reviews only, no external audit, and
-> there is no bug bounty yet. Report vulnerabilities as [`SECURITY.md`](../../SECURITY.md) describes.
+> **Release candidate.** The contracts have been audited internally with AI-assisted security audits, plus fuzzing,
+> invariant tests and symbolic proofs. Report vulnerabilities as [`SECURITY.md`](../../SECURITY.md) describes.
 
 ## Install
 

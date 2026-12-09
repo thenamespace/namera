@@ -1,7 +1,7 @@
 {
   "name": "@namera-ai/sdk",
   "version": "2.0.0-rc.3",
-  "description": "Scoped, revocable session keys for agents on Kernel 3.3 smart accounts, built on viem (unaudited).",
+  "description": "Scoped, revocable session keys for agents on Kernel 3.3 smart accounts, built on viem.",
   "keywords": [
     "account-abstraction",
     "agent-wallet",

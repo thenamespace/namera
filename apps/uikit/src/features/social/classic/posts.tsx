@@ -35,7 +35,7 @@ function LaunchCard() {
       </LiveShader>
       <Logo size={44} title={null} className="absolute top-[92px] left-24" />
       <div className="absolute top-[250px] left-24 flex w-[820px] flex-col items-start">
-        <Pill tone="warn">Unaudited release candidate</Pill>
+        <Pill tone="warn">Release candidate</Pill>
         <Headline size={132} className="mt-9">
           Namera <em>v2</em> is here.
         </Headline>
@@ -318,7 +318,7 @@ export function ClassicPosts() {
         <div className="max-w-[600px] overflow-hidden rounded-2xl bg-ink-0 shadow-[0_0_0_0.75px_var(--line-2)]">
           <XPost
             time="2h"
-            text="Namera v2 is in release candidate. Session keys, policies and grants for agents on Kernel 3.3. Unaudited: try it on testnets first."
+            text="Namera v2 is in release candidate. Session keys, policies and grants for agents on Kernel 3.3. Try it on testnets first."
           >
             <Fit w={1600} h={900}>
               <LaunchCard />

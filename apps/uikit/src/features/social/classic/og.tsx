@@ -157,7 +157,7 @@ function ChangelogOg() {
         <Headline size={118} className="mt-10">
           v2.0.0-<em>rc.2</em>
         </Headline>
-        <Pill tone="warn" className="mt-7">Unaudited release candidate</Pill>
+        <Pill tone="warn" className="mt-7">Release candidate</Pill>
       </div>
       <ul className="absolute top-[118px] right-[72px] m-0 w-[470px] list-none p-0 font-sans text-[21px] leading-[1.3] tracking-[-0.01em] text-fg-1">
         {CHANGES.map(([kind, text]) => (

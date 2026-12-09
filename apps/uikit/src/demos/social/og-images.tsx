@@ -70,7 +70,7 @@ const PRESETS: ReadonlyArray<Preset> = [
       layout: "number",
       text: { eyebrow: "Changelog", figure: "rc.2", title: "@namera-ai/sdk 2.0.0", font: "serif", size: 64 },
       backdrop: { field: pickField("discs", "spheres"), fieldOpacity: 0.6, fieldScale: 1.4, blur: 4, beamX: 50 },
-      ui: { footer: footer("namera.ai/changelog", "Unaudited release candidate") }
+      ui: { footer: footer("namera.ai/changelog", "Release candidate") }
     })
   },
   {

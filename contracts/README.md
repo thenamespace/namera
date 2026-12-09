@@ -8,8 +8,8 @@ addresses ship as [`@namera-ai/contracts`](../packages/contracts).
 Contracts are immutable and deployed with CREATE2 through the Arachnid deterministic deployer, so each one has the same
 address on every chain. See [Deployments](https://namera.ai/docs/contracts/deployments) for the addresses.
 
-> **Unaudited.** The contracts have had internal security reviews only, no external audit, and there is no bug bounty.
-> Read [Known limitations](#known-limitations) and "What the limits can't see" under [Policies](#policies). Report
+> **Internally audited.** The contracts have been audited internally with AI-assisted security audits, plus fuzzing,
+> invariant tests and symbolic proofs. Read [Known limitations](#known-limitations) and "What the limits can't see" under [Policies](#policies). Report
 > vulnerabilities as [`SECURITY.md`](../SECURITY.md) describes.
 
 Docs: [contracts overview](https://namera.ai/docs/contracts),

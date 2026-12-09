@@ -6,8 +6,8 @@
 
 The permission layer for wallets: give an AI agent a session key that can only do what you signed, enforced on chain.
 
-> **Unaudited release candidate.** Namera v2 (`2.0.0-rc`, npm tag `rc`) has had internal security reviews only, no
-> external audit, and there is no bug bounty. Use small amounts. See [SECURITY.md](./SECURITY.md).
+> **Release candidate.** Namera v2 (`2.0.0-rc`, npm tag `rc`) has been audited internally with AI-assisted security
+> audits, plus fuzzing, invariant tests and symbolic proofs. See [SECURITY.md](./SECURITY.md).
 
 ## Why
 
@@ -130,7 +130,7 @@ the workflow.
 
 ## Security
 
-Namera v2 is unaudited. Report vulnerabilities privately, as [SECURITY.md](./SECURITY.md) describes, never in a public
+Report vulnerabilities privately, as [SECURITY.md](./SECURITY.md) describes, never in a public
 issue.
 
 ## License

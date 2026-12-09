@@ -1,33 +1,34 @@
 ---
 title: Audits and reviews
-description: "Security status of Namera's smart contracts: an unaudited release candidate with internal reviews, fuzzing and invariant tests, and how to report a bug."
-summary: "An unaudited release candidate: the internal reviews and fuzzing done, and how to report a bug."
+description: "Security status of Namera's smart contracts: AI-assisted internal security audits, fuzzing, invariant tests and symbolic proofs, and how to report a bug."
+summary: "AI-assisted internal audits, fuzzing and proofs: what has been checked, and how to report a bug."
 prompt: "Read https://namera.ai/docs/contracts/audits-and-reviews.md. Summarize what has and hasn't been checked in Namera's contracts, and tell me what that means for the amounts and session limits this project should use. Don't change any code."
 type: concept
 ---
 
-Namera's contracts are a release candidate, version `2.0.0-rc.2`, that has had internal security reviews and
-automated analysis only. No external audit has been done yet, and there is no bug bounty.
+Namera's contracts, release candidate `2.0.0-rc.3`, have been audited internally with AI-assisted security audits,
+alongside manual review and automated analysis.
 
-<Callout tone="danger" title="Unaudited contracts">
-  **A bug in an unaudited contract can lose the funds a session controls.** Use small amounts, keep sessions short
-  and narrow, and read each policy's gotchas before relying on it.
+<Callout tone="warn" title="Release candidate">
+  A bug in any contract can lose the funds a session controls. While Namera v2 is a release candidate, keep
+  sessions short and narrow, and read each policy's gotchas before relying on it.
 </Callout>
 
-## Internal reviews
+## Internal audits
 
-The contracts and the SDK have had internal security reviews: automated multi-pass reviews and manual review, with
-every finding's disposition recorded. The reviews covered every contract in `contracts/src`:
+The contracts and the SDK have been audited internally: AI-assisted audits in which many specialised agents review
+the code in repeated passes, plus manual review, with every finding's disposition
+recorded. The audits covered every contract in `contracts/src`:
 
-- an internal audit of Smart Sessions and `ECDSASessionValidator`, with proof-of-concept tests for findings of medium
-  severity and above;
-- several multi-pass reviews of all the contracts, repeated after each round of fixes;
+- an audit of Smart Sessions and `ECDSASessionValidator`, with proof-of-concept tests for findings of medium severity
+  and above;
+- several multi-agent, multi-pass audits of all the contracts, repeated after each round of fixes;
 - specialist reviews of ERC-4337, signatures, ERC-20 handling, assembly, denial of service and chain-specific
   behaviour.
 
 Each finding was fixed in the contract or the SDK with a regression test, or documented as a known limitation where
 users and reviewers read it. The known limitations are on each policy's page and in the
-[trust model](/docs/contracts/trust-model). The review reports are internal.
+[trust model](/docs/contracts/trust-model). The audit reports are internal.
 
 ## Automated analysis
 

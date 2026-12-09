@@ -1,11 +1,11 @@
 # Security policy
 
-## Status: unaudited
+## Status: internally audited release candidate
 
-Namera v2 (`@namera-ai/sdk` and `@namera-ai/contracts` 2.0.0 release candidates) is **unaudited**. The contracts and
-the SDK have had internal security reviews only (automated multi-pass reviews and manual review, with every finding's
-disposition recorded), and no external audit. There is **no bug bounty** for now. Use small amounts, and read the
-documented limits before relying on a policy:
+Namera v2 (`@namera-ai/sdk` and `@namera-ai/contracts` 2.0.0 release candidates) has been **audited internally** with
+AI-assisted security audits: repeated multi-agent, multi-pass reviews of every contract, manual review, static
+analysis, fuzzing, invariant tests and symbolic proofs, with every finding's disposition recorded. There is no bug
+bounty for now. Read the documented limits before relying on a policy:
 
 - "What the limits can't see" and "The fallback action" in the contracts README's
   [Policies](./contracts/README.md#policies) section;
