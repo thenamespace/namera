@@ -136,19 +136,19 @@
     "namera.spend-policy.v1": {
       "contract": "SpendPolicy",
       "artifact": "SpendPolicy.sol:SpendPolicy",
-      "address": "0x22f3bdaB649723bA20Ed5ecfFC758A64644Fa567",
+      "address": "0x17C459486F8cd57de41F23DE47C1fBBa8799B664",
       "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
       "salt": "0x28b0cb2517c65f50fd17c1326d07d9b52a972500e7da985e66b6b75fed311154",
-      "initcodeHash": "0x28dfae941db937203075e3eb4a11d8a2beb63b516a1233e6e0e1d5330b4ca2e0",
-      "runtimeCodeHash": "0xd8352491cdb32dbb975c6e9baac1dd435afc087a4cd316787371b0c5fe48f500",
+      "initcodeHash": "0xfa62cc01a519718f81beeadf74d7d23b625479d8eaa24838fc1d3e9b94c948ae",
+      "runtimeCodeHash": "0x54fa2fa8a7906dfd1b487315ee3d2751744b8355772af0e65a148a6c931c0caa",
       "transaction": {
-        "transactionHash": "0x499bcfc8e42c1d82d654db5a6274dace1fef24a340360ae4353ece200517f710",
-        "blockNumber": 12261526,
-        "blockHash": "0xcd059121a038abfb3f48e88c5870064ce482d3cf40bd737662e93dd80edd5f95",
+        "transactionHash": "0xe8b5d4ec760731b01cd9bca9ca8f3452ad00ec834ea07b227e69cd69d29e7133",
+        "blockNumber": 12302446,
+        "blockHash": "0xef8d0256c4c6a54495ad6651fc44427f7ba7fc116ca35013243d5410c7c3b01c",
         "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6"
       },
       "source": {
-        "commit": "31b2ae8969c80ed353d11c7612ac3417a0ad12b5",
+        "commit": "7c93937007055d26b654fbf1d750e74763df2103",
         "compiler": "0.8.38+commit.1835d247",
         "evmVersion": "cancun",
         "optimizerRuns": 200,
