@@ -40,10 +40,22 @@ export const SHOTS: ReadonlyArray<Shot> = [
 const ASPECT = 760 / 1440
 
 /** A shot as an svg viewBox: the camera moves by rewriting it, so text stays sharp at every zoom. */
-export const shotViewBox = ([x, y, width]: Shot) => {
-  const height = width * ASPECT
+export const shotViewBox = ([x, y, width]: Shot, aspect = ASPECT) => {
+  const height = width * aspect
   return `${x - width / 2} ${y - height / 2} ${width} ${height}`
 }
+
+/**
+ * Tighter shots of stages 1 to 5 for small screens, each framing one part close (the pointers are written beside the
+ * drawing there, not in it), with the height over width each wants.
+ */
+export const CLOSE_SHOTS: ReadonlyArray<readonly [shot: Shot, aspect: number]> = [
+  [centreOn(Z.agent, 470), 0.56],
+  [centreOn(Z.policy, 470), 0.56],
+  [centreOn(Z.account, 500), 0.56],
+  [[ORBIT_CENTRE[0], ORBIT_CENTRE[1], 820], 0.6],
+  [[ORBIT_CENTRE[0], ORBIT_CENTRE[1] - 10, 1220], 0.6]
+]
 
 export const mono = "JetBrains Mono Variable, ui-monospace, monospace"
 export const sans = "ABC Favorit, sans-serif"

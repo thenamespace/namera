@@ -26,7 +26,17 @@ const LEVELS: Readonly<Record<"agents" | "policy" | "account" | "inner" | "outer
   outer: [0, 0, 0, 0, 1, 1]
 }
 
-const POLICY_NOTES: ReadonlyArray<readonly [title: string, body: string]> = [
+type Note = readonly [title: string, body: string]
+
+const AGENTS_NOTE: Note = ["Your agents", "Each gets its own key, never yours."]
+const NAMERA_NOTE: Note = ["Namera – Policy layer", "Checks every operation. Deny by default."]
+const ACCOUNT_NOTES: readonly [Note, Note] = [
+  ["Smart account", "Kernel 3.3, owned by your passkeys or keys."],
+  ["Smart sessions", "Holds each agent's key and its policies."]
+]
+const CHAINS_NOTE: Note = [`${CHAINS.length} EVM chains`, "From Ethereum and Base to Monad and Sonic."]
+
+const POLICY_NOTES: ReadonlyArray<Note> = [
   ["Spend limits", "Caps per transaction, day or week."],
   ["Allowed calls", "Only the contracts and functions you name."],
   ["Rate limits", "How often it can act."],
@@ -42,6 +52,15 @@ const CHIP_NOTES: Readonly<Record<string, readonly [title: string, body: string]
   PAYMASTER: ["Paymasters", "Any paymaster can cover the gas."]
 }
 
+/** What each of stages 1 to 5 names, for writing the pointers beside the drawing where it is drawn small. */
+export const STAGE_NOTES: Readonly<Record<Exclude<MachineStage, 6>, ReadonlyArray<Note>>> = {
+  1: [AGENTS_NOTE],
+  2: [NAMERA_NOTE, ...POLICY_NOTES],
+  3: ACCOUNT_NOTES,
+  4: Object.values(CHIP_NOTES),
+  5: [CHAINS_NOTE]
+}
+
 export interface IsoMachineProps {
   readonly stage?: MachineStage
   /** Turn the rings while the chains are shown. */
@@ -49,9 +68,15 @@ export interface IsoMachineProps {
   readonly className?: string
   /** The svg, for a camera that moves its viewBox. */
   readonly ref?: Ref<SVGSVGElement>
+  /** A fixed frame in place of the whole drawing. */
+  readonly viewBox?: string
+  /** Draw the pointers; off where they are written beside the drawing instead. */
+  readonly callouts?: boolean
 }
 
-export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachineProps) {
+export function IsoMachine(
+  { callouts = true, className, ref, spin = false, stage = 6, viewBox = FULL_VIEW }: IsoMachineProps
+) {
   const rings = useOrbits(spin && stage >= 5)
   // A plate fades in as it slides up into place, and fades out when the story moves on.
   const plate = (levels: Levels, rise: number) => {
@@ -74,7 +99,7 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
   return (
     <svg
       ref={ref}
-      viewBox={FULL_VIEW}
+      viewBox={viewBox}
       role="img"
       aria-label="Your agents on top, Namera's policies in the middle, your smart account underneath, with passkeys, bundlers and paymasters on a ring around it and every chain it targets on an outer ring. Operations from an agent pass through the policies before they reach the account."
       className={cn("h-auto w-full", className)}
@@ -107,26 +132,35 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
         <OrbitPart half="front" ring="outer" rings={rings} />
       </g>
 
-      {/* 1: the agents. */}
+      {callouts && <Callouts stage={stage} />}
+    </svg>
+  )
+}
+
+/** The pointers that name what each stage is about. */
+function Callouts({ stage }: { readonly stage: MachineStage }) {
+  return (
+    <>
+      {/* 1: the agents, from the slab's right edge, where the frame has room. */}
       <Callout
-        at={project(0, D, Z.agent)}
-        side="left"
+        at={project(W, D / 2, Z.agent)}
+        side="right"
         reach={40}
-        title="Your agents"
-        body="Each gets its own key, never yours."
+        title={AGENTS_NOTE[0]}
+        body={AGENTS_NOTE[1]}
         shown={stage === 1}
-        size={10}
+        size={14}
       />
 
       {/* 2: Namera, and a pointer per policy, alternating sides: front-edge points go left, back-edge points right. */}
       <Callout
         at={project(0, D / 2, Z.policy)}
         side="left"
-        reach={90}
-        title="Namera"
-        body="Checks every operation. Deny by default."
+        reach={36}
+        title={NAMERA_NOTE[0]}
+        body={NAMERA_NOTE[1]}
         shown={stage === 2}
-        size={10}
+        size={14}
       />
       {POLICY_NOTES.map(([title, body], i) => {
         const x = (i + 1) * SEGMENT_W + SEGMENT_W / 2
@@ -140,7 +174,7 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
             title={title}
             body={body}
             shown={stage === 2}
-            size={8}
+            size={11}
           />
         )
       })}
@@ -153,8 +187,8 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
           at={i === 0 ? project(x + 10, D - 34, Z.account) : project(x + ZONE_W - 10, 34, Z.account)}
           side={i === 0 ? "left" : "right"}
           reach={110}
-          title={i === 0 ? "Smart account" : "Smart sessions"}
-          body={i === 0 ? "Kernel 3.3, owned by your passkeys or keys." : "Holds each agent's key and its policies."}
+          title={ACCOUNT_NOTES[i === 0 ? 0 : 1][0]}
+          body={ACCOUNT_NOTES[i === 0 ? 0 : 1][1]}
           shown={stage === 3}
           size={10}
         />
@@ -185,8 +219,8 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
         at={onRing(OUTER, -62)}
         side="right"
         reach={90}
-        title={`${CHAINS.length} EVM chains`}
-        body="From Ethereum and Base to Monad and Sonic."
+        title={CHAINS_NOTE[0]}
+        body={CHAINS_NOTE[1]}
         shown={stage === 5}
         size={14}
       />
@@ -205,7 +239,7 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
         at={project(W, 0, Z.policy)}
         side="right"
         reach={300}
-        title="Namera"
+        title={NAMERA_NOTE[0]}
         body="Checks every operation."
         shown={stage === 6}
         size={14}
@@ -219,6 +253,6 @@ export function IsoMachine({ className, ref, spin = false, stage = 6 }: IsoMachi
         shown={stage === 6}
         size={14}
       />
-    </svg>
+    </>
   )
 }
