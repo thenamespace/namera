@@ -43,7 +43,7 @@ function LaunchCard() {
       </div>
       <span className="absolute bottom-24 left-24 inline-flex h-16 items-center gap-3.5 rounded-2xl bg-ink-2 px-[26px] font-mono text-[25px] leading-none text-fg-1 shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.07)]">
         <span className="text-fg-4">$</span>
-        pnpm add @namera-ai/sdk@rc viem effect
+        pnpm add @namera-ai/sdk@rc viem
       </span>
       <TileStill kind="mark" size={440} className="absolute top-[200px] right-[110px]" />
     </ArtBg>

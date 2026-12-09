@@ -120,7 +120,7 @@ function GitHubPreview() {
         Session keys, <em>scoped</em> to the task.
       </Headline>
       <span className="absolute top-[404px] left-20 inline-flex h-[52px] items-center rounded-[14px] bg-ink-2 px-5 font-mono text-[20px] leading-none text-fg-1 shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.07)]">
-        pnpm add @namera-ai/sdk@rc viem effect
+        pnpm add @namera-ai/sdk@rc viem
       </span>
       <Tiles kinds={["policy", "spend"]} size={200} gap={16} style={{ right: 80, top: 120 }} />
       <span className="absolute bottom-[76px] left-20 flex gap-6 font-mono text-[18px] leading-none text-fg-3">

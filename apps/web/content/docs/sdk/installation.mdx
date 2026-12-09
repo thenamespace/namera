@@ -22,14 +22,14 @@ which is not compatible.
 <Tab value="pnpm">
 
 ```sh
-pnpm add @namera-ai/sdk@rc viem effect
+pnpm add @namera-ai/sdk@rc viem
 ```
 
 </Tab>
 <Tab value="npm">
 
 ```sh
-npm install @namera-ai/sdk@rc viem effect
+npm install @namera-ai/sdk@rc viem
 ```
 
 </Tab>
@@ -43,14 +43,15 @@ yarn add @namera-ai/sdk@rc viem effect
 <Tab value="bun">
 
 ```sh
-bun add @namera-ai/sdk@rc viem effect
+bun add @namera-ai/sdk@rc viem
 ```
 
 </Tab>
 </Tabs>
 
-`viem` and `effect` are peer dependencies, so your app and the SDK share one copy of each. You need `effect` even if
-you only use the Promise API: the SDK runs on it internally.
+`viem` and `effect` are peer dependencies, so your app and the SDK share one copy of each. The SDK runs on `effect`
+internally, even behind the Promise API: pnpm, npm and bun install it for you, and Yarn needs it named, as above. Add
+it to your own `package.json` only when you import `effect` yourself (the Effect API, `@namera-ai/sdk/effect`).
 
 ## Add optional peers
 

@@ -22,7 +22,7 @@ EIP-7702.
 ## Quickstart
 
 ```sh
-pnpm add @namera-ai/sdk@rc viem effect
+pnpm add @namera-ai/sdk@rc viem
 ```
 
 ```ts

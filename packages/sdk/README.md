@@ -15,10 +15,11 @@ signature. Works with Kernel 3.3 on EntryPoint 0.7, deployed through its factory
 The release candidate is published under the `rc` tag; `latest` is still 1.x.
 
 ```sh
-pnpm add @namera-ai/sdk@rc viem effect
+pnpm add @namera-ai/sdk@rc viem
 ```
 
-`viem` and `effect` are peer dependencies, needed even for the Promise API. Optional peers: `@napi-rs/keyring` for the
+`viem` and `effect` are peer dependencies. pnpm, npm and bun install `effect` for you; with Yarn, add it too
+(`yarn add @namera-ai/sdk@rc viem effect`). Optional peers: `@napi-rs/keyring` for the
 OS keychain key store, `@effect/opentelemetry` and `@opentelemetry/api` for `@namera-ai/sdk/otel`. See
 [Installation](https://namera.ai/docs/sdk/installation).
 
