@@ -104,8 +104,9 @@ sentence for the changelog. Tests, docs, tooling and private packages need no ch
 - No test doubles: use real implementations, test layers, and MSW for the network. No fixed sleeps, polling races or
   retries.
 - Tests that need a chain are named `*.chain.test.ts`, live in `packages/sdk/test/chain/` and run on the `devnet`
-  package. Its bundler enforces ERC-7562, as the public mempool does: fix an operation it rejects, never route a test
-  around the rejection.
+  package. It deploys Namera's contracts from the Foundry build: run `pnpm --filter @namera-ai/contracts-sol build`
+  once on a fresh clone (`pnpm check` does). Its bundler enforces ERC-7562, as the public mempool does: fix an
+  operation it rejects, never route a test around the rejection.
 - Every test has 10 seconds. A test that needs longer belongs in smaller tests or a hook.
 - Type tests live in `typetest/` (`*.tst.ts`, tstyche).
 - Solidity tests live in `contracts/test/` and run with `pnpm test:contracts`.
