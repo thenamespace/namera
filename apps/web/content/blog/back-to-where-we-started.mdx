@@ -9,11 +9,11 @@ cover: /blog/back-to-where-we-started/cover.webp
 draft: true
 ---
 
-Namera v2 is out. It's the third version of Namera we've built this year, and it ended up much closer to the first version than to the second.
+Namera v2 is out. It's the third version of Namera we've built this year, and it ended up much closer to the first version.
 
 That wasn't the plan. This post explains how it happened: what we built, what we learned from building it, and why v2 now runs on contracts we wrote ourselves. If you're looking for what v2 can do, the [documentation](/docs/sdk) covers that in detail.
 
-## Where Namera started
+## It started as a tool
 
 Namera began in April as two npm packages: an SDK and a CLI.
 
@@ -23,11 +23,11 @@ Our answer was to give the agent a session key instead. A session key is accepte
 
 The SDK was a thin layer over ZeroDev's [Kernel](https://github.com/zerodevapp/kernel) account and its permissions plugin. It let you create a smart account, issue a session key with a set of rules, and send transactions with that key on any chain. The CLI offered the same from a terminal, along with an [MCP](https://modelcontextprotocol.io) server so a model could use it as a tool. Everything ran locally. There was no server and no account to create.
 
-In hindsight, it was the right product. It was small, and it solved one problem well.
+That first version got it right. It was small, and it did one job well.
 
-## What we built next
+## Then we built a platform
 
-Over the summer, we decided a developer tool wasn't enough. We expected developers to want a dashboard, teams to want shared workspaces, and agents running in the cloud to need managed keys. So we built v1, a managed platform.
+Over the next few months, we decided a developer tool wasn't enough. We expected developers to want a dashboard, teams to want shared workspaces, and agents running in the cloud to need managed keys. So we built v1, a managed platform.
 
 Within a few months, v1 had sign-in with magic links and OAuth, workspaces with roles and invites, an admin portal, API keys and a device login flow. Keys could live on your machine, in Google Cloud KMS, or with [1Claw](/blog/managed-accounts-on-namera-backed-by-1claw). Every agent got an ENS name with generated artwork. There was an inbox, portfolio views, a token catalog, templates, and a billing system that tracked usage per plan.
 
@@ -35,11 +35,9 @@ We also moved from Kernel to Alchemy's [Modular Account](https://github.com/alch
 
 Each of these features was reasonable on its own. Together, they had very little to do with what Namera is for, which is limiting what an agent can do with your money. We were building for the users we expected to have, not the ones we had. The clearest example is the billing system, which we finished before anyone had paid us.
 
-## What we learned about agents and money
+## Nobody was letting agents spend
 
-The more important lesson came from outside the product. We had built a capable permission system, but when we looked at how people actually use agents, we found that most of them don't let agents handle money at all.
-
-We wanted to understand why, because the answer would shape what we built next. We found two reasons.
+While we were building all this, we also tried to find out how people actually use agents with money. We couldn't find much. Very few people let an agent touch their funds at all, and the data we came across backs that up. When we looked into why, two reasons kept coming up.
 
 The first is trust, and it is well founded. An agent called Lobstar Wilde tried to send someone a few dollars and [sent its entire holdings instead](https://www.theblock.co/post/390722/ai-agent-created-by-openai-dev-accidentally-sends-entire-memecoin-holdings-to-reply-guy). A prompt written in Morse code was used to move [between $150,000 and $200,000 out of Grok's Bankr wallet](https://cointelegraph.com/news/grok-bankr-wallet-free-nft-prompt-injection). After [14 more Bankr wallets were drained](https://cointelegraph.com/news/bankr-disables-transactions-after-14-wallets-hacked), transactions were disabled for everyone.
 
@@ -53,13 +51,13 @@ Both reasons hold. People don't yet trust agents with money, and most people don
 
 That changed how we saw our role. We can't create demand for agents. That will come from the teams building trading apps, payment flows and treasury tools. What those teams need is a permission layer that is safe, focused and easy to build on, and that is a library, not a platform.
 
-## Returning to a library
+## Back to a library
 
 Namera v2 is an open-source library again: an SDK and a set of contracts you build your own product on. There is no dashboard, no account to create with us, and we never hold your keys.
 
 In many ways, the first version had the right shape. It took building the second to see it.
 
-## Supporting every account, and why we stopped
+## Pick any account, we said
 
 v2 started with a broader goal than the first version. We wanted developers to choose their own smart account, bundler and paymaster, and have Namera's rules work with all of them.
 
@@ -78,21 +76,21 @@ We could have worked around each of these. But every workaround is more code tha
 
 There was also a simpler consideration. People using an app don't choose it for its smart account. They care that it works and that their funds are safe.
 
-## Choosing Kernel
+## Why Kernel
 
 We chose one account: Kernel. It followed ERC-7579 more closely than anything else we tested, it is audited and widely deployed, and it worked with every bundler and paymaster we tried. It also supports [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702), which lets an existing wallet become a smart account without moving funds.
 
 Namera's contracts now verify that they're installed on Kernel and refuse to install anywhere else. Bundlers and paymasters remain your choice, and the SDK checks whether a combination works before you rely on it.
 
-## A critical vulnerability
+## The bug we found
 
 Session keys on ERC-7579 accounts commonly come from a shared permissions module that many teams use. While testing it across accounts, we found a critical vulnerability in it.
 
 We reported it privately to the module's maintainers, with a full write-up and a 90-day disclosure window. We weren't the first to find it, and we were told a fix was in progress. However, the contracts already deployed, and the sessions already running on them, remained exposed. At the time of writing, there is no public advisory, and we won't share details until a fix is available.
 
-This isn't a criticism of any one team. It reflects where this part of the ecosystem is today. But it made something clear to us: a critical issue in a widely used permissions module can remain open for months without notice to the people who depend on it. If we wanted to offer developers something dependable, we couldn't rely on someone else's fix to protect our users.
+This made something clear to us: a critical issue in a widely used permissions module can remain open for months without notice to the people who depend on it. If we wanted to offer developers something dependable, we couldn't rely on someone else's fix to protect our users.
 
-## Our own contracts
+## So we built our own
 
 We began by writing our own version of Smart Sessions, and then built the rest of the stack. Namera v2 now runs entirely on contracts we wrote and maintain.
 
@@ -106,7 +104,7 @@ We began by writing our own version of Smart Sessions, and then built the rest o
 
 All of these contracts are immutable, have no admin key, are deployed at the same address on every chain, and are open source under the Apache-2.0 license.
 
-## Execution policies: checking the outcome
+## Checking what actually happened
 
 Most policies run before a transaction executes. They inspect what the transaction says it will do, such as the contract, the function and the amount, and accept or reject it.
 
@@ -116,17 +114,17 @@ Execution policies run at a different point. SessionHook runs before and after t
 
 [bluechip](/ecosystem/bluechip), a trading app for tokenized US stocks on Base, is the clearest example so far. Its agents run under a single execution policy, `TradeGuard`. After every trade, TradeGuard measures what moved, prices it using [Chainlink](https://chain.link), and enforces the agent's rules: a fair price, a maximum position per stock, a cash reserve, a stop-loss floor and a weekly loss limit. TradeGuard has no owner and no admin key, so nothing bluechip's own servers do can take an agent beyond those rules. That wasn't possible on the module we started with.
 
-## What comes next
+## Where this leaves us
 
 Owning the contracts mainly gives us speed. When we need a new capability in the session layer, we can build it, and when something needs fixing, we can fix it and ship it without waiting on anyone.
 
 It also makes room for work we couldn't do before: new signer types, post-quantum validation when it becomes necessary, and more execution policies like bluechip's, for lending, payments and any case where the outcome matters more than the request.
 
-We don't know exactly when people will trust agents with real money at scale, and the data suggests it isn't yet. When it happens, we expect it will be through products built carefully, with limits that hold even when the model or the server gets something wrong. That is what Namera is built for. It is a much narrower product than the platform we built over the summer, and we think it's the right one.
+We don't know exactly when people will trust agents with real money at scale, and the data suggests it isn't yet. When it happens, we expect it will be through products built carefully, with limits that hold even when the model or the server gets something wrong. That is what Namera is built for. It is a much narrower product than the platform we built in v1, and we think it's the right one.
 
 If you're building one of those products, the [quickstart](/docs/sdk/quickstart) is the best place to start, and [how Namera works](/docs/sdk/how-namera-works) explains the architecture. Every policy is documented in the [policy registry](/policies), and the source is on [GitHub](https://github.com/thenamespace/namera). If you need a policy that doesn't exist yet, we'd like to hear about it.
 
-## Build it with us
+## Come build with us
 
 Namera is open source, and the most useful parts of it will come from the people building on it. Every policy is a small, standalone contract, and a new one makes every app on Namera safer.
 
