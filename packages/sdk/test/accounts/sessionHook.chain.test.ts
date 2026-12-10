@@ -11,8 +11,8 @@ import { client, devnet, newOwner } from "./accounts.test-utils.ts"
 // Session operations through SessionHook on the devnet, whose alto runs in safe mode: it traces each operation's
 // validation and rejects what breaks ERC-7562, as the shared mempool does. A session listing SessionHook (with no
 // execution policies of its own) proves the hook's validation (its policy check reading the account) and its
-// initialization (enable writes) are accepted, and that the SDK installs the hook on Kernel, deployed through its
-// factory or installed by an EIP-7702 account's first operation.
+// initialization (enable writes) are accepted, and that the SDK installs the hook in an EIP-7702 account's first
+// operation.
 
 const recipient = privateKeyToAccount(generatePrivateKey()).address
 const SINGLE = pad("0x00", { dir: "right", size: 32 })
@@ -41,17 +41,16 @@ const sessionFor = (sessionKey: Hex) => ({
 // The nonce lane that routes an operation to Smart Sessions on Kernel.
 const sessionNonceKey = BigInt(concat(["0x0001", SmartSession.v1.address, "0x0000"]))
 
-describe.each([
-  { name: "a Kernel account", build: KernelAccount.from },
-  { name: "a Kernel account through EIP-7702", build: KernelAccount.fromEip7702 }
-])(
-  "SessionHook on $name",
+// The EIP-7702 flow stays on this harness until Alto runs under devnet (its dev bundler refuses Kernel 7702
+// estimation); the deployed Kernel account's test is in test/chain/accounts/sessionHook.chain.test.ts.
+describe(
+  "SessionHook on a Kernel account through EIP-7702",
   { concurrent: false },
-  ({ build }) => {
+  () => {
     devnet.isolate({ beforeEach, afterEach })
 
     it("runs tagged session operations under ERC-7562, and refuses untagged ones", async () => {
-      const account = await build({ client, owner: newOwner() })
+      const account = await KernelAccount.fromEip7702({ client, owner: newOwner() })
       await devnet.fund(account.address)
       await devnet.sendUserOperation(account, [{ to: recipient, value: 1n }])
       assert.isTrue(await SmartAccount.isSessionsInstalled(client, { address: account.address }))
