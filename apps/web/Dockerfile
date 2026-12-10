@@ -13,7 +13,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/*
 # Fetch every package from the lockfile first, so this layer is cached until the lockfile changes.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
-COPY patches ./patches
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
 COPY . .
 # Only the site, the workspace packages it imports, and the scripts that generate its API reference before the build;
