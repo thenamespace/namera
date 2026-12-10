@@ -186,8 +186,9 @@ simulation, and a test that needs longer belongs in smaller tests or a hook.
 
 ## Commits and pull requests
 
-Conventional Commits with kebab-case scopes (`feat(sdk): add retries`); commitlint checks commits
-and the `PR title` workflow checks PR titles, because PRs are squash-merged.
+Conventional Commits with kebab-case scopes (`feat(sdk): add retries`). PRs merge with a merge commit, so every
+commit lands on `main`: commitlint checks each one (the commit-msg hook, and CI's `Commits` job), and the `PR title`
+workflow checks the title, which names the merge.
 Add a changeset for every change a consumer of a published package can observe.
 
 ## Skills

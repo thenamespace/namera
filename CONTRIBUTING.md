@@ -63,8 +63,9 @@ fix(web): keep the search query on reload
 docs: explain the release workflow
 ```
 
-commitlint checks commit messages. Pull requests are squash-merged, so the PR title becomes the commit and must follow
-the same format (the `PR title` workflow checks it).
+commitlint checks commit messages: the commit-msg hook locally, and CI's `Commits` job for every commit in a pull
+request. Pull requests merge with a merge commit, so each commit lands on `main` as written; keep them small and
+self-contained. The PR title names the merge and follows the same format (the `PR title` workflow checks it).
 
 ### Changesets
 

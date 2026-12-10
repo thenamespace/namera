@@ -108,6 +108,28 @@ jobs:
       - name: Require generated files to be committed
         run: pnpm codegen:check
 
+  # Pull requests merge with a merge commit, so every commit in one lands on main: each must pass
+  # commitlint, as the commit-msg hook checks locally. Merge commits are ignored.
+  commits:
+    name: Commits
+    needs: gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+      - name: Check every commit message
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
+
   types:
     name: Types
     needs: gate
@@ -424,7 +446,7 @@ jobs:
   required:
     name: Required
     if: always()
-    needs: [gate, static, types, build, unit, chain, alto, contracts, runtime, keychain, analyze, zizmor]
+    needs: [gate, commits, static, types, build, unit, chain, alto, contracts, runtime, keychain, analyze, zizmor]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
