@@ -8,8 +8,7 @@ import { foundry } from "viem/chains"
 
 import { contracts } from "@namera-ai/sdk/internal/session/contracts"
 
-// The decorator forwards to the standalone functions: the same values on success and the same errors on failure. The
-// node can't be reached, so reads that need it fail the same way.
+// The decorator fails as the standalone functions do; test/chain/decorators compares their values on a chain.
 
 const unreachable = "http://127.0.0.1:1"
 const client = createPublicClient({ chain: foundry, transport: http(unreachable, { retryCount: 0 }) })
@@ -50,72 +49,7 @@ const identity = (error: unknown) => {
 const outcome = (promise: Promise<unknown>) =>
   promise.then((value) => ({ value }), (error: unknown) => ({ failure: identity(error) }))
 
-/** Resolves with the first status or error a watch reports, then stops it. */
-const firstReport = (
-  watch: (callbacks: Pick<Grant.watchStatus.Options, "onChange" | "onError">) => Grant.watchStatus.Watcher
-) =>
-  new Promise<unknown>((resolve) => {
-    const report = (value: unknown) => {
-      watcher.off()
-      resolve(value)
-    }
-    const watcher = watch({ onChange: (status) => report({ status }), onError: (error) => report(identity(error)) })
-  })
-
 describe("nameraActions", () => {
-  it("reads grants as the standalone functions do", async () => {
-    const account = await newAccount()
-    const decorated = client.extend(nameraActions())
-    const { address } = account
-    const grant = grantOf(address)
-    const calls = [{ to: recipient, value: 1n, data: "0x" as const }]
-
-    const pairs: ReadonlyArray<readonly [Promise<unknown>, Promise<unknown>]> = [
-      [decorated.namera.grant.create({ account, session }), Grant.create({ account, session })],
-      [decorated.namera.grant.prepare({ account, session }), Grant.prepare({ account, session })],
-      [decorated.namera.grant.verify(grant), Grant.verify(client, grant)],
-      [decorated.namera.grant.getStatus({ grant }), Grant.getStatus(client, { grant })],
-      [decorated.namera.grant.isEnabled({ grant }), Grant.isEnabled(client, { grant })],
-      [decorated.namera.grant.getRemainingLimit({ grant }), Grant.getRemainingLimit(client, { grant })],
-      [decorated.namera.grant.getUsage({ grant }), Grant.getUsage(client, { grant })],
-      [
-        decorated.namera.grant.list({ account: address, grants: [grant] }),
-        Grant.list(client, { account: address, grants: [grant] })
-      ],
-      [decorated.namera.grant.check({ grant, calls }), Grant.check(client, { grant, calls })],
-      [
-        decorated.namera.grant.toAccount({ grant, signer: sessionKey }).then(({ address }) => address),
-        Grant.toAccount(client, { grant, signer: sessionKey }).then(({ address }) => address)
-      ]
-    ]
-    for (const [viaDecorator, standalone] of pairs) {
-      assert.deepStrictEqual(await outcome(viaDecorator), await outcome(standalone))
-    }
-    assert.deepStrictEqual(
-      await firstReport((callbacks) =>
-        decorated.namera.grant.watchStatus({ grant, ...callbacks, pollingInterval: 50 })
-      ),
-      await firstReport((callbacks) => Grant.watchStatus(client, { grant, ...callbacks, pollingInterval: 50 }))
-    )
-  })
-
-  it("reads accounts as the standalone functions do", async () => {
-    const { address } = await newAccount()
-    const decorated = client.extend(nameraActions())
-
-    const pairs: ReadonlyArray<readonly [Promise<unknown>, Promise<unknown>]> = [
-      [decorated.namera.account.detect({ address }), SmartAccount.detect(client, { address })],
-      [
-        decorated.namera.account.isSessionsInstalled({ address }),
-        SmartAccount.isSessionsInstalled(client, { address })
-      ],
-      [decorated.namera.account.getOwners({ address }), SmartAccount.getOwners(client, { address })]
-    ]
-    for (const [viaDecorator, standalone] of pairs) {
-      assert.deepStrictEqual(await outcome(viaDecorator), await outcome(standalone))
-    }
-  })
-
   it("fails as the standalone functions do", async () => {
     // A bundler client without an account: every owner operation refuses it before sending.
     const bundler = createBundlerClient({ client, transport: http(unreachable, { retryCount: 0 }) })
