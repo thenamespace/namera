@@ -84,6 +84,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      checks: read # CI's Required check on the release commit
     outputs:
       pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
     steps:
@@ -117,7 +118,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - run: pnpm check
+      # CI ran every check of `pnpm check` on this commit already (the merge queue, then the push to main), so the
+      # release requires its `Required` check instead of running them again.
+      - name: Require CI to have passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          conclusions=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=Required" \
+            --jq '[.check_runs[] | .conclusion // .status] | join(" ")')
+          case " $conclusions " in
+            *" success "*) echo "CI passed on $SHA" ;;
+            *" in_progress "* | *" queued "*) echo "::error::CI is still running on $SHA; run the release again when it passes"; exit 1 ;;
+            *) echo "::error::CI has not passed on $SHA (Required: ${conclusions:-none}); fix main first"; exit 1 ;;
+          esac
       # Effect's publish build: stripInternal on, pure-call annotations, built declarations re-checked.
       - run: pnpm release:build
 
