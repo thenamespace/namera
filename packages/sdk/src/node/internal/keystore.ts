@@ -6,16 +6,8 @@ import * as fs from "node:fs/promises"
 import * as path from "node:path"
 
 import * as core from "../../internal/core/key/key.ts"
-import {
-  type Encrypted,
-  isEncrypted,
-  type Kdf,
-  make,
-  newKey,
-  restore,
-  sealer,
-  type Store
-} from "../../internal/keystore.ts"
+import { type Encrypted, isEncrypted, type Kdf, restore, sealer } from "../../internal/encryptedKeystore.ts"
+import { make, newKey, type Store } from "../../internal/keystore.ts"
 import type { Key } from "../../keys/Key.ts"
 import * as KeystoreError from "../../keys/KeystoreError.ts"
 

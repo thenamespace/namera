@@ -4,7 +4,8 @@
  * @stability experimental
  * @since 2.0.0
  */
-import type { Kdf, Store } from "../internal/keystore.ts"
+import type { Kdf } from "../internal/encryptedKeystore.ts"
+import type { Store } from "../internal/keystore.ts"
 import * as internal from "./internal/keystore.ts"
 
 /**

@@ -17,6 +17,7 @@ import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 
 import type { Curve } from "../../internal/core/key/key.ts"
+import * as encrypted from "../../internal/encryptedKeystore.ts"
 import * as internal from "../../internal/keystore.ts"
 import type { LocalAccount } from "../../internal/viem/account.ts"
 import type { Key } from "../../keys/Key.ts"
@@ -69,7 +70,7 @@ export const memory: () => Keystore = internal.memory
  */
 export const encryptedJson = (
   options: Keystore_.encryptedJson.Options
-): Effect.Effect<Keystore, KeystoreError.KeystoreError> => Effect.fromResult(internal.encryptedJson(options))
+): Effect.Effect<Keystore, KeystoreError.KeystoreError> => Effect.fromResult(encrypted.encryptedJson(options))
 
 /**
  * What a digest given to a store's `sign` is of; see `Keystore.SignRequest` in the Promise API.
@@ -184,7 +185,7 @@ export const toAccount = (
  * @category conversions
  * @since 2.0.0
  */
-export const toJson: (store: Keystore) => Effect.Effect<string, KeystoreError.KeystoreError> = internal.toJson
+export const toJson: (store: Keystore) => Effect.Effect<string, KeystoreError.KeystoreError> = encrypted.toJson
 
 /**
  * Service that holds the program's key store.

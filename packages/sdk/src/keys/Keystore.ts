@@ -18,6 +18,7 @@
 import * as Result from "effect/Result"
 
 import type { Curve } from "../internal/core/key/key.ts"
+import * as encrypted from "../internal/encryptedKeystore.ts"
 import * as internal from "../internal/keystore.ts"
 import { run, type RunOptions } from "../internal/promise.ts"
 import type { LocalAccount } from "../internal/viem/account.ts"
@@ -41,7 +42,7 @@ export type Keystore = internal.Store
  * @category models
  * @since 2.0.0
  */
-export type Kdf = internal.Kdf
+export type Kdf = encrypted.Kdf
 
 /**
  * Checks whether a value is a `Keystore`.
@@ -101,7 +102,7 @@ export const memory: () => Keystore = internal.memory
  * @since 2.0.0
  */
 export function encryptedJson(options: encryptedJson.Options): Keystore {
-  return Result.getOrThrow(internal.encryptedJson(options))
+  return Result.getOrThrow(encrypted.encryptedJson(options))
 }
 
 /**
@@ -479,7 +480,7 @@ export declare namespace toAccount {
  * @since 2.0.0
  */
 export function toJson(store: Keystore, options?: RunOptions): Promise<string> {
-  return run(internal.toJson(store), options)
+  return run(encrypted.toJson(store), options)
 }
 
 /**
