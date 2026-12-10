@@ -30,18 +30,12 @@ import {
   parseEther,
   toHex
 } from "viem"
-import {
-  entryPoint07Abi,
-  entryPoint07Address,
-  getUserOperationHash,
-  toPackedUserOperation,
-  toSmartAccount,
-  type UserOperation
-} from "viem/account-abstraction"
+import { entryPoint07Abi, entryPoint07Address, getUserOperationHash, toSmartAccount } from "viem/account-abstraction"
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 
-import { bundlerClient, chainOf, refusal, send } from "../chain.test-utils.ts"
+import { chainOf, refusal, send } from "../chain.test-utils.ts"
 import Namera from "../devnet.ts"
+import { associated, banned, tracerOf, traceValidation } from "./erc7562.test-utils.ts"
 
 const DAY = 86_400n
 const token = privateKeyToAccount(generatePrivateKey()).address
@@ -154,72 +148,7 @@ const policies = [AllowPolicy, ArgPolicy, ApprovalPolicy, SpendPolicy, ValuePoli
   (contract) => contract.v1.address.toLowerCase()
 )
 
-// ERC-7562 [OP-011] and [OP-080]: opcodes an entity may not use during validation.
-const banned = new Set([
-  "GASPRICE",
-  "GASLIMIT",
-  "DIFFICULTY",
-  "PREVRANDAO",
-  "TIMESTAMP",
-  "BASEFEE",
-  "BLOCKHASH",
-  "NUMBER",
-  "SELFBALANCE",
-  "BALANCE",
-  "ORIGIN",
-  "GAS",
-  "CREATE",
-  "CREATE2",
-  "COINBASE",
-  "SELFDESTRUCT",
-  "BLOBHASH",
-  "BLOBBASEFEE",
-  "INVALID"
-])
-
-// Records, per step in a policy contract, banned opcodes and storage slots, and every keccak preimage with its hash.
-const tracerOf = (traced: ReadonlyArray<string>) =>
-  `{
-  steps: [], hashes: [], pending: null, policies: ${JSON.stringify(traced)}, banned: ${JSON.stringify([...banned])},
-  step: function(log) {
-    if (this.pending !== null) {
-      this.hashes.push({ input: this.pending, output: log.stack.peek(0).toString(16) });
-      this.pending = null;
-    }
-    var op = log.op.toString();
-    if (op === "KECCAK256") {
-      var offset = log.stack.peek(0).valueOf();
-      var length = log.stack.peek(1).valueOf();
-      this.pending = toHex(log.memory.slice(offset, offset + length));
-    }
-    var address = toHex(log.contract.getAddress()).toLowerCase();
-    if (this.policies.indexOf(address) === -1) return;
-    if (op === "SLOAD" || op === "SSTORE") this.steps.push({ address: address, op: op, slot: log.stack.peek(0).toString(16) });
-    else if (this.banned.indexOf(op) !== -1) this.steps.push({ address: address, op: op });
-  },
-  fault: function() {},
-  result: function() { return { steps: this.steps, hashes: this.hashes }; }
-}`
 const tracer = tracerOf(policies)
-
-type Trace = {
-  readonly steps: ReadonlyArray<{ readonly address: string; readonly op: string; readonly slot?: string }>
-  readonly hashes: ReadonlyArray<{ readonly input: Hex; readonly output: string }>
-}
-
-// A slot is associated with `account` if it is the account's address or `keccak256(account ‖ x) + n`, n < 128.
-const associated = (trace: Trace, account: Hex) => {
-  const prefix = pad(account.toLowerCase() as Hex).toLowerCase()
-  const bases = trace.hashes.filter(({ input }) => input.toLowerCase().startsWith(prefix)).map(({ output }) =>
-    BigInt(`0x${output}`)
-  )
-  return (slot: string) => {
-    const value = BigInt(`0x${slot}`)
-    return value === BigInt(account) || bases.some((base) => value >= base && value - base < 128n)
-  }
-}
-
-type Agent = Awaited<ReturnType<typeof toSmartAccount>>
 
 const setUp = Effect.fnUntraced(function*(sessions: ReadonlyArray<typeof session> = [session]) {
   const chain = yield* chainOf()
@@ -318,42 +247,6 @@ const sessionAccount = Effect.fnUntraced(function*(address: Hex, permissionId: H
       }
     })
   )
-})
-
-// Traces the account's `validateUserOp` of the agent's signed operation for `calls`, as a bundler would.
-const traceValidation = Effect.fnUntraced(function*(
-  agent: Agent,
-  account: Hex,
-  calls: ReadonlyArray<{ readonly to: Hex; readonly data?: Hex; readonly value?: bigint }>,
-  traceWith: string
-) {
-  const chain = yield* chainOf()
-  const bundler = yield* bundlerClient(agent)
-  const prepared = (yield* Effect.promise(() => bundler.prepareUserOperation({ calls: [...calls] }))) as UserOperation<
-    "0.7"
-  >
-  const signature = yield* Effect.promise(() => agent.signUserOperation(prepared) as Promise<Hex>)
-  const operation = { ...prepared, signature }
-  const hash = getUserOperationHash({
-    userOperation: operation,
-    entryPointAddress: entryPoint07Address,
-    entryPointVersion: "0.7",
-    chainId: 31337
-  })
-  const validate = encodeFunctionData({
-    abi: parseAbi([
-      "struct PackedUserOperation { address sender; uint256 nonce; bytes initCode; bytes callData; bytes32 accountGasLimits; uint256 preVerificationGas; bytes32 gasFees; bytes paymasterAndData; bytes signature; }",
-      "function validateUserOp(PackedUserOperation userOp, bytes32 userOpHash, uint256 missingAccountFunds) returns (uint256)"
-    ]),
-    args: [toPackedUserOperation(operation), hash, 0n]
-  })
-  const request = chain.client.request as (args: { method: string; params: unknown }) => Promise<unknown>
-  return (yield* Effect.promise(() =>
-    request({
-      method: "debug_traceCall",
-      params: [{ from: entryPoint07Address, to: account, data: validate }, "latest", { tracer: traceWith }]
-    })
-  )) as Trace
 })
 
 DevnetTest.layer(Namera)("Namera's policies under ERC-7562", (it) => {

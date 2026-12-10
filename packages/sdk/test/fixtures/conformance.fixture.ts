@@ -6,6 +6,7 @@ import {
   KernelAccount,
   Key,
   Keystore,
+  LeanSphincs,
   NameraError,
   Policy,
   Session,
@@ -289,6 +290,13 @@ export const table = (client: ChainClient): Record<string, Conformance> => ({
     failure: {
       promise: (signal) => Keystore.toJson(memory, { signal }),
       effect: () => Effect_.Keystore.toJson(memory)
+    }
+  },
+  "LeanSphincs.fromKeystore": {
+    kind: "async",
+    failure: {
+      promise: (signal) => LeanSphincs.fromKeystore(memory, { id: "missing", signal }),
+      effect: () => Effect_.LeanSphincs.fromKeystore(memory, { id: "missing" })
     }
   },
   "SessionKey.passkey": {

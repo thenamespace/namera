@@ -22,6 +22,12 @@ checksum = "a77ad38d5fbef0ec10d1f4d191698e5fbaa2bffbee5d1aced91a39da5e9b908c"
 integrity = "fa706c8a7caf3426c90f75e6aafa3224b0a6c899b490800cf6944e4ec42f9344"
 
 [[dependencies]]
+name = "lean-sphincs"
+version = "164608f"
+git = "https://github.com/ethereum/lean-sphincs.git"
+rev = "164608fbb6652e77625b1d024ab85a8c738d808e"
+
+[[dependencies]]
 name = "solady"
 version = "0.1.26"
 url = "https://soldeer-revisions.s3.amazonaws.com/solady/0_1_26_25-08-2025_15:30:06_solady.zip"

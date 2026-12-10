@@ -1,5 +1,6 @@
 import { assert } from "@effect/vitest"
 import { External } from "@namera-ai/contracts"
+import { LeanSphincs } from "@namera-ai/sdk"
 import { Grant, Policy, SessionKey } from "@namera-ai/sdk/effect"
 import { ChainClock } from "devnet/effect"
 import { DevnetTest } from "devnet/vitest/effect"
@@ -281,6 +282,27 @@ DevnetTest.layer(Namera)("Grant.toAccount", (it) => {
 
         const { grant } = yield* Grant.installSync(yield* bundlerClient(account), { session })
         assert.isTrue((yield* send(yield* Grant.toAccount(client, { grant, signer: sessionKey }), [call])).success)
+      }))
+
+    // An enable operation carries the session and the owner's 5,646-byte signature: over ERC-7562's 8,192 bytes even
+    // for a small session. The owner's own operations fit, so the owner installs the session and the agent uses it.
+    it.effect("refuses a leanSPHINCS owner's ENABLE operation, and uses the session once the owner installs it", () =>
+      Effect.gen(function*() {
+        const { client } = yield* chainOf()
+        const { session, sessionKey } = yield* sessionWith([transfers, gasLimit])
+        const owner = LeanSphincs.toOwner(LeanSphincs.randomSecretKey())
+        const account = yield* deployedAccount({ owner })
+        const enabling = yield* Grant.toAccount(client, {
+          grant: yield* Grant.create({ account, session }),
+          signer: sessionKey
+        })
+        assert.strictEqual(yield* reasonOf(send(enabling, [transfer(1n)])), "EnableTooLarge")
+
+        const { grant } = yield* Grant.installSync(yield* bundlerClient(account), { session })
+        assert.isTrue(
+          (yield* send(yield* Grant.toAccount(client, { grant, signer: sessionKey }), [transfer(1n)])).success
+        )
+        assert.isTrue(yield* isEnabled(grant))
       }))
 
     it.effect("needs as many signers as the session key's threshold", () =>

@@ -6,15 +6,15 @@
     },
     "owner.ts": {
       "rollup": 57344,
-      "esbuild": 84992
+      "esbuild": 87040
     },
     "index.ts": {
-      "rollup": 128000,
-      "esbuild": 131072
+      "rollup": 134144,
+      "esbuild": 137216
     },
     "effectIndex.ts": {
-      "rollup": 128000,
-      "esbuild": 132096
+      "rollup": 134144,
+      "esbuild": 138240
     },
     "Session.ts": {
       "rollup": 36864,
@@ -33,16 +33,16 @@
       "esbuild": 46080
     },
     "Keystore.ts": {
-      "rollup": 49152,
-      "esbuild": 51200
+      "rollup": 51200,
+      "esbuild": 56320
     },
     "BrowserKeystore.ts": {
       "rollup": 14336,
       "esbuild": 16384
     },
     "NodeKeystore.ts": {
-      "rollup": 47104,
-      "esbuild": 49152
+      "rollup": 49152,
+      "esbuild": 51200
     },
     "ChainError.ts": {
       "rollup": 6144,
@@ -90,7 +90,7 @@
     "budgets": {
       "agentApp.ts": 48128,
       "ownerApp.ts": 40960,
-      "indexApp.ts": 102400
+      "indexApp.ts": 108544
     }
   }
 }

@@ -69,8 +69,9 @@ anything outside it. The [quickstart](https://namera.ai/docs/sdk/quickstart) run
 
 ## Concepts
 
-- **Account:** a Kernel 3.3 smart account, `KernelAccount.from` or `KernelAccount.fromEip7702`, with a key or passkey
-  owner. [Smart accounts](https://namera.ai/docs/sdk/smart-accounts)
+- **Account:** a Kernel 3.3 smart account, `KernelAccount.from` or `KernelAccount.fromEip7702`, with a key, passkey or
+  post-quantum leanSPHINCS owner. [Smart accounts](https://namera.ai/docs/sdk/smart-accounts),
+  [Use a post-quantum owner](https://namera.ai/docs/sdk/use-a-post-quantum-owner)
 - **Session key:** the agent's key, held in a `Keystore` (memory, encrypted JSON, files, OS keychain or WebCrypto).
   [Session keys](https://namera.ai/docs/sdk/session-keys)
 - **Session and policies:** the key, a validity window and `Policy.*` limits: allowed calls, argument checks, spend,

@@ -15,8 +15,10 @@ import {
   storageAt
 } from "../../internal/viem/client.ts"
 import { isWebAuthnAccount, type WebAuthnAccount } from "../../internal/viem/signing.ts"
+import type * as LeanSphincsKeys from "../../keys/LeanSphincs.ts"
 import * as AccountError from "../AccountError.ts"
 import * as Kernel from "./kernel.ts"
+import * as LeanSphincs from "./leanSphincs.ts"
 import * as Passkeys from "./passkeys.ts"
 import { isSessionsInstalled } from "./sessions.ts"
 import type { NameraSmartAccount } from "./smartAccount.ts"
@@ -89,7 +91,7 @@ const isKernelRoot = (client: AccountClient, address: Hex, validator: Hex) =>
 export interface FromAddressOptions {
   readonly client: AccountClient
   readonly address: Hex
-  readonly owner?: Owner | Passkeys.Owner | undefined
+  readonly owner?: Owner | Passkeys.Owner | LeanSphincsKeys.Owner | undefined
   readonly owners?: ReadonlyArray<Owner> | ReadonlyArray<WebAuthnAccount> | undefined
 }
 
@@ -99,7 +101,7 @@ export const fromAddress = Effect.fnUntraced(function*(
 ): Effect.fn.Return<NameraSmartAccount, AccountError.AccountError | ChainError.ChainError> {
   yield* annotate({ chainId: chainIdsOf(options.client) })
   const ref = { type: "unknown", address: options.address } as const
-  const owners: ReadonlyArray<Owner | Passkeys.Owner> = options.owners ??
+  const owners: ReadonlyArray<Owner | Passkeys.Owner | LeanSphincsKeys.Owner> = options.owners ??
     (options.owner === undefined ? [] : [options.owner])
   const [owner] = owners
   if (owner === undefined) {
@@ -116,8 +118,27 @@ export const fromAddress = Effect.fnUntraced(function*(
       break
   }
 
-  // Passkey owners sign through WebAuthnValidator, which an EIP-7702 account cannot have as its owner.
-  if (owners.some((owner) => Passkeys.isOwner(owner))) {
+  // A leanSPHINCS owner signs through LeanSphincsValidator, and passkey owners through WebAuthnValidator, neither of
+  // which an EIP-7702 account can have as its owner.
+  if (LeanSphincs.isOwner(owner)) {
+    if (detected.eip7702) {
+      return yield* AccountError.invalidOptions({
+        account: { type: detected.type, address: options.address },
+        detail: "an EIP-7702 account's owner is its own local key, not a leanSPHINCS key"
+      })
+    }
+    return yield* Kernel.fromValidator(
+      {
+        client: options.client,
+        address: options.address,
+        sessions: false,
+        owner,
+        version: detected.version as Kernel.Version
+      },
+      yield* isKernelRoot(options.client, options.address, LeanSphincs.validator)
+    )
+  }
+  if (owners.some((owner) => Passkeys.isOwner(owner as Owner | Passkeys.Owner))) {
     if (detected.eip7702) {
       return yield* AccountError.invalidOptions({
         account: { type: detected.type, address: options.address },

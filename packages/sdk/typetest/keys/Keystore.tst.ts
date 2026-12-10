@@ -21,7 +21,7 @@ describe("Keystore", () => {
   })
 
   it("names its curves", () => {
-    expect<Key.Curve>().type.toBe<"secp256k1" | "ed25519" | "p256">()
+    expect<Key.Curve>().type.toBe<"secp256k1" | "ed25519" | "p256" | "lean-sphincs">()
     expect<Keystore.Keystore["prehash"]>().type.toBe<"sha256" | undefined>()
   })
 })

@@ -1,4 +1,4 @@
-import { BundlerError, NameraError } from "@namera-ai/sdk"
+import { BundlerError, type LeanSphincs, NameraError } from "@namera-ai/sdk"
 import { KernelAccount, Policy } from "@namera-ai/sdk/effect"
 import { Devnet } from "devnet/effect"
 import { Effect } from "effect"
@@ -55,7 +55,7 @@ export const send = Effect.fnUntraced(function*(
 /** A funded Kernel account with Smart Sessions, deployed by its factory unless `deploy` is false. */
 export const deployedAccount = Effect.fnUntraced(function*(
   options: {
-    readonly owner?: PrivateKeyAccount | WebAuthnAccount
+    readonly owner?: PrivateKeyAccount | WebAuthnAccount | LeanSphincs.Owner
     readonly on?: ChainName
     readonly deploy?: boolean
   } = {}

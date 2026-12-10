@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect"
 import * as ChainError from "../../ChainError.ts"
 import type { Call } from "../../internal/core/account/erc7579.ts"
 import * as Kernel from "../../internal/core/account/kernel.ts"
+import * as LeanSphincsCore from "../../internal/core/account/leanSphincs.ts"
 import * as WebAuthn from "../../internal/core/account/webauthn.ts"
 import { annotate, chainIdsOf, traced } from "../../internal/span.ts"
 import type { Hex, Owner, ReadClient } from "../../internal/viem/client.ts"
@@ -13,7 +14,9 @@ import {
   type TransactionReceipt,
   waitForUserOperationReceipt
 } from "../../internal/viem/smartAccount.ts"
+import type * as LeanSphincsKeys from "../../keys/LeanSphincs.ts"
 import * as AccountError from "../AccountError.ts"
+import * as LeanSphincs from "./leanSphincs.ts"
 import { getOwners, type Kind, kindOf, type OwnerRef, type OwnerSet, same } from "./owners.ts"
 import * as Passkeys from "./passkeys.ts"
 import type { NameraSmartAccount } from "./smartAccount.ts"
@@ -27,6 +30,7 @@ interface Target {
   readonly ref: AccountError.Options["account"]
   readonly keys: Extract<OwnerSet, { readonly type: "key" }> | undefined
   readonly passkeys: Extract<OwnerSet, { readonly type: "passkey" }> | undefined
+  readonly leanSphincs: Extract<OwnerSet, { readonly type: "leanSphincs" }> | undefined
 }
 
 const target = Effect.fnUntraced(function*(
@@ -42,7 +46,8 @@ const target = Effect.fnUntraced(function*(
     account,
     ref,
     keys: sets.find((set) => set.type === "key") as Target["keys"],
-    passkeys: sets.find((set) => set.type === "passkey") as Target["passkeys"]
+    passkeys: sets.find((set) => set.type === "passkey") as Target["passkeys"],
+    leanSphincs: sets.find((set) => set.type === "leanSphincs") as Target["leanSphincs"]
   }
 })
 
@@ -60,6 +65,20 @@ const noPasskeys = (target: Target, operation: string) =>
     account: target.ref,
     operation,
     detail: "it has no passkey owners; add them with `addOwnerValidator`"
+  })
+
+const noLeanSphincs = (target: Target, operation: string) =>
+  AccountError.operationNotSupported({
+    account: target.ref,
+    operation,
+    detail: "it has no leanSPHINCS owner; add one with `addOwnerValidator`"
+  })
+
+const singleLeanSphincs = (target: Target, operation: string) =>
+  AccountError.operationNotSupported({
+    account: target.ref,
+    operation,
+    detail: "LeanSphincsValidator holds one key: change it with `replaceOwner`"
   })
 
 const singleKey = (target: Target, operation: string) =>
@@ -81,6 +100,7 @@ export const addOwnerCalls = Effect.fnUntraced(function*(
   const operation = "add an owner"
   const t = yield* target(account, operation)
   const kind = kindOf(owner)
+  if (kind.type === "leanSphincs") return yield* singleLeanSphincs(t, operation)
 
   if (kind.type === "passkey") {
     if (t.passkeys === undefined) return yield* noPasskeys(t, operation)
@@ -109,6 +129,7 @@ export const removeOwnerCalls = Effect.fnUntraced(function*(
   const operation = "remove an owner"
   const t = yield* target(account, operation)
   const kind = kindOf(owner)
+  if (kind.type === "leanSphincs") return yield* singleLeanSphincs(t, operation)
 
   if (kind.type === "passkey") {
     if (t.passkeys === undefined) return yield* noPasskeys(t, operation)
@@ -176,6 +197,18 @@ export const replaceOwnerCalls = Effect.fnUntraced(function*(
   const t = yield* target(account, operation)
   const [old, next] = [kindOf(options.owner), kindOf(options.with)]
 
+  if (old.type === "leanSphincs" && next.type === "leanSphincs") {
+    if (t.leanSphincs === undefined) return yield* noLeanSphincs(t, operation)
+    if (!same(t.leanSphincs.publicKey, old.publicKey)) {
+      return yield* AccountError.ownerNotFound({ account: t.ref, owner: old.publicKey })
+    }
+    if (same(old.publicKey, next.publicKey)) {
+      return yield* AccountError.ownerExists({ account: t.ref, owner: next.publicKey })
+    }
+    const checked = yield* LeanSphincs.fromOwner(next, t.ref)
+    return [{ to: t.leanSphincs.validator, data: LeanSphincsCore.encodeSetPublicKey(checked.publicKey) }]
+  }
+
   if (old.type === "passkey" && next.type === "passkey") {
     if (t.passkeys === undefined) return yield* noPasskeys(t, operation)
     const { passkeys, threshold, validator } = t.passkeys
@@ -201,7 +234,8 @@ export const replaceOwnerCalls = Effect.fnUntraced(function*(
   if (old.type !== "key" || next.type !== "key") {
     return yield* AccountError.invalidOptions({
       account: t.ref,
-      detail: "replace a key with a key or a passkey with a passkey; add another kind with `addOwnerValidator`"
+      detail:
+        "replace an owner with one of its kind (a key, a passkey or a leanSPHINCS key); add another kind with `addOwnerValidator`"
     })
   }
   if (t.keys === undefined) return yield* noKeys(t, operation)
@@ -224,19 +258,32 @@ export const replaceOwnerCalls = Effect.fnUntraced(function*(
 })
 
 /**
- * The calls that give the account a second kind of owner: passkeys on an account owned by a key, or a key on one
- * owned by passkeys.
+ * The calls that give the account another kind of owner: passkeys, a key or a leanSPHINCS key, next to the kinds it
+ * has.
  *
  * @internal
  */
 export const addOwnerValidatorCalls = Effect.fnUntraced(function*(
   account: NameraSmartAccount,
-  owner: Hex | Owner | Passkeys.Owner
+  owner: Hex | Owner | Passkeys.Owner | LeanSphincsKeys.Owner
 ): Effect.fn.Return<ReadonlyArray<Call>, AccountError.AccountError | ChainError.ChainError> {
   const operation = "add an owner validator"
   const t = yield* target(account, operation)
 
-  if (typeof owner !== "string" && Passkeys.isOwner(owner)) {
+  if (typeof owner !== "string" && LeanSphincs.isOwner(owner)) {
+    if (t.leanSphincs !== undefined) {
+      return yield* AccountError.operationNotSupported({
+        account: t.ref,
+        operation,
+        detail: "it already has a leanSPHINCS owner; change it with `replaceOwner`"
+      })
+    }
+    const { publicKey } = yield* LeanSphincs.fromOwner(owner, t.ref)
+    return [self(t, Kernel.installValidatorData(LeanSphincs.validator, publicKey))]
+  }
+
+  const keyOrPasskeys = owner as Hex | Owner | Passkeys.Owner
+  if (typeof keyOrPasskeys !== "string" && Passkeys.isOwner(keyOrPasskeys)) {
     if (t.passkeys !== undefined) {
       return yield* AccountError.operationNotSupported({
         account: t.ref,
@@ -244,11 +291,11 @@ export const addOwnerValidatorCalls = Effect.fnUntraced(function*(
         detail: "it already has passkey owners; add passkeys with `addOwner`"
       })
     }
-    const data = Passkeys.installData(yield* Passkeys.fromOwner(owner, t.ref))
+    const data = Passkeys.installData(yield* Passkeys.fromOwner(keyOrPasskeys, t.ref))
     return [self(t, Kernel.installValidatorData(Passkeys.validator, data))]
   }
 
-  const key = kindOf(owner as Hex | Owner) as Extract<Kind, { readonly type: "key" }>
+  const key = kindOf(keyOrPasskeys as Hex | Owner) as Extract<Kind, { readonly type: "key" }>
   if (t.keys !== undefined) {
     return yield* AccountError.operationNotSupported({
       account: t.ref,

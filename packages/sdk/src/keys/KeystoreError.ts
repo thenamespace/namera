@@ -61,8 +61,8 @@ export class Locked extends Data.TaggedError("Locked")<{ readonly detail?: strin
  * @since 2.0.0
  */
 export class CurveUnsupported extends Data.TaggedError("CurveUnsupported")<{
-  readonly curve: "secp256k1" | "ed25519" | "p256"
-  readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256">
+  readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs"
+  readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256" | "lean-sphincs">
   readonly detail?: string
   readonly cause?: unknown
 }> {
@@ -152,7 +152,7 @@ export class InvalidDigest extends Data.TaggedError("InvalidDigest")<{
  */
 export class InvalidKey extends Data.TaggedError("InvalidKey")<{
   readonly id: string
-  readonly curve: "secp256k1" | "ed25519" | "p256"
+  readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs"
   readonly detail?: string
   readonly cause?: unknown
 }> {
@@ -384,8 +384,8 @@ export const locked = (options: Options = {}): KeystoreError => make(new Locked(
  */
 export const curveUnsupported = (
   options: Options & {
-    readonly curve: "secp256k1" | "ed25519" | "p256"
-    readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256"> | undefined
+    readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs"
+    readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256" | "lean-sphincs"> | undefined
   }
 ): KeystoreError =>
   make(
@@ -435,7 +435,7 @@ export const unavailable = (options: Options = {}): KeystoreError =>
  * @since 2.0.0
  */
 export const invalidKey = (
-  options: Options & { readonly id: string; readonly curve: "secp256k1" | "ed25519" | "p256" }
+  options: Options & { readonly id: string; readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs" }
 ): KeystoreError => make(new InvalidKey({ ...reasonFields(options), id: options.id, curve: options.curve }), options)
 
 /**

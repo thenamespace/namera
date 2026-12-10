@@ -19,6 +19,7 @@
     "---Validators---",
     "ecdsa-session-validator",
     "webauthn-validator",
+    "lean-sphincs-validator",
     "---Execution policies---",
     "session-hook",
     "write-an-execution-policy",
