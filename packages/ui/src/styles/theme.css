@@ -5,14 +5,14 @@
 :root {
   color-scheme: dark;
 
-  /* Neutrals: black canvas, cool greys for controls and panels. Every fill is opaque. */
-  --ink-0: #000000;
-  --ink-1: #0e0f11;
-  --ink-2: #141517;
-  --ink-3: #18191c;
-  --ink-4: #1f2225;
-  --ink-5: #293034;
-  --line-1: #1c2023;
+  /* Neutrals: near-black canvas, cool greys for controls and panels. Every fill is opaque. */
+  --ink-0: #08090a;
+  --ink-1: #0f1012;
+  --ink-2: #141618;
+  --ink-3: #191b1e;
+  --ink-4: #212427;
+  --ink-5: #2a3135;
+  --line-1: #1e2225;
   --line-2: rgb(176 199 217 / 0.145);
   --line-3: rgb(202 236 255 / 0.22);
   --fg-1: #f0f0f0;

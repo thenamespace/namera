@@ -6,40 +6,40 @@ import { useEffect, useId, useState } from "react"
 
 const theme = {
   darkMode: true,
-  background: "#000000",
+  background: "#08090a",
   fontFamily: "'ABC Favorit', sans-serif",
   fontSize: "14px",
-  primaryColor: "#141517",
+  primaryColor: "#141618",
   primaryTextColor: "#f0f0f0",
   primaryBorderColor: "#3a3e46",
-  secondaryColor: "#18191c",
-  tertiaryColor: "#0e0f11",
+  secondaryColor: "#191b1e",
+  tertiaryColor: "#0f1012",
   lineColor: "#6e7679",
   textColor: "#a1a4a5",
-  mainBkg: "#141517",
+  mainBkg: "#141618",
   nodeBorder: "#3a3e46",
-  clusterBkg: "#0e0f11",
+  clusterBkg: "#0f1012",
   clusterBorder: "#1c2023",
-  edgeLabelBackground: "#0e0f11",
+  edgeLabelBackground: "#0f1012",
   // Sequence diagrams.
-  actorBkg: "#141517",
+  actorBkg: "#141618",
   actorBorder: "#3a3e46",
   actorTextColor: "#f0f0f0",
   actorLineColor: "#2a2e33",
   signalColor: "#a1a4a5",
   signalTextColor: "#f0f0f0",
-  labelBoxBkgColor: "#141517",
+  labelBoxBkgColor: "#141618",
   labelBoxBorderColor: "#3a3e46",
   labelTextColor: "#f0f0f0",
-  noteBkgColor: "#18191c",
+  noteBkgColor: "#191b1e",
   noteBorderColor: "#2a2e33",
   noteTextColor: "#c9cbce",
-  activationBkgColor: "#18191c",
+  activationBkgColor: "#191b1e",
   activationBorderColor: "#3a3e46",
   sequenceNumberColor: "#000000",
   // State diagrams.
   labelColor: "#f0f0f0",
-  altBackground: "#0e0f11"
+  altBackground: "#0f1012"
 }
 
 export function Mermaid({ chart }: { readonly chart: string }) {

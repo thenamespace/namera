@@ -45,7 +45,7 @@ export type TileKind = "mcp" | "passkey" | "sdk"
  * A 3D object tile above a section title, as a recorded loop rather than a live canvas, so the page runs no WebGL
  * for it. Its still holds the place; the video loads once the tile nears the screen and fades in when it plays.
  * Under reduced motion only the still shows. The recording includes the tile's glow, a sixth of its size past each
- * edge, on the page's black.
+ * edge, on black; lighten blends that black into the page's canvas.
  */
 export function Tile3D({ kind, size = 104 }: { readonly kind: TileKind; readonly size?: number }) {
   const box = useRef<HTMLDivElement>(null)
@@ -62,7 +62,7 @@ export function Tile3D({ kind, size = 104 }: { readonly kind: TileKind; readonly
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
-  const frame = "absolute -inset-[16%] size-[132%] max-w-none"
+  const frame = "absolute -inset-[16%] size-[132%] max-w-none mix-blend-lighten"
   return (
     <div ref={box} aria-hidden="true" className="relative" style={{ width: size, height: size }}>
       <img src={`/tiles/${kind}.webp`} alt="" width={410} height={410} loading="lazy" className={frame} />

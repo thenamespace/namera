@@ -39,7 +39,7 @@ export function BuiltWith() {
               params={{ slug: project.slug }}
               data-cta={`ecosystem-project:${project.slug}`}
               aria-label={`${project.name}: read the story`}
-              className="group relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[24px] bg-black no-underline shadow-hairline transition-shadow duration-(--duration-base) hover:shadow-[inset_0_0_0_1px_var(--line-3)] focus-visible:focus-ring"
+              className="group relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[24px] bg-ink-0 no-underline shadow-hairline transition-shadow duration-(--duration-base) hover:shadow-[inset_0_0_0_1px_var(--line-3)] focus-visible:focus-ring"
             >
               {/* A thin highlight along the top edge. */}
               <span
