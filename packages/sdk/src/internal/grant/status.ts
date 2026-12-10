@@ -120,7 +120,7 @@ const limitStatuses = (
  *
  * @internal
  */
-export const chainStatus = Effect.fnUntraced(function*(
+const chainStatus = Effect.fnUntraced(function*(
   client: ReadClient,
   grant: core.Grant
 ): Effect.fn.Return<ChainStatus, ChainError.ChainError | GrantError.GrantError> {

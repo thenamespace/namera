@@ -50,7 +50,7 @@ const limitTypes: ReadonlyArray<string> = ["spend", "value", "rateLimit", "gas"]
  *
  * @internal
  */
-export const renewedSession = (
+const renewedSession = (
   grant: core.Grant,
   options: Renewal
 ): Result.Result<Session, GrantError.GrantError | SessionError.SessionError> => {

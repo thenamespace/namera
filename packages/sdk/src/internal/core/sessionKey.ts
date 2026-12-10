@@ -118,7 +118,7 @@ export const passkey = (
  * The config `ECDSASessionValidator` reads: `uint8 threshold ‖ signer (20 bytes) × n`, packed (21 bytes for 1-of-1,
  * one storage slot in Smart Sessions).
  */
-export const encodeConfig = (sessionKey: EcdsaSessionKey): `0x${string}` =>
+const encodeConfig = (sessionKey: EcdsaSessionKey): `0x${string}` =>
   Hex.concat(Hex.fromNumber(sessionKey.threshold, { size: 1 }), ...sessionKey.signers).toLowerCase() as Hex.Hex
 
 /**

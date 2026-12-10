@@ -149,7 +149,7 @@ export interface Changes {
  *
  * @internal
  */
-export const updatedSession = (
+const updatedSession = (
   grant: core.Grant,
   options: Changes
 ): Result.Result<Session, GrantError.GrantError | SessionError.SessionError> => {

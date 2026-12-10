@@ -18,7 +18,7 @@ const EXECUTE = "0xe9ae5c53"
  *
  * @internal
  */
-export const SESSION_HOOK_TAG: Hex.Hex = Hash.keccak256(Hex.fromString("namera.session-hook.tag"))
+const SESSION_HOOK_TAG: Hex.Hex = Hash.keccak256(Hex.fromString("namera.session-hook.tag"))
 
 /**
  * A call as a policy sees it: target, value and data, all present.

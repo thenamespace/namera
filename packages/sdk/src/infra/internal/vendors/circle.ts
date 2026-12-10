@@ -39,7 +39,7 @@ export interface Options {
  *
  * @internal
  */
-export const DEFAULT_MAX_AMOUNT = BigInt(1_000_000)
+const DEFAULT_MAX_AMOUNT = BigInt(1_000_000)
 
 interface Operation {
   readonly chainId: number

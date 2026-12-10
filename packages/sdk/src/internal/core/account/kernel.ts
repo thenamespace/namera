@@ -37,7 +37,7 @@ const validatorId = (validator: Hex.Hex) => Hex.concat("0x01", validator)
  *
  * @internal
  */
-export const validatorInstallData = (
+const validatorInstallData = (
   validatorData: Hex.Hex,
   hook?: { readonly address: Hex.Hex; readonly data: Hex.Hex } | undefined
 ): Hex.Hex =>

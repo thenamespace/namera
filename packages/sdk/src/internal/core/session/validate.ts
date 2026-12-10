@@ -40,7 +40,7 @@ export interface ValidateOptions {
  *
  * @internal
  */
-export const MAX_VALIDATOR_DATA = 2304
+const MAX_VALIDATOR_DATA = 2304
 
 /**
  * Smart Sessions' sets (a session's actions, each list of policies) hold at most 127 entries: the storage ERC-7562
@@ -48,35 +48,35 @@ export const MAX_VALIDATOR_DATA = 2304
  *
  * @internal
  */
-export const MAX_SET_ENTRIES = 127
+const MAX_SET_ENTRIES = 127
 
 /**
  * SessionHook runs at most 8 execution policies per session.
  *
  * @internal
  */
-export const MAX_EXECUTION_POLICIES = 8
+const MAX_EXECUTION_POLICIES = 8
 
 /**
  * `ArgPolicy`'s largest offset, which stands for the call's value: argument offsets are below it (216 bits stored).
  *
  * @internal
  */
-export const MAX_ARG_OFFSET = BigInt(2) ** BigInt(216) - BigInt(1)
+const MAX_ARG_OFFSET = BigInt(2) ** BigInt(216) - BigInt(1)
 
 /**
  * The words one `ArgPolicy` configuration holds: a word per rule and per reference.
  *
  * @internal
  */
-export const MAX_ARG_WORDS = 65_535
+const MAX_ARG_WORDS = 65_535
 
 /**
  * The limits one `SpendPolicy` configuration holds.
  *
  * @internal
  */
-export const MAX_SPEND_LIMITS = 32_767
+const MAX_SPEND_LIMITS = 32_767
 
 const argRules = AbiParameters.from(["(uint8 condition, uint256 offset, bytes32[] refs)[]"])
 

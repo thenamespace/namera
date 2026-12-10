@@ -10,8 +10,12 @@ import { hashMessage, hashTypedData, ownerSigner } from "../../internal/viem/sig
 import * as AccountError from "../AccountError.ts"
 import * as Passkeys from "./passkeys.ts"
 import { sessionModules } from "./sessionModules.ts"
-import { DUMMY_ECDSA_SIGNATURE } from "./signatures.ts"
 import { define, type NameraSmartAccount, requireChain } from "./smartAccount.ts"
+
+// A 65-byte ECDSA signature of the right shape for gas estimation: validators recover it to a random signer without
+// reverting, so the bundler can simulate validation.
+const DUMMY_ECDSA_SIGNATURE =
+  "0xfffffffffffffffffffffffffffffff0000000000000000000000000000000007aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1c"
 
 /** The Kernel versions Namera supports. */
 export type Version = keyof typeof External.kernel

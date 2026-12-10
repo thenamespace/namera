@@ -37,7 +37,7 @@ export const DEFAULT_PAYMASTER_VERIFICATION_GAS = BigInt(150_000)
  *
  * @internal
  */
-export const VERIFICATION_MARGIN = BigInt(5_000)
+const VERIFICATION_MARGIN = BigInt(5_000)
 
 /**
  * Adjusts Candide's estimate: adds `VERIFICATION_MARGIN` to the verification gas, and fills the paymaster gas its

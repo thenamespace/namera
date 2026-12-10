@@ -7,7 +7,7 @@
 import * as Clock from "effect/Clock"
 import * as Effect from "effect/Effect"
 
-import { secondsFromMillis } from "../internal/core/session.ts"
+import { secondsFromMillis } from "../internal/core/seconds.ts"
 import * as erc7715 from "../internal/core/session/erc7715.ts"
 import * as internal from "../internal/session/session.ts"
 import * as Session_ from "../Session.ts"

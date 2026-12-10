@@ -75,7 +75,7 @@ export interface ChainEntry {
  *
  * @internal
  */
-export const signedSession = (entry: ChainEntry) => {
+const signedSession = (entry: ChainEntry) => {
   const { compiled } = entry
   const fallback = (selector: string) =>
     compiled.actions.some((action) =>
