@@ -9,6 +9,7 @@
   "scripts": {
     "api-snapshot": "node scripts/bin.ts api-snapshot",
     "build": "tsc -b tsconfig.packages.json && pnpm --recursive --parallel --filter \"./packages/*\" --filter \"./apps/*\" run build",
+    "build:packages": "tsc -b tsconfig.packages.json && pnpm --recursive --parallel --filter \"./packages/*\" run build",
     "bundle-size": "node scripts/bin.ts bundle-size",
     "changeset": "changeset",
     "check": "pnpm format:check && pnpm lint && pnpm ox-pin && pnpm docs:check && pnpm typecheck && pnpm circular && pnpm --filter @namera-ai/contracts-sol build && pnpm test && pnpm test:types && pnpm test:docs && pnpm test:contracts && pnpm codegen:check && pnpm build && pnpm check:dist && pnpm api-snapshot --check && pnpm bundle-size && pnpm type-cost && pnpm pack:check",
@@ -34,7 +35,7 @@
     "posthog:apply": "node scripts/bin.ts posthog apply",
     "posthog:plan": "node scripts/bin.ts posthog apply --dry-run",
     "prepare": "lefthook install && effect-tsgo patch",
-    "release:build": "node scripts/bin.ts release strip-internal && pnpm clean && pnpm build && pnpm check:dist",
+    "release:build": "node scripts/bin.ts release strip-internal && pnpm clean && pnpm build:packages && pnpm check:dist",
     "release:check": "node scripts/bin.ts release check",
     "release:pack": "changeset pack --out-dir tmp/release",
     "release:smoke": "node scripts/bin.ts release smoke",
