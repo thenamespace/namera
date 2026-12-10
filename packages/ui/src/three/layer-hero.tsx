@@ -279,7 +279,7 @@ function Rig({ stage }: { readonly stage: RefObject<HTMLElement | null> | undefi
 function Scene(props: SceneProps) {
   return (
     <>
-      <color attach="background" args={["#000"]} />
+      <color attach="background" args={["#08090a"]} />
       <Rig stage={props.stage} />
       <Studio tint="#8a90a3" bounce={1.2} />
       <Stack {...props} />

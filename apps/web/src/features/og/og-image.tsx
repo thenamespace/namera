@@ -105,8 +105,8 @@ function FeatureCard(
         height: "100%",
         display: "flex",
         position: "relative",
-        // Plain black: a pool of light behind the tile would show its square corners.
-        backgroundColor: "#000000"
+        // The canvas colour, plain: a pool of light behind the tile would show its square corners.
+        backgroundColor: "#08090a"
       }}
     >
       <div style={{ position: "absolute", left: 80, top: 72, display: "flex" }}>
@@ -133,7 +133,7 @@ function FeatureCard(
       </div>
       {image !== undefined && (
         heroMark === true
-          // The still is on pure black, as the card is, and the mark fills about half of it: drawn a little larger.
+          // The still is on the canvas colour, as the card is, and the mark fills about half of it: drawn a little larger.
           ? <img src={image} alt="" width={470} height={470} style={{ position: "absolute", right: 50, top: 80 }} />
           : <img src={image} alt="" width={360} height={360} style={{ position: "absolute", right: 96, top: 135 }} />
       )}
@@ -151,7 +151,7 @@ export function OgImage(props: OgContent & { readonly image: string | undefined 
         height: "100%",
         display: "flex",
         position: "relative",
-        backgroundColor: "#000000",
+        backgroundColor: "#08090a",
         backgroundImage: pool("20%", "45%", 0.055)
       }}
     >

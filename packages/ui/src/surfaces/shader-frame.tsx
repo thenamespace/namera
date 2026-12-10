@@ -5,10 +5,10 @@ import { cn } from "../lib/cn.ts"
 
 /** Theme colours as hex, for shader uniforms that can't read CSS variables. Mirrors `theme.css`. */
 export const shaderColors = {
-  ink0: "#000000",
-  ink2: "#141517",
-  ink4: "#1f2225",
-  ink5: "#293034",
+  ink0: "#08090a",
+  ink2: "#141618",
+  ink4: "#212427",
+  ink5: "#2a3135",
   fg1: "#f0f0f0",
   fg2: "#a1a4a5",
   fg3: "#6e7679",

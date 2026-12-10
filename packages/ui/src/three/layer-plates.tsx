@@ -13,7 +13,7 @@ import { ADDITIVE } from "./sprites.tsx"
 const HEAT = new THREE.Color(TINT)
 const DUMMY = new THREE.Object3D()
 const SCRATCH = new THREE.Color()
-const FROST_BACKGROUND = new THREE.Color("#000000")
+const FROST_BACKGROUND = new THREE.Color("#08090a")
 
 interface PlateLabelProps {
   readonly text: string

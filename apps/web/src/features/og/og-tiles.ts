@@ -44,7 +44,7 @@ function publicImage(path: string): Promise<string | undefined> {
 /** The tile still as a data URL, or `undefined` if the file is missing. */
 export const tileImage = (kind: TileKind): Promise<string | undefined> => publicImage(`og-tiles/${kind}.webp`)
 
-/** The hero's 3D mark, a still of the landing page's scene on pure black, as a data URL. */
+/** The hero's 3D mark, a still of the landing page's scene on the canvas colour, as a data URL. */
 export const heroMarkImage = (): Promise<string | undefined> => publicImage("hero/mark.webp")
 
 /** Which tile a docs page shows, from the words in its path; the first rule that matches wins. */
