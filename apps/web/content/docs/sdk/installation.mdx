@@ -1,8 +1,8 @@
 ---
 title: Installation
-description: "Install the Namera SDK, @namera-ai/sdk@rc, with its viem and effect peers, check your runtime and TypeScript settings, and pick the right entry point."
-summary: "Add @namera-ai/sdk@rc with its viem and effect peers, then pick the right entry point."
-prompt: "Read https://namera.ai/docs/sdk/installation.md. Install @namera-ai/sdk@rc with its viem and effect peers using this project's package manager, and add an optional peer only if we use the feature that needs it. Check that tsconfig uses strict mode and a moduleResolution that reads the exports map, then run the page's check script."
+description: "Install the Namera SDK, @namera-ai/sdk, with its viem and effect peers, check your runtime and TypeScript settings, and pick the right entry point."
+summary: "Add @namera-ai/sdk with its viem and effect peers, then pick the right entry point."
+prompt: "Read https://namera.ai/docs/sdk/installation.md. Install @namera-ai/sdk with its viem and effect peers using this project's package manager, and add an optional peer only if we use the feature that needs it. Check that tsconfig uses strict mode and a moduleResolution that reads the exports map, then run the page's check script."
 type: guide
 ---
 
@@ -15,35 +15,34 @@ This guide installs `@namera-ai/sdk` and explains what each of its entry points 
 
 ## Install the SDK
 
-Version 2 is a release candidate, published under the npm `rc` tag. The `latest` tag still points to version 1,
-which is not compatible.
+Version 2 is not compatible with version 1. If the project has `@namera-ai/sdk` 1.x, replace it.
 
 <Tabs items={["pnpm","npm","yarn","bun"]}>
 <Tab value="pnpm">
 
 ```sh
-pnpm add @namera-ai/sdk@rc viem
+pnpm add @namera-ai/sdk viem
 ```
 
 </Tab>
 <Tab value="npm">
 
 ```sh
-npm install @namera-ai/sdk@rc viem
+npm install @namera-ai/sdk viem
 ```
 
 </Tab>
 <Tab value="yarn">
 
 ```sh
-yarn add @namera-ai/sdk@rc viem effect
+yarn add @namera-ai/sdk viem effect
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```sh
-bun add @namera-ai/sdk@rc viem
+bun add @namera-ai/sdk viem
 ```
 
 </Tab>
@@ -159,10 +158,6 @@ secp256k1
 ```
 
 ## Troubleshooting
-
-### Version 1 was installed
-
-`pnpm add @namera-ai/sdk` without a tag installs version 1 from `latest`. Install `@namera-ai/sdk@rc`.
 
 ### A browser bundle fails on `node:fs/promises`
 

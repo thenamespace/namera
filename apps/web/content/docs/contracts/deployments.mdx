@@ -2,7 +2,7 @@
 title: Deployments
 description: "Every Namera contract's CREATE2 address, the chains it is deployed on, from Base and Arbitrum to Arc and Tempo, and how to read them from @namera-ai/contracts."
 summary: "CREATE2 addresses for every contract, the chains they run on, and how to read them in code."
-prompt: "Read https://namera.ai/docs/contracts/deployments.md. Replace any hard-coded Namera contract addresses or ABIs in this project with imports from @namera-ai/contracts@rc, using the contract subpath exports where bundle size matters. Check v1.deployments for each chain we use, and show me the diff."
+prompt: "Read https://namera.ai/docs/contracts/deployments.md. Replace any hard-coded Namera contract addresses or ABIs in this project with imports from @namera-ai/contracts, using the contract subpath exports where bundle size matters. Check v1.deployments for each chain we use, and show me the diff."
 type: concept
 ---
 
@@ -33,6 +33,7 @@ every chain, and on Etherscan where Etherscan covers the chain:
 
 | Chain | Chain id |
 | --- | --- |
+| Ethereum | 1 |
 | Base | 8453 |
 | Arbitrum One | 42161 |
 | OP Mainnet | 10 |
@@ -51,9 +52,6 @@ every chain, and on Etherscan where Etherscan covers the chain:
 | Arc testnet | 5042002 |
 | Tempo testnet | 42431 |
 
-Ethereum mainnet is planned next. The contracts are not deployed there yet. See
-[Supported chains](/docs/sdk/supported-chains).
-
 The contracts build on two external systems with fixed addresses: EntryPoint v0.7 at
 `0x0000000071727De22E5E9d8BAf0edAc6f37da032`, and Kernel 3.3, whose factory is
 `0x2577507b78c2008Ff367261CB6285d44ba5eF2E9`.
@@ -71,9 +69,8 @@ The address of a contract is `CREATE2(factory, keccak256(label), keccak256(initc
 Anyone can deploy the same initcode through the factory, and it lands at the same address. Code at one of these
 addresses can only have come from Namera's initcode.
 
-During the release candidate, labels stay at `v1`. A contract whose code changes is redeployed under the same label
-to a new address. From the first stable release, changed code gets a new label, such as `namera.spend-policy.v2`, and
-therefore a new address. A label is then never reused.
+Every contract is at `v1`. Changed code gets a new label, such as `namera.spend-policy.v2`, and therefore a new
+address. A label is never reused.
 
 ## Deployment records
 
@@ -88,7 +85,7 @@ ran there.
 the records. Each contract is a namespace with one export per version.
 
 ```sh
-pnpm add @namera-ai/contracts@rc viem
+pnpm add @namera-ai/contracts viem
 ```
 
 ```ts title="addresses.ts"
@@ -115,7 +112,7 @@ import { addressV1 } from "@namera-ai/contracts/SmartSession"
 addressV1 // => "0x32651a86C9da0C494f6DE9F0A681c5f083f999f4"
 ```
 
-The package is `@stability experimental`: its shape may change before the stable release. The types are
+The package is `@stability experimental`: its shape may change in a minor release. The types are
 `Contract.Version`, `Contract.Deployment` and `Contract.Compiler`.
 
 ## Next steps

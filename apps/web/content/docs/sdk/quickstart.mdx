@@ -2,7 +2,7 @@
 title: Quickstart
 description: "Build a Kernel smart account, define a session with USDC and gas limits, sign a Namera grant and send an AI agent's first ERC-4337 operation on Base Sepolia."
 summary: "Build an account, sign a grant with USDC and gas limits, and send an operation on Base Sepolia."
-prompt: "Read https://namera.ai/docs/sdk/quickstart.md and follow it in this project on Base Sepolia. Install @namera-ai/sdk@rc, build the owner's account, define a session with a USDC transfer limit, a daily spend limit and a gas limit, sign the grant, and send the agent's first operation. Load OWNER_KEY, AGENT_KEY and PIMLICO_API_KEY from the environment and never print them."
+prompt: "Read https://namera.ai/docs/sdk/quickstart.md and follow it in this project on Base Sepolia. Install @namera-ai/sdk, build the owner's account, define a session with a USDC transfer limit, a daily spend limit and a gas limit, sign the grant, and send the agent's first operation. Load OWNER_KEY, AGENT_KEY and PIMLICO_API_KEY from the environment and never print them."
 type: tutorial
 ---
 
@@ -25,34 +25,34 @@ Create a folder with a `package.json` that marks it as an ES module.
 }
 ```
 
-Install the SDK and its peers. The release candidate is published under the `rc` tag.
+Install the SDK and its peers.
 
 <Tabs items={["pnpm","npm","yarn","bun"]}>
 <Tab value="pnpm">
 
 ```sh
-pnpm add @namera-ai/sdk@rc viem
+pnpm add @namera-ai/sdk viem
 ```
 
 </Tab>
 <Tab value="npm">
 
 ```sh
-npm install @namera-ai/sdk@rc viem
+npm install @namera-ai/sdk viem
 ```
 
 </Tab>
 <Tab value="yarn">
 
 ```sh
-yarn add @namera-ai/sdk@rc viem effect
+yarn add @namera-ai/sdk viem effect
 ```
 
 </Tab>
 <Tab value="bun">
 
 ```sh
-bun add @namera-ai/sdk@rc viem
+bun add @namera-ai/sdk viem
 ```
 
 </Tab>

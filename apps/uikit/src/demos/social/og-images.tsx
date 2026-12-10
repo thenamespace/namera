@@ -25,7 +25,7 @@ const PRESETS: ReadonlyArray<Preset> = [
         dy: -2
       },
       object: { id: pickObject("key", "shield"), size: 0.86 },
-      ui: { logo: { on: true, x: 13.5, y: 13 }, footer: footer("namera.ai", "pnpm add @namera-ai/sdk@rc") }
+      ui: { logo: { on: true, x: 13.5, y: 13 }, footer: footer("namera.ai", "pnpm add @namera-ai/sdk") }
     })
   },
   {
@@ -68,9 +68,9 @@ const PRESETS: ReadonlyArray<Preset> = [
     format: "og",
     composition: compose({
       layout: "number",
-      text: { eyebrow: "Changelog", figure: "rc.2", title: "@namera-ai/sdk 2.0.0", font: "serif", size: 64 },
+      text: { eyebrow: "Changelog", figure: "2.0.0", title: "@namera-ai/sdk", font: "serif", size: 64 },
       backdrop: { field: pickField("discs", "spheres"), fieldOpacity: 0.6, fieldScale: 1.4, blur: 4, beamX: 50 },
-      ui: { footer: footer("namera.ai/changelog", "Release candidate") }
+      ui: { footer: footer("namera.ai/changelog", "Stable release") }
     })
   },
   {

@@ -42,7 +42,7 @@ const pairs = [
     why: "What happened, and when."
   },
   {
-    say: "Release candidate. Audited internally with AI-assisted security audits.",
+    say: "Audited internally with AI-assisted security audits.",
     not: "Bank-grade security.",
     why: "No claims we can't back."
   },
@@ -228,7 +228,7 @@ export default function VoiceDemo() {
             </div>
             <div className="flex items-start gap-2.5 rounded-xl bg-[#2a1f0c] px-3.5 py-3 text-[13px] text-warn shadow-[inset_0_0_0_1px_#4f3a17]">
               <Icon icon={WarningIcon} size={15} className="mt-px shrink-0" />
-              Release candidate. Audited internally with AI-assisted security audits.
+              Audited internally with AI-assisted security audits.
             </div>
           </div>
         </Specimen>

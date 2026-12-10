@@ -1,8 +1,8 @@
 # Security policy
 
-## Status: internally audited release candidate
+## Status: internally audited
 
-Namera v2 (`@namera-ai/sdk` and `@namera-ai/contracts` 2.0.0 release candidates) has been **audited internally** with
+Namera v2 (`@namera-ai/sdk` and `@namera-ai/contracts` 2.x) has been **audited internally** with
 AI-assisted security audits: repeated multi-agent, multi-pass reviews of every contract, manual review, static
 analysis, fuzzing, invariant tests and symbolic proofs, with every finding's disposition recorded. There is no bug
 bounty for now. Read the documented limits before relying on a policy:
@@ -18,14 +18,14 @@ A report of a behaviour that these documents already describe is welcome, but it
 
 ## Supported versions
 
-| Version                                    | Supported                                        |
-| ------------------------------------------ | ------------------------------------------------ |
-| `2.0.0-rc.x`, the latest release candidate | Yes                                              |
-| Earlier `2.0.0-rc` releases                | No: upgrade to the latest release candidate      |
-| `1.x`                                      | Not covered by this policy (a separate codebase) |
+| Version                   | Supported                                        |
+| ------------------------- | ------------------------------------------------ |
+| `2.x`, the latest release | Yes                                              |
+| `2.0.0-rc` releases       | No: upgrade to the latest 2.x                    |
+| `1.x`                     | Not covered by this policy (a separate codebase) |
 
 The supported configuration is **Kernel 3.3 on EntryPoint v0.7**, deployed through its factory or on an EOA through
-EIP-7702, on Base, Sepolia, Base Sepolia, Arbitrum Sepolia and OP Sepolia. Smart Sessions and `SessionHook` refuse to
+EIP-7702, on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Avalanche, Robinhood Chain, Arc and Tempo, and their testnets (see [Deployments](https://namera.ai/docs/contracts/deployments)). Smart Sessions and `SessionHook` refuse to
 install on any other account.
 
 ## Scope

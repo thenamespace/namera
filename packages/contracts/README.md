@@ -5,24 +5,21 @@ ABIs, CREATE2 addresses and deployment provenance of Namera's Smart Sessions con
 `ApprovalPolicy`, `SpendPolicy`, `ValuePolicy`, `RateLimitPolicy`, `GasPolicy`, `SignaturePolicy`). No runtime
 dependencies: every export is generated data.
 
-> **Release candidate.** The contracts have been audited internally with AI-assisted security audits, plus fuzzing,
+> **Security.** The contracts have been audited internally with AI-assisted security audits, plus fuzzing,
 > invariant tests and symbolic proofs. Report vulnerabilities as [`SECURITY.md`](../../SECURITY.md) describes.
 
 ## Install
 
-The release candidate is published under the `rc` tag.
-
 ```sh
-pnpm add @namera-ai/contracts@rc
+pnpm add @namera-ai/contracts
 ```
 
 ## Supported
 
 - **Account:** Kernel 3.3 on EntryPoint v0.7, deployed or through EIP-7702. Smart Sessions and `SessionHook` refuse to
   install on any other account.
-- **Chains:** every contract is deployed and verified (Sourcify and Etherscan) at the same address on Base (8453),
-  Sepolia (11155111), Base Sepolia (84532), Arbitrum Sepolia (421614) and OP Sepolia (11155420). `deployments` lists
-  exactly these chains.
+- **Chains:** every contract is deployed and verified (Sourcify, plus Etherscan where it covers the chain) at the same
+  address on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Avalanche, Robinhood Chain, Arc and Tempo, and their testnets. `deployments` lists exactly these chains.
 
 ## Usage
 

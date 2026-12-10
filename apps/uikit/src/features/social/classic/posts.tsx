@@ -35,7 +35,7 @@ function LaunchCard() {
       </LiveShader>
       <Logo size={44} title={null} className="absolute top-[92px] left-24" />
       <div className="absolute top-[250px] left-24 flex w-[820px] flex-col items-start">
-        <Pill tone="warn">Release candidate</Pill>
+        <Pill tone="allow">Stable</Pill>
         <Headline size={132} className="mt-9">
           Namera <em>v2</em> is here.
         </Headline>
@@ -43,7 +43,7 @@ function LaunchCard() {
       </div>
       <span className="absolute bottom-24 left-24 inline-flex h-16 items-center gap-3.5 rounded-2xl bg-ink-2 px-[26px] font-mono text-[25px] leading-none text-fg-1 shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.07)]">
         <span className="text-fg-4">$</span>
-        pnpm add @namera-ai/sdk@rc viem
+        pnpm add @namera-ai/sdk viem
       </span>
       <TileStill kind="mark" size={440} className="absolute top-[200px] right-[110px]" />
     </ArtBg>
@@ -81,7 +81,7 @@ function ChangelogCard() {
       <div className="absolute top-24 left-24">
         <Kicker>Changelog</Kicker>
         <Headline size={150} className="mt-7">
-          2.0.0-<em>rc.2</em>
+          <em>2.0.0</em>
         </Headline>
       </div>
       <ul className="absolute inset-x-24 bottom-24 m-0 list-none p-0">
@@ -318,7 +318,7 @@ export function ClassicPosts() {
         <div className="max-w-[600px] overflow-hidden rounded-2xl bg-ink-0 shadow-[0_0_0_0.75px_var(--line-2)]">
           <XPost
             time="2h"
-            text="Namera v2 is in release candidate. Session keys, policies and grants for agents on Kernel 3.3. Try it on testnets first."
+            text="Namera v2 is out. Session keys, policies and grants for agents on Kernel 3.3, on nine mainnets."
           >
             <Fit w={1600} h={900}>
               <LaunchCard />

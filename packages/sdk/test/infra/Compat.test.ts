@@ -200,7 +200,7 @@ describe("Compat.check", () => {
     it("refuses an agent where Namera's session contracts aren't, except on a local devnet", () => {
       const account = { session: session() }
 
-      assert.deepStrictEqual(codes(Compat.check({ account, bundler: "pimlico", chainId: 1 })).problems, [
+      assert.deepStrictEqual(codes(Compat.check({ account, bundler: "pimlico", chainId: 100 })).problems, [
         "NOT_ON_CHAIN"
       ])
       const [recorded] = Compat.matrix().account.sessionChains
