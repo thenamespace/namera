@@ -13,18 +13,29 @@ import {
   SmartAccount
 } from "@namera-ai/sdk"
 import * as Effect_ from "@namera-ai/sdk/effect"
-import { Effect, Exit } from "effect"
-import { createClient, http, zeroAddress } from "viem"
+import { Cause, Effect, Exit } from "effect"
+import {
+  type Chain,
+  createClient,
+  createPublicClient,
+  http,
+  type PublicClient,
+  type Transport,
+  zeroAddress
+} from "viem"
 import { entryPoint07Abi, entryPoint07Address } from "viem/account-abstraction"
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
+import { foundry } from "viem/chains"
 
 import { contracts } from "@namera-ai/sdk/internal/session/contracts"
-
-import { client, devnet, newOwner } from "../accounts/accounts.test-utils.ts"
+import type { ChainClient } from "@namera-ai/sdk/internal/viem/client"
 
 /** A call in both forms: the Promise one takes the abort signal. */
 interface Call {
   readonly promise: (signal?: AbortSignal) => Promise<unknown>
   readonly effect: () => Effect.Effect<unknown, unknown>
+  /** The call reads the chain to succeed or to fail as it does, so it runs on the devnet, not in the unit tests. */
+  readonly onChain?: true
 }
 
 /**
@@ -42,8 +53,39 @@ export type Conformance =
     readonly kind: "async"
     readonly failure: Call
     /** When cheap enough to run twice: both forms succeed with the same value, compared through `project`. */
-    readonly success?: Call & { readonly project?: (value: unknown) => unknown }
+    readonly success?: Success
   }
+
+type Success = Call & { readonly project?: (value: unknown) => unknown }
+
+export const rejection = (promise: Promise<unknown>) =>
+  promise.then(
+    () => assert.fail("expected the promise to reject"),
+    (error: unknown) => error
+  )
+
+// What makes two failures the same to a caller: the family, the reason and the message.
+const identity = (error: unknown) => {
+  const { _tag, message, reason } = error as { _tag?: string; message?: string; reason?: { _tag?: string } }
+  return { _tag, reason: reason?._tag, message }
+}
+
+/** Both forms fail the same way, and the Promise form rejects with the signal's reason when aborted before the call. */
+export const assertSameFailure = async (failure: Call) => {
+  const exit = await Effect.runPromiseExit(failure.effect())
+  assert.isTrue(Exit.isFailure(exit))
+  const effectError = Exit.isFailure(exit) ? Cause.squash(exit.cause) : undefined
+  assert.deepStrictEqual(identity(await rejection(failure.promise())), identity(effectError))
+
+  const controller = new AbortController()
+  controller.abort(new Error("cancelled"))
+  assert.strictEqual(await rejection(failure.promise(controller.signal)), controller.signal.reason)
+}
+
+export const assertSameValue = async (success: Success) => {
+  const project = success.project ?? ((value: unknown) => value)
+  assert.deepStrictEqual(project(await success.promise()), project(await Effect.runPromise(success.effect())))
+}
 
 // A grant on a chain the test client isn't on, with a stand-in signature.
 const grantSession = Session.from({
@@ -65,20 +107,29 @@ const prepared: Grant.Prepared = {
   }
 }
 const otherChainGrant = Grant.from({ ...prepared, signature: "0x12" })
+const newOwner = () => privateKeyToAccount(generatePrivateKey())
 const renewedKey = SessionKey.ecdsa(newOwner().address)
 const agentSigner = newOwner()
-const devnetBundler = Bundler.from({ url: devnet.bundlerUrl })
 
-// A client on the test chain without a chain configured, and one whose node can't be reached.
-const chainless = createClient({ transport: http(client.transport.url) })
-const unreachable = createClient({ chain: client.chain, transport: http("http://127.0.0.1:1", { retryCount: 0 }) })
+// A node, a bundler and a chainless client that can't be reached: a row that fails before its first request fails
+// the same way on them as on a chain.
+const unreachable = "http://127.0.0.1:1"
+const chainless = createClient({ transport: http(unreachable, { retryCount: 0 }) })
+const bundler = Bundler.from({ url: unreachable })
+
+/** A client on the devnet's chain id whose node can't be reached, for the rows not marked `onChain`. */
+export const offline: PublicClient<Transport, Chain> = createPublicClient({
+  chain: foundry,
+  transport: http(unreachable, { retryCount: 0 })
+})
+
 const owner = newOwner()
 // A custom implementation whose address resolves (or fails) as given; nothing else is called while building it.
 const implementation = (address: Promise<`0x${string}`>): SmartAccount.Implementation => {
   // Settled before use, so a rejected address never counts as unhandled.
   address.catch(() => undefined)
   return {
-    client,
+    client: offline,
     entryPoint: { abi: entryPoint07Abi, address: entryPoint07Address, version: "0.7" },
     getAddress: () => address,
     encodeCalls: () => Promise.resolve("0x"),
@@ -114,7 +165,8 @@ const devKey = {
   createdAt: 0
 } as const
 
-export const table: Record<string, Conformance> = {
+/** The rows, on `client`: the devnet's for rows marked `onChain`, `offline` for the rest. */
+export const table = (client: ChainClient): Record<string, Conformance> => ({
   "Key.address": {
     kind: "sync",
     check: async () => {
@@ -340,18 +392,20 @@ export const table: Record<string, Conformance> = {
     kind: "async",
     success: {
       promise: (signal) => SmartAccount.detect(client, { address: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.detect(client, { address: zeroAddress })
+      effect: () => Effect_.SmartAccount.detect(client, { address: zeroAddress }),
+      onChain: true
     },
     failure: {
-      promise: (signal) => SmartAccount.detect(unreachable, { address: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.detect(unreachable, { address: zeroAddress })
+      promise: (signal) => SmartAccount.detect(offline, { address: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.detect(offline, { address: zeroAddress })
     }
   },
   "SmartAccount.fromAddress": {
     kind: "async",
     failure: {
       promise: (signal) => SmartAccount.fromAddress({ client, address: zeroAddress, owner, signal }),
-      effect: () => Effect_.SmartAccount.fromAddress({ client, address: zeroAddress, owner })
+      effect: () => Effect_.SmartAccount.fromAddress({ client, address: zeroAddress, owner }),
+      onChain: true
     }
   },
   "SmartAccount.signUserOperations": {
@@ -385,11 +439,12 @@ export const table: Record<string, Conformance> = {
     kind: "async",
     success: {
       promise: (signal) => SmartAccount.isSessionsInstalled(client, { address: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.isSessionsInstalled(client, { address: zeroAddress })
+      effect: () => Effect_.SmartAccount.isSessionsInstalled(client, { address: zeroAddress }),
+      onChain: true
     },
     failure: {
-      promise: (signal) => SmartAccount.isSessionsInstalled(unreachable, { address: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.isSessionsInstalled(unreachable, { address: zeroAddress })
+      promise: (signal) => SmartAccount.isSessionsInstalled(offline, { address: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.isSessionsInstalled(offline, { address: zeroAddress })
     }
   },
   "SmartAccount.addOwnerCalls": {
@@ -400,21 +455,22 @@ export const table: Record<string, Conformance> = {
       effect: () =>
         Effect.promise(() => KernelAccount.from({ client, owner })).pipe(
           Effect.flatMap((account) => Effect_.SmartAccount.addOwnerCalls(account, { owner: zeroAddress }))
-        )
+        ),
+      onChain: true
     }
   },
   "SmartAccount.addOwner": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.addOwner(client, { owner: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.addOwner(client, { owner: zeroAddress })
+      promise: (signal) => SmartAccount.addOwner(offline, { owner: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.addOwner(offline, { owner: zeroAddress })
     }
   },
   "SmartAccount.addOwnerSync": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.addOwnerSync(client, { owner: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.addOwnerSync(client, { owner: zeroAddress })
+      promise: (signal) => SmartAccount.addOwnerSync(offline, { owner: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.addOwnerSync(offline, { owner: zeroAddress })
     }
   },
   "SmartAccount.removeOwnerCalls": {
@@ -428,21 +484,22 @@ export const table: Record<string, Conformance> = {
       effect: () =>
         Effect.promise(() => KernelAccount.from({ client, owner })).pipe(
           Effect.flatMap((account) => Effect_.SmartAccount.removeOwnerCalls(account, { owner: zeroAddress }))
-        )
+        ),
+      onChain: true
     }
   },
   "SmartAccount.removeOwner": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.removeOwner(client, { owner: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.removeOwner(client, { owner: zeroAddress })
+      promise: (signal) => SmartAccount.removeOwner(offline, { owner: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.removeOwner(offline, { owner: zeroAddress })
     }
   },
   "SmartAccount.removeOwnerSync": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.removeOwnerSync(client, { owner: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.removeOwnerSync(client, { owner: zeroAddress })
+      promise: (signal) => SmartAccount.removeOwnerSync(offline, { owner: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.removeOwnerSync(offline, { owner: zeroAddress })
     }
   },
   "SmartAccount.setThresholdCalls": {
@@ -453,21 +510,22 @@ export const table: Record<string, Conformance> = {
       effect: () =>
         Effect.promise(() => KernelAccount.from({ client, owner })).pipe(
           Effect.flatMap((account) => Effect_.SmartAccount.setThresholdCalls(account, { threshold: 1 }))
-        )
+        ),
+      onChain: true
     }
   },
   "SmartAccount.setThreshold": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.setThreshold(client, { threshold: 1, signal }),
-      effect: () => Effect_.SmartAccount.setThreshold(client, { threshold: 1 })
+      promise: (signal) => SmartAccount.setThreshold(offline, { threshold: 1, signal }),
+      effect: () => Effect_.SmartAccount.setThreshold(offline, { threshold: 1 })
     }
   },
   "SmartAccount.setThresholdSync": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.setThresholdSync(client, { threshold: 1, signal }),
-      effect: () => Effect_.SmartAccount.setThresholdSync(client, { threshold: 1 })
+      promise: (signal) => SmartAccount.setThresholdSync(offline, { threshold: 1, signal }),
+      effect: () => Effect_.SmartAccount.setThresholdSync(offline, { threshold: 1 })
     }
   },
   "SmartAccount.replaceOwnerCalls": {
@@ -484,21 +542,22 @@ export const table: Record<string, Conformance> = {
           Effect.flatMap((account) =>
             Effect_.SmartAccount.replaceOwnerCalls(account, { owner: zeroAddress, with: owner.address })
           )
-        )
+        ),
+      onChain: true
     }
   },
   "SmartAccount.replaceOwner": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.replaceOwner(client, { owner: zeroAddress, with: owner.address, signal }),
-      effect: () => Effect_.SmartAccount.replaceOwner(client, { owner: zeroAddress, with: owner.address })
+      promise: (signal) => SmartAccount.replaceOwner(offline, { owner: zeroAddress, with: owner.address, signal }),
+      effect: () => Effect_.SmartAccount.replaceOwner(offline, { owner: zeroAddress, with: owner.address })
     }
   },
   "SmartAccount.replaceOwnerSync": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.replaceOwnerSync(client, { owner: zeroAddress, with: owner.address, signal }),
-      effect: () => Effect_.SmartAccount.replaceOwnerSync(client, { owner: zeroAddress, with: owner.address })
+      promise: (signal) => SmartAccount.replaceOwnerSync(offline, { owner: zeroAddress, with: owner.address, signal }),
+      effect: () => Effect_.SmartAccount.replaceOwnerSync(offline, { owner: zeroAddress, with: owner.address })
     }
   },
   "SmartAccount.addOwnerValidatorCalls": {
@@ -512,32 +571,34 @@ export const table: Record<string, Conformance> = {
       effect: () =>
         Effect.promise(() => KernelAccount.from({ client, owner })).pipe(
           Effect.flatMap((account) => Effect_.SmartAccount.addOwnerValidatorCalls(account, { owner: owner.address }))
-        )
+        ),
+      onChain: true
     }
   },
   "SmartAccount.addOwnerValidator": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.addOwnerValidator(client, { owner: owner.address, signal }),
-      effect: () => Effect_.SmartAccount.addOwnerValidator(client, { owner: owner.address })
+      promise: (signal) => SmartAccount.addOwnerValidator(offline, { owner: owner.address, signal }),
+      effect: () => Effect_.SmartAccount.addOwnerValidator(offline, { owner: owner.address })
     }
   },
   "SmartAccount.addOwnerValidatorSync": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.addOwnerValidatorSync(client, { owner: owner.address, signal }),
-      effect: () => Effect_.SmartAccount.addOwnerValidatorSync(client, { owner: owner.address })
+      promise: (signal) => SmartAccount.addOwnerValidatorSync(offline, { owner: owner.address, signal }),
+      effect: () => Effect_.SmartAccount.addOwnerValidatorSync(offline, { owner: owner.address })
     }
   },
   "SmartAccount.getOwners": {
     kind: "async",
     success: {
       promise: (signal) => SmartAccount.getOwners(client, { address: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.getOwners(client, { address: zeroAddress })
+      effect: () => Effect_.SmartAccount.getOwners(client, { address: zeroAddress }),
+      onChain: true
     },
     failure: {
-      promise: (signal) => SmartAccount.getOwners(unreachable, { address: zeroAddress, signal }),
-      effect: () => Effect_.SmartAccount.getOwners(unreachable, { address: zeroAddress })
+      promise: (signal) => SmartAccount.getOwners(offline, { address: zeroAddress, signal }),
+      effect: () => Effect_.SmartAccount.getOwners(offline, { address: zeroAddress })
     }
   },
   "Grant.create": {
@@ -557,15 +618,15 @@ export const table: Record<string, Conformance> = {
   "Grant.install": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.install(client, { session: grantSession, signal }),
-      effect: () => Effect_.Grant.install(client, { session: grantSession })
+      promise: (signal) => Grant.install(offline, { session: grantSession, signal }),
+      effect: () => Effect_.Grant.install(offline, { session: grantSession })
     }
   },
   "Grant.installSync": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.installSync(client, { session: grantSession, signal }),
-      effect: () => Effect_.Grant.installSync(client, { session: grantSession })
+      promise: (signal) => Grant.installSync(offline, { session: grantSession, signal }),
+      effect: () => Effect_.Grant.installSync(offline, { session: grantSession })
     }
   },
   "Grant.verify": {
@@ -585,10 +646,8 @@ export const table: Record<string, Conformance> = {
   "Grant.toProvider": {
     kind: "async",
     failure: {
-      promise: (signal) =>
-        Grant.toProvider({ grant: otherChainGrant, signer: agentSigner, client, bundler: devnetBundler, signal }),
-      effect: () =>
-        Effect_.Grant.toProvider({ grant: otherChainGrant, signer: agentSigner, client, bundler: devnetBundler })
+      promise: (signal) => Grant.toProvider({ grant: otherChainGrant, signer: agentSigner, client, bundler, signal }),
+      effect: () => Effect_.Grant.toProvider({ grant: otherChainGrant, signer: agentSigner, client, bundler })
     }
   },
   "Grant.check": {
@@ -601,57 +660,57 @@ export const table: Record<string, Conformance> = {
   "Grant.revoke": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.revoke(client, { grant: otherChainGrant, signal }),
-      effect: () => Effect_.Grant.revoke(client, { grant: otherChainGrant })
+      promise: (signal) => Grant.revoke(offline, { grant: otherChainGrant, signal }),
+      effect: () => Effect_.Grant.revoke(offline, { grant: otherChainGrant })
     }
   },
   "Grant.revokeSync": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.revokeSync(client, { grant: otherChainGrant, signal }),
-      effect: () => Effect_.Grant.revokeSync(client, { grant: otherChainGrant })
+      promise: (signal) => Grant.revokeSync(offline, { grant: otherChainGrant, signal }),
+      effect: () => Effect_.Grant.revokeSync(offline, { grant: otherChainGrant })
     }
   },
   "Grant.update": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.update(client, { grant: otherChainGrant, signal }),
-      effect: () => Effect_.Grant.update(client, { grant: otherChainGrant })
+      promise: (signal) => Grant.update(offline, { grant: otherChainGrant, signal }),
+      effect: () => Effect_.Grant.update(offline, { grant: otherChainGrant })
     }
   },
   "Grant.updateSync": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.updateSync(client, { grant: otherChainGrant, signal }),
-      effect: () => Effect_.Grant.updateSync(client, { grant: otherChainGrant })
+      promise: (signal) => Grant.updateSync(offline, { grant: otherChainGrant, signal }),
+      effect: () => Effect_.Grant.updateSync(offline, { grant: otherChainGrant })
     }
   },
   "Grant.extend": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.extend(client, { grant: otherChainGrant, validUntil: 1, signal }),
-      effect: () => Effect_.Grant.extend(client, { grant: otherChainGrant, validUntil: 1 })
+      promise: (signal) => Grant.extend(offline, { grant: otherChainGrant, validUntil: 1, signal }),
+      effect: () => Effect_.Grant.extend(offline, { grant: otherChainGrant, validUntil: 1 })
     }
   },
   "Grant.extendSync": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.extendSync(client, { grant: otherChainGrant, validUntil: 1, signal }),
-      effect: () => Effect_.Grant.extendSync(client, { grant: otherChainGrant, validUntil: 1 })
+      promise: (signal) => Grant.extendSync(offline, { grant: otherChainGrant, validUntil: 1, signal }),
+      effect: () => Effect_.Grant.extendSync(offline, { grant: otherChainGrant, validUntil: 1 })
     }
   },
   "Grant.renew": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.renew(client, { grant: otherChainGrant, signer: renewedKey, signal }),
-      effect: () => Effect_.Grant.renew(client, { grant: otherChainGrant, signer: renewedKey })
+      promise: (signal) => Grant.renew(offline, { grant: otherChainGrant, signer: renewedKey, signal }),
+      effect: () => Effect_.Grant.renew(offline, { grant: otherChainGrant, signer: renewedKey })
     }
   },
   "Grant.renewSync": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.renewSync(client, { grant: otherChainGrant, signer: renewedKey, signal }),
-      effect: () => Effect_.Grant.renewSync(client, { grant: otherChainGrant, signer: renewedKey })
+      promise: (signal) => Grant.renewSync(offline, { grant: otherChainGrant, signer: renewedKey, signal }),
+      effect: () => Effect_.Grant.renewSync(offline, { grant: otherChainGrant, signer: renewedKey })
     }
   },
   "Grant.renewCalls": {
@@ -670,15 +729,15 @@ export const table: Record<string, Conformance> = {
   "Grant.revokeAll": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.revokeAll(client, { signal }),
-      effect: () => Effect_.Grant.revokeAll(client)
+      promise: (signal) => Grant.revokeAll(offline, { signal }),
+      effect: () => Effect_.Grant.revokeAll(offline)
     }
   },
   "Grant.revokeAllSync": {
     kind: "async",
     failure: {
-      promise: (signal) => Grant.revokeAllSync(client, { signal }),
-      effect: () => Effect_.Grant.revokeAllSync(client)
+      promise: (signal) => Grant.revokeAllSync(offline, { signal }),
+      effect: () => Effect_.Grant.revokeAllSync(offline)
     }
   },
   "Grant.updateCalls": {
@@ -725,11 +784,12 @@ export const table: Record<string, Conformance> = {
     kind: "async",
     success: {
       promise: (signal) => Grant.list(client, { account: zeroAddress, signal }),
-      effect: () => Effect_.Grant.list(client, { account: zeroAddress })
+      effect: () => Effect_.Grant.list(client, { account: zeroAddress }),
+      onChain: true
     },
     failure: {
-      promise: (signal) => Grant.list(unreachable, { account: zeroAddress, signal }),
-      effect: () => Effect_.Grant.list(unreachable, { account: zeroAddress })
+      promise: (signal) => Grant.list(offline, { account: zeroAddress, signal }),
+      effect: () => Effect_.Grant.list(offline, { account: zeroAddress })
     }
   },
   "Grant.from": {
@@ -762,15 +822,15 @@ export const table: Record<string, Conformance> = {
   "SmartAccount.installSessions": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.installSessions(client, { signal }),
-      effect: () => Effect_.SmartAccount.installSessions(client)
+      promise: (signal) => SmartAccount.installSessions(offline, { signal }),
+      effect: () => Effect_.SmartAccount.installSessions(offline)
     }
   },
   "SmartAccount.installSessionsSync": {
     kind: "async",
     failure: {
-      promise: (signal) => SmartAccount.installSessionsSync(client, { signal }),
-      effect: () => Effect_.SmartAccount.installSessionsSync(client)
+      promise: (signal) => SmartAccount.installSessionsSync(offline, { signal }),
+      effect: () => Effect_.SmartAccount.installSessionsSync(offline)
     }
   },
   "KernelAccount.from": {
@@ -797,4 +857,4 @@ export const table: Record<string, Conformance> = {
       effect: () => Effect_.KernelAccount.fromEip7702({ client: chainless, owner })
     }
   }
-}
+})
