@@ -1,0 +1,50 @@
+# The SDK's chain tests on Rundler (Alchemy's bundler) and on Alto bundling on its own interval, nightly:
+# CI runs them on the dev bundler and on Alto with devnet's flush. Rundler checks validity windows against
+# the wall clock, so the tests that need the chain's time skip it (`chainTime` in test/chain/devnet.ts).
+name: Bundlers nightly
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+
+jobs:
+  chain:
+    name: Chain on ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Rundler
+            bundler: rundler
+            bundling: ""
+          - name: Alto, auto bundling
+            bundler: alto
+            bundling: auto
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+      - run: pnpm --filter @namera-ai/contracts-sol build
+      - name: Run the chain tests
+        env:
+          NAMERA_BUNDLER: ${{ matrix.bundler }}
+          NAMERA_ALTO_BUNDLING: ${{ matrix.bundling }}
+        run: pnpm exec vitest run --project @namera-ai/sdk/devnet

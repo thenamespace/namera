@@ -173,11 +173,16 @@ simulation, and a test that needs longer belongs in smaller tests or a hook.
   only: `DevnetTest.layer(Namera)` with `it.layer(DevnetTest.isolated(Namera), { buildPerTest: true })`, so every test
   runs between a snapshot and a revert, and the shared helpers in `test/chain/chain.test-utils.ts`. Don't test
   devnet itself; its own suite does.
-- **The bundler always enforces ERC-7562**, as the shared mempool does: devnet's dev bundler with
-  `validation: "full"`, or Alto or Rundler in safe mode (`NAMERA_BUNDLER=alto|rundler`). Never turn it off, and never
-  route a test around a rejection. Fix the operation; when the rejection is what mainnet would do too, keep the
-  devnet's state matching mainnet (stakes included, such as Kernel's FactoryStaker) and test the limitation.
-  `test/chain/erc7562/` runs only on the dev bundler.
+- **The bundler enforces ERC-7562**, as the shared mempool does: devnet's dev bundler with `validation: "full"`
+  (the default), or Alto in safe mode (`NAMERA_BUNDLER=alto`; `NAMERA_ALTO_BUNDLING=auto` bundles on Alto's
+  interval). Never turn it off, and never route a test around a rejection. Fix the operation; when the rejection is
+  what mainnet would do too, keep the devnet's state matching mainnet (stakes included, such as Kernel's
+  FactoryStaker) and test the limitation. `test/chain/erc7562/` runs only on the dev bundler.
+- **Rundler** (`NAMERA_BUNDLER=rundler`, Alchemy's bundler) runs without safe mode: 0.11 refuses every Kernel factory
+  deploy in it, though ERC-7562 allows it. It checks validity windows against the wall clock, so a test that needs
+  the chain's time runs with `it.effect.skipIf(!chainTime)` (`test/chain/devnet.ts`).
+- CI runs the chain suite on the dev bundler in every run, on Alto in the merge queue and on main (pull requests
+  run `test/chain/eip7702/` on Alto), and on Rundler and auto-bundling Alto nightly (`bundlers-nightly.yml`).
 
 ## Commits and pull requests
 

@@ -245,6 +245,39 @@ jobs:
           path: tmp/test-durations
           key: test-durations-${{ github.sha }}
 
+  # The chain tests on Alto, a bundler people run in production, in safe mode (ERC-7562), beside the dev
+  # bundler above: pull requests run the EIP-7702 tests, the merge queue and main the whole suite.
+  # Rundler runs nightly (`bundlers-nightly.yml`).
+  alto:
+    name: Chain on Alto
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+      - run: pnpm --filter @namera-ai/contracts-sol build
+      - name: Run the chain tests on Alto
+        env:
+          NAMERA_BUNDLER: alto
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            pnpm exec vitest run --project @namera-ai/sdk/devnet packages/sdk/test/chain/eip7702
+          else
+            pnpm exec vitest run --project @namera-ai/sdk/devnet
+          fi
+
   # Pull requests fuzz at Foundry's default depth; the merge queue and main at the `ci` profile's (10,000
   # fuzz runs, invariant campaigns of 1,000 runs × 200 calls), so nothing reaches main without it.
   contracts:
