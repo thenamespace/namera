@@ -215,7 +215,7 @@ const PILL_TONES = {
   active: "bg-active/10 text-active shadow-[inset_0_0_0_1px_rgb(74_163_255/0.25)]"
 } as const
 
-/** A status chip with a lit dot: "Release candidate". Sizes are artboard px. */
+/** A status chip with a lit dot: "Stable". Sizes are artboard px. */
 export function Pill(
   { children, tone, className, style }: {
     readonly children: ReactNode

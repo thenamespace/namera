@@ -68,7 +68,7 @@ function HomeOg() {
       <TileStill kind="key" size={330} className="absolute top-[140px] right-[84px]" />
       <Foot>
         <span>namera.ai</span>
-        <span>pnpm add @namera-ai/sdk@rc</span>
+        <span>pnpm add @namera-ai/sdk</span>
       </Foot>
     </ArtBg>
   )
@@ -155,9 +155,9 @@ function ChangelogOg() {
           <span className="text-fg-4">Dec 2026</span>
         </Kicker>
         <Headline size={118} className="mt-10">
-          v2.0.0-<em>rc.2</em>
+          v<em>2.0.0</em>
         </Headline>
-        <Pill tone="warn" className="mt-7">Release candidate</Pill>
+        <Pill tone="allow" className="mt-7">Stable</Pill>
       </div>
       <ul className="absolute top-[118px] right-[72px] m-0 w-[470px] list-none p-0 font-sans text-[21px] leading-[1.3] tracking-[-0.01em] text-fg-1">
         {CHANGES.map(([kind, text]) => (
@@ -175,7 +175,7 @@ function ChangelogOg() {
       </ul>
       <Foot>
         <span>namera.ai/changelog</span>
-        <span>@namera-ai/sdk@2.0.0-rc.2</span>
+        <span>@namera-ai/sdk@2.0.0</span>
       </Foot>
     </ArtBg>
   )

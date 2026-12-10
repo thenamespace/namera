@@ -103,7 +103,7 @@ function DiscordContext() {
 }
 
 const CHATS = [
-  { name: "Namera", message: "v2.0.0-rc.2 is out: Grant.revokeAll, GrantRequest and more", time: "14:02", ours: true },
+  { name: "Namera", message: "v2.0.0 is out: stable, on nine mainnets", time: "14:02", ours: true },
   { name: "Agents", message: "Session 0x7a3f…c91e expires in 2 days", time: "Tue", ours: false }
 ] as const
 

@@ -74,7 +74,7 @@ function XProfileMock() {
         <p className="m-0 mt-1 text-[20px] leading-[1.2] font-bold tracking-[-0.01em] text-fg-1">Namera</p>
         <p className="m-0 mt-0.5 text-[15px] text-fg-3">@namera_ai</p>
         <p className="m-0 mt-3 text-[15px] leading-[1.4] text-pretty text-fg-1">
-          Scoped, revocable session keys for AI agents. v2 is a release candidate.
+          Scoped, revocable session keys for AI agents. v2 is out.
         </p>
         <p className="m-0 mt-3 flex flex-wrap gap-4 text-[14px] text-fg-3">
           <span className="inline-flex items-center gap-1">
@@ -83,7 +83,7 @@ function XProfileMock() {
           </span>
           <span className="inline-flex items-center gap-1">
             <Icon icon={CalendarIcon} size={15} />
-            SDK 2.0.0-rc.2
+            SDK 2.0.0
           </span>
         </p>
       </div>
@@ -120,7 +120,7 @@ function GitHubPreview() {
         Session keys, <em>scoped</em> to the task.
       </Headline>
       <span className="absolute top-[404px] left-20 inline-flex h-[52px] items-center rounded-[14px] bg-ink-2 px-5 font-mono text-[20px] leading-none text-fg-1 shadow-[inset_0_0_0_1px_var(--line-2),inset_0_1px_0_rgb(255_255_255/0.07)]">
-        pnpm add @namera-ai/sdk@rc viem
+        pnpm add @namera-ai/sdk viem
       </span>
       <Tiles kinds={["policy", "spend"]} size={200} gap={16} style={{ right: 80, top: 120 }} />
       <span className="absolute bottom-[76px] left-20 flex gap-6 font-mono text-[18px] leading-none text-fg-3">
@@ -148,7 +148,7 @@ function ReadmeHeader() {
 }
 
 const BADGES = [
-  ["npm", "2.0.0-rc.3", "bg-allow/45"],
+  ["npm", "2.0.0", "bg-allow/45"],
   ["license", "Apache-2.0", "bg-allow/45"],
   ["audit", "AI-assisted, internal", "bg-allow/45"]
 ] as const

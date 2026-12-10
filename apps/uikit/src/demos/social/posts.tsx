@@ -22,7 +22,7 @@ const PRESETS: ReadonlyArray<Preset> = [
     format: "landscape",
     composition: compose({
       text: {
-        eyebrow: "Release candidate",
+        eyebrow: "Now stable",
         title: "Namera *v2*\nis here.",
         subtitle: "Session keys, policies and grants for agents.",
         size: 84

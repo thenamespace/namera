@@ -6,7 +6,7 @@ The owner signs a session once, off chain: which calls an agent's key may make, 
 how much gas it may use. The account's contracts check every operation against it, and the owner revokes it with one
 signature. Works with Kernel 3.3 on EntryPoint 0.7, deployed through its factory or on an EOA with EIP-7702.
 
-> **Release candidate.** Version 2 is a rewrite, not compatible with 1.x. Its contracts have been audited internally
+> **Version 2 is a rewrite**, not compatible with 1.x. Its contracts have been audited internally
 > with AI-assisted security audits, plus fuzzing, invariant tests and symbolic proofs. Report vulnerabilities as
 > [`SECURITY.md`](../../SECURITY.md) describes.
 
