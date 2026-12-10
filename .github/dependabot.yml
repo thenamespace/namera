@@ -1,10 +1,17 @@
 version: 2
 updates:
+  # Updates come once a week (Monday 06:00 IST), grouped into one PR per ecosystem; run one any time from
+  # Insights → Dependency graph → Dependabot → Check for updates.
   # Workflows reference actions by major tag; this proposes new majors, grouped weekly.
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kolkata
+    # Rebase only when asked (`@dependabot rebase`), not on every push to main.
+    rebase-strategy: disabled
     # Releases at least a week old, so a compromised release is likely found before it lands.
     cooldown:
       default-days: 7
@@ -18,6 +25,11 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kolkata
+    # Rebase only when asked (`@dependabot rebase`), not on every push to main.
+    rebase-strategy: disabled
     versioning-strategy: increase
     cooldown:
       default-days: 1
