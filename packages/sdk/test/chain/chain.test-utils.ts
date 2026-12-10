@@ -66,6 +66,20 @@ export const deployedAccount = Effect.fnUntraced(function*(
   return account
 })
 
+/**
+ * The owner's address delegated to Kernel 3.3 through EIP-7702, funded, after its first operation (`calls`), which
+ * carries the authorization and installs Smart Sessions.
+ */
+export const delegatedAccount = Effect.fnUntraced(function*(
+  options: { readonly owner?: PrivateKeyAccount; readonly calls?: ReadonlyArray<Call> } = {}
+) {
+  const chain = yield* chainOf()
+  const account = yield* KernelAccount.fromEip7702({ client: chain.client, owner: options.owner ?? newOwner() })
+  yield* fund(account.address)
+  const { receipt } = yield* chain.aa.sendUserOperation({ account, calls: options.calls ?? [] })
+  return { account, receipt }
+})
+
 /** The reason tag of the error `effect` fails with. */
 export const reasonOf = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.map(Effect.flip(effect), (error) => (error as { readonly reason: { readonly _tag: string } }).reason._tag)

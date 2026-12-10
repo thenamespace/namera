@@ -5,8 +5,9 @@ import { keccak256, stringToHex } from "viem"
 
 // The devnet the SDK's chain tests run on: two chains (the second for multichain tests) with EntryPoint 0.7, Kernel
 // 3.3 (its factory staked on the FactoryStaker, as on every mainnet) and Namera's contracts at their production
-// addresses. The dev bundler validates every user operation against ERC-7562 (`validation: "full"`), as the shared
-// mempool does, so a test never relies on a lenient bundler.
+// addresses. Every user operation is checked against ERC-7562, as the shared mempool does: by devnet's dev bundler
+// (`validation: "full"`) by default, or by Alto or Rundler in safe mode (`NAMERA_BUNDLER=alto|rundler`), so the same
+// suite proves the SDK against each.
 
 const contractsDir = new URL("../../../../contracts/", import.meta.url).pathname
 
@@ -38,6 +39,19 @@ const namera = SetupModule.make({
   })
 })
 
+/** The bundler the suite runs against. */
+export const bundler: "dev" | "alto" | "rundler" = (() => {
+  const name = process.env["NAMERA_BUNDLER"] ?? "dev"
+  if (name === "dev" || name === "alto" || name === "rundler") return name
+  throw new Error(`NAMERA_BUNDLER must be dev, alto or rundler, not ${name}`)
+})()
+
+const bundlers = {
+  dev: () => Bundler.dev({ validation: "full" }),
+  alto: () => Bundler.alto(),
+  rundler: () => Bundler.rundler()
+}
+
 /** @internal */
 export default class Namera extends Devnet.make("namera")
   .add({ first: Chain.ethereum({ chainId: 31337 }), second: Chain.ethereum({ chainId: 31338 }) })
@@ -47,7 +61,7 @@ export default class Namera extends Devnet.make("namera")
       entryPoints: ["0.7"],
       accounts: ["kernel@3.3"],
       paymaster: false,
-      bundler: Bundler.dev({ validation: "full" })
+      bundler: bundlers[bundler]()
     }),
     namera
   )
