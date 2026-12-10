@@ -5,8 +5,6 @@ import * as P256 from "ox/P256"
 import * as PublicKey from "ox/PublicKey"
 import { decodeAbiParameters, parseAbiParameters } from "viem"
 
-import * as WebAuthn from "@namera-ai/sdk/internal/core/account/webauthn"
-
 // The vectors the Foundry tests check against ECDSASessionValidator (contracts/test/unit/validators).
 const { vectors } = JSON.parse(
   fs.readFileSync(new URL("../../../../contracts/test/fixtures/session-keys.json", import.meta.url), "utf8")
@@ -93,9 +91,8 @@ describe("SessionKey", () => {
     const keys = ["0x01", "0x02", "0x03"].map((privateKey) =>
       PublicKey.toHex(P256.getPublicKey({ privateKey: `0x${privateKey.slice(2).padStart(64, "0")}` }))
     )
-    const byCredentialId = [...keys].sort((x, y) =>
-      BigInt(WebAuthn.credentialId(x)) < BigInt(WebAuthn.credentialId(y)) ? -1 : 1
-    )
+    // keccak256(x ‖ y) of each key orders them 3, 1, 2.
+    const byCredentialId = [keys[2]!, keys[0]!, keys[1]!]
 
     it("orders the passkeys by credential id and encodes WebAuthnValidator's config", () => {
       const sessionKey = SessionKey.passkeyThreshold({
@@ -119,7 +116,7 @@ describe("SessionKey", () => {
       assert.deepStrictEqual(passkeys.map(({ x, y }) => `0x04${x.slice(2)}${y.slice(2)}`), byCredentialId)
       assert.deepStrictEqual(
         passkeys.map(({ requireUserVerification }) => requireUserVerification),
-        byCredentialId.map((publicKey) => publicKey !== keys[1])
+        [true, true, false]
       )
       assert.isTrue(SessionKey.isSessionKey(sessionKey))
     })

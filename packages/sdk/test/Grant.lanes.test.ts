@@ -1,5 +1,4 @@
 import { assert, describe, it } from "@effect/vitest"
-import { SmartSession } from "@namera-ai/contracts"
 import { Grant } from "@namera-ai/sdk"
 
 // Kernel 3.3's nonce key for a validator: mode 0x00 ‖ type 0x01 (validator) ‖ the validator ‖ 2 free bytes, the lane.
@@ -23,10 +22,7 @@ describe("Grant.laneNonceKey and Grant.laneOf", () => {
   })
 
   it("name Namera's Smart Sessions deployment by default", () => {
-    assert.strictEqual(
-      Grant.laneNonceKey(3),
-      (1n << 176n) | (BigInt(SmartSession.v1.address) << 16n) | 3n
-    )
+    assert.strictEqual(Grant.laneNonceKey(3), 0x0001_32651a86c9da0c494f6de9f0a681c5f083f999f4_0003n)
   })
 
   it("refuse lanes out of range and keys of other validators", () => {

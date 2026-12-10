@@ -198,7 +198,7 @@ describe("limits", () => {
       token: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
       attempted: BigInt(41),
       remaining: BigInt(40),
-      resetsAt: (Math.floor(Number(NOW) / 86400) + 1) * 86400
+      resetsAt: 1_800_057_600
     })
     // A transfer too short to hold its amount counts as unlimited.
     assert.deepStrictEqual(tags(compiled, [call(token, "0xa9059cbb")]), ["SpendLimitExceeded"])

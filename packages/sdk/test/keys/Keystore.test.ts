@@ -22,8 +22,7 @@ describe("Keystore.encryptedJson", () => {
     assert.notInclude(data, password)
     const reopened = Keystore.encryptedJson({ password, data })
     assert.deepStrictEqual(await Keystore.list(reopened), [key])
-    const signature = await Keystore.sign(reopened, { id: key.id, digest: `0x${"01".repeat(32)}` })
-    assert.strictEqual(signature.length, 132)
+    assert.isTrue(await verifies(key, await Keystore.sign(reopened, { id: key.id, digest })))
   })
 
   it("opens an export an earlier ox encrypted, and signs with every key in it", async () => {

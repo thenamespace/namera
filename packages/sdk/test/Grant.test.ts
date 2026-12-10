@@ -133,7 +133,8 @@ describe("Grant.updateCalls", () => {
       index: 0
     })
     const { calls, session } = Grant.updateCalls(grant, { remove: [transfer, anyCall] })
-    assert.isAbove(calls.length, 0)
+    // disableActionId for the transfer's action and the fallback's, then enableSessions.
+    assert.deepStrictEqual(calls.map((call) => call.data?.slice(0, 10)), ["0x96e72962", "0x96e72962", "0x80221f71"])
     assert.notDeepInclude(session.policies, anyCall)
   })
 })

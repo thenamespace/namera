@@ -501,15 +501,10 @@ describe("Session.describe", () => {
       "Signed by the session key 0x70997970C51812dc3A010C7d01b50e0d17dc79C8.",
       "Valid from 2027-01-15T08:00:00.000Z until 2027-01-16T08:00:00.000Z.",
       "May use a paymaster to pay for gas.",
-      ...session.policies.map((policy) =>
-        policy.type === "erc20Transfer"
-          ? `May transfer USDC (${USDC}), where to is ${merchant} and amount is at most 50 USDC.`
-          : policy.type === "spend"
-          ? "May spend at most 200 USDC per day (UTC), transfers and approvals counted."
-          : policy.type === "rateLimit"
-          ? "May send at most 1 operation per hour."
-          : `May send native currency to ${merchant}, where value is from 0.000000000000000001 native to 1 native.`
-      )
+      "May spend at most 200 USDC per day (UTC), transfers and approvals counted.",
+      `May transfer USDC (${USDC}), where to is ${merchant} and amount is at most 50 USDC.`,
+      "May send at most 1 operation per hour.",
+      `May send native currency to ${merchant}, where value is from 0.000000000000000001 native to 1 native.`
     ])
   })
 

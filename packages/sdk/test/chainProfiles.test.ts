@@ -2,8 +2,6 @@ import { assert, describe, it } from "@effect/vitest"
 import { Compat, Paymaster, Policy, Session, SessionKey } from "@namera-ai/sdk"
 import { capPriorityFee } from "@namera-ai/sdk/infra/internal/bundler"
 import { fixedGasOf } from "@namera-ai/sdk/internal/core/chain/profile"
-import { compile } from "@namera-ai/sdk/internal/core/session/compile"
-import { contracts } from "@namera-ai/sdk/internal/session/contracts"
 
 // Chains whose native currency isn't plain ETH-like value: Arc (native USDC, one balance with its ERC-20) and Tempo
 // (no native currency, operations at zero fees that the bundler pays).
@@ -74,8 +72,8 @@ describe("chain profiles", () => {
 
   it("Policy.erc20Transfer with memo also allows TIP-20 transferWithMemo, under the same conditions", () => {
     const token = "0x20C0000000000000000000000000000000000000"
-    const plain = compile(build([Policy.erc20Transfer({ token, to: [merchant] })]), contracts)
-    const memo = compile(build([Policy.erc20Transfer({ token, to: [merchant], memo: true })]), contracts)
+    const plain = Session.toSmartSession(build([Policy.erc20Transfer({ token, to: [merchant] })]))
+    const memo = Session.toSmartSession(build([Policy.erc20Transfer({ token, to: [merchant], memo: true })]))
     assert.deepStrictEqual(plain.actions.map((action) => action.actionTargetSelector), ["0xa9059cbb"])
     assert.sameMembers(memo.actions.map((action) => action.actionTargetSelector), ["0xa9059cbb", "0x95777d59"])
     assert.deepStrictEqual(memo.actions[1]!.actionPolicies, memo.actions[0]!.actionPolicies)
