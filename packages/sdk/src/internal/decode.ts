@@ -200,7 +200,14 @@ const decodeRevert = (data: Hex.Hex): Revert | undefined => {
   }
 }
 
-const aaCode = (text: string): string | undefined => /\b(AA\d{2})\b/.exec(text)?.[1]
+// Rundler (Alchemy's bundler) refuses some operations in its precheck and simulation without an EntryPoint code.
+const rundlerCodes: ReadonlyArray<readonly [RegExp, string]> = [
+  [/sender balance and deposit together is \d+ but must be at least \d+ to pay/i, "AA21"],
+  [/invalid account signature/i, "AA24"]
+]
+
+const aaCode = (text: string): string | undefined =>
+  /\b(AA\d{2})\b/.exec(text)?.[1] ?? rundlerCodes.find(([pattern]) => pattern.test(text))?.[1]
 
 const revertOf = (failure: Failure): Revert | undefined => {
   const candidates = [...failure.data, ...hexIn(failure.text), ...pythonBytes(failure.text)]

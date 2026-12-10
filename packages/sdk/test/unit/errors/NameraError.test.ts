@@ -196,6 +196,13 @@ describe("NameraError.decode", () => {
       assert.deepInclude(error.reason, { _tag: "Rejected", code: -32500, aa: "AA22" })
     })
 
+    it("decodes Rundler's refusals without an EntryPoint code to theirs", async () => {
+      for (const [message, aa] of [[fixture.rundlerCantPay, "AA21"], [fixture.rundlerBadSignature, "AA24"]] as const) {
+        const error = NameraError.decode(await failure({ code: -32602, message })) as BundlerError.BundlerError
+        assert.deepInclude(error.reason, { _tag: "Rejected", aa })
+      }
+    })
+
     it("decodes a receipt that never came to Dropped, with the operation's hash", () => {
       const hash = `0x${"ab".repeat(32)}` as const
       const error = NameraError.decode(

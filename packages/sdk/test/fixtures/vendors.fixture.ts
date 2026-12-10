@@ -55,6 +55,13 @@ export const revokedSession =
 export const replayedEnable =
   "UserOperation reverted during simulation with reason: AA23 reverted 0x0b08d5be4a0c426ee4bebb8ba278fad3adb008d720af0b77c993fe1554541963b3274e0a4d800ddd2ccaaa374c4029fe5d2c98df84919f00f2c197978eda25f0f6aa9605"
 
+/** Rundler 0.11's precheck refusing an account that can't pay (devnet, 2026-12-10). */
+export const rundlerCantPay =
+  "precheck failed: sender balance and deposit together is 0 but must be at least 738204000000000 to pay for this operation"
+
+/** Rundler 0.11 refusing an account's signature (devnet, 2026-12-10). */
+export const rundlerBadSignature = "Invalid account signature"
+
 /** An expired session. */
 export const expired = "UserOperation reverted with reason: AA22 expired or not due"
 
