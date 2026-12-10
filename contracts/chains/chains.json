@@ -249,67 +249,12 @@
       ]
     },
     {
-      "id": 33139,
-      "slug": "apechain",
-      "name": "ApeChain",
-      "network": "mainnet",
-      "testnet": "apechain-curtis",
-      "publicRpc": "https://rpc.apechain.com/http",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 360,
-      "slug": "shape",
-      "name": "Shape",
-      "network": "mainnet",
-      "testnet": "shape-sepolia",
-      "publicRpc": "https://mainnet.shape.network",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 1514,
-      "slug": "story",
-      "name": "Story",
-      "network": "mainnet",
-      "testnet": "story-aeneid",
-      "publicRpc": "https://mainnet.datarpc.io",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
       "id": 1868,
       "slug": "soneium",
       "name": "Soneium",
       "network": "mainnet",
       "testnet": "soneium-minato",
       "publicRpc": "https://rpc.soneium.org",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 7777777,
-      "slug": "zora",
-      "name": "Zora",
-      "network": "mainnet",
-      "testnet": "zora-sepolia",
-      "publicRpc": "https://rpc.zora.energy",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 3343,
-      "slug": "edge",
-      "name": "Edge",
-      "network": "mainnet",
-      "testnet": "edge-testnet",
-      "publicRpc": "https://edge-mainnet.g.alchemy.com/public",
       "verifiers": [
         "sourcify"
       ]
@@ -333,6 +278,61 @@
       "network": "mainnet",
       "testnet": "elysium-testnet",
       "publicRpc": "https://rpc.elysium.kinetiq.xyz",
+      "verifiers": [
+        "sourcify"
+      ]
+    },
+    {
+      "id": 747474,
+      "slug": "katana",
+      "name": "Katana",
+      "network": "mainnet",
+      "publicRpc": "https://rpc.katana.network",
+      "verifiers": [
+        "sourcify",
+        "etherscan"
+      ]
+    },
+    {
+      "id": 1329,
+      "slug": "sei",
+      "name": "Sei",
+      "network": "mainnet",
+      "testnet": "sei-testnet",
+      "publicRpc": "https://evm-rpc.sei-apis.com",
+      "verifiers": [
+        "sourcify",
+        "etherscan"
+      ]
+    },
+    {
+      "id": 534352,
+      "slug": "scroll",
+      "name": "Scroll",
+      "network": "mainnet",
+      "publicRpc": "https://rpc.scroll.io",
+      "verifiers": [
+        "sourcify"
+      ]
+    },
+    {
+      "id": 747,
+      "slug": "flow",
+      "name": "Flow EVM",
+      "network": "mainnet",
+      "testnet": "flow-testnet",
+      "publicRpc": "https://mainnet.evm.nodes.onflow.org",
+      "verifiers": [
+        "sourcify"
+      ]
+    },
+    {
+      "id": 30,
+      "slug": "rootstock",
+      "name": "Rootstock",
+      "network": "mainnet",
+      "testnet": "rootstock-testnet",
+      "publicRpc": "https://public-node.rsk.co",
       "verifiers": [
         "sourcify"
       ]
@@ -562,61 +562,11 @@
       ]
     },
     {
-      "id": 33111,
-      "slug": "apechain-curtis",
-      "name": "ApeChain Curtis",
-      "network": "testnet",
-      "publicRpc": "https://rpc.curtis.apechain.com",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 11011,
-      "slug": "shape-sepolia",
-      "name": "Shape Sepolia",
-      "network": "testnet",
-      "publicRpc": "https://sepolia.shape.network",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 1315,
-      "slug": "story-aeneid",
-      "name": "Story Aeneid",
-      "network": "testnet",
-      "publicRpc": "https://aeneid.datarpc.io",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
       "id": 1946,
       "slug": "soneium-minato",
       "name": "Soneium Minato",
       "network": "testnet",
       "publicRpc": "https://rpc.minato.soneium.org",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 999999999,
-      "slug": "zora-sepolia",
-      "name": "Zora Sepolia",
-      "network": "testnet",
-      "publicRpc": "https://sepolia.rpc.zora.energy",
-      "verifiers": [
-        "sourcify"
-      ]
-    },
-    {
-      "id": 33431,
-      "slug": "edge-testnet",
-      "name": "Edge Testnet",
-      "network": "testnet",
-      "publicRpc": "https://edge-testnet.g.alchemy.com/public",
       "verifiers": [
         "sourcify"
       ]
@@ -638,6 +588,37 @@
       "name": "Elysium Testnet",
       "network": "testnet",
       "publicRpc": "https://testnet-rpc.elysium.kinetiq.xyz",
+      "verifiers": [
+        "sourcify"
+      ]
+    },
+    {
+      "id": 1328,
+      "slug": "sei-testnet",
+      "name": "Sei Testnet",
+      "network": "testnet",
+      "publicRpc": "https://evm-rpc-testnet.sei-apis.com",
+      "verifiers": [
+        "sourcify",
+        "etherscan"
+      ]
+    },
+    {
+      "id": 545,
+      "slug": "flow-testnet",
+      "name": "Flow EVM Testnet",
+      "network": "testnet",
+      "publicRpc": "https://testnet.evm.nodes.onflow.org",
+      "verifiers": [
+        "sourcify"
+      ]
+    },
+    {
+      "id": 31,
+      "slug": "rootstock-testnet",
+      "name": "Rootstock Testnet",
+      "network": "testnet",
+      "publicRpc": "https://public-node.testnet.rsk.co",
       "verifiers": [
         "sourcify"
       ]
