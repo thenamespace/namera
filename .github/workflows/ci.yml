@@ -121,9 +121,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # commitlint needs no install scripts (the contracts' Soldeer install needs Foundry).
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
+          ignore-scripts: "true"
       - name: Check every commit message
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
