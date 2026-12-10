@@ -8,7 +8,7 @@ import { keccak256, stringToHex } from "viem"
 // addresses. The dev bundler validates every user operation against ERC-7562 (`validation: "full"`), as the shared
 // mempool does, so a test never relies on a lenient bundler.
 
-const contractsDir = new URL("../../../../contracts/", import.meta.url).pathname
+const contractsDir = new URL("../../../../contracts", import.meta.url).pathname
 
 const ContractsConfig = Schema.fromJsonString(Schema.Struct({
   contracts: Schema.Array(Schema.Struct({ artifact: Schema.String, label: Schema.String }))

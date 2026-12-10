@@ -9,7 +9,7 @@ import { Effect } from "effect"
 import { createPublicClient, http, zeroAddress } from "viem"
 import { mainnet } from "viem/chains"
 
-import { grantOf, sessions } from "../grant.test-utils.ts"
+import { grantOf, sessions } from "../../fixtures/grants.test-utils.ts"
 
 // The app's OpenTelemetry setup: a global provider exporting to memory, and async context so `startActiveSpan`
 // spans stay active across awaits.

@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest"
 import { Keystore } from "@namera-ai/sdk"
 import { Keystore as BrowserKeystore } from "@namera-ai/sdk/browser"
 
-import { conformance } from "../keys/keystore.test-utils.ts"
+import { conformance } from "../../fixtures/keystores.test-utils.ts"
 
 // Runs in Chromium (the `@namera-ai/sdk/browser` project, `NAMERA_RUNTIME_TESTS=1`). Each store gets its own database.
 let databases = 0

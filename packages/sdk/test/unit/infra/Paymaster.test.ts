@@ -2,8 +2,8 @@ import { assert, describe, it } from "@effect/vitest"
 import { type CompatError, Paymaster, type PaymasterError } from "@namera-ai/sdk"
 import type { GetPaymasterDataParameters, GetPaymasterStubDataParameters } from "viem/account-abstraction"
 
+import * as fixture from "../../fixtures/vendors.fixture.ts"
 import { type Answer, type Call, endpoint } from "./endpoint.test-utils.ts"
-import * as fixture from "./vendors.fixture.ts"
 
 const key = "SecretKey0123456789abcdef"
 const ENTRY_POINT = "0x0000000071727De22E5E9d8BAf0edAc6f37da032"

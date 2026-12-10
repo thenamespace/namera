@@ -4,7 +4,7 @@ import { createPublicClient, http } from "viem"
 import { privateKeyToAccount } from "viem/accounts"
 import { base } from "viem/chains"
 
-import { account, grantOf, sessions } from "./grant.test-utils.ts"
+import { account, grantOf, sessions } from "../../fixtures/grants.test-utils.ts"
 
 // The provider's answers that need no chain: nothing here reaches the unreachable node or bundler, so every answer
 // comes from the provider itself.

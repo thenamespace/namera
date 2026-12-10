@@ -11,8 +11,8 @@ import {
 import { createClient, http } from "viem"
 import { WaitForUserOperationReceiptTimeoutError } from "viem/account-abstraction"
 
-import { endpoint } from "./infra/endpoint.test-utils.ts"
-import * as fixture from "./infra/vendors.fixture.ts"
+import * as fixture from "../../fixtures/vendors.fixture.ts"
+import { endpoint } from "../infra/endpoint.test-utils.ts"
 
 describe("NameraError", () => {
   it("recognises errors from another copy of the package by their marker", () => {

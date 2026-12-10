@@ -7,7 +7,7 @@ import { decodeAbiParameters, parseAbiParameters } from "viem"
 
 // The vectors the Foundry tests check against ECDSASessionValidator (contracts/test/unit/validators).
 const { vectors } = JSON.parse(
-  fs.readFileSync(new URL("../../../../contracts/test/fixtures/session-keys.json", import.meta.url), "utf8")
+  fs.readFileSync(new URL("../../../../../contracts/test/fixtures/session-keys.json", import.meta.url), "utf8")
 ) as {
   readonly vectors: ReadonlyArray<{
     readonly name: string

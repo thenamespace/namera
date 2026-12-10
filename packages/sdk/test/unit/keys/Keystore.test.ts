@@ -3,8 +3,8 @@ import { Key, Keystore, type KeystoreError } from "@namera-ai/sdk"
 import { parseEther, recoverMessageAddress, recoverTransactionAddress, recoverTypedDataAddress } from "viem"
 import { recoverAuthorizationAddress } from "viem/utils"
 
-import { oxV1Export } from "./encryptedJson.fixture.ts"
-import { conformance, digest, reasonOf, rejection, verifies } from "./keystore.test-utils.ts"
+import { oxV1Export } from "../../fixtures/encryptedJson.fixture.ts"
+import { conformance, digest, reasonOf, rejection, verifies } from "../../fixtures/keystores.test-utils.ts"
 
 // A cheap key derivation keeps the tests fast; the default (scrypt n = 262144) takes about a second per key.
 const kdf = { type: "scrypt", n: 1024 } as const

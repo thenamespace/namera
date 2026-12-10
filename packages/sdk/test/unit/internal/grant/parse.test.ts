@@ -6,7 +6,7 @@ import * as Arbitrary from "effect/Arbitrary"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
 
-import { account, grantOf, sessions } from "../../grant.test-utils.ts"
+import { account, grantOf, sessions } from "../../../fixtures/grants.test-utils.ts"
 import { parse as schemaParse } from "./schemaParse.test-utils.ts"
 
 // `Grant.parse` checks untrusted input by hand. These tests mutate valid grants field by field and check that it

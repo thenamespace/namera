@@ -3,8 +3,8 @@ import { AccountError, KernelAccount, SmartAccount } from "@namera-ai/sdk"
 import { zeroAddress } from "viem"
 import type { WebAuthnAccount } from "viem/account-abstraction"
 
+import { newPasskey } from "../fixtures/passkeys.test-utils.ts"
 import { client, devnet, newOwner } from "./accounts.test-utils.ts"
-import { newPasskey } from "./passkey.test-utils.ts"
 
 type Owner = ReturnType<typeof newOwner>
 

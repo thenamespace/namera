@@ -10,7 +10,7 @@ new Function(
   "module",
   "exports",
   fs.readFileSync(
-    new URL("../../../../contracts/dependencies/solady-0.1.26/js/solady.js", import.meta.url),
+    new URL("../../../../../contracts/dependencies/solady-0.1.26/js/solady.js", import.meta.url),
     "utf8"
   )
 )(solady, solady.exports)

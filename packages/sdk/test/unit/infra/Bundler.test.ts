@@ -16,8 +16,8 @@ import { createBundlerClient, getUserOperationError, type UserOperationRequest }
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 import { base, baseSepolia, mainnet } from "viem/chains"
 
+import * as fixture from "../../fixtures/vendors.fixture.ts"
 import { type Answer, type Call, endpoint } from "./endpoint.test-utils.ts"
-import * as fixture from "./vendors.fixture.ts"
 
 const key = "SecretKey0123456789abcdef"
 

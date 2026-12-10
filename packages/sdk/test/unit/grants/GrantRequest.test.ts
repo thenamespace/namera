@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { GrantError, GrantRequest, Session, SessionError } from "@namera-ai/sdk"
 
-import { account, sessions, USDC } from "./grant.test-utils.ts"
+import { account, sessions, USDC } from "../../fixtures/grants.test-utils.ts"
 
 const request = (overrides: Partial<GrantRequest.create.Options> = {}) =>
   GrantRequest.create({

@@ -8,11 +8,12 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     include: [
-      "test/Session.test.ts",
+      "test/unit/sessions/Session.test.ts",
       "test/conformance/**/*.test.ts",
       "test/runtime/Runtime.test.ts",
       "test/accounts/**/*.test.ts",
-      "test/keys/**/*.test.ts"
+      "test/unit/accounts/**/*.test.ts",
+      "test/unit/keys/**/*.test.ts"
     ],
     globalSetup: ["test/setup/devnet.ts"],
     setupFiles: [path.join(import.meta.dirname, "../../vitest.setup.ts")]

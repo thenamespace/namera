@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest"
 import { Keystore, KeystoreError } from "@namera-ai/sdk/effect"
 import { Effect, Layer } from "effect"
 
-import { oxV1Export } from "../../keys/encryptedJson.fixture.ts"
+import { oxV1Export } from "../../../fixtures/encryptedJson.fixture.ts"
 
 const password = "correct horse battery staple"
 

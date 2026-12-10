@@ -7,7 +7,7 @@ import * as Secp256k1 from "ox/Secp256k1"
 import * as Signature from "ox/Signature"
 import { recoverMessageAddress } from "viem"
 
-import { conformance, digest, reasonOf, rejection, verifies } from "./keystore.test-utils.ts"
+import { conformance, digest, reasonOf, rejection, verifies } from "../../fixtures/keystores.test-utils.ts"
 
 const secp256k1N = Secp256k1.noble.CURVE.n
 const p256N = P256.noble.CURVE.n

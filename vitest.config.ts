@@ -60,7 +60,7 @@ const runtimeTests = process.env["NAMERA_RUNTIME_TESTS"] === "1"
     project("@namera-ai/sdk/runtime", "packages/sdk", { test: { include: ["test/runtime/Runtime.test.ts"] } }),
     project("@namera-ai/sdk/browser", "packages/sdk", {
       test: {
-        include: ["test/runtime/Runtime.test.ts", "test/browser/**/*.test.ts"],
+        include: ["test/runtime/Runtime.test.ts", "test/runtime/browser/**/*.test.ts"],
         browser: { enabled: true, headless: true, provider: playwright(), instances: [{ browser: "chromium" }] }
       }
     })
@@ -103,11 +103,10 @@ export default defineConfig({
           setupFiles: [path.join(import.meta.dirname, "packages/ui/test/setup.ts")]
         }
       }),
-      // The SDK's unit tests need no chain; `*.chain.test.ts` run against the devnet.
-      // `test/browser/` needs a browser (IndexedDB) and runs in the Chromium project of the runtime matrix; `test/live/`
-      // runs only in the live project.
+      // The SDK's unit tests need no chain; `*.chain.test.ts` run against the devnet. `test/runtime/browser/` needs a
+      // browser (IndexedDB) and runs in the Chromium project of the runtime matrix; `test/live/` only in the live project.
       project("@namera-ai/sdk", "packages/sdk", {
-        test: { exclude: [...exclude, "**/*.chain.test.ts", "test/browser/**", "test/live/**"] }
+        test: { exclude: [...exclude, "**/*.chain.test.ts", "test/runtime/browser/**", "test/live/**"] }
       }),
       project("@namera-ai/sdk/chain", "packages/sdk", {
         test: {

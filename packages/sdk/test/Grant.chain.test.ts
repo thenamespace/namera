@@ -6,7 +6,7 @@ import { encodeFunctionData, parseAbi } from "viem"
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 
 import { client, devnet, newOwner } from "./accounts/accounts.test-utils.ts"
-import { newPasskey } from "./accounts/passkey.test-utils.ts"
+import { newPasskey } from "./fixtures/passkeys.test-utils.ts"
 import { deployedAccount } from "./session.test-utils.ts"
 
 // Grants on the devnet (safe-mode alto): the owner signs once and sends nothing, and the agent's first operation

@@ -6,7 +6,7 @@ import { createPublicClient, encodeAbiParameters, http, keccak256, parseAbiParam
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 import { base } from "viem/chains"
 
-import { account, grantOf, passkey, sessions, USDC } from "./grant.test-utils.ts"
+import { account, grantOf, passkey, sessions, USDC } from "../../fixtures/grants.test-utils.ts"
 
 const reasonOf = (thunk: () => unknown) => {
   try {

@@ -7,7 +7,7 @@ import type { SmartAccount } from "viem/account-abstraction"
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 
 import { client, devnet } from "./accounts/accounts.test-utils.ts"
-import { newPasskey } from "./accounts/passkey.test-utils.ts"
+import { newPasskey } from "./fixtures/passkeys.test-utils.ts"
 import { deployedAccount, refusal } from "./session.test-utils.ts"
 
 // The agent's account on the devnet (safe-mode alto), driven only by viem's bundler client: the first operation

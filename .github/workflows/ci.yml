@@ -73,7 +73,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" != pull_request ]; then echo keystore=true >> "$GITHUB_OUTPUT"; exit 0; fi
-          paths='^(packages/sdk/src/(node|keys)/|packages/sdk/src/internal/(keystore\.ts|core/key/)|packages/sdk/test/(node|keys)/|pnpm-lock\.yaml$|vitest\.config\.ts$|\.github/)'
+          paths='^(packages/sdk/src/(node|keys)/|packages/sdk/src/internal/(keystore\.ts|core/key/)|packages/sdk/test/(unit/keys|fixtures)/|pnpm-lock\.yaml$|vitest\.config\.ts$|\.github/)'
           if git diff --name-only HEAD^1 HEAD | grep -qE "$paths"; then
             echo keystore=true >> "$GITHUB_OUTPUT"
           else
@@ -345,7 +345,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
-      - run: pnpm exec vitest run --project @namera-ai/sdk packages/sdk/test/node
+      - run: pnpm exec vitest run --project @namera-ai/sdk packages/sdk/test/unit/keys/node
 
   analyze:
     name: Contract analysis
