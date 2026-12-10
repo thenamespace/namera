@@ -1,0 +1,133 @@
+---
+title: Use a post-quantum owner
+description: "Own a Namera Kernel smart account with a leanSPHINCS key, a hash-based post-quantum signature: generate or store the key, build the account, rotate the key, and grant sessions from it."
+summary: "Make a leanSPHINCS key the owner of a Kernel account, and what its 5,646-byte signatures change."
+prompt: "Read https://namera.ai/docs/sdk/use-a-post-quantum-owner.md. Give this project's Kernel account a leanSPHINCS owner: as the owner of a new account, or added next to its current owner with SmartAccount.addOwnerValidator. Keep the secret key in a Keystore, install sessions from the owner's account, and show me the diff."
+type: guide
+---
+
+This guide makes a leanSPHINCS key the owner of a Kernel account. leanSPHINCS is the hash-based signature specified in
+[`ethereum/lean-sphincs`](https://github.com/ethereum/lean-sphincs). Its security rests only on Keccak-256, so a quantum computer that breaks ECDSA and P-256 doesn't break it. The account verifies it
+with [`LeanSphincsValidator`](/docs/contracts/lean-sphincs-validator).
+
+`LeanSphincs` and the owner functions of `SmartAccount` are `@stability experimental`. `LeanSphincsValidator` isn't
+deployed on public chains yet; until it is, use it on a [devnet](/docs/sdk/test-against-a-devnet).
+
+## Prerequisites
+
+- A client for the chain. See [Create an account](/docs/sdk/create-an-account).
+
+## Keys
+
+A secret key is a 32-byte seed, a public key 36 bytes (`P ‖ root`), and a signature 5,646 bytes. Keys and signatures
+are byte for byte those of the specification's reference implementation (`leanSPHINCS:n18:h5.5.18:k16a10w16v36T340`):
+the same seed gives the same public key and the same signatures. The scheme signs 36-byte messages; the SDK signs a
+32-byte hash as `hash ‖ 0x00000000`, as `LeanSphincsValidator` checks it.
+
+```ts title="keys.ts"
+import { LeanSphincs } from "@namera-ai/sdk"
+
+const secretKey = LeanSphincs.randomSecretKey()
+const publicKey = LeanSphincs.getPublicKey({ secretKey })
+
+const payload = `0x${"5a".repeat(32)}` as const
+const signature = LeanSphincs.sign({ payload, secretKey })
+
+LeanSphincs.verify({ payload, publicKey, signature }) // => true
+```
+
+Signing is deterministic and stateless: there is no counter to keep in step between devices. The SDK uses the
+specification's standard profile, in which a key signs at most 340,000 messages.
+
+Generating a key takes under a second in Node, and each signature about a tenth of a second, in pure TypeScript. The SDK keeps the work that key generation does for the keys used last, so later signatures skip it. In a
+browser, sign in a Web Worker to keep the page responsive.
+
+## Store the key
+
+A keystore holds leanSPHINCS keys like any other, as the `lean-sphincs` key type. The secret key never leaves the store.
+
+```ts title="stored-owner.ts"
+import { Keystore, LeanSphincs } from "@namera-ai/sdk"
+
+const store = Keystore.encryptedJson({ password: process.env.KEYSTORE_PASSWORD as string })
+const key = await Keystore.create(store, { curve: "lean-sphincs", label: "treasury" })
+
+export const owner = await LeanSphincs.fromKeystore(store, { id: key.id })
+```
+
+`LeanSphincs.toOwner(secretKey)` makes an owner from a secret key you hold yourself. Any object with `type:
+"leanSphincs"`, its `publicKey`, and a `sign({ hash })` that returns the key's signature of `hash ‖ 0x00000000`, is an
+owner too, so the key can live in your own signer. See [Store keys safely](/docs/sdk/store-keys-safely).
+
+## Create the account
+
+```ts title="account.ts"
+import { Bundler, KernelAccount } from "@namera-ai/sdk"
+import { createPublicClient, http, zeroAddress } from "viem"
+import { createBundlerClient } from "viem/account-abstraction"
+import { baseSepolia } from "viem/chains"
+
+import { owner } from "./stored-owner.ts"
+
+const client = createPublicClient({ chain: baseSepolia, transport: http() })
+const account = await KernelAccount.from({ client, owner })
+
+const bundler = createBundlerClient({
+  account,
+  client,
+  ...Bundler.pimlico({ apiKey: process.env.PIMLICO_API_KEY as string })
+})
+const hash = await bundler.sendUserOperation({ calls: [{ to: zeroAddress, value: 0n }] })
+```
+
+`LeanSphincsValidator` is the account's root validator, installed with the public key. The owner signs each user
+operation hash, and `signMessage` and `signTypedData` give ERC-1271 signatures that bind the hash to the account and the
+chain.
+
+A stub signature can't run the whole verification, so a bundler's estimate would fall short. The SDK sets the
+verification gas limit itself (250,000, or 700,000 for the operation that deploys the account), and the EntryPoint
+charges only the gas used.
+
+An EIP-7702 account can't have a leanSPHINCS owner: its owner is its own key.
+
+## Add it to an existing account
+
+An account owned by a key or by passkeys can get a leanSPHINCS owner too. Its current owner signs:
+
+```ts
+const receipt = await SmartAccount.addOwnerValidatorSync(bundler, { owner })
+```
+
+Then connect to the address with the leanSPHINCS owner, which signs through `LeanSphincsValidator`:
+
+```ts
+const quantumSafe = await SmartAccount.fromAddress({ client, address: account.address, owner })
+```
+
+The earlier owner still signs too.
+
+## Rotate the key
+
+`LeanSphincsValidator` holds one key per account. Replace it in one operation, which the current key signs:
+
+```ts
+await SmartAccount.replaceOwnerSync(bundler, { owner, with: next })
+```
+
+`SmartAccount.getOwners` reads the key: an entry with `type: "leanSphincs"` and its `publicKey`.
+
+## Operation size
+
+ERC-7562 limits a user operation to 8,192 bytes in the shared mempool (LIM-010). An operation the owner signs fits: with
+one call it is about 6,300 bytes, so any bundler that enforces the limit accepts it.
+
+An agent's first operation can enable its session itself (ENABLE mode), carrying the session and the owner's signature.
+With a leanSPHINCS owner that is over 8,192 bytes even for a small session, and the SDK refuses it (`GrantError`,
+`EnableTooLarge`). Install the session from the owner's account first, with `Grant.install`: the agent's operations
+then carry only the permission id. See [Create a grant](/docs/sdk/create-a-grant).
+
+## Next steps
+
+- [LeanSphincsValidator](/docs/contracts/lean-sphincs-validator): what the contract checks, and its gas.
+- [Manage owners](/docs/sdk/manage-owners)
+- [Choose a bundler](/docs/sdk/choose-a-bundler)
