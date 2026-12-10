@@ -1,18 +1,16 @@
 import { assert } from "@effect/vitest"
 import { External, SmartSession } from "@namera-ai/contracts"
 import { KernelAccount, SmartAccount } from "@namera-ai/sdk/effect"
-import { Devnet } from "devnet/effect"
 import { DevnetTest } from "devnet/vitest/effect"
 import { Effect } from "effect"
 import { toKernelSmartAccount } from "permissionless/accounts"
-import { decodeFunctionData, parseAbi, parseEther, zeroAddress } from "viem"
+import { decodeFunctionData, parseAbi, zeroAddress } from "viem"
 import { entryPoint07Address } from "viem/account-abstraction"
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 
-import Namera from "./devnet.ts"
+import { chainOf, fund, newOwner, send } from "../chain.test-utils.ts"
+import Namera from "../devnet.ts"
 
 const kernel = External.kernel["3.3"]
-const newOwner = () => privateKeyToAccount(generatePrivateKey())
 const sameBytes = (a: string | undefined, b: string | undefined) => a?.toLowerCase() === b?.toLowerCase()
 const typedData = {
   domain: { name: "Example", version: "1", chainId: 31337, verifyingContract: zeroAddress },
@@ -21,26 +19,16 @@ const typedData = {
   message: { contents: "hello" }
 } as const
 
-const first = Devnet.chain(Namera, "first")
-
-const send = Effect.fnUntraced(function*(
-  account: KernelAccount.KernelAccount,
-  calls: ReadonlyArray<{ readonly to: `0x${string}`; readonly value?: bigint; readonly data?: `0x${string}` }>
-) {
-  const chain = yield* first
-  const { receipt } = yield* chain.aa.sendUserOperation({ account, calls })
-  return receipt
-})
-
-const funded = Effect.fnUntraced(function*(account: KernelAccount.KernelAccount) {
-  const chain = yield* first
-  yield* chain.setBalance({ address: account.address, value: parseEther("1") })
+const fundedAccount = Effect.fnUntraced(function*() {
+  const { client } = yield* chainOf()
+  const account = yield* KernelAccount.from({ client, owner: newOwner() })
+  yield* fund(account.address)
   return account
 })
 
 /** Whether viem verifies the account's ERC-1271 signatures of a message and of typed data. */
 const verifies = Effect.fnUntraced(function*(account: KernelAccount.KernelAccount) {
-  const { client } = yield* first
+  const { client } = yield* chainOf()
   return yield* Effect.promise(async () =>
     await client.verifyMessage({
       address: account.address,
@@ -58,7 +46,7 @@ const verifies = Effect.fnUntraced(function*(account: KernelAccount.KernelAccoun
 DevnetTest.layer(Namera)("KernelAccount", (it) => {
   it.layer(DevnetTest.isolated(Namera), { buildPerTest: true })((it) => {
     const pair = Effect.gen(function*() {
-      const { client } = yield* first
+      const { client } = yield* chainOf()
       const owner = newOwner()
       const ours = yield* KernelAccount.from({ client, owner, sessions: false })
       const reference = yield* Effect.promise(() =>
@@ -125,7 +113,7 @@ DevnetTest.layer(Namera)("KernelAccount", (it) => {
 
     it.effect("deploys through the staked FactoryStaker to the address the factory computes, offline", () =>
       Effect.gen(function*() {
-        const { client } = yield* first
+        const { client } = yield* chainOf()
         const account = yield* KernelAccount.from({ client, owner: newOwner(), index: 7n })
         const { factory, factoryData } = yield* Effect.promise(() => account.getFactoryArgs())
 
@@ -149,8 +137,8 @@ DevnetTest.layer(Namera)("KernelAccount", (it) => {
 
     it.effect("deploys with Smart Sessions in its first operation, then transfers and batches", () =>
       Effect.gen(function*() {
-        const { client } = yield* first
-        const account = yield* funded(yield* KernelAccount.from({ client, owner: newOwner() }))
+        const { client } = yield* chainOf()
+        const account = yield* fundedAccount()
 
         assert.isTrue((yield* send(account, [{ to: zeroAddress, value: 1n }])).success)
         assert.isTrue(yield* SmartAccount.isSessionsInstalled(client, { address: account.address }))
@@ -162,8 +150,7 @@ DevnetTest.layer(Namera)("KernelAccount", (it) => {
 
     it.effect("signs ERC-1271 messages and typed data that viem verifies, before and after deployment", () =>
       Effect.gen(function*() {
-        const { client } = yield* first
-        const account = yield* funded(yield* KernelAccount.from({ client, owner: newOwner() }))
+        const account = yield* fundedAccount()
 
         assert.isTrue(yield* verifies(account))
         yield* send(account, [{ to: zeroAddress }])
