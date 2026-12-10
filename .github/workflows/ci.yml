@@ -173,7 +173,7 @@ jobs:
         with:
           cache: pnpm
           node-version: ${{ matrix.node }}
-      - run: pnpm exec vitest run --project '!@namera-ai/sdk/chain' --project '!@namera-ai/devnet'
+      - run: pnpm exec vitest run --project '!@namera-ai/sdk/chain' --project '!@namera-ai/sdk/devnet' --project '!@namera-ai/devnet'
       - run: pnpm test:docs
 
   # The chain tests, split into shards of about equal time by each file's duration on main
@@ -199,6 +199,11 @@ jobs:
         with:
           cache: pnpm
           node-version: ${{ matrix.node }}
+      # The devnet deploys Namera's contracts from the Foundry build.
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+      - run: pnpm --filter @namera-ai/contracts-sol build
       - uses: actions/cache/restore@v6
         with:
           path: tmp/test-durations
@@ -212,7 +217,7 @@ jobs:
           mapfile -t files < <(node scripts/bin.ts test-shards --shard "$SHARD/3" --durations tmp/test-durations \
             'packages/sdk/test/**/*.chain.test.ts' 'packages/devnet/test/**/*.test.ts')
           if [ "${#files[@]}" -eq 0 ] || [ -z "${files[0]}" ]; then echo "no files in this shard"; exit 0; fi
-          pnpm exec vitest run --project @namera-ai/sdk/chain --project @namera-ai/devnet \
+          pnpm exec vitest run --project @namera-ai/sdk/chain --project @namera-ai/sdk/devnet --project @namera-ai/devnet \
             --reporter=default --reporter=json --outputFile.json="$REPORT" "${files[@]}"
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.node == ''
         uses: actions/upload-artifact@v7

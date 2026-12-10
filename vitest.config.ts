@@ -1,4 +1,5 @@
 import { playwright } from "@vitest/browser-playwright"
+import { devnet } from "devnet/vitest/plugin"
 import * as path from "node:path"
 import { defineConfig, mergeConfig, type ViteUserConfig } from "vitest/config"
 
@@ -109,7 +110,17 @@ export default defineConfig({
         test: { exclude: [...exclude, "**/*.chain.test.ts", "test/browser/**", "test/live/**"] }
       }),
       project("@namera-ai/sdk/chain", "packages/sdk", {
-        test: { include: ["test/**/*.chain.test.ts"], globalSetup: ["test/setup/devnet.ts"] }
+        test: {
+          include: ["test/**/*.chain.test.ts"],
+          exclude: [...exclude, "test/chain/**"],
+          globalSetup: ["test/setup/devnet.ts"]
+        }
+      }),
+      // The chain tests on `devnet` (`test/chain/devnet.ts`), Effect only. A devnet runs one test at a time, between
+      // a snapshot and a revert; parallelism comes from one devnet per worker.
+      project("@namera-ai/sdk/devnet", "packages/sdk", {
+        plugins: [devnet({ config: "./test/chain/devnet.ts" })],
+        test: { include: ["test/chain/**/*.chain.test.ts"], sequence: { concurrent: false } }
       }),
       ...runtimeTests,
       ...liveTests

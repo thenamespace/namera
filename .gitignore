@@ -317,3 +317,6 @@ $RECYCLE.BIN/
 .directory
 .Trash-*
 .nfs*
+
+# devnet: slot logs, failure reports and cached module state (`devnet/vitest/plugin`).
+.devnet/
