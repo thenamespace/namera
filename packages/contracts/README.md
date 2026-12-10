@@ -1,7 +1,7 @@
 # @namera-ai/contracts
 
 ABIs, CREATE2 addresses and deployment provenance of Namera's Smart Sessions contracts: `SmartSession`,
-`ECDSASessionValidator`, `WebAuthnValidator`, `SessionHook` and the policies (`AllowPolicy`, `ArgPolicy`,
+`ECDSASessionValidator`, `WebAuthnValidator`, `LeanSphincsValidator`, `SessionHook` and the policies (`AllowPolicy`, `ArgPolicy`,
 `ApprovalPolicy`, `SpendPolicy`, `ValuePolicy`, `RateLimitPolicy`, `GasPolicy`, `SignaturePolicy`). No runtime
 dependencies: every export is generated data.
 

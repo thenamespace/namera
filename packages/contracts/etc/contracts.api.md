@@ -1179,6 +1179,305 @@ export declare const deploymentsV1: Contract.Version<typeof abiV1>["deployments"
 export declare const v1: Contract.Version<typeof abiV1>;
 ```
 
+## LeanSphincsValidator.d.ts
+
+```ts
+import type * as Contract from "./Contract.ts";
+/**
+ * The ABI of version 1 of Namera's `LeanSphincsValidator` contract
+ * (`namera.lean-sphincs-validator.v1`): `v1.abi`, exported on its own so a bundler keeps only what
+ * is imported.
+ *
+ * @stability experimental
+ * @category contracts
+ * @since 2.0.0
+ */
+export declare const abiV1: readonly [{
+    readonly type: "function";
+    readonly name: "isInitialized";
+    readonly inputs: readonly [{
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "bool";
+        readonly internalType: "bool";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "function";
+    readonly name: "isModuleType";
+    readonly inputs: readonly [{
+        readonly name: "moduleTypeId";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "bool";
+        readonly internalType: "bool";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "function";
+    readonly name: "isValidSignatureWithSender";
+    readonly inputs: readonly [{
+        readonly name: "sender";
+        readonly type: "address";
+        readonly internalType: "address";
+    }, {
+        readonly name: "hash";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "signature";
+        readonly type: "bytes";
+        readonly internalType: "bytes";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "bytes4";
+        readonly internalType: "bytes4";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "function";
+    readonly name: "onInstall";
+    readonly inputs: readonly [{
+        readonly name: "data";
+        readonly type: "bytes";
+        readonly internalType: "bytes";
+    }];
+    readonly outputs: readonly [];
+    readonly stateMutability: "nonpayable";
+}, {
+    readonly type: "function";
+    readonly name: "onUninstall";
+    readonly inputs: readonly [{
+        readonly name: "data";
+        readonly type: "bytes";
+        readonly internalType: "bytes";
+    }];
+    readonly outputs: readonly [];
+    readonly stateMutability: "nonpayable";
+}, {
+    readonly type: "function";
+    readonly name: "publicKeyOf";
+    readonly inputs: readonly [{
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "bytes";
+        readonly internalType: "bytes";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "function";
+    readonly name: "replaySafeHash";
+    readonly inputs: readonly [{
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }, {
+        readonly name: "hash";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "function";
+    readonly name: "setPublicKey";
+    readonly inputs: readonly [{
+        readonly name: "publicKey";
+        readonly type: "bytes";
+        readonly internalType: "bytes";
+    }];
+    readonly outputs: readonly [];
+    readonly stateMutability: "nonpayable";
+}, {
+    readonly type: "function";
+    readonly name: "validateUserOp";
+    readonly inputs: readonly [{
+        readonly name: "userOp";
+        readonly type: "tuple";
+        readonly internalType: "struct ERC4337.PackedUserOperation";
+        readonly components: readonly [{
+            readonly name: "sender";
+            readonly type: "address";
+            readonly internalType: "address";
+        }, {
+            readonly name: "nonce";
+            readonly type: "uint256";
+            readonly internalType: "uint256";
+        }, {
+            readonly name: "initCode";
+            readonly type: "bytes";
+            readonly internalType: "bytes";
+        }, {
+            readonly name: "callData";
+            readonly type: "bytes";
+            readonly internalType: "bytes";
+        }, {
+            readonly name: "accountGasLimits";
+            readonly type: "bytes32";
+            readonly internalType: "bytes32";
+        }, {
+            readonly name: "preVerificationGas";
+            readonly type: "uint256";
+            readonly internalType: "uint256";
+        }, {
+            readonly name: "gasFees";
+            readonly type: "bytes32";
+            readonly internalType: "bytes32";
+        }, {
+            readonly name: "paymasterAndData";
+            readonly type: "bytes";
+            readonly internalType: "bytes";
+        }, {
+            readonly name: "signature";
+            readonly type: "bytes";
+            readonly internalType: "bytes";
+        }];
+    }, {
+        readonly name: "userOpHash";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "uint256";
+        readonly internalType: "uint256";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "function";
+    readonly name: "verify";
+    readonly inputs: readonly [{
+        readonly name: "P";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "root";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "m0";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "m1";
+        readonly type: "bytes32";
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "signature";
+        readonly type: "bytes";
+        readonly internalType: "bytes";
+    }];
+    readonly outputs: readonly [{
+        readonly name: "";
+        readonly type: "bool";
+        readonly internalType: "bool";
+    }];
+    readonly stateMutability: "view";
+}, {
+    readonly type: "event";
+    readonly name: "PublicKeySet";
+    readonly inputs: readonly [{
+        readonly name: "account";
+        readonly type: "address";
+        readonly indexed: true;
+        readonly internalType: "address";
+    }, {
+        readonly name: "seed";
+        readonly type: "bytes32";
+        readonly indexed: false;
+        readonly internalType: "bytes32";
+    }, {
+        readonly name: "root";
+        readonly type: "bytes32";
+        readonly indexed: false;
+        readonly internalType: "bytes32";
+    }];
+    readonly anonymous: false;
+}, {
+    readonly type: "error";
+    readonly name: "InvalidPublicKey";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
+    readonly name: "NotInitialized";
+    readonly inputs: readonly [{
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }];
+}];
+/**
+ * The error fragments of `abiV1`, in ABI order: what decoding a revert needs, without the rest of
+ * the ABI.
+ *
+ * @stability experimental
+ * @category contracts
+ * @since 2.0.0
+ */
+export declare const errorsV1: readonly [{
+    readonly type: "error";
+    readonly name: "InvalidPublicKey";
+    readonly inputs: readonly [];
+}, {
+    readonly type: "error";
+    readonly name: "NotInitialized";
+    readonly inputs: readonly [{
+        readonly name: "account";
+        readonly type: "address";
+        readonly internalType: "address";
+    }];
+}];
+/**
+ * The CREATE2 address of version 1 of Namera's `LeanSphincsValidator` contract
+ * (`namera.lean-sphincs-validator.v1`), the same on every chain: `v1.address`.
+ *
+ * @stability experimental
+ * @category contracts
+ * @since 2.0.0
+ */
+export declare const addressV1: "0xD9118e9b442C9bFD912F0a7527db0f9b54A34eEe";
+/**
+ * The record of every chain version 1 of Namera's `LeanSphincsValidator` contract
+ * (`namera.lean-sphincs-validator.v1`) is deployed on, keyed by chain id: `v1.deployments`.
+ *
+ * @stability experimental
+ * @category contracts
+ * @since 2.0.0
+ */
+export declare const deploymentsV1: Contract.Version<typeof abiV1>["deployments"];
+/**
+ * Version 1 of Namera's `LeanSphincsValidator` contract (`namera.lean-sphincs-validator.v1`): its
+ * ABI, CREATE2 address and the record of every chain it is deployed on.
+ *
+ * **Details**
+ *
+ * The address commits to the salt `keccak256(label)` and to the initcode built with solc
+ * 0.8.38+commit.1835d247 for `cancun` (200 optimizer runs, via-IR), so it is the same on every
+ * chain.
+ *
+ * @stability experimental
+ * @category contracts
+ * @since 2.0.0
+ */
+export declare const v1: Contract.Version<typeof abiV1>;
+```
+
 ## RateLimitPolicy.d.ts
 
 ```ts
@@ -5323,6 +5622,15 @@ export * as ECDSASessionValidator from "./ECDSASessionValidator.ts";
  * @since 2.0.0
  */
 export * as WebAuthnValidator from "./WebAuthnValidator.ts";
+/**
+ * Namera's `LeanSphincsValidator` contract: ABI, CREATE2 address and deployment records, one export
+ * per version (`LeanSphincsValidator.v1`, …) and one per part of it
+ * (`LeanSphincsValidator.addressV1`, …).
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as LeanSphincsValidator from "./LeanSphincsValidator.ts";
 /**
  * Namera's `SessionHook` contract: ABI, CREATE2 address and deployment records, one export per
  * version (`SessionHook.v1`, …) and one per part of it (`SessionHook.addressV1`, …).
