@@ -59,6 +59,22 @@
   --color-fd-ring: var(--line-3);
 }
 
+/* The docs frame sits on the canvas and the page panel is lifted one step, so the page reads as the brighter surface.
+   Fumadocs paints the frame with its card colour and the panel with its background colour, so both swap here. Cards
+   move up a step only inside the article: the panel's header draws its rounded corners with a ring in the card
+   colour, which has to stay the frame's. */
+#fd-spacious-layout {
+  --color-fd-card: var(--ink-0);
+}
+
+#nd-page-panel {
+  --color-fd-background: var(--ink-1);
+}
+
+#nd-page {
+  --color-fd-card: var(--ink-2);
+}
+
 /* Docs sidebar group labels: small mono capitals, as on ENSForge. */
 #nd-sidebar p,
 #nd-sidebar-mobile p {
