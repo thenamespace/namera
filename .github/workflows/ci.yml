@@ -39,7 +39,27 @@ jobs:
     timeout-minutes: 5
     outputs:
       keystore: ${{ steps.changes.outputs.keystore }}
+      contract-shards: ${{ steps.invariants.outputs.shards }}
+      invariants: ${{ steps.invariants.outputs.listed }}
     steps:
+      # The invariant functions that get a Contracts shard of their own: each runs its own campaign at full
+      # depth. Forge runs a contract's invariants as one campaign otherwise, and SmartSession's took 11 of
+      # the job's 15 minutes. The `invariants` shard runs every one not listed, so none is ever skipped.
+      - id: invariants
+        run: |
+          invariants=(
+            invariant_enabledSessionsAreListedForTheirAccountOnly
+            invariant_listedCountMatchesEnabledSessions
+            invariant_removedSessionsLeaveNoValidator
+            invariant_signaturesNeverValidateOtherHashes
+            invariant_signaturesNeverValidateOutsideTheWindow
+            invariant_accountsAlwaysKeepAUsableConfig
+            invariant_passkeysOutsideTheAccountNeverSign
+            invariant_theListMatchesWhatTheAccountHolds
+          )
+          shards=$(printf '"%s",' units invariants "${invariants[@]}")
+          echo "shards=[${shards%,}]" >> "$GITHUB_OUTPUT"
+          echo "listed=$(IFS='|'; echo "${invariants[*]}")" >> "$GITHUB_OUTPUT"
       # A pull request's merge commit, with its base as the first parent.
       - if: github.event_name == 'pull_request'
         uses: actions/checkout@v7.0.1
@@ -76,6 +96,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm ox-pin
@@ -218,10 +241,14 @@ jobs:
           key: test-durations-${{ github.sha }}
 
   contracts:
-    name: Contracts
+    name: Contracts (${{ matrix.shard }})
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.gate.outputs.contract-shards) }}
     env:
       FOUNDRY_PROFILE: ci
     steps:
@@ -235,7 +262,21 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
-      - run: pnpm test:contracts
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.shard == 'units' }}
+      - name: Run the shard's tests
+        working-directory: contracts
+        env:
+          SHARD: ${{ matrix.shard }}
+          LISTED: ${{ needs.gate.outputs.invariants }}
+        run: |
+          case "$SHARD" in
+            units) forge test --no-match-path 'test/{gas,invariant}/**' && pnpm snapshot:check ;;
+            invariants) forge test --match-path 'test/invariant/*' --no-match-test "^($LISTED)\\(" ;;
+            *) forge test --match-path 'test/invariant/*' --match-test "^$SHARD\\(" ;;
+          esac
 
   # The SDK's runtime smoke test on the runtimes the Test job doesn't cover (it runs Node and workerd).
   runtime:
