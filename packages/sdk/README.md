@@ -12,14 +12,12 @@ signature. Works with Kernel 3.3 on EntryPoint 0.7, deployed through its factory
 
 ## Install
 
-The release candidate is published under the `rc` tag; `latest` is still 1.x.
-
 ```sh
-pnpm add @namera-ai/sdk@rc viem
+pnpm add @namera-ai/sdk viem
 ```
 
 `viem` and `effect` are peer dependencies. pnpm, npm and bun install `effect` for you; with Yarn, add it too
-(`yarn add @namera-ai/sdk@rc viem effect`). Optional peers: `@napi-rs/keyring` for the
+(`yarn add @namera-ai/sdk viem effect`). Optional peers: `@napi-rs/keyring` for the
 OS keychain key store, `@effect/opentelemetry` and `@opentelemetry/api` for `@namera-ai/sdk/otel`. See
 [Installation](https://namera.ai/docs/sdk/installation).
 
@@ -103,7 +101,7 @@ The Effect API mirrors the Promise API module for module, with tagged errors and
 ## Supported
 
 - **Account:** Kernel 3.3 on EntryPoint 0.7 only.
-- **Chains:** Base, Sepolia, Base Sepolia, Arbitrum Sepolia and OP Sepolia. See
+- **Chains:** Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Avalanche, Robinhood Chain, Arc and Tempo, and their testnets. See
   [Supported chains](https://namera.ai/docs/sdk/supported-chains).
 - **Runtimes:** Node 22.19 and later, Bun, Deno, Cloudflare Workers and browsers.
 

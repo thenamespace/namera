@@ -6,8 +6,8 @@
 
 The permission layer for wallets: give an AI agent a session key that can only do what you signed, enforced on chain.
 
-> **Release candidate.** Namera v2 (`2.0.0-rc`, npm tag `rc`) has been audited internally with AI-assisted security
-> audits, plus fuzzing, invariant tests and symbolic proofs. See [SECURITY.md](./SECURITY.md).
+> **Security.** Namera v2 has been audited internally with AI-assisted security audits, plus fuzzing, invariant tests
+> and symbolic proofs. See [SECURITY.md](./SECURITY.md).
 
 ## Why
 
@@ -22,7 +22,7 @@ EIP-7702.
 ## Quickstart
 
 ```sh
-pnpm add @namera-ai/sdk@rc viem
+pnpm add @namera-ai/sdk viem
 ```
 
 ```ts
