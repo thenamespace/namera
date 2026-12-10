@@ -73,7 +73,6 @@ agent as a token and a refused call.
 | [`@namera-ai/sdk`](./packages/sdk)             | Session keys, policies and grants for agents, built on viem (Promise + Effect) | npm          |
 | [`@namera-ai/contracts`](./packages/contracts) | ABIs and deployment addresses of Namera's contracts                            | npm          |
 | [`@namera-ai/contracts-sol`](./contracts)      | The Solidity contracts: Smart Sessions, session validators, policies (Foundry) | private      |
-| [`@namera-ai/devnet`](./packages/devnet)       | Local devnet for tests: anvil and alto with EntryPoint 0.7, Kernel and Namera  | private      |
 | [`@namera-ai/ui`](./packages/ui)               | Namera's design system                                                         | private      |
 | [`@namera-ai/uikit`](./apps/uikit)             | Live showcase of `@namera-ai/ui`                                               | private      |
 | [`@namera-ai/web`](./apps/web)                 | namera.ai: landing page, docs, policy registry, ecosystem and blog             | private      |
@@ -97,7 +96,6 @@ tag.
 contracts/          Solidity contracts (Foundry)
 packages/sdk/       @namera-ai/sdk
 packages/contracts/ @namera-ai/contracts, generated from contracts/
-packages/devnet/    @namera-ai/devnet, the local chain the tests run on
 packages/ui/        @namera-ai/ui, the design system
 apps/web/           namera.ai
 apps/uikit/         the design system showcase
@@ -107,7 +105,7 @@ scripts/            repository tooling, one Effect CLI (node scripts/bin.ts <com
 
 ## Development
 
-Requires Node.js 26 (pinned in `.node-version`), pnpm 12 and [Foundry](https://getfoundry.sh) 1.9. Install Foundry
+Requires Node.js 26 (pinned in `.node-version`), pnpm 12 and [Foundry](https://getfoundry.sh) 1.10.1. Install Foundry
 first: `pnpm install` installs the contracts' Soldeer dependencies, and the devnet runs anvil.
 
 ```sh

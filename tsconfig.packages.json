@@ -7,9 +7,6 @@
       "path": "packages/contracts"
     },
     {
-      "path": "packages/devnet"
-    },
-    {
       "path": "packages/sdk"
     },
     {

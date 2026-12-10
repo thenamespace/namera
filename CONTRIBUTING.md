@@ -10,7 +10,7 @@ agents alike.
 
 - Node.js 26, pinned in `.node-version`. The published packages support Node.js 22.19 and later.
 - pnpm 12, pinned in `package.json` (`packageManager`).
-- [Foundry](https://getfoundry.sh) 1.9, installed before `pnpm install`: the contracts package installs its Soldeer
+- [Foundry](https://getfoundry.sh) 1.10.1, installed before `pnpm install`: the contracts package installs its Soldeer
   dependencies then, and the test devnet runs anvil. Slither and Halmos are needed only for the contracts' analysis
   commands; see [`contracts/README.md`](./contracts/README.md).
 
@@ -31,7 +31,6 @@ install the recommended extensions (dprint, Oxc, Vitest and TypeScript Native Pr
 contracts/          @namera-ai/contracts-sol (private): Solidity contracts (Foundry)
 packages/sdk/       @namera-ai/sdk: session keys, policies and grants for agents on Kernel 3.3 smart accounts
 packages/contracts/ @namera-ai/contracts: ABIs and deployment addresses, generated from contracts/
-packages/devnet/    @namera-ai/devnet (private): the local devnet the tests run on
 packages/ui/        @namera-ai/ui (private): the design system
 apps/uikit/         @namera-ai/uikit (private): the live showcase of @namera-ai/ui
 apps/web/           @namera-ai/web (private): namera.ai, with the docs, policy registry, ecosystem and blog
@@ -80,22 +79,22 @@ sentence for the changelog. Tests, docs, tooling and private packages need no ch
 
 ### Useful commands
 
-| Command                   | What it does                                                             |
-| ------------------------- | ------------------------------------------------------------------------ |
-| `pnpm check`              | Everything CI runs, in order                                             |
-| `pnpm format`             | Format with dprint                                                       |
-| `pnpm lint:fix`           | Apply oxlint's automatic fixes                                           |
-| `pnpm typecheck`          | Type-check with the Effect language service                              |
-| `pnpm test`               | Run the tests once (`pnpm test:watch` to watch)                          |
-| `pnpm test:types`         | Run the type tests                                                       |
-| `pnpm test:docs`          | Run the examples in the TSDoc                                            |
-| `pnpm test:contracts`     | Run the Foundry tests in `contracts/`                                    |
-| `pnpm docs:check`         | Check the TSDoc                                                          |
-| `pnpm codegen`            | Regenerate barrels, exports maps, the version module and devnet bytecode |
-| `pnpm build`              | Build every package                                                      |
-| `pnpm api-snapshot`       | Rewrite the API reports (`packages/<name>/etc/`); review the diff        |
-| `pnpm contracts:generate` | Regenerate `@namera-ai/contracts` from the build and deployment records  |
-| `pnpm pack:check`         | Check the packed packages with publint and attw                          |
+| Command                   | What it does                                                            |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `pnpm check`              | Everything CI runs, in order                                            |
+| `pnpm format`             | Format with dprint                                                      |
+| `pnpm lint:fix`           | Apply oxlint's automatic fixes                                          |
+| `pnpm typecheck`          | Type-check with the Effect language service                             |
+| `pnpm test`               | Run the tests once (`pnpm test:watch` to watch)                         |
+| `pnpm test:types`         | Run the type tests                                                      |
+| `pnpm test:docs`          | Run the examples in the TSDoc                                           |
+| `pnpm test:contracts`     | Run the Foundry tests in `contracts/`                                   |
+| `pnpm docs:check`         | Check the TSDoc                                                         |
+| `pnpm codegen`            | Regenerate barrels, exports maps and the version module                 |
+| `pnpm build`              | Build every package                                                     |
+| `pnpm api-snapshot`       | Rewrite the API reports (`packages/<name>/etc/`); review the diff       |
+| `pnpm contracts:generate` | Regenerate `@namera-ai/contracts` from the build and deployment records |
+| `pnpm pack:check`         | Check the packed packages with publint and attw                         |
 
 ## Tests
 
@@ -103,8 +102,9 @@ sentence for the changelog. Tests, docs, tooling and private packages need no ch
   source during development, so tests need no build.
 - No test doubles: use real implementations, test layers, and MSW for the network. No fixed sleeps, polling races or
   retries.
-- Tests that need a chain are named `*.chain.test.ts` and run against `@namera-ai/devnet`. Its bundler runs in safe
-  mode, as the public mempool does: fix an operation it rejects, never route a test around the rejection.
+- Tests that need a chain are named `*.chain.test.ts`, live in `packages/sdk/test/chain/` and run on the `devnet`
+  package. Its bundler enforces ERC-7562, as the public mempool does: fix an operation it rejects, never route a test
+  around the rejection.
 - Every test has 10 seconds. A test that needs longer belongs in smaller tests or a hook.
 - Type tests live in `typetest/` (`*.tst.ts`, tstyche).
 - Solidity tests live in `contracts/test/` and run with `pnpm test:contracts`.

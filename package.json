@@ -15,8 +15,8 @@
     "check:dist": "node scripts/bin.ts dist-types",
     "circular": "node scripts/bin.ts circular",
     "clean": "node scripts/bin.ts clean",
-    "codegen": "node scripts/bin.ts codegen --dir packages/sdk && node scripts/bin.ts codegen --dir packages/devnet && node scripts/bin.ts devnet bytecode",
-    "codegen:check": "node scripts/bin.ts contracts generate --check && node scripts/bin.ts codegen --check --dir packages/sdk && node scripts/bin.ts codegen --check --dir packages/devnet && node scripts/bin.ts devnet bytecode --check",
+    "codegen": "node scripts/bin.ts codegen --dir packages/sdk",
+    "codegen:check": "node scripts/bin.ts contracts generate --check && node scripts/bin.ts codegen --check --dir packages/sdk",
     "contracts:deploy": "node scripts/bin.ts contracts deploy",
     "contracts:generate": "node scripts/bin.ts contracts generate",
     "contracts:record": "node scripts/bin.ts contracts record",
@@ -64,6 +64,7 @@
     "@effect/tsgo": "0.74.2",
     "@effect/vitest": "catalog:",
     "@interfere/landmines": "0.4.0",
+    "@pimlico/alto": "0.0.21",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
@@ -78,7 +79,8 @@
     "tstyche": "7.2.5",
     "typescript": "catalog:",
     "vite": "8.4.1",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "catalog:"
   },
   "engines": {
     "node": ">=22.19.0"

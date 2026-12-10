@@ -7,7 +7,6 @@ import { circular } from "./commands/circular.ts"
 import { clean } from "./commands/clean.ts"
 import { codegenCommand } from "./commands/codegen.ts"
 import { contractsCommand } from "./commands/contracts.ts"
-import { devnetCommand } from "./commands/devnet.ts"
 import { distTypes } from "./commands/distTypes.ts"
 import { docsReference } from "./commands/docsReference.ts"
 import { lint } from "./commands/lint.ts"
@@ -29,7 +28,6 @@ export const cli = Command.make("scripts").pipe(
     clean,
     codegenCommand,
     contractsCommand,
-    devnetCommand,
     distTypes,
     docsReference,
     lint,

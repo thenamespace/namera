@@ -24,7 +24,7 @@ bytecode only.
 
 ## Setup
 
-Requires Foundry 1.9, plus Slither and Halmos for analysis.
+Requires Foundry 1.10.1, plus Slither and Halmos for analysis.
 
 ```sh
 pnpm install          # also runs `forge soldeer install`
@@ -166,14 +166,14 @@ and stores a packed form (`_pack`), which its checks read back with fewer storag
 for a configuration that varies in length, its word count, so a check reads one slot less and an ENABLE writes one
 less. A shorter re-initialisation leaves the earlier words past its end, which no check reads. On Kernel with
 `SessionHook`, every session operation is `executeUserOp(execute(…))`: the policies read the wrapped `execute`, and
-the time before `SessionHook`'s tag. `@namera-ai/devnet`'s ERC-7562 test traces a real session operation's validation
+the time before `SessionHook`'s tag. The SDK's ERC-7562 chain test (`packages/sdk/test/chain/erc7562`) traces a real session operation's validation
 and checks both rules on these contracts.
 
 **Writing a policy.** Build on `PackedPolicyBase` (whole words, bit 255 of word 0 left clear, `_wordCount` reading
 the length back) or `PolicyBase` (any bytes, after a length word). Both hooks are overridable: `_pack` may read and
 write state, and `initializeWithMultiplexer` and `_config` are virtual, so a policy can keep a large configuration in
 an SSTORE2 data contract and store only its pointer (`test/utils/PointerPolicy.sol`; sessions with the same
-configuration share the data contract, `@namera-ai/devnet`'s ERC-7562 test traces its validation, and the gas
+configuration share the data contract, the SDK's ERC-7562 chain test traces its validation, and the gas
 snapshot's `*_integrator_sstore2_*` paths measure a first ENABLE against a renewal's). ERC-7562 forbids
 CREATE2 during validation except for the sender, so the data contract must exist before an ENABLE-mode user operation
 configures the policy (an owner call, or a session enabled directly, writes it first); reading its code (EXTCODECOPY)
