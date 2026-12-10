@@ -417,3 +417,23 @@ jobs:
           config: .github/zizmor.yml
           advanced-security: false
           annotations: true
+
+  # The one check the main branch ruleset requires, so the required list doesn't change when jobs or
+  # shards do. It fails when any job failed or was cancelled; a skipped job (Keychain on most pull
+  # requests, every job on Dependabot's) counts as passed, as GitHub counts a skipped required check.
+  required:
+    name: Required
+    if: always()
+    needs: [gate, static, types, build, unit, chain, alto, contracts, runtime, keychain, analyze, zizmor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "a job this check covers ended: $result"; exit 1 ;;
+            esac
+          done
