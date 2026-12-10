@@ -172,6 +172,20 @@ export const addressV1 = "0x58FA6Ddd566d0BE633d7e1e9Cc716e96ffa3AD7d" as const
  * @since 2.0.0
  */
 export const deploymentsV1: Contract.Version<typeof abiV1>["deployments"] = {
+  1: {
+    "runtimeCodeHash": "0x1859a0ecf2f62461431ef7c7a34a27d1560d687f85ec280acbc302be35043b0d",
+    "transactionHash": "0x3d2ce8fb898cf220b7f84966b570e072c6161de194ab8084c665d4595333adfe",
+    "blockNumber": /* @__PURE__ */ BigInt("26597592"),
+    "blockHash": "0xa7eed22833168d73e0eaf98d21d617b70f56d619fa905319e2985e59d7590e5f",
+    "deployer": "0xA1f0cf3974F1023FbD16322a137dad3A538eB6c6",
+    "source": {
+      "commit": "7fb0d004ed5f30dafcd48abbbf40a29bbe08c93a",
+      "compiler": "0.8.38+commit.1835d247",
+      "evmVersion": "cancun",
+      "optimizerRuns": 200,
+      "viaIR": true
+    }
+  },
   10: {
     "runtimeCodeHash": "0x1859a0ecf2f62461431ef7c7a34a27d1560d687f85ec280acbc302be35043b0d",
     "transactionHash": "0xe6902249d01e3e99c04bb4cd672732129e5925265e28d6a4dd9ce490199ee958",

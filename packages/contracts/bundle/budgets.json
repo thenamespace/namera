@@ -2,7 +2,7 @@
   "fixtures": {
     "SmartSession.ts": {
       "rollup": 1024,
-      "esbuild": 4096
+      "esbuild": 5120
     },
     "SmartSessionFlat.ts": {
       "rollup": 1024,

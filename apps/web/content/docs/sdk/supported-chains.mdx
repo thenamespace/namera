@@ -9,13 +9,14 @@ type: concept
 A **supported chain** is one where Namera's session contracts are deployed, so a grant can be enabled and an agent can
 act there.
 
-The release candidate is deployed on seventeen chains. Namera's twelve contracts, from Smart Sessions to the policies,
+The release candidate is deployed on eighteen chains. Namera's twelve contracts, from Smart Sessions to the policies,
 are at the same address on each, so a session compiles the same way everywhere.
 
 ## Deployed
 
 | Chain             | Chain ID   | Network |
 | ----------------- | ---------- | ------- |
+| Ethereum          | `1`        | Mainnet |
 | Base              | `8453`     | Mainnet |
 | Arbitrum One      | `42161`    | Mainnet |
 | OP Mainnet        | `10`       | Mainnet |
@@ -39,8 +40,6 @@ transaction and source commit, is in `@namera-ai/contracts` and on [Deployments]
 
 Base Sepolia is the network the guides use. The contracts have been audited internally with AI-assisted security
 audits. See [Audits and reviews](/docs/contracts/audits-and-reviews).
-
-Ethereum mainnet is planned next: the contracts are not deployed there yet, and a grant can't be enabled on it.
 
 ## Arc and Tempo
 
@@ -85,7 +84,7 @@ reports a bundler or paymaster with no endpoint Namera knows on the chain.
 ```ts title="chains.ts"
 import { Compat, Policy, Session, SessionKey } from "@namera-ai/sdk"
 import { parseEther } from "viem"
-import { mainnet } from "viem/chains"
+import { gnosis } from "viem/chains"
 
 const session = Session.from({
   signer: SessionKey.ecdsa("0x70997970C51812dc3A010C7d01b50e0d17dc79C8"),
@@ -96,8 +95,8 @@ const session = Session.from({
   ]
 })
 
-Compat.check({ account: { session }, bundler: "pimlico", chainId: mainnet.id }).problems
-// => [{ code: "NOT_ON_CHAIN", message: "Namera's session contracts are not on chain 1" }]
+Compat.check({ account: { session }, bundler: "pimlico", chainId: gnosis.id }).problems
+// => [{ code: "NOT_ON_CHAIN", message: "Namera's session contracts are not on chain 100" }]
 ```
 
 The list follows the package version you have installed. A newer `@namera-ai/contracts` can add chains. See
