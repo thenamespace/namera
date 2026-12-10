@@ -2,6 +2,7 @@ import * as Command from "effect/cli/Command"
 
 import { apiSnapshot } from "./commands/apiSnapshot.ts"
 import { bundleSize } from "./commands/bundleSize.ts"
+import { ciBudget } from "./commands/ciBudget.ts"
 import { circular } from "./commands/circular.ts"
 import { clean } from "./commands/clean.ts"
 import { codegenCommand } from "./commands/codegen.ts"
@@ -23,6 +24,7 @@ export const cli = Command.make("scripts").pipe(
   Command.withSubcommands([
     apiSnapshot,
     bundleSize,
+    ciBudget,
     circular,
     clean,
     codegenCommand,

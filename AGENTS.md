@@ -67,8 +67,14 @@ Also: `pnpm coverage` (v8 coverage), `pnpm --filter @namera-ai/sdk mutation` (St
 break threshold), and the SDK's runtime smoke test as the CI `Runtime` jobs run it:
 `NAMERA_RUNTIME_TESTS=1 pnpm vitest run --project @namera-ai/sdk/runtime` (with Bun or Deno) or
 `--project @namera-ai/sdk/browser` (Chromium, which also runs the WebCrypto key store's tests in `test/browser/`). The OS
-keychain store's suite runs only with `NAMERA_KEYCHAIN_TESTS=1` (the CI `Keychain (macOS)` job), since it writes to
-the machine's real keychain.
+keychain store's suite runs only with `NAMERA_KEYCHAIN_TESTS=1` (the CI `Keychain (macOS)` job, on pull requests only
+when keystore code changes), since it writes to the machine's real keychain.
+
+CI runs every job in parallel behind a `Gate` job. Pull requests fuzz the contracts at Foundry's default depth; the
+merge queue and main at the `ci` profile's, one job per listed invariant (`gate`'s list in `ci.yml`; a catch-all job
+runs any invariant not listed). Chain tests run in three shards balanced by durations main records
+(`node scripts/bin.ts test-shards`). `node scripts/bin.ts ci-budget` (weekly, `ci-budget.yml`) fails when CI's recent
+runs on main are over their wall time budget.
 
 ## Validation
 
