@@ -1,179 +1,135 @@
 ---
 title: Back to where we started
 description: How Namera went from a developer tool to a managed platform and back again, what we got wrong on the way, and why v2 runs on contracts we own.
-date: 2026-12-09
+date: 2026-12-10
 authors: [vedant]
 category: company
+featured: true
 tags: [namera v2, smart accounts, session keys, erc-7579, policies]
 cover: /blog/back-to-where-we-started/cover.webp
-draft: true
 ---
 
-Namera v2 is out. This isn't a launch post, though. The docs explain what v2 does better than a launch post could.
+Namera v2 is out. It's the third version of Namera we've built this year, and it ended up much closer to the first version.
 
-This is the story of how we got here. We built the same idea three times in eight months, and we were wrong in a new way each time. Some of it was the market, some of it was the infrastructure underneath us, and some of it was us. I think the wrong turns explain v2 better than a feature list does.
+That wasn't the plan. This post explains how it happened: what we built, what we learned from building it, and why v2 now runs on contracts we wrote ourselves. If you're looking for what v2 can do, the [documentation](/docs/sdk) covers that in detail.
 
-## It started as a tool
+## v0: an SDK and a CLI
 
-In April we published two packages: `@namera-ai/sdk` and `@namera-ai/cli`.
+Namera began in April as two npm packages: an SDK and a CLI.
 
-The idea was small. An AI agent shouldn't hold your private key. It should hold a session key: a key your smart account accepts only for the things you allowed, for as long as you allowed them. Spend this much. Call these contracts. Stop after this date.
+The problem was straightforward. The simplest way to let an AI agent act onchain is to give it a private key, but a private key can do anything. If the agent misreads an instruction, or someone manipulates it with a prompt, there is nothing between the agent and the funds.
 
-The SDK was a thin layer over ZeroDev's [Kernel](https://github.com/zerodevapp/kernel) account and its permissions plugin. With it you could:
+Our answer was to give the agent a session key instead. A session key is accepted by your smart account only for what you've allowed: for example, spending up to 50 USDC, on one contract, until Friday. The account checks those rules on every transaction, so the agent can't exceed them.
 
-- create a smart account,
-- issue a session key with a few policies: call rules, time windows, gas, rate limits and signature rules,
-- and send transactions with that key on any chain.
+The SDK was a thin layer over ZeroDev's [Kernel](https://github.com/zerodevapp/kernel) account and its permissions plugin. It let you create a smart account, issue a session key with a set of rules, and send transactions with that key on any chain. The CLI offered the same from a terminal, along with an [MCP](https://modelcontextprotocol.io) server so a model could use it as a tool. Everything ran locally. There was no server and no account to create.
 
-The CLI wrapped the same thing for agents. It ran fully on your machine and came with an [MCP](https://modelcontextprotocol.io) server, so a model could use it as a tool.
+That first version got it right. It was small, and it did one job well.
 
-There was no server and no sign-up. It was a dev tool, and a sound one.
+## v1: a managed platform
 
-## Then we built a platform
+Over the next few months, we decided a developer tool wasn't enough. We expected developers to want a dashboard, teams to want shared workspaces, and agents running in the cloud to need managed keys. So we built v1, a managed platform.
 
-Over the summer we decided the tool wasn't enough. Developers would want a dashboard. Teams would want workspaces. Someone would need to manage keys for agents that run in the cloud. So we built v1, a managed platform.
+Within a few months, v1 had sign-in with magic links and OAuth, workspaces with roles and invites, an admin portal, API keys and a device login flow. Keys could live on your machine, in Google Cloud KMS, or with [1Claw](/blog/managed-accounts-on-namera-backed-by-1claw). Every agent got an ENS name with generated artwork. There was an inbox, portfolio views, a token catalog, templates, and a billing system that tracked usage per plan.
 
-Honestly, it was fun. In a few months we had:
+We also moved from Kernel to Alchemy's [Modular Account](https://github.com/alchemyplatform/modular-account), which follows a different module standard, [ERC-6900](https://eips.ethereum.org/EIPS/eip-6900). As a result, our rules lived in two places: some were checked by our server, the rest by the account, and every transaction had to pass both.
 
-- sign-in with magic links, OAuth and Google,
-- workspaces with roles and invites, and an admin portal,
-- API keys and a device login flow,
-- a billing system that tracked usage per plan,
-- three ways to hold keys: on your machine, in Google Cloud KMS, or with [1Claw](/blog/managed-accounts-on-namera-backed-by-1claw),
-- ENS names for every agent, with generated artwork,
-- an inbox, portfolio views, a token catalog and templates.
+Each of these features was reasonable on its own. Together, they had very little to do with what Namera is for, which is limiting what an agent can do with your money. We were building for the users we expected to have, not the ones we had. The clearest example is the billing system, which we finished before anyone had paid us.
 
-Somewhere in there we also switched accounts. v1 moved off Kernel to Alchemy's [Modular Account](https://github.com/alchemyplatform/modular-account), which follows a different module standard, [ERC-6900](https://eips.ethereum.org/EIPS/eip-6900). And policies now lived in two places: our server checked some rules, the account checked others, and an operation had to pass both.
+## Most people don't let agents touch money
 
-Looking back, the list above is the problem. Very little of it was about the one thing Namera is for: putting limits on what an agent can do with your money. The rest was us building a product nobody had asked for yet. The billing system is a good example. We built it before anyone had paid us anything.
+While we were building all this, we also tried to find out how people actually use agents with money. We couldn't find much. Very few people let an agent touch their funds at all, and the data we came across backs that up. When we looked into why, two reasons kept coming up.
 
-## Nobody was letting agents spend
+The first is trust, and it is well founded. An agent called Lobstar Wilde tried to send someone a few dollars and [sent its entire holdings instead](https://www.theblock.co/post/390722/ai-agent-created-by-openai-dev-accidentally-sends-entire-memecoin-holdings-to-reply-guy). A prompt written in Morse code was used to move [between $150,000 and $200,000 out of Grok's Bankr wallet](https://cointelegraph.com/news/grok-bankr-wallet-free-nft-prompt-injection). After [14 more Bankr wallets were drained](https://cointelegraph.com/news/bankr-disables-transactions-after-14-wallets-hacked), transactions were disabled for everyone.
 
-The harder lesson wasn't about features. We thought we had one of the most complete policy layers around. Then we watched how people actually use agents, and they mostly don't let them move money.
+In each case, the agent was able to do far more than anyone intended. That is the problem onchain limits are designed to solve.
 
-We wanted to know why, because the answer decides what we should build.
+Limits alone don't settle the question, though. About three in four people surveyed by [Forrester](https://www.forrester.com/blogs/consumers-arent-ready-to-delegate-payments-to-ai-agents/) in the US, UK and Canada said they weren't comfortable letting an agent make payments, even with spending limits in place. Only [23% of US adults](https://corporate.visa.com/en/sites/visa-perspectives/innovation/visa-trust-index-trust-powers-agentic-commerce.html) told Visa they trust AI to make payments for them. Among crypto traders, [64% said](https://en.cryptonomist.ch/2026/06/03/ai-crypto-trading-trust-survey/) they would not let an AI trade with their money.
 
-The first explanation is trust. People don't trust a model with their wallet, and they have reasons:
+The second reason is demand. OpenAI scaled back checkout in ChatGPT because people [weren't using it to buy things](https://techcrunch.com/2026/03/24/openais-plans-to-make-chatgpt-more-like-amazon-arent-going-so-well). Bain estimates that agents account for about [0.2% of global e-commerce](https://www.bain.com/insights/reality-check-agentic-commerce-in-retail-interactive/). [Galaxy Research](https://www.galaxy.com/insights/research/agentic-capital-markets-ai-agents-crypto-ralph-wiggum-truth-terminal-gas-town) found that the first wave of crypto agents produced "little durable economic output", and much of the agent payment volume that gets cited turns out to be small test payments or wash trading.
 
-- An agent called Lobstar Wilde tried to send someone a few dollars and [sent its whole holdings instead](https://www.theblock.co/post/390722/ai-agent-created-by-openai-dev-accidentally-sends-entire-memecoin-holdings-to-reply-guy).
-- Someone used a prompt written in Morse code to [move about $150,000 to $200,000 out of Grok's Bankr wallet](https://cointelegraph.com/news/grok-bankr-wallet-free-nft-prompt-injection).
-- After [14 more Bankr wallets were drained](https://cointelegraph.com/news/bankr-disables-transactions-after-14-wallets-hacked), transactions were switched off for everyone.
+Both reasons hold. People don't yet trust agents with money, and most people don't yet have a task that needs an agent to handle money. Better limits help with the first and do nothing for the second.
 
-Every one of these was a permission failure as much as a model failure. The agent could do far more than anyone meant it to.
+That changed how we saw our role. We can't create demand for agents. That will come from the teams building trading apps, payment flows and treasury tools. What those teams need is a permission layer that is safe, focused and easy to build on, and that is a library, not a platform.
 
-That part we had an answer for. Deterministic, onchain limits are exactly the fix for "the agent could do anything".
+## v2: a library again
 
-But the surveys say limits aren't enough on their own:
+Namera v2 is an open-source library again: an SDK and a set of contracts you build your own product on. There is no dashboard, no account to create with us, and we never hold your keys.
 
-- In a [Forrester survey](https://www.forrester.com/blogs/consumers-arent-ready-to-delegate-payments-to-ai-agents/), about three-quarters of people in the US, UK and Canada were uncomfortable letting an agent pay for things, even with preset spending limits and rules. Their worries were losing control, mistakes, and not knowing who pays them back when something goes wrong.
-- Only [23% of US adults](https://corporate.visa.com/en/sites/visa-perspectives/innovation/visa-trust-index-trust-powers-agentic-commerce.html) told Visa they trust AI with payments made for them.
-- Crypto traders say much the same: in [one survey](https://en.cryptonomist.ch/2026/06/03/ai-crypto-trading-trust-survey/), 64% said they would not let an AI trade with their money.
+In many ways, the first version had the right shape. It took building the second to see it.
 
-The second explanation is less flattering: maybe people just don't need it yet.
+## Why we stopped supporting every account
 
-- OpenAI pulled back its checkout in ChatGPT because people [weren't using the chatbot to actually buy things](https://techcrunch.com/2026/03/24/openais-plans-to-make-chatgpt-more-like-amazon-arent-going-so-well).
-- Bain puts agents at about [0.2% of global e-commerce value](https://www.bain.com/insights/reality-check-agentic-commerce-in-retail-interactive/).
-- Onchain, [Galaxy Research](https://www.galaxy.com/insights/research/agentic-capital-markets-ai-agents-crypto-ralph-wiggum-truth-terminal-gas-town) found the first wave of crypto agents produced "little durable economic output".
-- Much of the agent payment volume you see quoted is tiny test payments or wash trading.
+v2 started with a broader goal than the first version. We wanted developers to choose their own smart account, bundler and paymaster, and have Namera's rules work with all of them.
 
-I think both are true. People don't trust agents with money yet, and most people don't have a job they need an agent to do with money yet. Limits fix the first problem only partly, and they don't touch the second.
+There is a standard intended to make this possible. [ERC-7579](https://eips.ethereum.org/EIPS/eip-7579) defines how modules plug into a smart account, and it is supported by Kernel, Biconomy's [Nexus](https://github.com/bcnmy/nexus), and Safe through the [Safe7579 adapter](https://github.com/rhinestonewtf/safe7579). In principle, one set of modules should work on all of them.
 
-What we took from it: we can't make people want agents. The products that give people a reason to will come from teams building trading apps, payment flows and treasury tools. Those teams need a permission layer that is safe, small and easy to build on. That is a library, not a platform.
+In practice, each account interprets the standard slightly differently, and each difference broke something:
 
-## Back to a library
-
-So we went back to the roots. v2 is an open-source library again: an SDK and a set of contracts you build your own product on. No dashboard, no accounts with us, no keys held by us.
-
-It's a little funny. The first version was the right shape all along. It took a platform to show us that.
-
-## Pick any account, we said
-
-v2 started with a bigger promise than v0. Developers would pick everything: their smart account, their bundler, their paymaster. Namera's policies would work with all of them.
-
-There is a standard that should make this possible. [ERC-7579](https://eips.ethereum.org/EIPS/eip-7579) defines how modules plug into a smart account, and several accounts support it: Kernel, Biconomy's [Nexus](https://github.com/bcnmy/nexus), and Safe through the [Safe7579 adapter](https://github.com/rhinestonewtf/safe7579). One set of modules should work on all of them. Alchemy's account follows ERC-6900 instead, and MetaMask and Coinbase have their own permission systems, so those would each need a separate build from the start.
-
-In practice, every account bends the standard a little, and every bend broke something:
-
-- **Kernel** ties hooks to a single validator and wraps signed messages in its own way.
+- **Kernel** ties hooks to a single validator and wraps signed messages in its own format.
 - **Nexus** allows only one global hook.
-- **The Safe adapter** swallows every revert reason, so when something fails you can't see why. Its newer version still reports itself as the old one.
-- **The factories** for Nexus and Safe weren't staked on any chain we checked, so strict bundlers refused to deploy new accounts at all.
+- **The Safe adapter** hides revert reasons, so failures give no indication of their cause, and its newer version still reports the old version number.
+- **The Nexus and Safe factories** weren't staked on any chain we checked, so strict bundlers refused to deploy new accounts through them.
 
-Bundlers and paymasters were no better:
+Bundlers and paymasters raised their own issues. Pimlico's paymaster only accepts transactions from Pimlico's or ZeroDev's bundlers. Gas estimates for the same transaction varied by 20 to 50% between bundlers. One testnet bundler took around ninety seconds to include anything, and another refused to deploy a Kernel account. Any paymaster with any bundler was not a combination that held up.
 
-- Pimlico's paymaster contract only accepts operations from Pimlico's or ZeroDev's bundlers.
-- Some bundlers' gas estimates came out 20 to 50% lower than others' for the same operation.
-- One testnet bundler took a minute and a half to include anything.
-- One bundler refused Kernel's first deployment.
+We could have worked around each of these. But every workaround is more code that developers have to trust and more combinations we have to test indefinitely. When we reviewed our security findings, every serious account-specific issue traced back to that multi-account layer.
 
-"Any paymaster with any bundler" turned out to be false.
+There was also a simpler consideration. People using an app don't choose it for its smart account. They care that it works and that their funds are safe.
 
-We could have papered over each quirk. But every workaround is code a developer has to trust and we have to test on every combination, forever. When we looked at our security reviews, every account-specific high-severity issue came from that multi-account layer.
+## Why we chose Kernel
 
-And then there's the part we should have seen first. Nobody using an app cares which smart account it runs on. They care that it's safe and that it works.
+We chose one account: Kernel. It followed ERC-7579 more closely than anything else we tested, it is audited and widely deployed, and it worked with every bundler and paymaster we tried. It also supports [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702), which lets an existing wallet become a smart account without moving funds.
 
-## Why Kernel
+Namera's contracts now verify that they're installed on Kernel and refuse to install anywhere else. Bundlers and paymasters remain your choice, and the SDK checks whether a combination works before you rely on it.
 
-So we picked one: Kernel.
+## We found a critical bug
 
-- It follows ERC-7579 more closely than anything else we tested.
-- It has been audited and is deployed widely.
-- It worked with every bundler and paymaster we tried.
-- It supports [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702), so an existing wallet can become a smart account without moving funds.
+Session keys on ERC-7579 accounts commonly come from a shared permissions module that many teams use. While testing it across accounts, we found a critical vulnerability in it.
 
-Our contracts now check for Kernel and refuse to install anywhere else. Bundlers and paymasters are still your choice, and the SDK checks a combination before you use it and refuses the ones that can't work.
+We reported it privately to the module's maintainers, with a full write-up and a 90-day disclosure window. We weren't the first to find it, and we were told a fix was in progress. However, the contracts already deployed, and the sessions already running on them, remained exposed. At the time of writing, there is no public advisory, and we won't share details until a fix is available.
 
-## The bug
+This made something clear to us: a critical issue in a widely used permissions module can remain open for months without notice to the people who depend on it. If we wanted to offer developers something dependable, we couldn't rely on someone else's fix to protect our users.
 
-There was one more surprise.
+## We wrote our own contracts
 
-The permissions themselves come from a module called [Smart Sessions](https://github.com/erc7579/smartsessions), built by Rhinestone and Biconomy. It's the standard ERC-7579 module for session keys, and many teams use it. While testing compatibility, we found a critical vulnerability in it.
+We began by writing our own version of Smart Sessions, and then built the rest of the stack. Namera v2 now runs entirely on contracts we wrote and maintain.
 
-We reported it privately to Rhinestone and Biconomy, with a write-up and a 90-day disclosure window. We weren't the only ones to come across it, and both teams told us they were working on a fix. But the contracts already deployed, and the sessions already live on them, were still exposed. As I write this, there is no public advisory.
+**SmartSession** is our session validator, the contract that decides whether a session key's transaction is allowed. It is based on Smart Sessions, with the fixes from our own reviews, a validity window signed by the owner, and support for passkeys as session keys. It is also more efficient: enabling a session uses 29 to 32% less gas, and using one uses 7 to 9% less.
 
-We're not going to say more about it until it's fixed. But it changed how we think about our dependencies. A critical issue in the module that holds everyone's agent permissions can sit open for months, with no announcement and no warning to the people relying on it. That is where this industry is right now, and it isn't a criticism of any one team. If we wanted to give developers something they could depend on, we couldn't wait on someone else's fix to protect our users.
+**Validators** determine who can sign. The ECDSA validator supports a single key or several. The passkey validator can either own the account or act as a session key. We couldn't find a deployed passkey validator that supported the second case, so we built one.
 
-## So we built our own
+**Eight policies** determine what a session can do: which calls it may make, rules on their arguments, token approvals, token spending, native currency, frequency, gas, and what it may sign.
 
-So we wrote our own version of Smart Sessions, and once we had started, we kept going. Namera v2 now runs on its own set of contracts:
+**SessionHook** makes execution policies possible, which we cover below.
 
-- **SmartSession**, our session validator. It starts from Smart Sessions, with the fixes from our own reviews, a validity window the owner signs, and room for passkeys as session signers. It also costs less gas: enabling a session is 29 to 32% cheaper, and using one 7 to 9% cheaper.
-- **Validators** for who can sign. An ECDSA validator for one key or several. And a passkey (WebAuthn) validator that can own an account or act as a session key. None of the deployed passkey validators we found could do the second part.
-- **Eight policies** for what a session can do: allowed calls, argument rules, token approvals, token spending, native currency, how often, gas, and what it may sign.
-- **SessionHook** and **execution policies**, which I'll explain below.
+All of these contracts are immutable, have no admin key, are deployed at the same address on every chain, and are open source under the Apache-2.0 license.
 
-They are immutable, have no admin key, sit at the same address on every chain, and are open source under Apache-2.0.
+## Execution policies check what actually happened
 
-## Checking what actually happened
+Most policies run before a transaction executes. They inspect what the transaction says it will do, such as the contract, the function and the amount, and accept or reject it.
 
-Most policies run before an operation executes. They look at what the operation says it will do: which contract, which function, how much. That works for a lot of rules, but it has a hard limit. During validation, the rules of [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337) (spelled out in [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562)) don't let a policy read balances, prices or even the clock. So a validation policy can check "this is a swap on Uniswap", but not "this swap didn't lose 5% of my money".
+That covers many rules, but it has a limit. During validation, [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337) restricts what code can access (the rules are set out in [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562)), and a policy can't read balances, prices, or even the current time. A policy can confirm that a transaction is a swap on Uniswap, but not that the swap didn't lose 5%.
 
-Execution policies run around the operation instead. Our SessionHook runs before and after an agent's calls, and an execution policy can compare the state before and after and revert the whole thing if a rule broke. It doesn't check what the agent said it would do. It checks what actually happened.
+Execution policies run at a different point. SessionHook runs before and after the agent's calls, so an execution policy can compare the account's state before and after and revert the entire transaction if a rule was broken. It evaluates what actually happened, not what was requested.
 
-[bluechip](/ecosystem/bluechip) is the best example so far. It's a trading app for tokenized US stocks on Base, and its agents run under one execution policy, `TradeGuard`. After every trade, TradeGuard reads what moved, prices it against [Chainlink](https://chain.link), and enforces the agent's rules:
+[bluechip](/ecosystem/bluechip), a trading app for tokenized US stocks on Base, is the clearest example so far. Its agents run under a single execution policy, `TradeGuard`. After every trade, TradeGuard measures what moved, prices it using [Chainlink](https://chain.link), and enforces the agent's rules: a fair price, a maximum position per stock, a cash reserve, a stop-loss floor and a weekly loss limit. TradeGuard has no owner and no admin key, so nothing bluechip's own servers do can take an agent beyond those rules. That wasn't possible on the module we started with.
 
-- a fair price,
-- a maximum per stock,
-- a cash reserve,
-- a stop-loss floor,
-- a weekly loss limit.
+## What's next
 
-It has no owner and no admin key. Nothing bluechip's server does can take an agent past those rules. That is a product we couldn't have supported on the module we started with.
+Owning the contracts mainly gives us speed. When we need a new capability in the session layer, we can build it, and when something needs fixing, we can fix it and ship it without waiting on anyone.
 
-## What owning the stack gives us
+It also makes room for work we couldn't do before: new signer types, post-quantum validation when it becomes necessary, and more execution policies like bluechip's, for lending, payments and any case where the outcome matters more than the request.
 
-Mostly, speed. We aren't waiting on anyone. When we need a feature in the session layer, we build it. When something is wrong, we fix it and ship it.
+We don't know exactly when people will trust agents with real money at scale, and the data suggests it isn't yet. When it happens, we expect it will be through products built carefully, with limits that hold even when the model or the server gets something wrong. That is what Namera is built for. It is a much narrower product than the platform we built in v1, and we think it's the right one.
 
-It also opens the door to things we couldn't do before:
+If you're building one of those products, the [quickstart](/docs/sdk/quickstart) is the best place to start, and [how Namera works](/docs/sdk/how-namera-works) explains the architecture. Every policy is documented in the [policy registry](/policies), and the source is on [GitHub](https://github.com/thenamespace/namera). If you need a policy that doesn't exist yet, we'd like to hear about it.
 
-- new signer types,
-- post-quantum validation modules when the time comes,
-- more execution policies like bluechip's, for lending, payments and anything else where "what happened" matters more than "what was asked".
+## Build with us
 
-## Where this leaves us
+Namera is open source, and the most useful parts of it will come from the people building on it. Every policy is a small, standalone contract, and a new one makes every app on Namera safer.
 
-I don't know when people will hand agents real money at scale. The data says not yet, and I believe it. But when they do, it will be through products someone built carefully, with limits that hold even when the model or the server gets it wrong.
+- **Write a policy.** If your agents need a rule we don't have yet, for a protocol, a payment flow or a kind of trade, [write a custom policy](/docs/sdk/write-a-custom-policy) or [an execution policy](/docs/contracts/write-an-execution-policy) that checks the outcome, and share it.
+- **Contribute.** Fixes, tests, docs and new signers are all welcome. [CONTRIBUTING.md](https://github.com/thenamespace/namera/blob/main/CONTRIBUTING.md) explains how to get started.
+- **Tell us what's missing.** [Open an issue](https://github.com/thenamespace/namera/issues) with the rule your agents need, or what got in your way.
 
-That is what Namera is for. It's a smaller thing than the platform we built in the summer, and I think it's the right size.
-
-If you're building one of those products, start with the [quickstart](/docs/sdk/quickstart), read about [how Namera works](/docs/sdk/how-namera-works), or browse the [policies](/policies). Everything is on [GitHub](https://github.com/thenamespace/namera). And if you need a policy that doesn't exist yet, tell us.
+If you're building something where agents handle money, we'd like to help you get it right.
