@@ -1,6 +1,7 @@
 # Pull requests, pushes to main, the merge queue and manual runs. Each job runs one stage of
-# `pnpm check`, so a failure names the stage; tests also run on the oldest supported Node, the SDK's
-# runtime smoke test on Bun, Deno and Chromium, and the contracts through Slither and Halmos.
+# `pnpm check`, all in parallel once the gate passes, so a failure names the stage; tests also run on
+# the oldest supported Node, the SDK's runtime smoke test on Bun, Deno and Chromium, and the contracts
+# through Slither and Halmos.
 name: CI
 
 on:
@@ -22,17 +23,26 @@ env:
   FOUNDRY_VERSION: v1.9.0
 
 jobs:
-  static:
-    name: Static
-    # GitHub does not run workflows on PRs the workflow token opens: the version PR is checked by
-    # dispatching CI on its branch, and again by the release before publishing. Dependabot's PRs are
-    # checked here once their updates are applied on main, so CI skips them; every job needs this one.
+  # Decides whether CI runs at all, in seconds, so no job waits on another's work. GitHub does not run
+  # workflows on PRs the workflow token opens: the version PR is checked by dispatching CI on its branch,
+  # and again by the release before publishing. Dependabot's PRs are checked here once their updates are
+  # applied on main, so CI skips them; every job needs this one.
+  gate:
+    name: Gate
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.pull_request.user.login != 'dependabot[bot]' &&
       (github.event.pull_request.user.login != 'github-actions[bot]' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
       github.head_ref != 'changeset-release/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "CI runs for ${GITHUB_EVENT_NAME}"
+
+  static:
+    name: Static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -57,7 +67,7 @@ jobs:
 
   types:
     name: Types
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -76,7 +86,7 @@ jobs:
 
   build:
     name: Build
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -99,7 +109,7 @@ jobs:
 
   test:
     name: Test (Node ${{ matrix.node || 'from .node-version' }})
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -124,7 +134,7 @@ jobs:
 
   contracts:
     name: Contracts
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -145,7 +155,7 @@ jobs:
   # The SDK's runtime smoke test on the runtimes the Test job doesn't cover (it runs Node and workerd).
   runtime:
     name: Runtime (${{ matrix.runtime }})
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -186,7 +196,7 @@ jobs:
   # keychain (a unique service, removed afterwards).
   keychain:
     name: Keychain (macOS)
-    needs: static
+    needs: gate
     runs-on: macos-latest
     timeout-minutes: 15
     env:
@@ -205,7 +215,7 @@ jobs:
 
   analyze:
     name: Contract analysis
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
