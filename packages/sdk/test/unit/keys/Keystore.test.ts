@@ -10,8 +10,13 @@ import { conformance, digest, reasonOf, rejection, verifies } from "../../fixtur
 const kdf = { type: "scrypt", n: 1024 } as const
 const password = "correct horse battery staple"
 
-conformance("memory", () => Keystore.memory(), ["secp256k1", "ed25519", "p256"])
-conformance("encryptedJson", () => Keystore.encryptedJson({ password, kdf }), ["secp256k1", "ed25519", "p256"])
+conformance("memory", () => Keystore.memory(), ["secp256k1", "ed25519", "p256", "lean-sphincs"])
+conformance("encryptedJson", () => Keystore.encryptedJson({ password, kdf }), [
+  "secp256k1",
+  "ed25519",
+  "p256",
+  "lean-sphincs"
+])
 
 describe("Keystore.encryptedJson", () => {
   it("exports its keys encrypted and opens the export again", async () => {

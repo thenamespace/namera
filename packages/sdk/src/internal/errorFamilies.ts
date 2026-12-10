@@ -124,7 +124,7 @@ export const families: { readonly [tag: string]: Family } = {
       NotFound: reason(KeystoreError.NotFound, { id: "string", ...caused }),
       Locked: reason(KeystoreError.Locked, caused),
       CurveUnsupported: reason(KeystoreError.CurveUnsupported, {
-        curve: ["secp256k1", "ed25519", "p256"],
+        curve: ["secp256k1", "ed25519", "p256", "lean-sphincs"],
         supported: "strings?",
         ...caused
       }),
@@ -133,7 +133,7 @@ export const families: { readonly [tag: string]: Family } = {
       InvalidDigest: reason(KeystoreError.InvalidDigest, { digest: "string", ...caused }),
       InvalidKey: reason(KeystoreError.InvalidKey, {
         id: "string",
-        curve: ["secp256k1", "ed25519", "p256"],
+        curve: ["secp256k1", "ed25519", "p256", "lean-sphincs"],
         ...caused
       }),
       InvalidSignature: reason(KeystoreError.InvalidSignature, { id: "string", ...caused }),

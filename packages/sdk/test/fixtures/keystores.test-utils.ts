@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { Key, Keystore, KeystoreError } from "@namera-ai/sdk"
+import { Key, Keystore, KeystoreError, LeanSphincs } from "@namera-ai/sdk"
 import * as Ed25519 from "ox/Ed25519"
 import * as Hash from "ox/Hash"
 import * as P256 from "ox/P256"
@@ -42,6 +42,8 @@ export const verifies = async (
       })
     case "ed25519":
       return Ed25519.verify({ payload: digest, publicKey: key.publicKey, signature })
+    case "lean-sphincs":
+      return LeanSphincs.verify({ payload: digest, publicKey: key.publicKey, signature })
   }
 }
 

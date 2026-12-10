@@ -4,10 +4,13 @@ import * as Effect from "effect/Effect"
 import type * as ChainError from "../../ChainError.ts"
 import { encodeCalls } from "../../internal/core/account/erc7579.ts"
 import * as Kernel from "../../internal/core/account/kernel.ts"
+import * as LeanSphincsCore from "../../internal/core/account/leanSphincs.ts"
 import { annotate, chainIdsOf, traced } from "../../internal/span.ts"
 import type { AccountClient, ChainClient, Hex, Owner, PrivateKeyAccount } from "../../internal/viem/client.ts"
 import { hashMessage, hashTypedData, ownerSigner } from "../../internal/viem/signing.ts"
+import type * as LeanSphincsKeys from "../../keys/LeanSphincs.ts"
 import * as AccountError from "../AccountError.ts"
+import * as LeanSphincs from "./leanSphincs.ts"
 import * as Passkeys from "./passkeys.ts"
 import { sessionModules } from "./sessionModules.ts"
 import { define, type NameraSmartAccount, requireChain } from "./smartAccount.ts"
@@ -23,7 +26,7 @@ export type Version = keyof typeof External.kernel
 /** The options of `from`. */
 export interface FromOptions {
   readonly client: AccountClient
-  readonly owner: Owner | Passkeys.Owner
+  readonly owner: Owner | Passkeys.Owner | LeanSphincsKeys.Owner
   readonly version?: Version | undefined
   readonly index?: bigint | undefined
   readonly address?: Hex | undefined
@@ -49,11 +52,12 @@ export const installSessionsCalls = (address: Hex): ReadonlyArray<{ readonly to:
 
 /**
  * How the owner signs: its root validator, what it signs a user operation hash and an ERC-1271 digest with, and the
- * stub signature for gas estimation.
+ * stub signature for gas estimation, with the verification gas a real signature needs where the stub's falls short.
  */
 interface Signing {
   readonly rootValidator: Hex
   readonly stubSignature: Hex
+  readonly verificationGasLimit?: ((operation: { readonly factory?: Hex | undefined }) => bigint) | undefined
   readonly signUserOperationHash: (hash: Hex) => Effect.Effect<Hex, AccountError.AccountError>
   readonly sign1271: (
     hash: Hex,
@@ -109,6 +113,21 @@ const passkeySigning = Effect.fnUntraced(function*(
   }
 })
 
+// A leanSPHINCS owner signs the user operation hash, or the ERC-1271 digest wrapped in Kernel's domain, which
+// LeanSphincsValidator then binds to the account and chain.
+const leanSphincsSigning = (owner: LeanSphincsKeys.Owner, ref: AccountError.Options["account"]): Signing => ({
+  rootValidator: LeanSphincs.validator,
+  stubSignature: LeanSphincsCore.stubSignature,
+  verificationGasLimit: LeanSphincs.verificationGasLimit,
+  signUserOperationHash: (hash) => LeanSphincs.sign(owner, hash, ref),
+  sign1271: (hash, { address, client, domainVersion }) =>
+    LeanSphincs.sign1271(
+      owner,
+      Kernel.wrappedHash({ hash, account: address, chainId: client.chain.id, version: domainVersion }),
+      { client, address }
+    )
+})
+
 const build = Effect.fnUntraced(function*(options: {
   readonly client: AccountClient
   readonly signing: (
@@ -145,6 +164,7 @@ const build = Effect.fnUntraced(function*(options: {
       ? Kernel.ownerNonceKey(signing.rootValidator)
       : Kernel.validatorNonceKey(signing.rootValidator),
     stubSignature: signing.stubSignature,
+    verificationGasLimit: signing.verificationGasLimit,
     encodeCalls,
     signUserOperationHash: signing.signUserOperationHash,
     signMessage: (message) => sign1271(hashMessage(message)),
@@ -165,13 +185,21 @@ export const fromValidator = Effect.fnUntraced(function*(
 ): Effect.fn.Return<NameraSmartAccount<"kernel">, AccountError.AccountError | ChainError.ChainError> {
   const version = options.version ?? "3.3"
   const contracts = External.kernel[version]
-  const passkeys = Passkeys.isOwner(options.owner)
+  const leanSphincs = LeanSphincs.isOwner(options.owner)
+    ? yield* LeanSphincs.fromOwner(options.owner, { type: "kernel" })
+    : undefined
+  const passkeys = leanSphincs === undefined && Passkeys.isOwner(options.owner)
     ? yield* Passkeys.fromOwner(options.owner, { type: "kernel" })
     : undefined
   const owner = options.owner as Owner
+  const rootValidator = leanSphincs !== undefined
+    ? { validator: LeanSphincs.validator, data: leanSphincs.publicKey }
+    : passkeys !== undefined
+    ? { validator: Passkeys.validator, data: Passkeys.installData(passkeys) }
+    : { validator: contracts.ecdsaValidator, data: owner.address }
   const initData = Kernel.initData({
-    rootValidator: passkeys === undefined ? contracts.ecdsaValidator : Passkeys.validator,
-    validatorData: passkeys === undefined ? owner.address : Passkeys.installData(passkeys),
+    rootValidator: rootValidator.validator,
+    validatorData: rootValidator.data,
     sessions: options.sessions === false ? undefined : sessionModules
   })
   const { address, factory, factoryData } = Kernel.deployment({
@@ -182,7 +210,9 @@ export const fromValidator = Effect.fnUntraced(function*(
   return yield* build({
     client: options.client,
     signing: (client, ref) =>
-      passkeys === undefined
+      leanSphincs !== undefined
+        ? Effect.succeed(leanSphincsSigning(leanSphincs, ref))
+        : passkeys === undefined
         ? Effect.succeed(ecdsaSigning(client, owner, contracts, ref, false))
         : passkeySigning(client, passkeys, ref),
     version,
@@ -205,11 +235,14 @@ const buildEip7702 = (
 ): Effect.Effect<NameraSmartAccount<"kernel">, AccountError.AccountError | ChainError.ChainError> => {
   const version = options.version ?? "3.3"
   const contracts = External.kernel[version]
-  if (Passkeys.isOwner(options.owner as Owner | Passkeys.Owner)) {
+  const owner = options.owner as Owner | Passkeys.Owner | LeanSphincsKeys.Owner
+  if (LeanSphincs.isOwner(owner) || Passkeys.isOwner(owner)) {
     return Effect.fail(
       AccountError.invalidOptions({
         account: { type: "kernel" },
-        detail: "an EIP-7702 account's owner is its own local key, not a passkey"
+        detail: `an EIP-7702 account's owner is its own local key, not ${
+          LeanSphincs.isOwner(owner) ? "a leanSPHINCS key" : "a passkey"
+        }`
       })
     )
   }

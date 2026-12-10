@@ -1,6 +1,7 @@
 /**
- * ZeroDev's Kernel 3.3 as a viem smart account, owned by one key with the ECDSA validator as root or by passkeys with
- * Namera's `WebAuthnValidator` as root, and as an EIP-7702 delegation of the owner's own address.
+ * ZeroDev's Kernel 3.3 as a viem smart account, owned by one key with the ECDSA validator as root, by passkeys with
+ * Namera's `WebAuthnValidator` as root or by a post-quantum leanSPHINCS key with Namera's `LeanSphincsValidator` as
+ * root, and as an EIP-7702 delegation of the owner's own address.
  *
  * @stability experimental
  * @since 2.0.0
@@ -63,11 +64,12 @@ export function from(options: from.Options): Promise<from.ReturnType> {
  */
 export declare namespace from {
   /**
-   * The client (with a chain), the owner (a local key, a JSON-RPC wallet, a passkey: viem's WebAuthn account, or
-   * `{ passkeys, threshold }` for up to 16 passkeys of which `threshold` sign), and optionally the `version`
-   * (`"3.3"`), `index` (the counterfactual salt, `0n`), an existing `address`, and `sessions` (install Smart Sessions
-   * at deploy, `true`). Passkeys verify through Namera's `WebAuthnValidator`, with the P-256 precompile where the
-   * chain has one.
+   * The client (with a chain), the owner (a local key, a JSON-RPC wallet, a passkey: viem's WebAuthn account,
+   * `{ passkeys, threshold }` for up to 16 passkeys of which `threshold` sign, or a `LeanSphincs.Owner`), and
+   * optionally the `version` (`"3.3"`), `index` (the counterfactual salt, `0n`), an existing `address`, and `sessions`
+   * (install Smart Sessions at deploy, `true`). Passkeys verify through Namera's `WebAuthnValidator`, with the P-256
+   * precompile where the chain has one; a leanSPHINCS owner through `LeanSphincsValidator`, its 5,646-byte signatures within
+   * ERC-7562's 8,192-byte operations (LIM-010).
    *
    * @stability experimental
    * @category utility types

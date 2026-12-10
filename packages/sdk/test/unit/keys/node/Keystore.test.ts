@@ -20,7 +20,12 @@ afterAll(() => {
   for (const dir of folders) fs.rmSync(dir, { recursive: true, force: true })
 })
 
-conformance("file", () => NodeKeystore.file({ path: folder(), password, kdf }), ["secp256k1", "ed25519", "p256"])
+conformance("file", () => NodeKeystore.file({ path: folder(), password, kdf }), [
+  "secp256k1",
+  "ed25519",
+  "p256",
+  "lean-sphincs"
+])
 
 describe("Keystore.file", () => {
   it("keeps each key in its own encrypted file, readable by the owner only", async () => {
@@ -67,5 +72,10 @@ describe.runIf(keychain)("Keystore.osKeychain", () => {
     for (const key of await Keystore.list(store)) await Keystore.remove(store, { id: key.id })
   })
 
-  conformance("osKeychain", () => NodeKeystore.osKeychain({ service }), ["secp256k1", "ed25519", "p256"])
+  conformance("osKeychain", () => NodeKeystore.osKeychain({ service }), [
+    "secp256k1",
+    "ed25519",
+    "p256",
+    "lean-sphincs"
+  ])
 })

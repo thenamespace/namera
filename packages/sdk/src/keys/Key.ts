@@ -17,7 +17,8 @@ import * as internal from "./internal/key.ts"
 import type * as KeystoreError from "./KeystoreError.ts"
 
 /**
- * A key's curve: `secp256k1` (EVM, later Tron), `ed25519` (later Solana) or `p256` (passkeys and WebCrypto).
+ * A key's type: the curves `secp256k1` (EVM, later Tron), `ed25519` (later Solana) and `p256` (passkeys and WebCrypto),
+ * or `lean-sphincs`, post-quantum leanSPHINCS keys that own Kernel accounts through `LeanSphincsValidator`.
  *
  * @stability experimental
  * @category models
@@ -36,7 +37,7 @@ export type Namespace = internal.Namespace
 
 /**
  * A key a store holds: its id and label, curve, public key (uncompressed for secp256k1 and p256, 32 bytes for
- * ed25519) and creation time in seconds. The private key never leaves the store.
+ * ed25519, 36 for leanSPHINCS) and creation time in seconds. The private key never leaves the store.
  *
  * @stability experimental
  * @category models
@@ -44,7 +45,7 @@ export type Namespace = internal.Namespace
  */
 export type Key = internal.Key
 
-const curves: ReadonlyArray<unknown> = ["secp256k1", "ed25519", "p256"]
+const curves: ReadonlyArray<unknown> = ["secp256k1", "ed25519", "p256", "lean-sphincs"]
 
 /**
  * Checks whether a value is a `Key`.
