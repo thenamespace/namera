@@ -338,6 +338,18 @@
       ]
     },
     {
+      "id": 5000,
+      "slug": "mantle",
+      "name": "Mantle",
+      "network": "mainnet",
+      "testnet": "mantle-sepolia",
+      "publicRpc": "https://rpc.mantle.xyz",
+      "verifiers": [
+        "sourcify",
+        "etherscan"
+      ]
+    },
+    {
       "id": 11155111,
       "slug": "sepolia",
       "name": "Sepolia",
@@ -621,6 +633,17 @@
       "publicRpc": "https://public-node.testnet.rsk.co",
       "verifiers": [
         "sourcify"
+      ]
+    },
+    {
+      "id": 5003,
+      "slug": "mantle-sepolia",
+      "name": "Mantle Sepolia",
+      "network": "testnet",
+      "publicRpc": "https://rpc.sepolia.mantle.xyz",
+      "verifiers": [
+        "sourcify",
+        "etherscan"
       ]
     }
   ]
