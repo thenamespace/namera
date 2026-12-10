@@ -165,7 +165,7 @@ export const counters = (compiled: Compiled, contracts: Contracts): ReadonlyArra
  *
  * @internal
  */
-export const userOpConfigId = (account: Hex.Hex, permissionId: Hex.Hex): Hex.Hex =>
+const userOpConfigId = (account: Hex.Hex, permissionId: Hex.Hex): Hex.Hex =>
   Hash.keccak256(Hex.concat(account, permissionId))
 
 const usage = AbiFunction.from(

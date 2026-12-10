@@ -6154,9 +6154,7 @@ export declare const getOwners: (client: ReadClient, options: {
  * @category constructors
  * @since 2.0.0
  */
-export declare const addOwnerCalls: (account: SmartAccount, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-}) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
+export declare const addOwnerCalls: (account: SmartAccount, options: Omit<SmartAccount_.addOwnerCalls.Options, "signal">) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that adds a key or a passkey to the account's owner validator of that kind, from the bundler client's account, and returns its hash.
  *
@@ -6164,9 +6162,7 @@ export declare const addOwnerCalls: (account: SmartAccount, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const addOwner: (client: BundlerClient, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-}) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
+export declare const addOwner: (client: BundlerClient, options: Omit<SmartAccount_.addOwnerCalls.Options, "signal">) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that adds a key or a passkey to the account's owner validator of that kind, and waits for it, returning its transaction receipt.
  *
@@ -6174,9 +6170,7 @@ export declare const addOwner: (client: BundlerClient, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const addOwnerSync: (client: BundlerClient, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-}) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
+export declare const addOwnerSync: (client: BundlerClient, options: Omit<SmartAccount_.addOwnerCalls.Options, "signal">) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Returns the calls that removes a key or a passkey from the account, to batch with other calls in one user operation.
  *
@@ -6184,9 +6178,7 @@ export declare const addOwnerSync: (client: BundlerClient, options: {
  * @category constructors
  * @since 2.0.0
  */
-export declare const removeOwnerCalls: (account: SmartAccount, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-}) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
+export declare const removeOwnerCalls: (account: SmartAccount, options: Omit<SmartAccount_.removeOwnerCalls.Options, "signal">) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that removes a key or a passkey from the account, from the bundler client's account, and returns its hash.
  *
@@ -6194,9 +6186,7 @@ export declare const removeOwnerCalls: (account: SmartAccount, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const removeOwner: (client: BundlerClient, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-}) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
+export declare const removeOwner: (client: BundlerClient, options: Omit<SmartAccount_.removeOwnerCalls.Options, "signal">) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that removes a key or a passkey from the account, and waits for it, returning its transaction receipt.
  *
@@ -6204,9 +6194,7 @@ export declare const removeOwner: (client: BundlerClient, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const removeOwnerSync: (client: BundlerClient, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-}) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
+export declare const removeOwnerSync: (client: BundlerClient, options: Omit<SmartAccount_.removeOwnerCalls.Options, "signal">) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Returns the calls that sets how many of the account's keys or passkeys must sign, to batch with other calls in one user operation.
  *
@@ -6214,10 +6202,7 @@ export declare const removeOwnerSync: (client: BundlerClient, options: {
  * @category constructors
  * @since 2.0.0
  */
-export declare const setThresholdCalls: (account: SmartAccount, options: {
-    readonly threshold: number;
-    readonly owners?: "key" | "passkey" | undefined;
-}) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
+export declare const setThresholdCalls: (account: SmartAccount, options: Omit<SmartAccount_.setThresholdCalls.Options, "signal">) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that sets how many of the account's keys or passkeys must sign, from the bundler client's account, and returns its hash.
  *
@@ -6225,10 +6210,7 @@ export declare const setThresholdCalls: (account: SmartAccount, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const setThreshold: (client: BundlerClient, options: {
-    readonly threshold: number;
-    readonly owners?: "key" | "passkey" | undefined;
-}) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
+export declare const setThreshold: (client: BundlerClient, options: Omit<SmartAccount_.setThresholdCalls.Options, "signal">) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that sets how many of the account's keys or passkeys must sign, and waits for it, returning its transaction receipt.
  *
@@ -6236,10 +6218,7 @@ export declare const setThreshold: (client: BundlerClient, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const setThresholdSync: (client: BundlerClient, options: {
-    readonly threshold: number;
-    readonly owners?: "key" | "passkey" | undefined;
-}) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
+export declare const setThresholdSync: (client: BundlerClient, options: Omit<SmartAccount_.setThresholdCalls.Options, "signal">) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Returns the calls that replaces an owner with another of the same kind, in one operation, to batch with other calls in one user operation.
  *
@@ -6247,10 +6226,7 @@ export declare const setThresholdSync: (client: BundlerClient, options: {
  * @category constructors
  * @since 2.0.0
  */
-export declare const replaceOwnerCalls: (account: SmartAccount, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-    readonly with: SmartAccount_.OwnerRef;
-}) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
+export declare const replaceOwnerCalls: (account: SmartAccount, options: Omit<SmartAccount_.replaceOwnerCalls.Options, "signal">) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that replaces an owner with another of the same kind, in one operation, from the bundler client's account, and returns its hash.
  *
@@ -6258,10 +6234,7 @@ export declare const replaceOwnerCalls: (account: SmartAccount, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const replaceOwner: (client: BundlerClient, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-    readonly with: SmartAccount_.OwnerRef;
-}) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
+export declare const replaceOwner: (client: BundlerClient, options: Omit<SmartAccount_.replaceOwnerCalls.Options, "signal">) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that replaces an owner with another of the same kind, in one operation, and waits for it, returning its transaction receipt.
  *
@@ -6269,10 +6242,7 @@ export declare const replaceOwner: (client: BundlerClient, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const replaceOwnerSync: (client: BundlerClient, options: {
-    readonly owner: SmartAccount_.OwnerRef;
-    readonly with: SmartAccount_.OwnerRef;
-}) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
+export declare const replaceOwnerSync: (client: BundlerClient, options: Omit<SmartAccount_.replaceOwnerCalls.Options, "signal">) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Returns the calls that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, to batch with other calls in one user operation.
  *
@@ -6280,9 +6250,7 @@ export declare const replaceOwnerSync: (client: BundlerClient, options: {
  * @category constructors
  * @since 2.0.0
  */
-export declare const addOwnerValidatorCalls: (account: SmartAccount, options: {
-    readonly owner: Hex | SmartAccount_.Owner | SmartAccount_.Passkey | SmartAccount_.Passkeys;
-}) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
+export declare const addOwnerValidatorCalls: (account: SmartAccount, options: Omit<SmartAccount_.addOwnerValidatorCalls.Options, "signal">) => Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, from the bundler client's account, and returns its hash.
  *
@@ -6290,9 +6258,7 @@ export declare const addOwnerValidatorCalls: (account: SmartAccount, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const addOwnerValidator: (client: BundlerClient, options: {
-    readonly owner: Hex | SmartAccount_.Owner | SmartAccount_.Passkey | SmartAccount_.Passkeys;
-}) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
+export declare const addOwnerValidator: (client: BundlerClient, options: Omit<SmartAccount_.addOwnerValidatorCalls.Options, "signal">) => Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError>;
 /**
  * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, and waits for it, returning its transaction receipt.
  *
@@ -6300,9 +6266,7 @@ export declare const addOwnerValidator: (client: BundlerClient, options: {
  * @category mutations
  * @since 2.0.0
  */
-export declare const addOwnerValidatorSync: (client: BundlerClient, options: {
-    readonly owner: Hex | SmartAccount_.Owner | SmartAccount_.Passkey | SmartAccount_.Passkeys;
-}) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
+export declare const addOwnerValidatorSync: (client: BundlerClient, options: Omit<SmartAccount_.addOwnerValidatorCalls.Options, "signal">) => Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError>;
 ```
 
 ## effect/accounts/index.d.ts
@@ -8616,6 +8580,7 @@ export declare namespace caip10 {
 
 ```ts
 import type { Curve } from "../internal/core/key/key.ts";
+import * as encrypted from "../internal/encryptedKeystore.ts";
 import * as internal from "../internal/keystore.ts";
 import { type RunOptions } from "../internal/promise.ts";
 import type { LocalAccount } from "../internal/viem/account.ts";
@@ -8637,7 +8602,7 @@ export type Keystore = internal.Store;
  * @category models
  * @since 2.0.0
  */
-export type Kdf = internal.Kdf;
+export type Kdf = encrypted.Kdf;
 /**
  * Checks whether a value is a `Keystore`.
  *
@@ -9903,7 +9868,8 @@ export * as SessionKeyError from "./SessionKeyError.ts";
  * @stability experimental
  * @since 2.0.0
  */
-import type { Kdf, Store } from "../internal/keystore.ts";
+import type { Kdf } from "../internal/encryptedKeystore.ts";
+import type { Store } from "../internal/keystore.ts";
 /**
  * A store that keeps each key in an encrypted JSON file (Web3 Secret Storage) in a folder, on every curve. The folder
  * is created `0700` and each file `0600`.

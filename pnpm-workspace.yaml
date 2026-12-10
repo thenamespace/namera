@@ -14,6 +14,7 @@ catalog:
   "@types/node": "26.6.11"
   "@types/react": "19.3.3"
   "@types/react-dom": "19.3.0"
+  devnet: "0.0.3"
   effect: "4.2.1"
   react: "19.3.1"
   react-dom: "19.3.1"
@@ -36,6 +37,8 @@ minimumReleaseAgeExclude:
   - effect
   - "@effect/*"
   - "@effect-kit/*"
+  # devnet is our own test tooling (envoy1084/devnet): take its fixes the day they ship.
+  - devnet
 
 # Dependency install scripts are denied unless listed as true.
 allowBuilds:
@@ -51,31 +54,24 @@ allowBuilds:
   workerd: true
 
 # Security fixes in transitive dependencies whose parents haven't released one (Dependabot alerts): the
-# devnet's alto and prool, Miniflare, Stryker and build tools. Drop an entry once its parent ships the fix.
+# devnet's alto, Miniflare, Stryker and build tools. Drop an entry once its parent ships the fix.
 overrides:
   # landmines pins zod 4.6.6, which split viem in two (one per zod) across the workspace.
   "@interfere/landmines>zod": "4.6.7"
-  # alto 0.0.21 is on fastify 4, Sentry 9 and OpenTelemetry 1.x; the devnet runs its RPC server in tests.
-  "@pimlico/alto>@fastify/cors": "11.4.3"
-  "@pimlico/alto>@fastify/websocket": "11.3.8"
+  # alto 0.0.21 is on fastify 4, Sentry 9 and OpenTelemetry 1.x; devnet runs it for the Alto and EIP-7702 runs.
   "@pimlico/alto>@opentelemetry/core": "2.12.1"
   "@pimlico/alto>@opentelemetry/exporter-trace-otlp-proto": "0.302.0"
-  "@pimlico/alto>@opentelemetry/instrumentation-fastify": "0.57.0"
   "@pimlico/alto>@opentelemetry/instrumentation-http": "0.302.0"
   "@pimlico/alto>@opentelemetry/instrumentation-pino": "0.72.1"
   "@pimlico/alto>@opentelemetry/instrumentation-undici": "0.36.1"
   "@pimlico/alto>@opentelemetry/sdk-node": "0.302.0"
   "@pimlico/alto>@opentelemetry/sdk-trace-base": "2.12.1"
   "@pimlico/alto>@sentry/node": "11.23.0"
-  "@pimlico/alto>fastify": "5.12.8"
   bull>uuid: "11.1.1"
   cross-spawn@7: "7.1.2"
   minimatch@>=7 <11.0.10: "11.0.10"
-  prool>tar: "8.1.4"
   qs@6: "6.17.1"
   sharp@0.35: "0.35.6"
   undici@7: "7.30.5"
   ws@8: "8.23.1"
 
-patchedDependencies:
-  "@pimlico/alto@0.0.21": patches/@pimlico__alto@0.0.21.patch

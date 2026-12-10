@@ -94,7 +94,7 @@ jobs:
       # Foundry must be on PATH before install: the contracts package installs Soldeer deps then.
       - uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: v1.9.0
+          version: v1.10.1
       # No dependency cache in the release: everything comes from the lockfile and the registry.
       - uses: ./.github/actions/setup
 

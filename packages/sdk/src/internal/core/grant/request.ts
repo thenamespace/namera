@@ -16,7 +16,7 @@ import { fromJson, toJson } from "./grant.ts"
 export const REQUEST_VERSION = 1
 
 /** The token's prefix: a Namera request, version 1. @internal */
-export const REQUEST_PREFIX = "nmrq1_"
+const REQUEST_PREFIX = "nmrq1_"
 
 /** A grant request: the proposed session, and what the agent says about where, who and why. */
 export interface GrantRequest {

@@ -1,0 +1,32 @@
+name: Foundry build cache
+description: Restore contracts/out and contracts/cache, keyed on every input of the build; save them only when asked (main)
+
+inputs:
+  foundry-version:
+    description: The Foundry version the job installed
+    required: true
+  save:
+    description: Save the cache after the job (true only for one job of a push to main)
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # Forge's cache keys each artifact on its sources' content, so a cache restored from an older build is
+    # recompiled where it differs: an exact key is a full hit, a prefix hit an incremental build.
+    - if: inputs.save == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          contracts/out
+          contracts/cache
+        key: foundry-${{ runner.os }}-${{ inputs.foundry-version }}-${{ hashFiles('contracts/foundry.toml', 'contracts/soldeer.lock', 'contracts/remappings.txt', 'contracts/src/**', 'contracts/test/**', 'contracts/script/**') }}
+        restore-keys: foundry-${{ runner.os }}-${{ inputs.foundry-version }}-
+    - if: inputs.save != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          contracts/out
+          contracts/cache
+        key: foundry-${{ runner.os }}-${{ inputs.foundry-version }}-${{ hashFiles('contracts/foundry.toml', 'contracts/soldeer.lock', 'contracts/remappings.txt', 'contracts/src/**', 'contracts/test/**', 'contracts/script/**') }}
+        restore-keys: foundry-${{ runner.os }}-${{ inputs.foundry-version }}-

@@ -48,12 +48,6 @@ describe("binNames", () => {
 })
 
 describe("entriesModule", () => {
-  it("imports every entry", () => {
-    const module = entriesModule(["pkg/Main", "pkg/Glob"])
-    assert.include(module, `import * as entry0 from "pkg/Main";`)
-    assert.include(module, `import * as entry1 from "pkg/Glob";`)
-  })
-
   // Runs the module with Node against an installed package whose modules are TypeScript's emit.
   const run = Effect.fn(function*(specifiers: ReadonlyArray<string>) {
     const fs = yield* FileSystem.FileSystem

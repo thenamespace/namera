@@ -15,7 +15,7 @@ import * as Predicate from "effect/Predicate"
 import * as Result from "effect/Result"
 
 import type * as Paymaster from "./infra/Paymaster.ts"
-import { secondsFromMillis } from "./internal/core/session.ts"
+import { secondsFromMillis } from "./internal/core/seconds.ts"
 import type * as compile from "./internal/core/session/compile.ts"
 import type * as DescribeCore from "./internal/core/session/describe.ts"
 import { describe as describeCore } from "./internal/core/session/describe.ts"

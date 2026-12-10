@@ -13,15 +13,12 @@
 import * as Data from "effect/Data"
 import * as Predicate from "effect/Predicate"
 
-import { TypeId as NameraErrorTypeId } from "./internal/nameraError.ts"
+import { reasonFields, TypeId as NameraErrorTypeId, withDetail } from "./internal/nameraError.ts"
 import { redactUrl, redactUrls } from "./internal/redact.ts"
 import { version } from "./internal/version.ts"
 import type * as NameraError from "./NameraError.ts"
 
 const TypeId = "~@namera-ai/sdk/ChainError" as const
-
-const withDetail = (summary: string, detail: string | undefined) =>
-  detail === undefined ? summary : `${summary}: ${detail}`
 
 /**
  * The client could not reach the node, or the node's answer could not be read.
@@ -206,11 +203,6 @@ const make = (reason: ChainErrorReason, { chainId, method, url }: Options) =>
     ...(chainId === undefined ? {} : { chainId }),
     ...(url === undefined ? {} : { url: redactUrl(url) })
   })
-
-const reasonFields = ({ cause, detail }: Options) => ({
-  ...(detail === undefined ? {} : { detail }),
-  ...(cause === undefined ? {} : { cause })
-})
 
 /**
  * Creates a `ChainError` for a transport failure.

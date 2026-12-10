@@ -8,15 +8,12 @@
 import * as Data from "effect/Data"
 import * as Predicate from "effect/Predicate"
 
-import { TypeId as NameraErrorTypeId } from "../internal/nameraError.ts"
+import { TypeId as NameraErrorTypeId, withDetail } from "../internal/nameraError.ts"
 import { redactUrl } from "../internal/redact.ts"
 import { version } from "../internal/version.ts"
 import type * as NameraError from "../NameraError.ts"
 
 const TypeId = "~@namera-ai/sdk/BundlerError" as const
-
-const withDetail = (summary: string, detail: string | undefined) =>
-  detail === undefined ? summary : `${summary}: ${detail}`
 
 // What each EntryPoint code most often means for Namera's accounts and paymasters.
 const aaHints: Record<string, string> = {

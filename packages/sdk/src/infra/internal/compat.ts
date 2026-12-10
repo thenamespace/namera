@@ -64,7 +64,7 @@ const names: Record<BundlerVendor | PaymasterVendor | Sponsorship, string> = {
  *
  * @internal
  */
-export const accountInfo = (account: unknown): AccountInfo => {
+const accountInfo = (account: unknown): AccountInfo => {
   const metadata = Predicate.hasProperty(account, "namera") ? account.namera : account
   const eip7702 = Predicate.hasProperty(metadata, "eip7702") && metadata.eip7702 === true
   // An agent's account (`Grant.toAccount`) carries its grant.

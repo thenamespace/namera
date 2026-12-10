@@ -68,7 +68,7 @@ export const circleGas = { verification: BigInt(300_000), postOp: BigInt(50_000)
  *
  * @internal
  */
-export const USDC_PER_ETH_CEILING = BigInt(20_000_000_000)
+const USDC_PER_ETH_CEILING = BigInt(20_000_000_000)
 
 const WEI_PER_ETH = BigInt(10) ** BigInt(18)
 

@@ -8,15 +8,12 @@
 import * as Data from "effect/Data"
 import * as Predicate from "effect/Predicate"
 
-import { TypeId as NameraErrorTypeId } from "../internal/nameraError.ts"
+import { reasonFields, TypeId as NameraErrorTypeId, withDetail } from "../internal/nameraError.ts"
 import { redactUrls } from "../internal/redact.ts"
 import { version } from "../internal/version.ts"
 import type * as NameraError from "../NameraError.ts"
 
 const TypeId = "~@namera-ai/sdk/accounts/AccountError" as const
-
-const withDetail = (summary: string, detail: string | undefined) =>
-  detail === undefined ? summary : `${summary}: ${detail}`
 
 /**
  * The account is not a supported implementation or version. `implementation` is the implementation found on chain,
@@ -332,11 +329,6 @@ export interface Options {
   readonly detail?: string | undefined
   readonly cause?: unknown
 }
-
-const reasonFields = ({ cause, detail }: Options) => ({
-  ...(detail === undefined ? {} : { detail }),
-  ...(cause === undefined ? {} : { cause })
-})
 
 /**
  * Creates an `AccountError` for an unsupported account. `implementation` is the implementation found on chain.

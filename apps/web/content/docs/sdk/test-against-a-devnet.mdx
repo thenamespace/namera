@@ -9,8 +9,9 @@ type: guide
 This guide tests an integration at three levels: sessions with no chain, calls against a grant with `Grant.check`, and
 real operations on Base Sepolia.
 
-Namera's contracts are deployed on Base Sepolia, so it is the network to test on. The local devnet the SDK's own
-tests use is a private package of the repository, not something you can install.
+Namera's contracts are deployed on Base Sepolia, so it is the network to test on. The SDK's own chain tests run on
+the [`devnet`](https://www.npmjs.com/package/devnet) package, with a setup module in the repository's tests that
+deploys Namera's contracts; that module isn't published.
 
 ## Prerequisites
 

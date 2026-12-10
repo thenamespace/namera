@@ -18,7 +18,6 @@ const chain: Chain = {
   slug: "base-sepolia",
   name: "Base Sepolia",
   network: "testnet",
-  rpcEnv: "RPC_BASE_SEPOLIA",
   publicRpc: "https://sepolia.base.org",
   verifiers: ["sourcify", "etherscan"]
 }

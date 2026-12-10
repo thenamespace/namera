@@ -1,4 +1,5 @@
 import { playwright } from "@vitest/browser-playwright"
+import { devnet } from "devnet/vitest/plugin"
 import * as path from "node:path"
 import { defineConfig, mergeConfig, type ViteUserConfig } from "vitest/config"
 
@@ -52,6 +53,8 @@ const project = (name: string, directory: string, config: ViteUserConfig = {}) =
   return merged
 }
 
+const devBundler = (process.env["NAMERA_BUNDLER"] ?? "dev") === "dev"
+
 // The runtime matrix (`NAMERA_RUNTIME_TESTS=1`): the SDK's smoke test alone, for Bun, Deno and older Node, and in
 // Chromium. workerd runs in the default suite through Miniflare.
 const runtimeTests = process.env["NAMERA_RUNTIME_TESTS"] === "1"
@@ -59,7 +62,7 @@ const runtimeTests = process.env["NAMERA_RUNTIME_TESTS"] === "1"
     project("@namera-ai/sdk/runtime", "packages/sdk", { test: { include: ["test/runtime/Runtime.test.ts"] } }),
     project("@namera-ai/sdk/browser", "packages/sdk", {
       test: {
-        include: ["test/runtime/Runtime.test.ts", "test/browser/**/*.test.ts"],
+        include: ["test/runtime/Runtime.test.ts", "test/runtime/browser/**/*.test.ts"],
         browser: { enabled: true, headless: true, provider: playwright(), instances: [{ browser: "chromium" }] }
       }
     })
@@ -86,14 +89,9 @@ const liveTests = process.env["NAMERA_LIVE"] === "1"
 export default defineConfig({
   test: {
     passWithNoTests: true,
-    // Each chain test worker runs its own anvil and alto (two pairs for multichain tests): with a worker per core,
-    // they compete with the tests for CPU and heavy chain tests time out. At half the cores, the bundler's tracing still
-    // slowed tests fivefold under load; 40% keeps them under the limit.
-    maxWorkers: "40%",
     projects: [
       project("scripts", "scripts"),
       project("@namera-ai/contracts", "packages/contracts"),
-      project("@namera-ai/devnet", "packages/devnet", { test: { globalSetup: ["test/setup/devnet.ts"] } }),
       project("@namera-ai/ui", "packages/ui", {
         // Components render into one shared document, so a file's tests run one after another.
         test: {
@@ -102,14 +100,22 @@ export default defineConfig({
           setupFiles: [path.join(import.meta.dirname, "packages/ui/test/setup.ts")]
         }
       }),
-      // The SDK's unit tests need no chain; `*.chain.test.ts` run against the devnet.
-      // `test/browser/` needs a browser (IndexedDB) and runs in the Chromium project of the runtime matrix; `test/live/`
-      // runs only in the live project.
+      // The SDK's unit tests need no chain; `*.chain.test.ts` run against the devnet. `test/runtime/browser/` needs a
+      // browser (IndexedDB) and runs in the Chromium project of the runtime matrix; `test/live/` only in the live project.
       project("@namera-ai/sdk", "packages/sdk", {
-        test: { exclude: [...exclude, "**/*.chain.test.ts", "test/browser/**", "test/live/**"] }
+        test: { exclude: [...exclude, "**/*.chain.test.ts", "test/runtime/browser/**", "test/live/**"] }
       }),
-      project("@namera-ai/sdk/chain", "packages/sdk", {
-        test: { include: ["test/**/*.chain.test.ts"], globalSetup: ["test/setup/devnet.ts"] }
+      // The chain tests on `devnet` (`test/chain/devnet.ts`), Effect only. A devnet runs one test at a time, between
+      // a snapshot and a revert; parallelism comes from one devnet per worker. `NAMERA_BUNDLER` picks the bundler
+      // (dev, alto or rundler); the ERC-7562 compliance reports come from the dev bundler only.
+      project("@namera-ai/sdk/devnet", "packages/sdk", {
+        plugins: [devnet({ config: "./test/chain/devnet.ts" })],
+        test: {
+          include: ["test/chain/**/*.chain.test.ts"],
+          exclude: devBundler ? exclude : [...exclude, "test/chain/erc7562/**"],
+          // Its own group: the plugin sets this project's maxWorkers to the devnets it starts.
+          sequence: { groupOrder: 1 }
+        }
       }),
       ...runtimeTests,
       ...liveTests

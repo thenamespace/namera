@@ -109,7 +109,6 @@
   "devDependencies": {
     "@effect/opentelemetry": "4.2.1",
     "@effect/vitest": "catalog:",
-    "@namera-ai/devnet": "workspace:*",
     "@napi-rs/keyring": "2.1.2",
     "@opentelemetry/api": "1.10.0",
     "@opentelemetry/context-async-hooks": "3.1.2",
@@ -119,6 +118,7 @@
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "catalog:",
     "@wagmi/core": "3.6.10",
+    "devnet": "catalog:",
     "effect": "catalog:",
     "esbuild": "0.28.2",
     "miniflare": "4.20260730.0",

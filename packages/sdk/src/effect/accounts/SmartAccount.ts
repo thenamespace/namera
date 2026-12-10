@@ -11,6 +11,7 @@ import type * as Effect from "effect/Effect"
 import type * as AccountError from "../../accounts/AccountError.ts"
 import * as detect_ from "../../accounts/internal/detect.ts"
 import * as multichain from "../../accounts/internal/multichain.ts"
+import * as ownerChanges from "../../accounts/internal/ownerChanges.ts"
 import * as owners from "../../accounts/internal/owners.ts"
 import * as sessions from "../../accounts/internal/sessions.ts"
 import * as internal from "../../accounts/internal/smartAccount.ts"
@@ -175,9 +176,9 @@ export const getOwners = (
  */
 export const addOwnerCalls = (
   account: SmartAccount,
-  options: { readonly owner: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.addOwnerCalls.Options, "signal">
 ): Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError> =>
-  owners.addOwnerCalls(account, options.owner)
+  ownerChanges.addOwnerCalls(account, options.owner)
 
 /**
  * Sends a user operation that adds a key or a passkey to the account's owner validator of that kind, from the bundler client's account, and returns its hash.
@@ -188,9 +189,9 @@ export const addOwnerCalls = (
  */
 export const addOwner = (
   client: BundlerClient,
-  options: { readonly owner: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.addOwnerCalls.Options, "signal">
 ): Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError> =>
-  owners.send("addOwner", client, (account) => owners.addOwnerCalls(account, options.owner))
+  ownerChanges.send("addOwner", client, (account) => ownerChanges.addOwnerCalls(account, options.owner))
 
 /**
  * Sends a user operation that adds a key or a passkey to the account's owner validator of that kind, and waits for it, returning its transaction receipt.
@@ -201,9 +202,9 @@ export const addOwner = (
  */
 export const addOwnerSync = (
   client: BundlerClient,
-  options: { readonly owner: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.addOwnerCalls.Options, "signal">
 ): Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError> =>
-  owners.sendSync("addOwner", client, (account) => owners.addOwnerCalls(account, options.owner))
+  ownerChanges.sendSync("addOwner", client, (account) => ownerChanges.addOwnerCalls(account, options.owner))
 
 /**
  * Returns the calls that removes a key or a passkey from the account, to batch with other calls in one user operation.
@@ -214,9 +215,9 @@ export const addOwnerSync = (
  */
 export const removeOwnerCalls = (
   account: SmartAccount,
-  options: { readonly owner: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.removeOwnerCalls.Options, "signal">
 ): Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError> =>
-  owners.removeOwnerCalls(account, options.owner)
+  ownerChanges.removeOwnerCalls(account, options.owner)
 
 /**
  * Sends a user operation that removes a key or a passkey from the account, from the bundler client's account, and returns its hash.
@@ -227,9 +228,9 @@ export const removeOwnerCalls = (
  */
 export const removeOwner = (
   client: BundlerClient,
-  options: { readonly owner: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.removeOwnerCalls.Options, "signal">
 ): Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError> =>
-  owners.send("removeOwner", client, (account) => owners.removeOwnerCalls(account, options.owner))
+  ownerChanges.send("removeOwner", client, (account) => ownerChanges.removeOwnerCalls(account, options.owner))
 
 /**
  * Sends a user operation that removes a key or a passkey from the account, and waits for it, returning its transaction receipt.
@@ -240,9 +241,9 @@ export const removeOwner = (
  */
 export const removeOwnerSync = (
   client: BundlerClient,
-  options: { readonly owner: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.removeOwnerCalls.Options, "signal">
 ): Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError> =>
-  owners.sendSync("removeOwner", client, (account) => owners.removeOwnerCalls(account, options.owner))
+  ownerChanges.sendSync("removeOwner", client, (account) => ownerChanges.removeOwnerCalls(account, options.owner))
 
 /**
  * Returns the calls that sets how many of the account's keys or passkeys must sign, to batch with other calls in one user operation.
@@ -253,9 +254,9 @@ export const removeOwnerSync = (
  */
 export const setThresholdCalls = (
   account: SmartAccount,
-  options: { readonly threshold: number; readonly owners?: "key" | "passkey" | undefined }
+  options: Omit<SmartAccount_.setThresholdCalls.Options, "signal">
 ): Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError> =>
-  owners.setThresholdCalls(account, options)
+  ownerChanges.setThresholdCalls(account, options)
 
 /**
  * Sends a user operation that sets how many of the account's keys or passkeys must sign, from the bundler client's account, and returns its hash.
@@ -266,9 +267,9 @@ export const setThresholdCalls = (
  */
 export const setThreshold = (
   client: BundlerClient,
-  options: { readonly threshold: number; readonly owners?: "key" | "passkey" | undefined }
+  options: Omit<SmartAccount_.setThresholdCalls.Options, "signal">
 ): Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError> =>
-  owners.send("setThreshold", client, (account) => owners.setThresholdCalls(account, options))
+  ownerChanges.send("setThreshold", client, (account) => ownerChanges.setThresholdCalls(account, options))
 
 /**
  * Sends a user operation that sets how many of the account's keys or passkeys must sign, and waits for it, returning its transaction receipt.
@@ -279,9 +280,9 @@ export const setThreshold = (
  */
 export const setThresholdSync = (
   client: BundlerClient,
-  options: { readonly threshold: number; readonly owners?: "key" | "passkey" | undefined }
+  options: Omit<SmartAccount_.setThresholdCalls.Options, "signal">
 ): Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError> =>
-  owners.sendSync("setThreshold", client, (account) => owners.setThresholdCalls(account, options))
+  ownerChanges.sendSync("setThreshold", client, (account) => ownerChanges.setThresholdCalls(account, options))
 
 /**
  * Returns the calls that replaces an owner with another of the same kind, in one operation, to batch with other calls in one user operation.
@@ -292,9 +293,9 @@ export const setThresholdSync = (
  */
 export const replaceOwnerCalls = (
   account: SmartAccount,
-  options: { readonly owner: SmartAccount_.OwnerRef; readonly with: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.replaceOwnerCalls.Options, "signal">
 ): Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError> =>
-  owners.replaceOwnerCalls(account, options)
+  ownerChanges.replaceOwnerCalls(account, options)
 
 /**
  * Sends a user operation that replaces an owner with another of the same kind, in one operation, from the bundler client's account, and returns its hash.
@@ -305,9 +306,9 @@ export const replaceOwnerCalls = (
  */
 export const replaceOwner = (
   client: BundlerClient,
-  options: { readonly owner: SmartAccount_.OwnerRef; readonly with: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.replaceOwnerCalls.Options, "signal">
 ): Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError> =>
-  owners.send("replaceOwner", client, (account) => owners.replaceOwnerCalls(account, options))
+  ownerChanges.send("replaceOwner", client, (account) => ownerChanges.replaceOwnerCalls(account, options))
 
 /**
  * Sends a user operation that replaces an owner with another of the same kind, in one operation, and waits for it, returning its transaction receipt.
@@ -318,9 +319,9 @@ export const replaceOwner = (
  */
 export const replaceOwnerSync = (
   client: BundlerClient,
-  options: { readonly owner: SmartAccount_.OwnerRef; readonly with: SmartAccount_.OwnerRef }
+  options: Omit<SmartAccount_.replaceOwnerCalls.Options, "signal">
 ): Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError> =>
-  owners.sendSync("replaceOwner", client, (account) => owners.replaceOwnerCalls(account, options))
+  ownerChanges.sendSync("replaceOwner", client, (account) => ownerChanges.replaceOwnerCalls(account, options))
 
 /**
  * Returns the calls that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, to batch with other calls in one user operation.
@@ -331,9 +332,9 @@ export const replaceOwnerSync = (
  */
 export const addOwnerValidatorCalls = (
   account: SmartAccount,
-  options: { readonly owner: Hex | SmartAccount_.Owner | SmartAccount_.Passkey | SmartAccount_.Passkeys }
+  options: Omit<SmartAccount_.addOwnerValidatorCalls.Options, "signal">
 ): Effect.Effect<ReadonlyArray<SmartAccount_.Call>, AccountError.AccountError | ChainError.ChainError> =>
-  owners.addOwnerValidatorCalls(account, options.owner)
+  ownerChanges.addOwnerValidatorCalls(account, options.owner)
 
 /**
  * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, from the bundler client's account, and returns its hash.
@@ -344,9 +345,13 @@ export const addOwnerValidatorCalls = (
  */
 export const addOwnerValidator = (
   client: BundlerClient,
-  options: { readonly owner: Hex | SmartAccount_.Owner | SmartAccount_.Passkey | SmartAccount_.Passkeys }
+  options: Omit<SmartAccount_.addOwnerValidatorCalls.Options, "signal">
 ): Effect.Effect<Hex, AccountError.AccountError | ChainError.ChainError> =>
-  owners.send("addOwnerValidator", client, (account) => owners.addOwnerValidatorCalls(account, options.owner))
+  ownerChanges.send(
+    "addOwnerValidator",
+    client,
+    (account) => ownerChanges.addOwnerValidatorCalls(account, options.owner)
+  )
 
 /**
  * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, and waits for it, returning its transaction receipt.
@@ -357,6 +362,10 @@ export const addOwnerValidator = (
  */
 export const addOwnerValidatorSync = (
   client: BundlerClient,
-  options: { readonly owner: Hex | SmartAccount_.Owner | SmartAccount_.Passkey | SmartAccount_.Passkeys }
+  options: Omit<SmartAccount_.addOwnerValidatorCalls.Options, "signal">
 ): Effect.Effect<TransactionReceipt, AccountError.AccountError | ChainError.ChainError> =>
-  owners.sendSync("addOwnerValidator", client, (account) => owners.addOwnerValidatorCalls(account, options.owner))
+  ownerChanges.sendSync(
+    "addOwnerValidator",
+    client,
+    (account) => ownerChanges.addOwnerValidatorCalls(account, options.owner)
+  )

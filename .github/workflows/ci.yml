@@ -1,6 +1,7 @@
 # Pull requests, pushes to main, the merge queue and manual runs. Each job runs one stage of
-# `pnpm check`, so a failure names the stage; tests also run on the oldest supported Node, the SDK's
-# runtime smoke test on Bun, Deno and Chromium, and the contracts through Slither and Halmos.
+# `pnpm check`, all in parallel once the gate passes, so a failure names the stage; tests also run on
+# the oldest supported Node, the SDK's runtime smoke test on Bun, Deno and Chromium, and the contracts
+# through Slither and Halmos.
 name: CI
 
 on:
@@ -19,20 +20,69 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FOUNDRY_VERSION: v1.9.0
+  FOUNDRY_VERSION: v1.10.1
 
 jobs:
-  static:
-    name: Static
-    # GitHub does not run workflows on PRs the workflow token opens: the version PR is checked by
-    # dispatching CI on its branch, and again by the release before publishing. Dependabot's PRs are
-    # checked here once their updates are applied on main, so CI skips them; every job needs this one.
+  # Decides whether CI runs at all, in seconds, so no job waits on another's work. GitHub does not run
+  # workflows on PRs the workflow token opens: the version PR is checked by dispatching CI on its branch,
+  # and again by the release before publishing. Dependabot's PRs are checked here once their updates are
+  # applied on main, so CI skips them; every job needs this one.
+  gate:
+    name: Gate
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.pull_request.user.login != 'dependabot[bot]' &&
       (github.event.pull_request.user.login != 'github-actions[bot]' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
       github.head_ref != 'changeset-release/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      keystore: ${{ steps.changes.outputs.keystore }}
+      contract-shards: ${{ steps.invariants.outputs.shards }}
+      invariants: ${{ steps.invariants.outputs.listed }}
+    steps:
+      # The invariant functions that get a Contracts shard of their own: each runs its own campaign at full
+      # depth. Forge runs a contract's invariants as one campaign otherwise, and SmartSession's took 11 of
+      # the job's 15 minutes. The `invariants` shard runs every one not listed, so none is ever skipped.
+      - id: invariants
+        run: |
+          invariants=(
+            invariant_enabledSessionsAreListedForTheirAccountOnly
+            invariant_listedCountMatchesEnabledSessions
+            invariant_removedSessionsLeaveNoValidator
+            invariant_signaturesNeverValidateOtherHashes
+            invariant_signaturesNeverValidateOutsideTheWindow
+            invariant_accountsAlwaysKeepAUsableConfig
+            invariant_passkeysOutsideTheAccountNeverSign
+            invariant_theListMatchesWhatTheAccountHolds
+          )
+          shards=$(printf '"%s",' units invariants "${invariants[@]}")
+          echo "shards=[${shards%,}]" >> "$GITHUB_OUTPUT"
+          echo "listed=$(IFS='|'; echo "${invariants[*]}")" >> "$GITHUB_OUTPUT"
+      # A pull request's merge commit, with its base as the first parent.
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      # Whether the OS keychain store can behave differently: its code, its tests, the lockfile (its native
+      # binding) or CI. The merge queue and main always run it.
+      - id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo keystore=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          paths='^(packages/sdk/src/(node|keys)/|packages/sdk/src/internal/(keystore\.ts|core/key/)|packages/sdk/test/(unit/keys|fixtures)/|pnpm-lock\.yaml$|vitest\.config\.ts$|\.github/)'
+          if git diff --name-only HEAD^1 HEAD | grep -qE "$paths"; then
+            echo keystore=true >> "$GITHUB_OUTPUT"
+          else
+            echo keystore=false >> "$GITHUB_OUTPUT"
+          fi
+
+  static:
+    name: Static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,6 +96,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm ox-pin
@@ -55,9 +108,31 @@ jobs:
       - name: Require generated files to be committed
         run: pnpm codegen:check
 
+  # Pull requests merge with a merge commit, so every commit in one lands on main: each must pass
+  # commitlint, as the commit-msg hook checks locally. Merge commits are ignored.
+  commits:
+    name: Commits
+    needs: gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+      - name: Check every commit message
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
+
   types:
     name: Types
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -76,7 +151,7 @@ jobs:
 
   build:
     name: Build
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -97,11 +172,12 @@ jobs:
       - run: pnpm type-cost
       - run: pnpm pack:check
 
-  test:
-    name: Test (Node ${{ matrix.node || 'from .node-version' }})
-    needs: static
+  # Every test but the chain tests, and the TSDoc examples: under a minute.
+  unit:
+    name: Unit (Node ${{ matrix.node || 'from .node-version' }})
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -119,16 +195,124 @@ jobs:
         with:
           cache: pnpm
           node-version: ${{ matrix.node }}
-      - run: pnpm test
+      - run: pnpm exec vitest run --project '!@namera-ai/sdk/devnet'
       - run: pnpm test:docs
 
+  # The chain tests, split into shards of about equal time by each file's duration on main
+  # (`test-shards`); a file without a recorded time counts as the median.
+  chain:
+    name: Chain (Node ${{ matrix.node || 'from .node-version' }}, ${{ matrix.shard }}/3)
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["", "22.19.0"]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+          node-version: ${{ matrix.node }}
+      # The devnet deploys Namera's contracts from the Foundry build.
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+      - run: pnpm --filter @namera-ai/contracts-sol build
+      - uses: actions/cache/restore@v6
+        with:
+          path: tmp/test-durations
+          key: test-durations-${{ github.sha }}
+          restore-keys: test-durations-
+      - name: Run the shard's chain tests
+        env:
+          SHARD: ${{ matrix.shard }}
+          REPORT: tmp/reports/chain-${{ matrix.node || 'default' }}-${{ matrix.shard }}.json
+        run: |
+          mapfile -t files < <(node scripts/bin.ts test-shards --shard "$SHARD/3" --durations tmp/test-durations \
+            'packages/sdk/test/chain/**/*.chain.test.ts')
+          if [ "${#files[@]}" -eq 0 ] || [ -z "${files[0]}" ]; then echo "no files in this shard"; exit 0; fi
+          pnpm exec vitest run --project @namera-ai/sdk/devnet \
+            --reporter=default --reporter=json --outputFile.json="$REPORT" "${files[@]}"
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.node == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: chain-durations-${{ matrix.shard }}
+          path: tmp/reports/
+          retention-days: 1
+
+  # Records the chain tests' durations from a run on main, for the next runs' shards. Pull requests
+  # only restore them.
+  chain-durations:
+    name: Chain durations
+    needs: chain
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: chain-durations-*
+          path: tmp/test-durations
+          merge-multiple: true
+      - uses: actions/cache/save@v6
+        with:
+          path: tmp/test-durations
+          key: test-durations-${{ github.sha }}
+
+  # The chain tests on Alto, a bundler people run in production, in safe mode (ERC-7562), beside the dev
+  # bundler above: pull requests run the EIP-7702 tests, the merge queue and main the whole suite.
+  # Rundler runs nightly (`bundlers-nightly.yml`).
+  alto:
+    name: Chain on Alto
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+      - run: pnpm --filter @namera-ai/contracts-sol build
+      - name: Run the chain tests on Alto
+        env:
+          NAMERA_BUNDLER: alto
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            pnpm exec vitest run --project @namera-ai/sdk/devnet packages/sdk/test/chain/eip7702
+          else
+            pnpm exec vitest run --project @namera-ai/sdk/devnet
+          fi
+
+  # Pull requests fuzz at Foundry's default depth; the merge queue and main at the `ci` profile's (10,000
+  # fuzz runs, invariant campaigns of 1,000 runs × 200 calls), so nothing reaches main without it.
   contracts:
-    name: Contracts
-    needs: static
+    name: Contracts (${{ matrix.shard }})
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.gate.outputs.contract-shards) }}
     env:
-      FOUNDRY_PROFILE: ci
+      FOUNDRY_PROFILE: ${{ github.event_name == 'pull_request' && 'default' || 'ci' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -140,12 +324,26 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
-      - run: pnpm test:contracts
+      - uses: ./.github/actions/foundry-cache
+        with:
+          foundry-version: ${{ env.FOUNDRY_VERSION }}
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.shard == 'units' }}
+      - name: Run the shard's tests
+        working-directory: contracts
+        env:
+          SHARD: ${{ matrix.shard }}
+          LISTED: ${{ needs.gate.outputs.invariants }}
+        run: |
+          case "$SHARD" in
+            units) forge test --no-match-path 'test/{gas,invariant}/**' && pnpm snapshot:check ;;
+            invariants) forge test --match-path 'test/invariant/*' --no-match-test "^($LISTED)\\(" ;;
+            *) forge test --match-path 'test/invariant/*' --match-test "^$SHARD\\(" ;;
+          esac
 
   # The SDK's runtime smoke test on the runtimes the Test job doesn't cover (it runs Node and workerd).
   runtime:
     name: Runtime (${{ matrix.runtime }})
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -186,7 +384,8 @@ jobs:
   # keychain (a unique service, removed afterwards).
   keychain:
     name: Keychain (macOS)
-    needs: static
+    needs: gate
+    if: needs.gate.outputs.keystore == 'true'
     runs-on: macos-latest
     timeout-minutes: 15
     env:
@@ -201,11 +400,11 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: pnpm
-      - run: pnpm exec vitest run --project @namera-ai/sdk packages/sdk/test/node
+      - run: pnpm exec vitest run --project @namera-ai/sdk packages/sdk/test/unit/keys/node
 
   analyze:
     name: Contract analysis
-    needs: static
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -240,3 +439,23 @@ jobs:
           config: .github/zizmor.yml
           advanced-security: false
           annotations: true
+
+  # The one check the main branch ruleset requires, so the required list doesn't change when jobs or
+  # shards do. It fails when any job failed or was cancelled; a skipped job (Keychain on most pull
+  # requests, every job on Dependabot's) counts as passed, as GitHub counts a skipped required check.
+  required:
+    name: Required
+    if: always()
+    needs: [gate, commits, static, types, build, unit, chain, alto, contracts, runtime, keychain, analyze, zizmor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "a job this check covers ended: $result"; exit 1 ;;
+            esac
+          done

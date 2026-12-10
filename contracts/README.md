@@ -24,11 +24,11 @@ bytecode only.
 
 ## Setup
 
-Requires Foundry 1.9, plus Slither and Halmos for analysis.
+Requires Foundry 1.10.1, plus Slither and Halmos for analysis.
 
 ```sh
 pnpm install          # also runs `forge soldeer install`
-cp .env.example .env  # deployer keystore name, Etherscan key, optional RPC overrides
+cp .env.example .env  # deployer keystore name, Etherscan key, Alchemy key
 ```
 
 ## Commands
@@ -59,7 +59,9 @@ Deployment runs from the repository root through `node scripts/bin.ts contracts`
 
 The chain commands take `--chain <slug>` (repeatable), `--network mainnet|testnet` or `--all`, and
 `--rpc-url <url>` to override the endpoint of a single chain. Status defaults to every chain.
-Configuration comes from the environment, then `contracts/.env`.
+Configuration comes from the environment, then `contracts/.env`. Each chain's RPC is its
+`foundry.toml` endpoint (`[rpc_endpoints]`, by slug, built from `ALCHEMY_API_KEY`), or its public RPC when
+the key isn't set. Forge and cast take the slug too: `cast chain-id --rpc-url base`.
 
 `pnpm contracts:verify` (run after `deploy`, which doesn't verify) reads each recorded contract's status from
 each verifier's API first (Sourcify's v2 contract endpoint, Etherscan V2's `getsourcecode`) and skips
@@ -79,7 +81,7 @@ src/hooks/              SessionHook, IExecutionPolicy and ExecutionPolicyBase (e
 src/policies/           Namera's policies, one per `Policy.*` builder, and their libraries in lib/
 script/                 Deploy.s.sol, Status.s.sol, fixture fetcher
 script/config/          contracts.json: every managed contract with its versioned label (salt), read by Contracts.sol
-chains/                 chains.json: supported chains, RPCs and verifiers
+chains/                 chains.json: supported chains, public RPCs and verifiers
 deployments/            <chainId>.json provenance records written by `pnpm contracts:record` (committed)
 test/utils/             shared setup: EntryPoint and account fixtures, session builder, test base, mocks
 test/unit/              library and validator tests, with fuzzing
@@ -166,14 +168,14 @@ and stores a packed form (`_pack`), which its checks read back with fewer storag
 for a configuration that varies in length, its word count, so a check reads one slot less and an ENABLE writes one
 less. A shorter re-initialisation leaves the earlier words past its end, which no check reads. On Kernel with
 `SessionHook`, every session operation is `executeUserOp(execute(…))`: the policies read the wrapped `execute`, and
-the time before `SessionHook`'s tag. `@namera-ai/devnet`'s ERC-7562 test traces a real session operation's validation
+the time before `SessionHook`'s tag. The SDK's ERC-7562 chain test (`packages/sdk/test/chain/erc7562`) traces a real session operation's validation
 and checks both rules on these contracts.
 
 **Writing a policy.** Build on `PackedPolicyBase` (whole words, bit 255 of word 0 left clear, `_wordCount` reading
 the length back) or `PolicyBase` (any bytes, after a length word). Both hooks are overridable: `_pack` may read and
 write state, and `initializeWithMultiplexer` and `_config` are virtual, so a policy can keep a large configuration in
 an SSTORE2 data contract and store only its pointer (`test/utils/PointerPolicy.sol`; sessions with the same
-configuration share the data contract, `@namera-ai/devnet`'s ERC-7562 test traces its validation, and the gas
+configuration share the data contract, the SDK's ERC-7562 chain test traces its validation, and the gas
 snapshot's `*_integrator_sstore2_*` paths measure a first ENABLE against a renewal's). ERC-7562 forbids
 CREATE2 during validation except for the sender, so the data contract must exist before an ENABLE-mode user operation
 configures the policy (an owner call, or a session enabled directly, writes it first); reading its code (EXTCODECOPY)
@@ -504,7 +506,8 @@ Keep every deployed label in `contracts.json`: removing one drops it from the ge
 
 ### Adding a chain
 
-1. Add it to `chains/chains.json` (id, slug, RPC env name, public RPC, verifiers).
+1. Add it to `chains/chains.json` (id, slug, public RPC, verifiers) and its Alchemy endpoint to
+   `foundry.toml`'s `[rpc_endpoints]` under the same slug.
 2. `pnpm contracts:status --chain <slug>` must report `ready true`.
 3. `pnpm contracts:deploy --chain <slug>` deploys every contract and records it; then
    `pnpm contracts:verify --chain <slug>` verifies it.

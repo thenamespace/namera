@@ -5,13 +5,17 @@
 //   node script/fixtures/fetch-account-code.ts
 //
 // Kernel 3.3's implementation differs by chain: it caches its EIP-712 domain separator and chain id at deployment
-// (immutables). Everything else is the same code on every launch chain. Reads RPC_BASE_SEPOLIA and RPC_BASE, falling
-// back to the public RPCs, and checks each endpoint's chain id.
+// (immutables). Everything else is the same code on every launch chain. Uses Alchemy when ALCHEMY_API_KEY is set, else
+// the public RPCs, and checks each endpoint's chain id.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 
+const alchemyKey = process.env.ALCHEMY_API_KEY
+const endpoint = (network: string, publicRpc: string) =>
+  alchemyKey ? `https://${network}.g.alchemy.com/v2/${alchemyKey}` : publicRpc
+
 const CHAINS: ReadonlyArray<{ readonly id: number; readonly rpc: string }> = [
-  { id: 84532, rpc: process.env.RPC_BASE_SEPOLIA || "https://sepolia.base.org" },
-  { id: 8453, rpc: process.env.RPC_BASE || "https://mainnet.base.org" }
+  { id: 84532, rpc: endpoint("base-sepolia", "https://sepolia.base.org") },
+  { id: 8453, rpc: endpoint("base-mainnet", "https://mainnet.base.org") }
 ]
 
 const CONTRACTS: Record<string, string> = {
