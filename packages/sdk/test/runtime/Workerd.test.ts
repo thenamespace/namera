@@ -16,7 +16,18 @@ describe("the SDK on Cloudflare Workers (workerd)", () => {
       mainFields: ["module", "main"],
       write: false
     })
-    const worker = new Miniflare({ modules: true, script: outputFiles[0]!.text, compatibilityDate: "2026-07-30" })
+    const worker = new Miniflare({
+      workers: [{
+        config: {
+          name: "sdk",
+          compatibilityDate: "2026-07-30",
+          manifest: {
+            mainModule: "worker.js",
+            modules: { "worker.js": { type: "esm", contents: outputFiles[0]!.text } }
+          }
+        }
+      }]
+    })
     try {
       const response = await worker.dispatchFetch("http://localhost/")
       assert.deepStrictEqual(await response.json(), expected)
