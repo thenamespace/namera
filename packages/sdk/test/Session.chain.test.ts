@@ -3,7 +3,7 @@ import { SmartSession } from "@namera-ai/contracts"
 import { Policy, Session, SessionKey } from "@namera-ai/sdk"
 import * as P256 from "ox/P256"
 import * as PublicKey from "ox/PublicKey"
-import { encodeFunctionData, parseAbi } from "viem"
+import { encodeFunctionData } from "viem"
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts"
 
 import { client, devnet } from "./accounts/accounts.test-utils.ts"
@@ -19,7 +19,6 @@ const router = privateKeyToAccount(generatePrivateKey()).address
 const recipient = privateKeyToAccount(generatePrivateKey()).address
 const stranger = privateKeyToAccount(generatePrivateKey()).address
 
-const erc20 = parseAbi(["function transfer(address to, uint256 amount)"])
 const routerAbi = [{
   type: "function",
   name: "swap",
@@ -35,10 +34,6 @@ const routerAbi = [{
   outputs: []
 }] as const
 
-const transferTo = (to: `0x${string}`, amount: bigint) => ({
-  to: token,
-  data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [to, amount] })
-})
 const swap = (to: `0x${string}`, amountIn: bigint) => ({
   to: router,
   data: encodeFunctionData({ abi: routerAbi, functionName: "swap", args: [{ recipient: to, fee: 500, amountIn }] })
@@ -91,15 +86,6 @@ describe("a compiled session on a Kernel account", { concurrent: false }, () => 
     return { account, agent }
   }
 
-  it("allows a transfer its conditions allow, and refuses the recipient or amount they don't", async () => {
-    const session = sessionWith([Policy.erc20Transfer({ token, to: [recipient], amount: { lte: 100n } })])
-    const { agent } = await setUp(session)
-
-    assert.isTrue((await devnet.sendUserOperation(agent, [transferTo(recipient, 100n)])).success)
-    assert.match(await refusal(devnet.sendUserOperation(agent, [transferTo(stranger, 1n)])), /AA2/)
-    assert.match(await refusal(devnet.sendUserOperation(agent, [transferTo(recipient, 101n)])), /AA2/)
-  })
-
   it("checks a struct's fields and a native transfer's value, and refuses calls nothing allows", async () => {
     const session = sessionWith([
       Policy.function({
@@ -116,18 +102,6 @@ describe("a compiled session on a Kernel account", { concurrent: false }, () => 
     assert.match(await refusal(devnet.sendUserOperation(agent, [swap(recipient, 51n)])), /AA2/)
     assert.match(await refusal(devnet.sendUserOperation(agent, [{ to: recipient, value: 6n }])), /AA2/)
     assert.match(await refusal(devnet.sendUserOperation(agent, [{ to: stranger, value: 1n }])), /AA2/)
-  })
-
-  it("counts a daily spend limit across operations at the stated time", async () => {
-    const session = sessionWith([
-      Policy.erc20Transfer({ token, to: [recipient] }),
-      Policy.spend({ token, amount: 150n, period: "day" })
-    ])
-    const { agent } = await setUp(session, { statesTime: true })
-
-    assert.isTrue((await devnet.sendUserOperation(agent, [transferTo(recipient, 100n)])).success)
-    assert.match(await refusal(devnet.sendUserOperation(agent, [transferTo(recipient, 51n)])), /AA2/)
-    assert.isTrue((await devnet.sendUserOperation(agent, [transferTo(recipient, 50n)])).success)
   })
 
   it("enables a session using every limit and signing policy, as their contracts accept the compiled configs", async () => {

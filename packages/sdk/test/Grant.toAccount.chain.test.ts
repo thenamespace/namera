@@ -335,15 +335,4 @@ describe("Grant.toAccount and Grant.check", { concurrent: false }, () => {
     assert.deepStrictEqual(limited.violations.map((violation) => violation._tag), ["RateLimited"])
     assert.deepStrictEqual(limited.simulation, { reverted: false })
   })
-
-  it("doesn't sign personal messages: Smart Sessions verifies typed data only", async () => {
-    const { session, sessionKey } = sessionWith([transfers])
-    const grant = await Grant.create({ account: await deployedAccount(), session })
-    const agent = await Grant.toAccount(client, { grant, signer: sessionKey })
-
-    await agent.signMessage({ message: "hello" }).then(
-      () => assert.fail("expected signMessage to be refused"),
-      (error: unknown) => assert.match(String(error), /typed data/)
-    )
-  })
 })

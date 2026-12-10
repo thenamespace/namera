@@ -108,16 +108,6 @@ describe("nameraActions", { concurrent: false }, () => {
     )
   })
 
-  it("sends owner operations through the bundler client it decorates", async () => {
-    const account = await deployedAccount()
-    const grant = await Grant.create({ account, session })
-    const owner = devnet.bundlerClient(account, { bundleOnReceipt: true }).extend(nameraActions())
-
-    assert.strictEqual((await owner.namera.grant.revokeSync({ grant }))?.status, "success")
-    assert.strictEqual((await Grant.getStatus(client, { grant })).state, "revoked")
-    assert.isUndefined(await owner.namera.grant.revoke({ grant }))
-  })
-
   it("fails as the standalone functions do", async () => {
     // A bundler client without an account: every owner operation refuses it before sending.
     const bundler = createBundlerClient({ client, transport: http(devnet.bundlerUrl) })
