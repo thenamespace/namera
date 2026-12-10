@@ -33,6 +33,7 @@ import type {
 import type * as AccountError from "./AccountError.ts"
 import * as detect_ from "./internal/detect.ts"
 import * as multichain from "./internal/multichain.ts"
+import * as ownerChanges from "./internal/ownerChanges.ts"
 import * as owners from "./internal/owners.ts"
 import type * as PasskeyOwners from "./internal/passkeys.ts"
 import * as sessions from "./internal/sessions.ts"
@@ -655,7 +656,7 @@ export declare namespace getOwners {
  * @since 2.0.0
  */
 export function addOwnerCalls(account: SmartAccount, options: addOwnerCalls.Options): Promise<ReadonlyArray<Call>> {
-  return run(owners.addOwnerCalls(account as NameraSmartAccount, options.owner), options)
+  return run(ownerChanges.addOwnerCalls(account as NameraSmartAccount, options.owner), options)
 }
 
 /**
@@ -691,7 +692,10 @@ export declare namespace addOwnerCalls {
  * @since 2.0.0
  */
 export function addOwner(client: BundlerClient, options: addOwnerCalls.Options): Promise<Hex> {
-  return run(owners.send("addOwner", client, (account) => owners.addOwnerCalls(account, options.owner)), options)
+  return run(
+    ownerChanges.send("addOwner", client, (account) => ownerChanges.addOwnerCalls(account, options.owner)),
+    options
+  )
 }
 
 /**
@@ -706,7 +710,10 @@ export function addOwner(client: BundlerClient, options: addOwnerCalls.Options):
  * @since 2.0.0
  */
 export function addOwnerSync(client: BundlerClient, options: addOwnerCalls.Options): Promise<TransactionReceipt> {
-  return run(owners.sendSync("addOwner", client, (account) => owners.addOwnerCalls(account, options.owner)), options)
+  return run(
+    ownerChanges.sendSync("addOwner", client, (account) => ownerChanges.addOwnerCalls(account, options.owner)),
+    options
+  )
 }
 
 /**
@@ -724,7 +731,7 @@ export function removeOwnerCalls(
   account: SmartAccount,
   options: removeOwnerCalls.Options
 ): Promise<ReadonlyArray<Call>> {
-  return run(owners.removeOwnerCalls(account as NameraSmartAccount, options.owner), options)
+  return run(ownerChanges.removeOwnerCalls(account as NameraSmartAccount, options.owner), options)
 }
 
 /**
@@ -760,7 +767,10 @@ export declare namespace removeOwnerCalls {
  * @since 2.0.0
  */
 export function removeOwner(client: BundlerClient, options: removeOwnerCalls.Options): Promise<Hex> {
-  return run(owners.send("removeOwner", client, (account) => owners.removeOwnerCalls(account, options.owner)), options)
+  return run(
+    ownerChanges.send("removeOwner", client, (account) => ownerChanges.removeOwnerCalls(account, options.owner)),
+    options
+  )
 }
 
 /**
@@ -776,7 +786,7 @@ export function removeOwner(client: BundlerClient, options: removeOwnerCalls.Opt
  */
 export function removeOwnerSync(client: BundlerClient, options: removeOwnerCalls.Options): Promise<TransactionReceipt> {
   return run(
-    owners.sendSync("removeOwner", client, (account) => owners.removeOwnerCalls(account, options.owner)),
+    ownerChanges.sendSync("removeOwner", client, (account) => ownerChanges.removeOwnerCalls(account, options.owner)),
     options
   )
 }
@@ -796,7 +806,7 @@ export function setThresholdCalls(
   account: SmartAccount,
   options: setThresholdCalls.Options
 ): Promise<ReadonlyArray<Call>> {
-  return run(owners.setThresholdCalls(account as NameraSmartAccount, options), options)
+  return run(ownerChanges.setThresholdCalls(account as NameraSmartAccount, options), options)
 }
 
 /**
@@ -832,7 +842,10 @@ export declare namespace setThresholdCalls {
  * @since 2.0.0
  */
 export function setThreshold(client: BundlerClient, options: setThresholdCalls.Options): Promise<Hex> {
-  return run(owners.send("setThreshold", client, (account) => owners.setThresholdCalls(account, options)), options)
+  return run(
+    ownerChanges.send("setThreshold", client, (account) => ownerChanges.setThresholdCalls(account, options)),
+    options
+  )
 }
 
 /**
@@ -850,7 +863,10 @@ export function setThresholdSync(
   client: BundlerClient,
   options: setThresholdCalls.Options
 ): Promise<TransactionReceipt> {
-  return run(owners.sendSync("setThreshold", client, (account) => owners.setThresholdCalls(account, options)), options)
+  return run(
+    ownerChanges.sendSync("setThreshold", client, (account) => ownerChanges.setThresholdCalls(account, options)),
+    options
+  )
 }
 
 /**
@@ -868,7 +884,7 @@ export function replaceOwnerCalls(
   account: SmartAccount,
   options: replaceOwnerCalls.Options
 ): Promise<ReadonlyArray<Call>> {
-  return run(owners.replaceOwnerCalls(account as NameraSmartAccount, options), options)
+  return run(ownerChanges.replaceOwnerCalls(account as NameraSmartAccount, options), options)
 }
 
 /**
@@ -904,7 +920,10 @@ export declare namespace replaceOwnerCalls {
  * @since 2.0.0
  */
 export function replaceOwner(client: BundlerClient, options: replaceOwnerCalls.Options): Promise<Hex> {
-  return run(owners.send("replaceOwner", client, (account) => owners.replaceOwnerCalls(account, options)), options)
+  return run(
+    ownerChanges.send("replaceOwner", client, (account) => ownerChanges.replaceOwnerCalls(account, options)),
+    options
+  )
 }
 
 /**
@@ -922,7 +941,10 @@ export function replaceOwnerSync(
   client: BundlerClient,
   options: replaceOwnerCalls.Options
 ): Promise<TransactionReceipt> {
-  return run(owners.sendSync("replaceOwner", client, (account) => owners.replaceOwnerCalls(account, options)), options)
+  return run(
+    ownerChanges.sendSync("replaceOwner", client, (account) => ownerChanges.replaceOwnerCalls(account, options)),
+    options
+  )
 }
 
 /**
@@ -940,7 +962,7 @@ export function addOwnerValidatorCalls(
   account: SmartAccount,
   options: addOwnerValidatorCalls.Options
 ): Promise<ReadonlyArray<Call>> {
-  return run(owners.addOwnerValidatorCalls(account as NameraSmartAccount, options.owner), options)
+  return run(ownerChanges.addOwnerValidatorCalls(account as NameraSmartAccount, options.owner), options)
 }
 
 /**
@@ -977,7 +999,11 @@ export declare namespace addOwnerValidatorCalls {
  */
 export function addOwnerValidator(client: BundlerClient, options: addOwnerValidatorCalls.Options): Promise<Hex> {
   return run(
-    owners.send("addOwnerValidator", client, (account) => owners.addOwnerValidatorCalls(account, options.owner)),
+    ownerChanges.send(
+      "addOwnerValidator",
+      client,
+      (account) => ownerChanges.addOwnerValidatorCalls(account, options.owner)
+    ),
     options
   )
 }
@@ -998,7 +1024,11 @@ export function addOwnerValidatorSync(
   options: addOwnerValidatorCalls.Options
 ): Promise<TransactionReceipt> {
   return run(
-    owners.sendSync("addOwnerValidator", client, (account) => owners.addOwnerValidatorCalls(account, options.owner)),
+    ownerChanges.sendSync(
+      "addOwnerValidator",
+      client,
+      (account) => ownerChanges.addOwnerValidatorCalls(account, options.owner)
+    ),
     options
   )
 }
