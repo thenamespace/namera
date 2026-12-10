@@ -177,8 +177,7 @@ simulation, and a test that needs longer belongs in smaller tests or a hook.
   `validation: "full"`, or Alto or Rundler in safe mode (`NAMERA_BUNDLER=alto|rundler`). Never turn it off, and never
   route a test around a rejection. Fix the operation; when the rejection is what mainnet would do too, keep the
   devnet's state matching mainnet (stakes included, such as Kernel's FactoryStaker) and test the limitation.
-  `test/chain/eip7702/` runs only on Alto or Rundler (devnet 0.0.1's dev bundler refuses Kernel EIP-7702 estimation),
-  `test/chain/erc7562/` only on the dev bundler.
+  `test/chain/erc7562/` runs only on the dev bundler.
 
 ## Commits and pull requests
 

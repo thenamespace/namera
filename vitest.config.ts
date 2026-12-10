@@ -106,16 +106,15 @@ export default defineConfig({
         test: { exclude: [...exclude, "**/*.chain.test.ts", "test/runtime/browser/**", "test/live/**"] }
       }),
       // The chain tests on `devnet` (`test/chain/devnet.ts`), Effect only. A devnet runs one test at a time, between
-      // a snapshot and a revert; parallelism comes from one devnet per worker. `NAMERA_BUNDLER` picks the bundler:
-      // EIP-7702 tests need Alto or Rundler (devnet's dev bundler refuses Kernel 7702 estimation), and the ERC-7562
-      // compliance reports come from the dev bundler only.
+      // a snapshot and a revert; parallelism comes from one devnet per worker. `NAMERA_BUNDLER` picks the bundler
+      // (dev, alto or rundler); the ERC-7562 compliance reports come from the dev bundler only.
       project("@namera-ai/sdk/devnet", "packages/sdk", {
         plugins: [devnet({ config: "./test/chain/devnet.ts" })],
         test: {
           include: ["test/chain/**/*.chain.test.ts"],
-          exclude: [...exclude, devBundler ? "test/chain/eip7702/**" : "test/chain/erc7562/**"],
+          exclude: devBundler ? exclude : [...exclude, "test/chain/erc7562/**"],
           // Its own group: the plugin sets this project's maxWorkers to the devnets it starts.
-          sequence: { concurrent: false, groupOrder: 1 }
+          sequence: { groupOrder: 1 }
         }
       }),
       ...runtimeTests,

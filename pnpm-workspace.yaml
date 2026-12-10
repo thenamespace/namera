@@ -14,7 +14,7 @@ catalog:
   "@types/node": "26.6.11"
   "@types/react": "19.3.3"
   "@types/react-dom": "19.3.0"
-  devnet: "0.0.1"
+  devnet: "0.0.2"
   effect: "4.2.1"
   react: "19.3.1"
   react-dom: "19.3.1"
@@ -37,6 +37,8 @@ minimumReleaseAgeExclude:
   - effect
   - "@effect/*"
   - "@effect-kit/*"
+  # devnet is our own test tooling (envoy1084/devnet): take its fixes the day they ship.
+  - devnet
 
 # Dependency install scripts are denied unless listed as true.
 allowBuilds:

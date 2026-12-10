@@ -10,8 +10,7 @@ import { runsTaggedOperations } from "../accounts/sessionHook.test-utils.ts"
 import { chainOf, delegatedAccount, gasLimit, newOwner, reasonOf, send } from "../chain.test-utils.ts"
 import Namera from "../devnet.ts"
 
-// Accounts on the owner's own address through EIP-7702. These run on Alto and Rundler only (vitest.config.ts):
-// devnet 0.0.1's dev bundler refuses to estimate a Kernel 7702 operation (AA20).
+// Accounts on the owner's own address through EIP-7702.
 
 const kernel = External.kernel["3.3"]
 const typedData = {
