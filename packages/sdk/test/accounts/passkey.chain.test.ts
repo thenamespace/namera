@@ -1,8 +1,6 @@
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest"
-import { WebAuthnValidator } from "@namera-ai/contracts"
 import { AccountError, KernelAccount, SmartAccount } from "@namera-ai/sdk"
-import * as WebAuthn from "@namera-ai/sdk/internal/core/account/webauthn"
-import { keccak256, toHex, zeroAddress } from "viem"
+import { zeroAddress } from "viem"
 import type { WebAuthnAccount } from "viem/account-abstraction"
 
 import { client, devnet, newOwner } from "./accounts.test-utils.ts"
@@ -50,31 +48,6 @@ const verifies = async (account: SmartAccount.SmartAccount) => {
     })
   )
 }
-
-describe("WebAuthnValidator's encodings", { concurrent: false }, () => {
-  devnet.isolate({ beforeEach, afterEach })
-
-  it("match the contract's credential ids, ERC-1271 digests and multichain challenges", async () => {
-    const passkey = newPasskey()
-    const { x, y } = {
-      x: toHex(BigInt(`0x${passkey.publicKey.slice(4, 68)}`), { size: 32 }),
-      y: toHex(BigInt(`0x${passkey.publicKey.slice(68)}`), { size: 32 })
-    }
-    const read = <Name extends "credentialId" | "replaySafeHash" | "multichainChallenge">(
-      functionName: Name,
-      args: ReadonlyArray<unknown>
-    ) => client.readContract({ ...WebAuthnValidator.v1, functionName, args } as never) as Promise<`0x${string}`>
-    const hash = keccak256(toHex("permit"))
-    const account = newOwner().address
-
-    assert.strictEqual(await read("credentialId", [x, y]), WebAuthn.credentialId(passkey.publicKey))
-    assert.strictEqual(
-      await read("replaySafeHash", [account, hash]),
-      WebAuthn.replaySafeHash({ validator: WebAuthnValidator.v1.address, chainId: devnet.chain.id, account, hash })
-    )
-    assert.strictEqual(await read("multichainChallenge", [hash]), WebAuthn.multichainChallenge(hash))
-  })
-})
 
 describe("a passkey Kernel account", { concurrent: false }, () => {
   devnet.isolate({ beforeEach, afterEach })

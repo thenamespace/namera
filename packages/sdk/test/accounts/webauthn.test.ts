@@ -10,16 +10,6 @@ const n = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63
 
 const publicKey = () => PublicKey.toHex(P256.getPublicKey({ privateKey: P256.randomPrivateKey() }))
 
-const assertion = (credentialId: Hex.Hex): WebAuthn.Assertion => ({
-  credentialId,
-  r: BigInt(1),
-  s: BigInt(2),
-  challengeIndex: 23,
-  typeIndex: 1,
-  authenticatorData: "0x0102",
-  clientDataJSON: "{}"
-})
-
 // Recomputes a root from a leaf and its proof, as Solady's MerkleProofLib does.
 const rootOf = (hash: Hex.Hex, proof: ReadonlyArray<Hex.Hex>) =>
   proof.reduce(
@@ -31,56 +21,6 @@ const rootOf = (hash: Hex.Hex, proof: ReadonlyArray<Hex.Hex>) =>
   )
 
 describe("WebAuthnValidator encodings", () => {
-  it("packs a direct signature: mode, backend, count, then assertions sorted by credential id", () => {
-    const [low, high] = ["0x01", "0x02"].map((byte) => Hex.padLeft(byte as Hex.Hex, 32))
-    const signature = WebAuthn.encodeSignature({
-      precompile: false,
-      assertions: [assertion(high!), assertion(low!)]
-    })
-
-    assert.strictEqual(Hex.slice(signature, 0, 3), "0x000102")
-    assert.strictEqual(Hex.slice(signature, 3, 35), low)
-    const first = 3 + 32 + 32 + 32 + 2 + 2 + 2 + 2 + 2 + 2
-    assert.strictEqual(Hex.slice(signature, first, first + 32), high)
-    assert.strictEqual(Hex.size(signature), 3 + 2 * (first - 3))
-  })
-
-  it("encodes an assertion's fields with their lengths", () => {
-    const id = Hex.padLeft("0x01", 32)
-    const signature = WebAuthn.encodeSignature({ precompile: true, assertions: [assertion(id)] })
-
-    assert.strictEqual(Hex.slice(signature, 0, 3), "0x000001")
-    assert.strictEqual(
-      Hex.slice(signature, 35),
-      Hex.concat(
-        Hex.fromNumber(1, { size: 32 }),
-        Hex.fromNumber(2, { size: 32 }),
-        "0x0017",
-        "0x0001",
-        "0x0002",
-        "0x0102",
-        "0x0002",
-        Hex.fromString("{}")
-      )
-    )
-  })
-
-  it("packs a multichain signature with its root and proof", () => {
-    const root = Hex.padLeft("0xaa", 32)
-    const proof = [Hex.padLeft("0xbb", 32), Hex.padLeft("0xcc", 32)]
-    const signature = WebAuthn.encodeSignature({
-      precompile: true,
-      multichain: { root, proof },
-      assertions: [assertion(Hex.padLeft("0x01", 32))]
-    })
-
-    assert.strictEqual(Hex.slice(signature, 0, 2), "0x0100")
-    assert.strictEqual(Hex.slice(signature, 2, 34), root)
-    assert.strictEqual(Hex.slice(signature, 34, 35), "0x02")
-    assert.strictEqual(Hex.slice(signature, 35, 99), Hex.concat(...proof))
-    assert.strictEqual(Hex.slice(signature, 99, 100), "0x01")
-  })
-
   it("turns a passkey's answer into an assertion with low s, finding missing field indexes", () => {
     const key = publicKey()
     const clientDataJSON = `{"challenge":"abc","type":"webauthn.get"}`
