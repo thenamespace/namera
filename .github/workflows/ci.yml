@@ -107,11 +107,12 @@ jobs:
       - run: pnpm type-cost
       - run: pnpm pack:check
 
-  test:
-    name: Test (Node ${{ matrix.node || 'from .node-version' }})
+  # Every test but the chain tests, and the TSDoc examples: under a minute.
+  unit:
+    name: Unit (Node ${{ matrix.node || 'from .node-version' }})
     needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -129,8 +130,72 @@ jobs:
         with:
           cache: pnpm
           node-version: ${{ matrix.node }}
-      - run: pnpm test
+      - run: pnpm exec vitest run --project '!@namera-ai/sdk/chain' --project '!@namera-ai/devnet'
       - run: pnpm test:docs
+
+  # The chain tests, split into shards of about equal time by each file's duration on main
+  # (`test-shards`); a file without a recorded time counts as the median.
+  chain:
+    name: Chain (Node ${{ matrix.node || 'from .node-version' }}, ${{ matrix.shard }}/3)
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["", "22.19.0"]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: ./.github/actions/setup
+        with:
+          cache: pnpm
+          node-version: ${{ matrix.node }}
+      - uses: actions/cache/restore@v6
+        with:
+          path: tmp/test-durations
+          key: test-durations-${{ github.sha }}
+          restore-keys: test-durations-
+      - name: Run the shard's chain tests
+        env:
+          SHARD: ${{ matrix.shard }}
+          REPORT: tmp/reports/chain-${{ matrix.node || 'default' }}-${{ matrix.shard }}.json
+        run: |
+          mapfile -t files < <(node scripts/bin.ts test-shards --shard "$SHARD/3" --durations tmp/test-durations \
+            'packages/sdk/test/**/*.chain.test.ts' 'packages/devnet/test/**/*.test.ts')
+          if [ "${#files[@]}" -eq 0 ] || [ -z "${files[0]}" ]; then echo "no files in this shard"; exit 0; fi
+          pnpm exec vitest run --project @namera-ai/sdk/chain --project @namera-ai/devnet \
+            --reporter=default --reporter=json --outputFile.json="$REPORT" "${files[@]}"
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.node == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: chain-durations-${{ matrix.shard }}
+          path: tmp/reports/
+          retention-days: 1
+
+  # Records the chain tests' durations from a run on main, for the next runs' shards. Pull requests
+  # only restore them.
+  chain-durations:
+    name: Chain durations
+    needs: chain
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: chain-durations-*
+          path: tmp/test-durations
+          merge-multiple: true
+      - uses: actions/cache/save@v6
+        with:
+          path: tmp/test-durations
+          key: test-durations-${{ github.sha }}
 
   contracts:
     name: Contracts

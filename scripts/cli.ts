@@ -14,6 +14,7 @@ import { oxPin } from "./commands/oxPin.ts"
 import { packCheck } from "./commands/packCheck.ts"
 import { posthogCommand } from "./commands/posthog.ts"
 import { releaseCommand } from "./commands/release.ts"
+import { testShards } from "./commands/testShards.ts"
 import { typeCost } from "./commands/typeCost.ts"
 
 /** `node scripts/bin.ts <command>`: the repository's tooling, run from the repository root. */
@@ -34,6 +35,7 @@ export const cli = Command.make("scripts").pipe(
     packCheck,
     posthogCommand,
     releaseCommand,
+    testShards,
     typeCost
   ])
 )
