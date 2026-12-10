@@ -8,15 +8,12 @@
 import * as Data from "effect/Data"
 import * as Predicate from "effect/Predicate"
 
-import { TypeId as NameraErrorTypeId } from "../internal/nameraError.ts"
+import { TypeId as NameraErrorTypeId, withDetail } from "../internal/nameraError.ts"
 import { redactUrl } from "../internal/redact.ts"
 import { version } from "../internal/version.ts"
 import type * as NameraError from "../NameraError.ts"
 
 const TypeId = "~@namera-ai/sdk/PaymasterError" as const
-
-const withDetail = (summary: string, detail: string | undefined) =>
-  detail === undefined ? summary : `${summary}: ${detail}`
 
 /**
  * The paymaster refused the user operation for a reason Namera has no specific case for. `message` is the

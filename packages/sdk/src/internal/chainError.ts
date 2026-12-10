@@ -1,25 +1,13 @@
 import * as Predicate from "effect/Predicate"
 
 import * as ChainError from "../ChainError.ts"
+import { causes, field, isHex } from "./foreignError.ts"
 import { redactUrls } from "./redact.ts"
 
 // viem and ox errors are recognised by their `name` and fields rather than with `instanceof`, so the translation
 // keeps working with any copy or major of either library.
 const named = (error: unknown, names: ReadonlyArray<string>): boolean =>
   Predicate.hasProperty(error, "name") && Predicate.isString(error.name) && names.includes(error.name)
-
-const field = <A>(error: unknown, key: string, guard: (u: unknown) => u is A): A | undefined =>
-  Predicate.hasProperty(error, key) && guard(error[key]) ? error[key] : undefined
-
-const isHex = (u: unknown): u is `0x${string}` => Predicate.isString(u) && u.startsWith("0x")
-
-const causes = function*(error: unknown): Generator<unknown> {
-  let current = error
-  for (let depth = 0; depth < 16 && current !== undefined; depth++) {
-    yield current
-    current = Predicate.hasProperty(current, "cause") ? current.cause : undefined
-  }
-}
 
 const find = (error: unknown, predicate: (cause: unknown) => boolean) => {
   for (const cause of causes(error)) {

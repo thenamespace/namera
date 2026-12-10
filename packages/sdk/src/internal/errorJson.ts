@@ -13,6 +13,7 @@ import type { NameraError } from "../NameraError.ts"
 import * as PolicyViolationError from "../PolicyViolationError.ts"
 import * as SerializationError from "../SerializationError.ts"
 import * as SessionError from "../SessionError.ts"
+import { isHex } from "./foreignError.ts"
 import { redactUrl, redactUrls } from "./redact.ts"
 
 // Errors as plain JSON for other processes (an EIP-1193 provider's error `data`, agent tools, workers). One table says
@@ -243,7 +244,6 @@ const kindOf = (spec: Fields[string]) =>
     ? { kind: spec.slice(0, -1) as Kind, optional: true }
     : { kind: spec as Kind, optional: false }
 
-const isHex = (u: unknown): u is `0x${string}` => Predicate.isString(u) && /^0x[0-9a-fA-F]*$/.test(u)
 const isNumber = (u: unknown): u is number => typeof u === "number" && Number.isFinite(u)
 
 const encode = (kind: Kind, value: unknown): unknown => {

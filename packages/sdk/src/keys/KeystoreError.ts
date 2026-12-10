@@ -7,14 +7,11 @@
 import * as Data from "effect/Data"
 import * as Predicate from "effect/Predicate"
 
-import { TypeId as NameraErrorTypeId } from "../internal/nameraError.ts"
+import { reasonFields, TypeId as NameraErrorTypeId, withDetail } from "../internal/nameraError.ts"
 import { version } from "../internal/version.ts"
 import type * as NameraError from "../NameraError.ts"
 
 const TypeId = "~@namera-ai/sdk/keys/KeystoreError" as const
-
-const withDetail = (summary: string, detail: string | undefined) =>
-  detail === undefined ? summary : `${summary}: ${detail}`
 
 /**
  * No key with this id is in the store.
@@ -358,11 +355,6 @@ export interface Options {
 
 const make = (reason: KeystoreErrorReason, { store }: Options) =>
   new KeystoreError(store === undefined ? { reason } : { store, reason })
-
-const reasonFields = ({ cause, detail }: Options) => ({
-  ...(detail === undefined ? {} : { detail }),
-  ...(cause === undefined ? {} : { cause })
-})
 
 /**
  * Creates a `KeystoreError` for a key id the store does not have.

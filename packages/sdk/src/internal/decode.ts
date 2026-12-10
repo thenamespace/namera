@@ -10,6 +10,7 @@ import * as CompatError from "../infra/CompatError.ts"
 import * as PaymasterError from "../infra/PaymasterError.ts"
 import type { NameraError } from "../NameraError.ts"
 import * as PolicyViolationError from "../PolicyViolationError.ts"
+import { causes, field, isHex } from "./foreignError.ts"
 import { isNameraError } from "./nameraError.ts"
 import { redactUrls } from "./redact.ts"
 import { contracts } from "./session/contracts.ts"
@@ -76,8 +77,6 @@ const sideOf = (failure: Failure, origin: Origin, vendor: string | undefined): "
   return vendor === undefined ? undefined : "bundler"
 }
 
-const isHex = (u: unknown): u is Hex.Hex => Predicate.isString(u) && /^0x[0-9a-fA-F]*$/.test(u)
-
 // `b'U\xd3\xabF…'`: Candide prints revert data as a Python bytes literal.
 const pythonBytes = (text: string): ReadonlyArray<Hex.Hex> =>
   [...text.matchAll(/b'((?:[^'\\]|\\.)*)'/g)].map(([, body]) => {
@@ -103,17 +102,6 @@ const pythonBytes = (text: string): ReadonlyArray<Hex.Hex> =>
 
 const hexIn = (text: string): ReadonlyArray<Hex.Hex> =>
   [...text.matchAll(/0x[0-9a-fA-F]{8,}/g)].map(([match]) => match as Hex.Hex)
-
-const causes = function*(error: unknown): Generator<unknown> {
-  let current = error
-  for (let depth = 0; depth < 16 && current !== undefined && current !== null; depth++) {
-    yield current
-    current = Predicate.hasProperty(current, "cause") ? current.cause : undefined
-  }
-}
-
-const field = <A>(error: unknown, key: string, guard: (u: unknown) => u is A): A | undefined =>
-  Predicate.hasProperty(error, key) && guard(error[key]) ? error[key] : undefined
 
 const methodIn = (meta: ReadonlyArray<string> | undefined): string | undefined => {
   for (const line of meta ?? []) {
