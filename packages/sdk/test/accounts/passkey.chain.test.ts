@@ -1,17 +1,9 @@
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest"
 import { AccountError, KernelAccount, SmartAccount } from "@namera-ai/sdk"
 import { zeroAddress } from "viem"
-import type { WebAuthnAccount } from "viem/account-abstraction"
 
 import { newPasskey } from "../fixtures/passkeys.test-utils.ts"
 import { client, devnet, newOwner } from "./accounts.test-utils.ts"
-
-const typedData = {
-  domain: { name: "Example", version: "1", chainId: devnet.chain.id, verifyingContract: zeroAddress },
-  types: { Mail: [{ name: "contents", type: "string" }] },
-  primaryType: "Mail",
-  message: { contents: "hello" }
-} as const
 
 const rejection = (promise: Promise<unknown>) =>
   promise.then(
@@ -19,146 +11,10 @@ const rejection = (promise: Promise<unknown>) =>
     (error: unknown) => error
   )
 
-const reasonOf = (error: unknown) => {
-  assert.isTrue(AccountError.isAccountError(error))
-  return (error as AccountError.AccountError).reason._tag
-}
-
-type Owner = WebAuthnAccount | SmartAccount.Passkeys
-
-const ready = async (owner: Owner, index?: bigint) => {
-  const account = await KernelAccount.from({ client, owner, index })
-  await devnet.fund(account.address)
-  return account
-}
-
-const verifies = async (account: SmartAccount.SmartAccount) => {
-  assert.isTrue(
-    await client.verifyMessage({
-      address: account.address,
-      message: "hello",
-      signature: await account.signMessage({ message: "hello" })
-    })
-  )
-  assert.isTrue(
-    await client.verifyTypedData({
-      address: account.address,
-      ...typedData,
-      signature: await account.signTypedData(typedData)
-    })
-  )
-}
-
-describe("a passkey Kernel account", { concurrent: false }, () => {
-  devnet.isolate({ beforeEach, afterEach })
-
-  it("runs user operations verified with the P-256 precompile, with Smart Sessions installed", async () => {
-    const account = await ready(newPasskey())
-
-    // The stub's backend byte asks for the precompile, which the devnet (Osaka) has.
-    assert.strictEqual((await account.getStubSignature()).slice(4, 6), "00")
-    assert.isTrue((await devnet.sendUserOperation(account, [{ to: zeroAddress, value: 1n }])).success)
-    assert.isTrue((await devnet.sendUserOperation(account, [{ to: zeroAddress, value: 2n }])).success)
-    assert.isTrue(await SmartAccount.isSessionsInstalled(client, { address: account.address }))
-  })
-
-  it("signs ERC-1271 messages and typed data that viem verifies, before and after deployment", async () => {
-    const account = await ready(newPasskey())
-
-    await verifies(account)
-    await devnet.sendUserOperation(account, [{ to: zeroAddress }])
-    await verifies(account)
-  })
-
-  it("needs the threshold of its passkeys, one prompt each", async () => {
-    let prompts = 0
-    const onPrompt = () => {
-      prompts += 1
-    }
-    const passkeys = [newPasskey({ onPrompt }), newPasskey({ onPrompt }), newPasskey({ onPrompt })]
-    const account = await ready({ passkeys, threshold: 2 })
-    prompts = 0
-
-    assert.isTrue((await devnet.sendUserOperation(account, [{ to: zeroAddress, value: 1n }])).success)
-    assert.strictEqual(prompts, 2)
-
-    // Signing with one passkey fewer than the threshold fails on chain.
-    const short = await SmartAccount.fromAddress({
-      client,
-      address: account.address,
-      owner: { passkeys: passkeys.slice(0, 1) }
-    })
-    const error = await rejection(devnet.sendUserOperation(short, [{ to: zeroAddress, value: 2n }]))
-    assert.include(String(error), "AA24")
-  })
-})
-
+// The EIP-7702 flow stays on this harness until Alto runs under devnet (its dev bundler refuses Kernel 7702
+// estimation); the other passkey tests are in test/chain/accounts/passkey.chain.test.ts.
 describe("passkey owners", { concurrent: false }, () => {
   devnet.isolate({ beforeEach, afterEach })
-
-  it("bind ERC-1271 signatures to the account: another account of the same passkey rejects them", async () => {
-    const passkey = newPasskey()
-    const first = await ready(passkey)
-    const second = await ready(passkey, 1n)
-    await devnet.sendUserOperation(first, [{ to: zeroAddress }])
-    await devnet.sendUserOperation(second, [{ to: zeroAddress }])
-
-    const signature = await first.signMessage({ message: "hello" })
-    assert.isTrue(await client.verifyMessage({ address: first.address, message: "hello", signature }))
-    assert.isFalse(await client.verifyMessage({ address: second.address, message: "hello", signature }))
-  })
-
-  it("sign user operations of three accounts with one prompt", async () => {
-    let prompts = 0
-    const passkey = newPasskey({
-      onPrompt: () => {
-        prompts += 1
-      }
-    })
-    const accounts = await Promise.all([0n, 1n, 2n].map((index) => ready(passkey, index)))
-
-    const prepared = await Promise.all(accounts.map(async (account) => {
-      const bundler = devnet.bundlerClient(account, { bundleOnReceipt: true })
-      const signature = await SmartAccount.getMultichainStubSignature(account, { count: accounts.length })
-      const userOperation = await bundler.prepareUserOperation({
-        calls: [{ to: zeroAddress, value: 1n }],
-        signature
-      })
-      return { account, bundler, userOperation }
-    }))
-    prompts = 0
-    const signatures = await SmartAccount.signUserOperations({ userOperations: prepared })
-    assert.strictEqual(prompts, 1)
-
-    for (const [index, { bundler, userOperation }] of prepared.entries()) {
-      const hash = await bundler.sendUserOperation({ ...userOperation, signature: signatures[index]! } as never)
-      assert.isTrue((await bundler.waitForUserOperationReceipt({ hash })).success)
-    }
-  })
-
-  it("refuse multichain signing for accounts without passkeys or with other passkeys", async () => {
-    const ecdsa = await KernelAccount.from({ client, owner: newOwner() })
-    const [a, b] = await Promise.all([
-      KernelAccount.from({ client, owner: newPasskey() }),
-      KernelAccount.from({ client, owner: newPasskey() })
-    ])
-    await devnet.fund(a.address)
-    const userOperation = await devnet.bundlerClient(a).prepareUserOperation({ calls: [{ to: zeroAddress }] })
-
-    assert.strictEqual(
-      reasonOf(await rejection(SmartAccount.getMultichainStubSignature(ecdsa, { count: 2 }))),
-      "InvalidOptions"
-    )
-    assert.strictEqual(
-      reasonOf(
-        await rejection(SmartAccount.signUserOperations({
-          userOperations: [{ account: a, userOperation }, { account: b, userOperation }]
-        }))
-      ),
-      "InvalidOptions"
-    )
-    assert.deepStrictEqual(await SmartAccount.signUserOperations({ userOperations: [] }), [])
-  })
 
   it("are refused where they can't work, and when the passkey set is invalid", async () => {
     const passkey = newPasskey()
@@ -177,7 +33,8 @@ describe("passkey owners", { concurrent: false }, () => {
       rejection(KernelAccount.from({ client, owner: { passkeys: Array.from({ length: 17 }, () => newPasskey()) } }))
     ]
     for (const error of await Promise.all(invalid)) {
-      assert.strictEqual(reasonOf(error), "InvalidOptions")
+      assert.isTrue(AccountError.isAccountError(error))
+      assert.strictEqual((error as AccountError.AccountError).reason._tag, "InvalidOptions")
     }
   })
 })
