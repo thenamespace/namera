@@ -28,7 +28,7 @@ Requires Foundry 1.10.1, plus Slither and Halmos for analysis.
 
 ```sh
 pnpm install          # also runs `forge soldeer install`
-cp .env.example .env  # deployer keystore name, Etherscan key, optional RPC overrides
+cp .env.example .env  # deployer keystore name, Etherscan key, Alchemy key
 ```
 
 ## Commands
@@ -59,7 +59,9 @@ Deployment runs from the repository root through `node scripts/bin.ts contracts`
 
 The chain commands take `--chain <slug>` (repeatable), `--network mainnet|testnet` or `--all`, and
 `--rpc-url <url>` to override the endpoint of a single chain. Status defaults to every chain.
-Configuration comes from the environment, then `contracts/.env`.
+Configuration comes from the environment, then `contracts/.env`. Each chain's RPC is its
+`foundry.toml` endpoint (`[rpc_endpoints]`, by slug, built from `ALCHEMY_API_KEY`), or its public RPC when
+the key isn't set. Forge and cast take the slug too: `cast chain-id --rpc-url base`.
 
 `pnpm contracts:verify` (run after `deploy`, which doesn't verify) reads each recorded contract's status from
 each verifier's API first (Sourcify's v2 contract endpoint, Etherscan V2's `getsourcecode`) and skips
@@ -79,7 +81,7 @@ src/hooks/              SessionHook, IExecutionPolicy and ExecutionPolicyBase (e
 src/policies/           Namera's policies, one per `Policy.*` builder, and their libraries in lib/
 script/                 Deploy.s.sol, Status.s.sol, fixture fetcher
 script/config/          contracts.json: every managed contract with its versioned label (salt), read by Contracts.sol
-chains/                 chains.json: supported chains, RPCs and verifiers
+chains/                 chains.json: supported chains, public RPCs and verifiers
 deployments/            <chainId>.json provenance records written by `pnpm contracts:record` (committed)
 test/utils/             shared setup: EntryPoint and account fixtures, session builder, test base, mocks
 test/unit/              library and validator tests, with fuzzing
@@ -504,7 +506,8 @@ Keep every deployed label in `contracts.json`: removing one drops it from the ge
 
 ### Adding a chain
 
-1. Add it to `chains/chains.json` (id, slug, RPC env name, public RPC, verifiers).
+1. Add it to `chains/chains.json` (id, slug, public RPC, verifiers) and its Alchemy endpoint to
+   `foundry.toml`'s `[rpc_endpoints]` under the same slug.
 2. `pnpm contracts:status --chain <slug>` must report `ready true`.
 3. `pnpm contracts:deploy --chain <slug>` deploys every contract and records it; then
    `pnpm contracts:verify --chain <slug>` verifies it.

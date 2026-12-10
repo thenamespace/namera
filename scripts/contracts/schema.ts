@@ -26,7 +26,6 @@ export const Chain = Schema.Struct({
   slug: Schema.String,
   name: Schema.String,
   network: Schema.Literals(["mainnet", "testnet"]),
-  rpcEnv: Schema.String,
   publicRpc: Schema.String,
   verifiers: Schema.Array(Schema.Literals(["sourcify", "etherscan"])),
   /**
