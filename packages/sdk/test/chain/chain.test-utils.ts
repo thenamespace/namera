@@ -1,3 +1,4 @@
+import { BundlerError, NameraError } from "@namera-ai/sdk"
 import { KernelAccount, Policy } from "@namera-ai/sdk/effect"
 import { Devnet } from "devnet/effect"
 import { Effect } from "effect"
@@ -86,3 +87,10 @@ export const reasonOf = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
 
 /** The message of the error `effect` fails with, such as a bundler's refusal. */
 export const refusal = <A, E, R>(effect: Effect.Effect<A, E, R>) => Effect.map(Effect.flip(effect), String)
+
+/** The EntryPoint code of the bundler's refusal of `effect`, as the SDK decodes it, whatever the bundler's wording. */
+export const aaOf = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+  Effect.map(Effect.flip(effect), (cause) => {
+    const error = NameraError.decode(cause)
+    return BundlerError.isBundlerError(error) && error.reason._tag === "Rejected" ? error.reason.aa : undefined
+  })

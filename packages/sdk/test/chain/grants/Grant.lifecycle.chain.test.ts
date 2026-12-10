@@ -16,7 +16,7 @@ import {
   refusal,
   send
 } from "../chain.test-utils.ts"
-import Namera from "../devnet.ts"
+import Namera, { chainTime } from "../devnet.ts"
 import { grantFor, newAddress, sessionWith, transfer as transferOf, violationOf } from "./grants.test-utils.ts"
 
 // A grant after it was made: the owner revokes and updates it with owner operations, and its status, limits and
@@ -95,30 +95,33 @@ DevnetTest.layer(Namera)("Grant lifecycle", (it) => {
         )
       }))
 
-    it.effect("is updated in place: a removed call, a stricter limit and a wider condition take effect", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        const { grant, owner, sessionKey } = yield* setUp([transfers, payments])
-        assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(1n)])).success)
+    it.effect.skipIf(!chainTime)(
+      "is updated in place: a removed call, a stricter limit and a wider condition take effect",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          const { grant, owner, sessionKey } = yield* setUp([transfers, payments])
+          assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(1n)])).success)
 
-        const { grant: updated } = yield* Grant.updateSync(owner, {
-          grant,
-          remove: [transfers, payments],
-          add: [
-            Policy.erc20Transfer({ token, to: [recipient], amount: { lte: 1000n } }),
-            Policy.spend({ token, amount: 600n, period: "day" })
-          ]
+          const { grant: updated } = yield* Grant.updateSync(owner, {
+            grant,
+            remove: [transfers, payments],
+            add: [
+              Policy.erc20Transfer({ token, to: [recipient], amount: { lte: 1000n } }),
+              Policy.spend({ token, amount: 600n, period: "day" })
+            ]
+          })
+          assert.strictEqual(updated.id, grant.id)
+          // Still a grant: it parses and verifies (installed, so checked as enabled).
+          assert.deepStrictEqual(yield* Grant.parse(Grant.serialize(updated)), updated)
+          yield* Grant.verify(client, updated)
+
+          const agent = yield* agentOf(updated, sessionKey)
+          assert.strictEqual((yield* violationOf(send(agent, [pay(1n)])))._tag, "CallNotAllowed")
+          assert.strictEqual((yield* violationOf(send(agent, [transfer(601n)])))._tag, "SpendLimitExceeded")
+          assert.isTrue((yield* send(agent, [transfer(500n)])).success)
         })
-        assert.strictEqual(updated.id, grant.id)
-        // Still a grant: it parses and verifies (installed, so checked as enabled).
-        assert.deepStrictEqual(yield* Grant.parse(Grant.serialize(updated)), updated)
-        yield* Grant.verify(client, updated)
-
-        const agent = yield* agentOf(updated, sessionKey)
-        assert.strictEqual((yield* violationOf(send(agent, [pay(1n)])))._tag, "CallNotAllowed")
-        assert.strictEqual((yield* violationOf(send(agent, [transfer(601n)])))._tag, "SpendLimitExceeded")
-        assert.isTrue((yield* send(agent, [transfer(500n)])).success)
-      }))
+    )
 
     it.effect("updates an unused grant, so the old grant can't enable the old policies", () =>
       Effect.gen(function*() {
@@ -150,49 +153,55 @@ DevnetTest.layer(Namera)("Grant lifecycle", (it) => {
         )
       }))
 
-    it.effect("extends a grant's window, keeping its session and what its limits used", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        // 01:00 UTC on 2026-01-02: the day's limits reset at the next midnight.
-        yield* ChainClock.warp(Namera, 1_767_315_600n)
-        const { grant, owner, sessionKey } = yield* sharedGrant()
-        assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(60n)])).success)
+    it.effect.skipIf(!chainTime)(
+      "extends a grant's window, keeping its session and what its limits used",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          // 01:00 UTC on 2026-01-02: the day's limits reset at the next midnight.
+          yield* ChainClock.warp(Namera, 1_767_315_600n)
+          const { grant, owner, sessionKey } = yield* sharedGrant()
+          assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(60n)])).success)
 
-        const { grant: extended, receipt } = yield* Grant.extendSync(owner, { grant, validUntil: 2_000_000_000 })
-        assert.strictEqual(receipt.status, "success")
-        assert.strictEqual(extended.id, grant.id)
-        assert.strictEqual(extended.session.validUntil, 2_000_000_000)
-        assert.strictEqual((yield* Grant.getStatus(client, { grant: extended })).validUntil, 2_000_000_000)
-        assert.deepStrictEqual(yield* Grant.getRemainingLimit(client, { grant: extended, token }), {
-          remaining: 40n,
-          resetsAt: 1_767_398_400
+          const { grant: extended, receipt } = yield* Grant.extendSync(owner, { grant, validUntil: 2_000_000_000 })
+          assert.strictEqual(receipt.status, "success")
+          assert.strictEqual(extended.id, grant.id)
+          assert.strictEqual(extended.session.validUntil, 2_000_000_000)
+          assert.strictEqual((yield* Grant.getStatus(client, { grant: extended })).validUntil, 2_000_000_000)
+          assert.deepStrictEqual(yield* Grant.getRemainingLimit(client, { grant: extended, token }), {
+            remaining: 40n,
+            resetsAt: 1_767_398_400
+          })
         })
-      }))
+    )
 
-    it.effect("renews a grant for a new key: the old agent is refused, the new one keeps the day's spending", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        const { grant, owner, sessionKey } = yield* sharedGrant()
-        assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(60n)])).success)
+    it.effect.skipIf(!chainTime)(
+      "renews a grant for a new key: the old agent is refused, the new one keeps the day's spending",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          const { grant, owner, sessionKey } = yield* sharedGrant()
+          assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(60n)])).success)
 
-        const newKey = newOwner()
-        const { grant: renewed } = yield* Grant.renewSync(owner, {
-          grant,
-          signer: yield* SessionKey.ecdsa(newKey.address)
+          const newKey = newOwner()
+          const { grant: renewed } = yield* Grant.renewSync(owner, {
+            grant,
+            signer: yield* SessionKey.ecdsa(newKey.address)
+          })
+          assert.notStrictEqual(renewed.id, grant.id)
+          assert.strictEqual((yield* Grant.getStatus(client, { grant })).state, "revoked")
+          assert.strictEqual((yield* Grant.getStatus(client, { grant: renewed })).state, "active")
+          yield* Grant.verify(client, renewed)
+
+          assert.strictEqual(
+            (yield* violationOf(send(yield* agentOf(grant, sessionKey), [transfer(1n)])))._tag,
+            "SessionRevoked"
+          )
+          const agent = yield* agentOf(renewed, newKey)
+          assert.strictEqual((yield* violationOf(send(agent, [transfer(41n)])))._tag, "SpendLimitExceeded")
+          assert.isTrue((yield* send(agent, [transfer(40n)])).success)
         })
-        assert.notStrictEqual(renewed.id, grant.id)
-        assert.strictEqual((yield* Grant.getStatus(client, { grant })).state, "revoked")
-        assert.strictEqual((yield* Grant.getStatus(client, { grant: renewed })).state, "active")
-        yield* Grant.verify(client, renewed)
-
-        assert.strictEqual(
-          (yield* violationOf(send(yield* agentOf(grant, sessionKey), [transfer(1n)])))._tag,
-          "SessionRevoked"
-        )
-        const agent = yield* agentOf(renewed, newKey)
-        assert.strictEqual((yield* violationOf(send(agent, [transfer(41n)])))._tag, "SpendLimitExceeded")
-        assert.isTrue((yield* send(agent, [transfer(40n)])).success)
-      }))
+    )
 
     it.effect("refuses to renew a grant whose limits would start over, unless told to", () =>
       Effect.gen(function*() {
@@ -212,54 +221,66 @@ DevnetTest.layer(Namera)("Grant lifecycle", (it) => {
         )
       }))
 
-    it.effect("revokes every session of an account, and the unused grants it is given", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        const first = yield* sharedGrant()
-        const second = yield* sharedGrant(first.account)
-        const unused = yield* sharedGrant(first.account)
-        assert.isTrue((yield* send(yield* agentOf(first.grant, first.sessionKey), [transfer(1n)])).success)
-        assert.isTrue((yield* send(yield* agentOf(second.grant, second.sessionKey), [transfer(1n)])).success)
+    it.effect.skipIf(!chainTime)(
+      "revokes every session of an account, and the unused grants it is given",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          const first = yield* sharedGrant()
+          const second = yield* sharedGrant(first.account)
+          const unused = yield* sharedGrant(first.account)
+          assert.isTrue((yield* send(yield* agentOf(first.grant, first.sessionKey), [transfer(1n)])).success)
+          assert.isTrue((yield* send(yield* agentOf(second.grant, second.sessionKey), [transfer(1n)])).success)
 
-        const receipt = yield* Grant.revokeAllSync(first.owner, { grants: [unused.grant] })
-        assert.strictEqual(receipt?.status, "success")
-        const states = yield* Effect.forEach([first, second, unused], ({ grant }) => Grant.getStatus(client, { grant }))
-        assert.deepStrictEqual(states.map((status) => status.state), ["revoked", "revoked", "revoked"])
-        assert.isUndefined(yield* Grant.revokeAll(first.owner, { grants: [unused.grant] }))
-      }))
-
-    it.effect("reports its state over time, and its limits as they fill and reset", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        // 01:00 UTC on the day the session ends, 2033-05-17: its window ends at 03:33:20.
-        yield* ChainClock.warp(Namera, 1_999_904_400n)
-        const { grant, sessionKey } = yield* setUp([transfers, Policy.spend({ token, amount: 150n, period: "day" })])
-        assert.strictEqual((yield* Grant.getStatus(client, { grant })).state, "pending-enable")
-        assert.isFalse(yield* Grant.isEnabled(client, { grant }))
-
-        assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(100n)])).success)
-        const active = yield* Grant.getStatus(client, { grant })
-        assert.strictEqual(active.state, "active")
-        assert.deepInclude(active.limits[0], {
-          kind: "spend",
-          budget: 150n,
-          used: 100n,
-          remaining: 50n,
-          period: 86400,
-          resetsAt: 1_999_987_200
+          const receipt = yield* Grant.revokeAllSync(first.owner, { grants: [unused.grant] })
+          assert.strictEqual(receipt?.status, "success")
+          const states = yield* Effect.forEach(
+            [first, second, unused],
+            ({ grant }) => Grant.getStatus(client, { grant })
+          )
+          assert.deepStrictEqual(
+            states.map((status) => status.state),
+            ["revoked", "revoked", "revoked"]
+          )
+          assert.isUndefined(yield* Grant.revokeAll(first.owner, { grants: [unused.grant] }))
         })
-        assert.deepStrictEqual(yield* Grant.getRemainingLimit(client, { grant, token }), {
-          remaining: 50n,
-          resetsAt: 1_999_987_200
-        })
-        assert.isUndefined(yield* Grant.getRemainingLimit(client, { grant }))
+    )
 
-        // The next day the budget is whole again; after the window the grant has expired.
-        yield* ChainClock.warp(Namera, 1_999_987_200n)
-        assert.deepInclude((yield* Grant.getStatus(client, { grant })).limits[0], { used: 0n, remaining: 150n })
-        yield* ChainClock.warp(Namera, 2_000_000_001n)
-        assert.strictEqual((yield* Grant.getStatus(client, { grant })).state, "expired")
-      }))
+    it.effect.skipIf(!chainTime)(
+      "reports its state over time, and its limits as they fill and reset",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          // 01:00 UTC on the day the session ends, 2033-05-17: its window ends at 03:33:20.
+          yield* ChainClock.warp(Namera, 1_999_904_400n)
+          const { grant, sessionKey } = yield* setUp([transfers, Policy.spend({ token, amount: 150n, period: "day" })])
+          assert.strictEqual((yield* Grant.getStatus(client, { grant })).state, "pending-enable")
+          assert.isFalse(yield* Grant.isEnabled(client, { grant }))
+
+          assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(100n)])).success)
+          const active = yield* Grant.getStatus(client, { grant })
+          assert.strictEqual(active.state, "active")
+          assert.deepInclude(active.limits[0], {
+            kind: "spend",
+            budget: 150n,
+            used: 100n,
+            remaining: 50n,
+            period: 86400,
+            resetsAt: 1_999_987_200
+          })
+          assert.deepStrictEqual(yield* Grant.getRemainingLimit(client, { grant, token }), {
+            remaining: 50n,
+            resetsAt: 1_999_987_200
+          })
+          assert.isUndefined(yield* Grant.getRemainingLimit(client, { grant }))
+
+          // The next day the budget is whole again; after the window the grant has expired.
+          yield* ChainClock.warp(Namera, 1_999_987_200n)
+          assert.deepInclude((yield* Grant.getStatus(client, { grant })).limits[0], { used: 0n, remaining: 150n })
+          yield* ChainClock.warp(Namera, 2_000_000_001n)
+          assert.strictEqual((yield* Grant.getStatus(client, { grant })).state, "expired")
+        })
+    )
 
     it.effect("lists the operations sent under it, and the sessions enabled on its account", () =>
       Effect.gen(function*() {
@@ -306,28 +327,31 @@ DevnetTest.layer(Namera)("Grant lifecycle", (it) => {
         assert.strictEqual(status.state, "revoked")
       }))
 
-    it.effect("is watched: each change is reported once, until the watch is turned off", () =>
-      Effect.gen(function*() {
-        const chain = yield* chainOf()
-        const { grant, owner, sessionKey } = yield* setUp([transfers, Policy.rateLimit({ count: 9, period: "day" })])
-        const changes = yield* Queue.unbounded<string>()
-        const watcher = Grant.watchStatus(chain.client, {
-          grant,
-          pollingInterval: 50,
-          onChange: (status) => Queue.offerUnsafe(changes, `${status.state}:${status.limits[0]?.used}`)
+    it.effect.skipIf(!chainTime)(
+      "is watched: each change is reported once, until the watch is turned off",
+      () =>
+        Effect.gen(function*() {
+          const chain = yield* chainOf()
+          const { grant, owner, sessionKey } = yield* setUp([transfers, Policy.rateLimit({ count: 9, period: "day" })])
+          const changes = yield* Queue.unbounded<string>()
+          const watcher = Grant.watchStatus(chain.client, {
+            grant,
+            pollingInterval: 50,
+            onChange: (status) => Queue.offerUnsafe(changes, `${status.state}:${status.limits[0]?.used}`)
+          })
+
+          assert.strictEqual(yield* Queue.take(changes), "pending-enable:0")
+          assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(1n)])).success)
+          // A revoked session's counters stay: usage is kept by configuration, not by enablement.
+          assert.strictEqual(yield* Queue.take(changes), "active:1")
+          yield* Grant.revokeSync(owner, { grant })
+          assert.strictEqual(yield* Queue.take(changes), "revoked:1")
+          watcher.off()
+
+          yield* chain.mine()
+          yield* Grant.getStatus(chain.client, { grant })
+          assert.strictEqual(yield* Queue.size(changes), 0)
         })
-
-        assert.strictEqual(yield* Queue.take(changes), "pending-enable:0")
-        assert.isTrue((yield* send(yield* agentOf(grant, sessionKey), [transfer(1n)])).success)
-        // A revoked session's counters stay: usage is kept by configuration, not by enablement.
-        assert.strictEqual(yield* Queue.take(changes), "active:1")
-        yield* Grant.revokeSync(owner, { grant })
-        assert.strictEqual(yield* Queue.take(changes), "revoked:1")
-        watcher.off()
-
-        yield* chain.mine()
-        yield* Grant.getStatus(chain.client, { grant })
-        assert.strictEqual(yield* Queue.size(changes), 0)
-      }))
+    )
   })
 })

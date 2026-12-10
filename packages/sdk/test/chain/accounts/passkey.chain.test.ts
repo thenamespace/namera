@@ -6,7 +6,7 @@ import { zeroAddress } from "viem"
 import type { WebAuthnAccount } from "viem/account-abstraction"
 
 import { newPasskey } from "../../fixtures/passkeys.test-utils.ts"
-import { bundlerClient, chainOf, fund, newOwner, reasonOf, refusal, send } from "../chain.test-utils.ts"
+import { aaOf, bundlerClient, chainOf, fund, newOwner, reasonOf, send } from "../chain.test-utils.ts"
 import Namera from "../devnet.ts"
 import { verifies } from "./accounts.test-utils.ts"
 
@@ -62,7 +62,7 @@ DevnetTest.layer(Namera)("a passkey Kernel account", (it) => {
           address: account.address,
           owner: { passkeys: passkeys.slice(0, 1) }
         })
-        assert.include(yield* refusal(send(short, [{ to: zeroAddress, value: 2n }])), "AA24")
+        assert.strictEqual(yield* aaOf(send(short, [{ to: zeroAddress, value: 2n }])), "AA24")
       }))
   })
 })

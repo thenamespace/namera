@@ -18,7 +18,7 @@ import {
   refusal,
   send
 } from "../chain.test-utils.ts"
-import Namera from "../devnet.ts"
+import Namera, { chainTime } from "../devnet.ts"
 import {
   addressOf,
   attempt,
@@ -173,29 +173,32 @@ DevnetTest.layer(Namera)("Grant.toAccount", (it) => {
         assert.strictEqual((yield* violationOf(send(agent, [{ to: stranger, data: "0x" }])))._tag, "CallNotAllowed")
       }))
 
-    it.effect("refuses spending past a budget before signing, with what is left and when it resets", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        // 01:00 UTC on 2026-01-02: a daily budget resets at the next UTC midnight (periods are epoch-aligned).
-        yield* ChainClock.warp(Namera, 1_767_315_600n)
-        const { grant, sessionKey } = yield* grantFor([
-          transfers,
-          Policy.spend({ token, amount: 100n, period: "day" }),
-          gasLimit
-        ])
-        const agent = yield* Grant.toAccount(client, { grant, signer: sessionKey })
-        assert.isTrue((yield* send(agent, [transfer(60n)])).success)
+    it.effect.skipIf(!chainTime)(
+      "refuses spending past a budget before signing, with what is left and when it resets",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          // 01:00 UTC on 2026-01-02: a daily budget resets at the next UTC midnight (periods are epoch-aligned).
+          yield* ChainClock.warp(Namera, 1_767_315_600n)
+          const { grant, sessionKey } = yield* grantFor([
+            transfers,
+            Policy.spend({ token, amount: 100n, period: "day" }),
+            gasLimit
+          ])
+          const agent = yield* Grant.toAccount(client, { grant, signer: sessionKey })
+          assert.isTrue((yield* send(agent, [transfer(60n)])).success)
 
-        assert.deepInclude(yield* violationOf(send(agent, [transfer(50n)])), {
-          _tag: "SpendLimitExceeded",
-          attempted: 50n,
-          remaining: 40n,
-          resetsAt: 1_767_398_400
+          assert.deepInclude(yield* violationOf(send(agent, [transfer(50n)])), {
+            _tag: "SpendLimitExceeded",
+            attempted: 50n,
+            remaining: 40n,
+            resetsAt: 1_767_398_400
+          })
+          // Without the check, the bundler refuses it in validation instead.
+          const unchecked = yield* Grant.toAccount(client, { grant, signer: sessionKey, check: false })
+          assert.match(yield* refusal(send(unchecked, [transfer(50n)])), /AA2/)
         })
-        // Without the check, the bundler refuses it in validation instead.
-        const unchecked = yield* Grant.toAccount(client, { grant, signer: sessionKey, check: false })
-        assert.match(yield* refusal(send(unchecked, [transfer(50n)])), /AA2/)
-      }))
+    )
 
     // Internal review, finding 1: the fallback (`Policy.anyCall`) never reaches the account's own modules, which take
     // its calls as configuration; the module probes Smart Sessions makes for that pass the bundler's ERC-7562 rules.
@@ -293,30 +296,33 @@ DevnetTest.layer(Namera)("Grant.toAccount", (it) => {
         assert.isTrue((yield* send(agent, [transfer(1n)])).success)
       }))
 
-    it.effect("checks calls without a key, and simulates them once the account is deployed", () =>
-      Effect.gen(function*() {
-        const { client } = yield* chainOf()
-        const { grant, sessionKey } = yield* grantFor([
-          transfers,
-          Policy.rateLimit({ count: 1, period: "day" }),
-          gasLimit
-        ], { deploy: false })
+    it.effect.skipIf(!chainTime)(
+      "checks calls without a key, and simulates them once the account is deployed",
+      () =>
+        Effect.gen(function*() {
+          const { client } = yield* chainOf()
+          const { grant, sessionKey } = yield* grantFor([
+            transfers,
+            Policy.rateLimit({ count: 1, period: "day" }),
+            gasLimit
+          ], { deploy: false })
 
-        assert.deepStrictEqual(yield* Grant.check(client, { grant, calls: [transfer(5n)] }), {
-          ok: true,
-          violations: [],
-          simulation: undefined
+          assert.deepStrictEqual(yield* Grant.check(client, { grant, calls: [transfer(5n)] }), {
+            ok: true,
+            violations: [],
+            simulation: undefined
+          })
+          const refused = yield* Grant.check(client, { grant, calls: [transfer(500n)] })
+          assert.isFalse(refused.ok)
+          assert.deepStrictEqual(refused.violations.map((violation) => violation._tag), ["ArgumentRejected"])
+
+          assert.isTrue(
+            (yield* send(yield* Grant.toAccount(client, { grant, signer: sessionKey }), [transfer(1n)])).success
+          )
+          const limited = yield* Grant.check(client, { grant, calls: [transfer(5n)] })
+          assert.deepStrictEqual(limited.violations.map((violation) => violation._tag), ["RateLimited"])
+          assert.deepStrictEqual(limited.simulation, { reverted: false })
         })
-        const refused = yield* Grant.check(client, { grant, calls: [transfer(500n)] })
-        assert.isFalse(refused.ok)
-        assert.deepStrictEqual(refused.violations.map((violation) => violation._tag), ["ArgumentRejected"])
-
-        assert.isTrue(
-          (yield* send(yield* Grant.toAccount(client, { grant, signer: sessionKey }), [transfer(1n)])).success
-        )
-        const limited = yield* Grant.check(client, { grant, calls: [transfer(5n)] })
-        assert.deepStrictEqual(limited.violations.map((violation) => violation._tag), ["RateLimited"])
-        assert.deepStrictEqual(limited.simulation, { reverted: false })
-      }))
+    )
   })
 })

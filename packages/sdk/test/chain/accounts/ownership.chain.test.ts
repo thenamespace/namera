@@ -6,7 +6,7 @@ import { Effect } from "effect"
 import { zeroAddress } from "viem"
 
 import { newPasskey } from "../../fixtures/passkeys.test-utils.ts"
-import { bundlerClient, chainOf, fund, newOwner, reasonOf, refusal, send } from "../chain.test-utils.ts"
+import { aaOf, bundlerClient, chainOf, fund, newOwner, reasonOf, send } from "../chain.test-utils.ts"
 import Namera from "../devnet.ts"
 
 type Owner = Parameters<typeof KernelAccount.from>[0]["owner"]
@@ -30,7 +30,7 @@ const sends = Effect.fnUntraced(function*(account: SmartAccount.SmartAccount) {
 })
 
 const fails = Effect.fnUntraced(function*(account: SmartAccount.SmartAccount) {
-  assert.include(yield* refusal(send(account, [{ to: zeroAddress, value: 1n }])), "AA24")
+  assert.strictEqual(yield* aaOf(send(account, [{ to: zeroAddress, value: 1n }])), "AA24")
 })
 
 const ownerSet = Effect.fnUntraced(function*(account: SmartAccount.SmartAccount) {

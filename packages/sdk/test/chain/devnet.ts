@@ -46,10 +46,16 @@ export const bundler: "dev" | "alto" | "rundler" = (() => {
   throw new Error(`NAMERA_BUNDLER must be dev, alto or rundler, not ${name}`)
 })()
 
+/** Rundler checks validity windows against the wall clock, so tests that need the chain's time skip it. */
+export const chainTime = bundler !== "rundler"
+
 const bundlers = {
   dev: () => Bundler.dev({ validation: "full" }),
-  alto: () => Bundler.alto(),
-  rundler: () => Bundler.rundler()
+  // `NAMERA_ALTO_BUNDLING=auto` runs Alto on its own interval instead of devnet's flush.
+  alto: () => Bundler.alto({ bundling: process.env["NAMERA_ALTO_BUNDLING"] === "auto" ? "auto" : "manual" }),
+  // Rundler 0.11 charges the Kernel factory's CREATE2 to the account and refuses every factory deploy in safe mode,
+  // though ERC-7562 (OP-031) allows it. Production bundlers run these deploys unsafe too; Alto keeps the ERC-7562 check.
+  rundler: () => Bundler.rundler({ safeMode: false })
 }
 
 /** @internal */
