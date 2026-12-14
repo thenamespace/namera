@@ -11,7 +11,7 @@ catalog:
   "@effect/vitest": "4.2.1"
   "@fontsource/instrument-serif": "5.3.1"
   "@paper-design/shaders-react": "0.0.84"
-  "@types/node": "26.6.11"
+  "@types/node": "26.6.12"
   "@types/react": "19.3.3"
   "@types/react-dom": "19.3.0"
   devnet: "0.0.3"
@@ -20,7 +20,7 @@ catalog:
   react-dom: "19.3.1"
   tailwindcss: "4.3.5"
   typescript: "7.0.2"
-  viem: "2.58.10"
+  viem: "2.58.13"
   zod: "4.6.7"
 
 engineStrict: true

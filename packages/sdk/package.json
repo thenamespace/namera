@@ -121,7 +121,7 @@
     "devnet": "catalog:",
     "effect": "catalog:",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261207.1",
+    "miniflare": "5.20261208.1",
     "permissionless": "0.5.2",
     "tstyche": "7.2.5",
     "viem": "catalog:",
