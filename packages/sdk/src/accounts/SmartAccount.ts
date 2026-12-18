@@ -30,6 +30,7 @@ import type {
   TransactionReceipt,
   UserOperationToSign
 } from "../internal/viem/smartAccount.ts"
+import type * as LeanSphincs from "../keys/LeanSphincs.ts"
 import type * as AccountError from "./AccountError.ts"
 import * as detect_ from "./internal/detect.ts"
 import * as multichain from "./internal/multichain.ts"
@@ -98,8 +99,9 @@ export type Passkey = WebAuthnAccount
 export type Passkeys = Exclude<PasskeyOwners.Owner, WebAuthnAccount>
 
 /**
- * An owner as the owner functions take it: a key (an account or its address) or a passkey (a `Passkey`, or any
- * object with its `publicKey`, such as an entry of `getOwners`).
+ * An owner as the owner functions take it: a key (an account or its address), a passkey (a `Passkey`, or any
+ * object with its `publicKey`, such as an entry of `getOwners`), or a leanSPHINCS key (a `LeanSphincs.Owner`, or its
+ * `publicKey` with `type: "leanSphincs"`).
  *
  * @stability experimental
  * @category models
@@ -108,7 +110,8 @@ export type Passkeys = Exclude<PasskeyOwners.Owner, WebAuthnAccount>
 export type OwnerRef = owners.OwnerRef
 
 /**
- * One owner validator of an account, as `getOwners` reads it: its key owners or passkeys, and how many must sign.
+ * One owner validator of an account, as `getOwners` reads it: its key owners, passkeys or leanSPHINCS key, and how many
+ * must sign.
  *
  * @stability experimental
  * @category models
@@ -240,8 +243,9 @@ export function fromAddress(options: fromAddress.Options): Promise<fromAddress.R
  */
 export declare namespace fromAddress {
   /**
-   * The client, the account's address, and its owner (or `owners`, for several passkeys). Passkey owners work for
-   * accounts that are not EIP-7702: one passkey, or `{ passkeys, threshold }` when more than one must sign.
+   * The client, the account's address, and its owner (or `owners`, for several passkeys). Passkey and leanSPHINCS
+   * owners work for accounts that are not EIP-7702: one passkey, or `{ passkeys, threshold }` when more than one must
+   * sign, or a `LeanSphincs.Owner`.
    *
    * @stability experimental
    * @category utility types
@@ -250,7 +254,7 @@ export declare namespace fromAddress {
   export interface Options extends RunOptions {
     readonly client: AccountClient
     readonly address: Hex
-    readonly owner?: Owner | Passkey | Passkeys | undefined
+    readonly owner?: Owner | Passkey | Passkeys | LeanSphincs.Owner | undefined
     readonly owners?: ReadonlyArray<Owner> | ReadonlyArray<Passkey> | undefined
   }
   /**
@@ -948,7 +952,7 @@ export function replaceOwnerSync(
 }
 
 /**
- * Returns the calls that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, to batch with other calls in one user operation.
+ * Returns the calls that gives the account another kind of owner (passkeys, a key or a post-quantum leanSPHINCS key), to batch with other calls in one user operation.
  *
  * **Details**
  *
@@ -973,13 +977,14 @@ export function addOwnerValidatorCalls(
  */
 export declare namespace addOwnerValidatorCalls {
   /**
-   * The owner of the new kind: a key for an account owned by passkeys, or passkeys for one owned by a key.
+   * The owner of the new kind: a key, passkeys, or a leanSPHINCS key (`LeanSphincs.Owner`), which the account
+   * doesn't have yet.
    *
    * @stability experimental
    * @category utility types
    * @since 2.0.0
    */
-  export type Options = { readonly owner: Hex | Owner | Passkey | Passkeys } & RunOptions
+  export type Options = { readonly owner: Hex | Owner | Passkey | Passkeys | LeanSphincs.Owner } & RunOptions
   /**
    * The errors `SmartAccount.addOwnerValidatorCalls` can fail with.
    *
@@ -991,7 +996,7 @@ export declare namespace addOwnerValidatorCalls {
 }
 
 /**
- * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, from the bundler client's account, and returns its hash.
+ * Sends a user operation that gives the account another kind of owner (passkeys, a key or a post-quantum leanSPHINCS key), from the bundler client's account, and returns its hash.
  *
  * @stability experimental
  * @category mutations
@@ -1009,7 +1014,7 @@ export function addOwnerValidator(client: BundlerClient, options: addOwnerValida
 }
 
 /**
- * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, and waits for it, returning its transaction receipt.
+ * Sends a user operation that gives the account another kind of owner (passkeys, a key or a post-quantum leanSPHINCS key), and waits for it, returning its transaction receipt.
  *
  * **Gotchas**
  *

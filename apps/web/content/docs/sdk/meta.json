@@ -20,6 +20,7 @@
     "create-an-account",
     "use-an-eoa-with-eip-7702",
     "add-a-passkey-owner",
+    "use-a-post-quantum-owner",
     "manage-owners",
     "install-smart-sessions",
     "---Session keys---",

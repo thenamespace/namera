@@ -76,7 +76,7 @@ failed and prints `pnpm contracts:verify --chain <slug>` to rerun, which retries
 
 ```
 src/smart-sessions/     SmartSession, the session-key validator (see SmartSession below)
-src/validators/         ECDSASessionValidator, WebAuthnValidator
+src/validators/         ECDSASessionValidator, WebAuthnValidator, LeanSphincsValidator (generated)
 src/hooks/              SessionHook, IExecutionPolicy and ExecutionPolicyBase (execution policies)
 src/policies/           Namera's policies, one per `Policy.*` builder, and their libraries in lib/
 script/                 Deploy.s.sol, Status.s.sol, fixture fetcher
@@ -475,6 +475,7 @@ Managed contracts (`script/config/contracts.json`, the single list Solidity and 
 | `namera.smart-session.v1`           | `SmartSession` (ERC-7579 validator)                                                                                                                |
 | `namera.ecdsa-session-validator.v1` | `ECDSASessionValidator` (k-of-n session signers)                                                                                                   |
 | `namera.webauthn-validator.v1`      | `WebAuthnValidator` (passkey owners and session keys)                                                                                              |
+| `namera.lean-sphincs-validator.v1`  | `LeanSphincsValidator` (post-quantum leanSPHINCS owners; generated runtime, see `scripts/leanSphincs`)                                             |
 | `namera.session-hook.v1`            | `SessionHook` (execution policies)                                                                                                                 |
 | `namera.*-policy.v1`                | the eight policies (`AllowPolicy`, `ArgPolicy`, `ApprovalPolicy`, `SpendPolicy`, `ValuePolicy`, `RateLimitPolicy`, `GasPolicy`, `SignaturePolicy`) |
 
