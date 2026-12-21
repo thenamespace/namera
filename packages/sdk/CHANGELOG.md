@@ -1,5 +1,15 @@
 # @namera-ai/sdk
 
+## 2.0.1
+
+### Patch Changes
+
+- [#115](https://github.com/thenamespace/namera/pull/115) [`731582b`](https://github.com/thenamespace/namera/commit/731582b63e842b2a10fa696a7bcf17e9345a3b3f) Thanks [@envoy1084](https://github.com/envoy1084)! - Ship docs for coding agents in the package: `AGENTS.md` (also as `CLAUDE.md`) with the rules and a map of the guides,
+  and `ai-docs/` with every SDK guide and policy page as Markdown, the API reference and type-checked examples. Agents
+  read the docs that match the installed version from `node_modules/@namera-ai/sdk`.
+- Updated dependencies []:
+  - @namera-ai/contracts@2.0.1
+
 ## 2.0.0
 
 ### Major Changes
