@@ -9,8 +9,11 @@
     "viem": "catalog:"
   },
   "devDependencies": {
+    "@effect/vitest": "catalog:",
     "@opentelemetry/api": "catalog:",
     "@types/node": "catalog:",
-    "@wagmi/core": "3.6.10"
+    "@wagmi/core": "3.6.10",
+    "devnet": "catalog:",
+    "vitest": "catalog:"
   }
 }

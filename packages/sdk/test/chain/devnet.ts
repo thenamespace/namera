@@ -18,9 +18,11 @@ const ContractsConfig = Schema.fromJsonString(Schema.Struct({
 /**
  * Deploys every contract in `contracts/script/config/contracts.json` from the Foundry build, through the CREATE2
  * factory with `keccak256(label)` as the salt, as `Deploy.s.sol` does: each lands at its production address. The
- * build's files are part of the cache key, so a rebuilt contract redeploys.
+ * build's files are part of the cache key, so a rebuilt contract redeploys. The ai-docs examples' devnet reuses it.
+ *
+ * @internal
  */
-const namera = SetupModule.make({
+export const namera = SetupModule.make({
   name: "namera",
   chains: ["first", "second"],
   setup: Effect.fnUntraced(function*(ctx: SetupModule.Context<{}>) {

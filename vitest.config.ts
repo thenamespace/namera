@@ -117,6 +117,11 @@ export default defineConfig({
           sequence: { groupOrder: 1 }
         }
       }),
+      // The ai-docs examples, run against a devnet like the SDK's chain tests (`ai-docs/test/devnet.ts`).
+      project("ai-docs/devnet", "ai-docs", {
+        plugins: [devnet({ config: "./test/devnet.ts" })],
+        test: { include: ["test/**/*.chain.test.ts"], sequence: { groupOrder: 2 } }
+      }),
       ...runtimeTests,
       ...liveTests
     ]

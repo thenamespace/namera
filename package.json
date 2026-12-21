@@ -82,7 +82,7 @@
     "tstyche": "7.2.5",
     "typescript": "catalog:",
     "vite": "8.4.2",
-    "vitest": "5.1.2",
+    "vitest": "catalog:",
     "zod": "catalog:"
   },
   "engines": {

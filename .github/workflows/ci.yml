@@ -200,7 +200,7 @@ jobs:
         with:
           cache: pnpm
           node-version: ${{ matrix.node }}
-      - run: pnpm exec vitest run --project '!@namera-ai/sdk/devnet'
+      - run: pnpm exec vitest run --project '!@namera-ai/sdk/devnet' --project '!ai-docs/devnet'
       - run: pnpm test:docs
 
   # The chain tests, split into shards of about equal time by each file's duration on main
@@ -246,6 +246,9 @@ jobs:
           if [ "${#files[@]}" -eq 0 ] || [ -z "${files[0]}" ]; then echo "no files in this shard"; exit 0; fi
           pnpm exec vitest run --project @namera-ai/sdk/devnet \
             --reporter=default --reporter=json --outputFile.json="$REPORT" "${files[@]}"
+      # The ai-docs examples, on a devnet of their own: once per Node version.
+      - if: matrix.shard == 1
+        run: pnpm exec vitest run --project ai-docs/devnet
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.node == ''
         uses: actions/upload-artifact@v7
         with:
