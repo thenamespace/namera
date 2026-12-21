@@ -104,6 +104,9 @@ jobs:
       - run: pnpm ox-pin
       - run: pnpm circular
       - run: pnpm docs:check
+      # The docs for agents: generated files committed, every TypeScript block type-checks.
+      - run: pnpm ai-docgen --check
+      - run: pnpm docs:snippets
       # Barrels, exports maps, the version module, @namera-ai/contracts and the devnet's bytecode.
       - name: Require generated files to be committed
         run: pnpm codegen:check

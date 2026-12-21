@@ -1,0 +1,16 @@
+{
+  "name": "ai-docs",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "dependencies": {
+    "@namera-ai/sdk": "workspace:*",
+    "effect": "catalog:",
+    "viem": "catalog:"
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@types/node": "catalog:",
+    "@wagmi/core": "3.6.10"
+  }
+}

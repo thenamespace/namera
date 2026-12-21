@@ -179,6 +179,9 @@ catalogs:
     '@fontsource/instrument-serif':
       specifier: 5.3.1
       version: 5.3.1
+    '@opentelemetry/api':
+      specifier: 1.10.0
+      version: 1.10.0
     '@paper-design/shaders-react':
       specifier: 0.0.84
       version: 0.0.84
@@ -331,6 +334,28 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  ai-docs:
+    dependencies:
+      '@namera-ai/sdk':
+        specifier: workspace:*
+        version: link:../packages/sdk
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.1
+      viem:
+        specifier: 'catalog:'
+        version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
+    devDependencies:
+      '@opentelemetry/api':
+        specifier: 'catalog:'
+        version: 1.10.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@wagmi/core':
+        specifier: 3.6.10
+        version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
 
   apps/uikit:
     dependencies:
@@ -527,7 +552,7 @@ importers:
         specifier: 2.1.2
         version: 2.1.2
       '@opentelemetry/api':
-        specifier: 1.10.0
+        specifier: 'catalog:'
         version: 1.10.0
       '@opentelemetry/context-async-hooks':
         specifier: 3.1.2
