@@ -14,7 +14,7 @@
     "@fontsource/geist": "5.3.1",
     "@fontsource/geist-mono": "5.3.1",
     "@fontsource/instrument-serif": "catalog:",
-    "@fontsource/inter": "5.3.1",
+    "@fontsource/inter": "5.3.2",
     "@namera-ai/ui": "workspace:^",
     "@paper-design/shaders-react": "catalog:",
     "@tanstack/react-router": "1.171.0",
@@ -30,6 +30,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "6.3.1",
     "tailwindcss": "catalog:",
-    "vite": "8.4.2"
+    "vite": "8.4.4"
   }
 }
