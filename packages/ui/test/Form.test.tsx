@@ -35,6 +35,9 @@ function NewSessionForm({ onSubmit }: { readonly onSubmit: (value: typeof NewSes
   )
 }
 
+// The field's own message: ui-sdk's announcer repeats it in a live region a moment later, which would match too.
+const fieldError = { selector: "[data-slot=\"field-error\"]" }
+
 describe("Form", () => {
   it("shows the schema's message once a field is touched", async () => {
     const user = userEvent.setup()
@@ -42,7 +45,7 @@ describe("Form", () => {
     const agent = screen.getByRole("textbox", { name: "Agent address" })
     await user.type(agent, "0x7a3f")
     await user.tab()
-    expect(await screen.findByText("Enter the agent's 0x address (40 hex characters)")).toBeTruthy()
+    expect(await screen.findByText("Enter the agent's 0x address (40 hex characters)", fieldError)).toBeTruthy()
     expect(agent.getAttribute("aria-invalid")).toBe("true")
   })
 
@@ -51,8 +54,8 @@ describe("Form", () => {
     const submitted: Array<unknown> = []
     render(<NewSessionForm onSubmit={(value) => void submitted.push(value)} />)
     await user.click(screen.getByRole("button", { name: "Create session" }))
-    expect(await screen.findByText("Enter the agent's 0x address (40 hex characters)")).toBeTruthy()
-    expect(screen.getByText("Set a limit above 0 USDC")).toBeTruthy()
+    expect(await screen.findByText("Enter the agent's 0x address (40 hex characters)", fieldError)).toBeTruthy()
+    expect(screen.getByText("Set a limit above 0 USDC", fieldError)).toBeTruthy()
     expect(submitted).toEqual([])
   })
 
@@ -63,7 +66,7 @@ describe("Form", () => {
     await user.clear(limit)
     await user.type(limit, "25000")
     await user.tab()
-    expect(await screen.findByText("A session can spend at most 10,000 USDC a day")).toBeTruthy()
+    expect(await screen.findByText("A session can spend at most 10,000 USDC a day", fieldError)).toBeTruthy()
   })
 
   it("submits the decoded values", async () => {
