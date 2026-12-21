@@ -63,6 +63,22 @@ export const readJson = Effect.fnUntraced(function*<S extends Schema.Codec<unkno
 const labelVersion = /\.v(?<version>[1-9][0-9]*)$/
 
 /**
+ * A contract's ABI: its artifact's, or, when that has no functions (a runtime generated outside Solidity, deployed by
+ * its constructor), the ABI of its `I<Name>` interface.
+ */
+const interfaceAbi = Effect.fnUntraced(function*(contract: string, abi: ReadonlyArray<unknown>) {
+  const hasFunctions = abi.some((entry) =>
+    typeof entry === "object" && entry !== null && "type" in entry && entry.type === "function"
+  )
+  if (hasFunctions) return abi
+  const path = yield* Path.Path
+  const fs = yield* FileSystem.FileSystem
+  const file = path.join(contractsDir, "out", `I${contract}.sol`, `I${contract}.json`)
+  if (!(yield* fs.exists(file).pipe(Effect.orElseSucceed(() => false)))) return abi
+  return (yield* readJson(file, FoundryArtifact)).abi
+})
+
+/**
  * Builds the managed contract list from `contracts.json` and the Foundry artifacts: the CREATE2
  * salt is `keccak256(label)` and the address commits to the initcode, exactly as `Deploy.s.sol`
  * computes them. Run `forge build` first.
@@ -90,6 +106,7 @@ export const builtContracts = Effect.fn("workspace.builtContracts")(function*() 
           path.join(contractsDir, "out", file, `${contract}.json`),
           FoundryArtifact
         )
+        const abi = yield* interfaceAbi(contract, artifact.abi)
         const salt = keccak256(stringToHex(spec.label))
         const initcodeHash = keccak256(artifact.bytecode.object)
         const { settings } = artifact.metadata
@@ -100,7 +117,7 @@ export const builtContracts = Effect.fn("workspace.builtContracts")(function*() 
           artifact: spec.artifact,
           contract,
           version: Number(version),
-          abi: artifact.abi,
+          abi,
           salt,
           initcodeHash,
           address: getContractAddress({

@@ -1,4 +1,4 @@
-import { type AccountError, type ChainError, KernelAccount, SmartAccount } from "@namera-ai/sdk"
+import { type AccountError, type ChainError, KernelAccount, type LeanSphincs, SmartAccount } from "@namera-ai/sdk"
 import type { KernelAccount as EffectKernelAccount, SmartAccount as EffectSmartAccount } from "@namera-ai/sdk/effect"
 import type { Effect } from "effect"
 import { describe, expect, it } from "tstyche"
@@ -13,8 +13,8 @@ describe("KernelAccount", () => {
     expect<SmartAccount.SmartAccount["namera"]["type"]>().type.toBe<"kernel">()
   })
 
-  it("takes a local key, a JSON-RPC wallet, a passkey or several passkeys as owner, and only a local key for EIP-7702", () => {
-    type Owner = LocalAccount | JsonRpcAccount | WebAuthnAccount | SmartAccount.Passkeys
+  it("takes a local key, a JSON-RPC wallet, a passkey, several passkeys or a leanSPHINCS key as owner, and only a local key for EIP-7702", () => {
+    type Owner = LocalAccount | JsonRpcAccount | WebAuthnAccount | SmartAccount.Passkeys | LeanSphincs.Owner
     expect<KernelAccount.from.Options["owner"]>().type.toBe<Owner>()
     expect<SmartAccount.Passkeys>().type.toBe<{
       readonly passkeys: ReadonlyArray<WebAuthnAccount>

@@ -8,15 +8,23 @@ import {
   MODULE_TYPE_VALIDATOR
 } from "../../internal/core/account/erc7579.ts"
 import * as Kernel from "../../internal/core/account/kernel.ts"
+import * as LeanSphincsCore from "../../internal/core/account/leanSphincs.ts"
 import * as WebAuthn from "../../internal/core/account/webauthn.ts"
 import { annotate, chainIdsOf, traced } from "../../internal/span.ts"
 import { call, type Hex, type Owner, type ReadClient } from "../../internal/viem/client.ts"
 import * as AccountError from "../AccountError.ts"
 import { detect } from "./detect.ts"
+import * as LeanSphincs from "./leanSphincs.ts"
 import * as Passkeys from "./passkeys.ts"
 
-/** An owner as the owner functions take it: a key (an account or its address) or a passkey (its public key). */
-export type OwnerRef = Hex | Owner | { readonly publicKey: Hex }
+/**
+ * An owner as the owner functions take it: a key (an account or its address), a passkey (its public key) or a
+ * leanSPHINCS key (its owner, or its public key with `type: "leanSphincs"`).
+ */
+export type OwnerRef = Hex | Owner | { readonly publicKey: Hex } | {
+  readonly type: "leanSphincs"
+  readonly publicKey: Hex
+}
 
 /** One owner validator of an account, with its owners and how many must sign. */
 export type OwnerSet =
@@ -36,17 +44,23 @@ export type OwnerSet =
     }>
     readonly threshold: number
   }
+  | {
+    readonly type: "leanSphincs"
+    readonly validator: Hex
+    readonly publicKey: Hex
+    readonly threshold: number
+  }
 
 /** @internal */
-export type Kind = { readonly type: "key"; readonly address: Hex } | {
-  readonly type: "passkey"
-  readonly publicKey: Hex
-  readonly credentialId: Hex
-}
+export type Kind =
+  | { readonly type: "key"; readonly address: Hex }
+  | { readonly type: "passkey"; readonly publicKey: Hex; readonly credentialId: Hex }
+  | { readonly type: "leanSphincs"; readonly publicKey: Hex }
 
 /** @internal */
 export const kindOf = (owner: OwnerRef): Kind => {
   if (typeof owner === "string") return { type: "key", address: owner }
+  if ("type" in owner && owner.type === "leanSphincs") return { type: "leanSphincs", publicKey: owner.publicKey }
   if ("address" in owner) return { type: "key", address: owner.address }
   return { type: "passkey", publicKey: owner.publicKey, credentialId: WebAuthn.credentialId(owner.publicKey) }
 }
@@ -68,8 +82,8 @@ const isInstalled = (client: ReadClient, account: Hex, validator: Hex) =>
   )
 
 /**
- * Reads an account's owner validators and their owners: its key owner (Kernel's ECDSA validator holds one key) and its
- * passkeys. An undeployed account has none on chain yet.
+ * Reads an account's owner validators and their owners: its key owner (Kernel's ECDSA validator holds one key), its
+ * passkeys and its leanSPHINCS key. An undeployed account has none on chain yet.
  *
  * @internal
  */
@@ -111,6 +125,14 @@ export const getOwners = Effect.fnUntraced(function*(
     const installed = passkeys === undefined ? undefined : WebAuthn.decodeGetPasskeys(passkeys)
     if (installed !== undefined && installed.passkeys.length > 0) {
       sets.push({ type: "passkey", validator: Passkeys.validator, ...installed })
+    }
+  }
+
+  if (yield* isInstalled(client, address, LeanSphincs.validator)) {
+    const result = yield* read(client, LeanSphincs.validator, LeanSphincsCore.encodePublicKeyOf(address))
+    const publicKey = result === undefined ? undefined : LeanSphincsCore.decodePublicKeyOf(result)
+    if (publicKey !== undefined) {
+      sets.push({ type: "leanSphincs", validator: LeanSphincs.validator, publicKey, threshold: 1 })
     }
   }
   return sets

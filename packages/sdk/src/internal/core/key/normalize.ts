@@ -8,6 +8,7 @@ import * as PublicKey from "ox/PublicKey"
 import * as Secp256k1 from "ox/Secp256k1"
 import * as Signature from "ox/Signature"
 
+import * as LeanSphincs from "../leanSphincs/scheme.ts"
 import type { Curve } from "./key.ts"
 
 // SubjectPublicKeyInfo DER prefixes (algorithm identifier and BIT STRING header), as AWS KMS `GetPublicKey` and
@@ -21,7 +22,8 @@ const spki: Record<Curve, ReadonlyArray<string>> = {
     "3059301306072a8648ce3d020106082a8648ce3d030107034200",
     "3039301306072a8648ce3d020106082a8648ce3d030107032200"
   ],
-  ed25519: ["302a300506032b6570032100"]
+  ed25519: ["302a300506032b6570032100"],
+  "lean-sphincs": []
 }
 
 const stripSpki = (curve: Curve, hex: string): string => {
@@ -44,6 +46,8 @@ export const publicKey = (curve: Curve, value: string): Hex.Hex | undefined => {
   if (!/^0x[0-9a-fA-F]*$/.test(value)) return undefined
   const hex = stripSpki(curve, value.slice(2).toLowerCase())
   try {
+    // A leanSPHINCS public key is any 36 bytes, `P ‖ root`.
+    if (curve === "lean-sphincs") return hex.length === 72 ? `0x${hex}` : undefined
     if (curve === "ed25519") {
       if (hex.length !== 64) return undefined
       Ed25519.noble.ExtendedPoint.fromHex(hex)
@@ -90,6 +94,11 @@ export const signature = (
   options: { readonly publicKey: Hex.Hex; readonly payload: Hex.Hex; readonly signature: string }
 ): Hex.Hex | undefined => {
   const { payload, publicKey: key } = options
+  if (curve === "lean-sphincs") {
+    if (!/^0x[0-9a-fA-F]{11292}$/.test(options.signature)) return undefined
+    const value = options.signature.toLowerCase() as Hex.Hex
+    return LeanSphincs.verifyHash(Hex.toBytes(key), Hex.toBytes(payload), Hex.toBytes(value)) ? value : undefined
+  }
   if (curve === "ed25519") {
     if (!/^0x[0-9a-fA-F]{128}$/.test(options.signature)) return undefined
     const value = options.signature.toLowerCase() as Hex.Hex

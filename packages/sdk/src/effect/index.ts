@@ -155,6 +155,12 @@ export * as KeystoreError from "./keys/KeystoreError.ts"
  * @stability experimental
  * @since 2.0.0
  */
+export * as LeanSphincs from "./keys/LeanSphincs.ts"
+
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
 export * as SessionKey from "./keys/SessionKey.ts"
 
 /**

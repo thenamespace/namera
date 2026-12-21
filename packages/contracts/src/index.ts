@@ -37,6 +37,16 @@ export * as ECDSASessionValidator from "./ECDSASessionValidator.ts"
 export * as WebAuthnValidator from "./WebAuthnValidator.ts"
 
 /**
+ * Namera's `LeanSphincsValidator` contract: ABI, CREATE2 address and deployment records, one export
+ * per version (`LeanSphincsValidator.v1`, …) and one per part of it
+ * (`LeanSphincsValidator.addressV1`, …).
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as LeanSphincsValidator from "./LeanSphincsValidator.ts"
+
+/**
  * Namera's `SessionHook` contract: ABI, CREATE2 address and deployment records, one export per
  * version (`SessionHook.v1`, …) and one per part of it (`SessionHook.addressV1`, …).
  *

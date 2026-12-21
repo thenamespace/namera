@@ -136,6 +136,8 @@ export interface Definition<Type extends Metadata["type"]> {
   readonly authorization?: { readonly account: PrivateKeyAccount; readonly address: Hex } | undefined
   readonly nonceKey: bigint
   readonly stubSignature: Hex
+  /** The verification gas a real signature needs, where the stub signature's estimate falls short of it. */
+  readonly verificationGasLimit?: ((operation: { readonly factory?: Hex | undefined }) => bigint) | undefined
   readonly encodeCalls: (calls: ReadonlyArray<Call>) => Hex
   /** Calls the first user operation runs before the caller's, for accounts without a factory (EIP-7702). */
   readonly firstCalls?: ReadonlyArray<Call> | undefined
@@ -178,7 +180,21 @@ export const define = <Type extends Metadata["type"]>(
         ))),
     getStubSignature: () => Promise.resolve(definition.stubSignature),
     userOperation: {
-      estimateGas: (operation: Partial<FixedGas>) => Promise.resolve(fixedGasOf(client.chain.id, operation))
+      estimateGas: (operation: Partial<FixedGas> & { readonly factory?: Hex | undefined }) => {
+        const fixed = fixedGasOf(client.chain.id, operation)
+        const verification = definition.verificationGasLimit
+        if (verification === undefined || operation.verificationGasLimit !== undefined) return Promise.resolve(fixed)
+        const needed = verification(operation)
+        // The bundler still estimates whatever is unset: the call gas and pre-verification gas.
+        return Promise.resolve(
+          fixed === undefined
+            ? { verificationGasLimit: needed }
+            : {
+              ...fixed,
+              verificationGasLimit: fixed.verificationGasLimit > needed ? fixed.verificationGasLimit : needed
+            }
+        )
+      }
     },
     signMessage: ({ message }: { message: SignableMessage }) => run(definition.signMessage(message)),
     signTypedData: (typedData: TypedDataDefinition) => run(definition.signTypedData(typedData)),

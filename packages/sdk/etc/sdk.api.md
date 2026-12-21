@@ -3917,8 +3917,9 @@ export {};
 
 ```ts
 /**
- * ZeroDev's Kernel 3.3 as a viem smart account, owned by one key with the ECDSA validator as root or by passkeys with
- * Namera's `WebAuthnValidator` as root, and as an EIP-7702 delegation of the owner's own address.
+ * ZeroDev's Kernel 3.3 as a viem smart account, owned by one key with the ECDSA validator as root, by passkeys with
+ * Namera's `WebAuthnValidator` as root or by a post-quantum leanSPHINCS key with Namera's `LeanSphincsValidator` as
+ * root, and as an EIP-7702 delegation of the owner's own address.
  *
  * @stability experimental
  * @since 2.0.0
@@ -3976,11 +3977,12 @@ export declare function from(options: from.Options): Promise<from.ReturnType>;
  */
 export declare namespace from {
     /**
-     * The client (with a chain), the owner (a local key, a JSON-RPC wallet, a passkey: viem's WebAuthn account, or
-     * `{ passkeys, threshold }` for up to 16 passkeys of which `threshold` sign), and optionally the `version`
-     * (`"3.3"`), `index` (the counterfactual salt, `0n`), an existing `address`, and `sessions` (install Smart Sessions
-     * at deploy, `true`). Passkeys verify through Namera's `WebAuthnValidator`, with the P-256 precompile where the
-     * chain has one.
+     * The client (with a chain), the owner (a local key, a JSON-RPC wallet, a passkey: viem's WebAuthn account,
+     * `{ passkeys, threshold }` for up to 16 passkeys of which `threshold` sign, or a `LeanSphincs.Owner`), and
+     * optionally the `version` (`"3.3"`), `index` (the counterfactual salt, `0n`), an existing `address`, and `sessions`
+     * (install Smart Sessions at deploy, `true`). Passkeys verify through Namera's `WebAuthnValidator`, with the P-256
+     * precompile where the chain has one; a leanSPHINCS owner through `LeanSphincsValidator`, its 5,646-byte signatures within
+     * ERC-7562's 8,192-byte operations (LIM-010).
      *
      * @stability experimental
      * @category utility types
@@ -4087,6 +4089,7 @@ import { type RunOptions } from "../internal/promise.ts";
 import type { AccountClient, Hex, Owner as Owner_, ReadClient } from "../internal/viem/client.ts";
 import type { WebAuthnAccount } from "../internal/viem/signing.ts";
 import type { BundlerClient, SmartAccount as ViemSmartAccount, SmartAccountImplementation, TransactionReceipt, UserOperationToSign } from "../internal/viem/smartAccount.ts";
+import type * as LeanSphincs from "../keys/LeanSphincs.ts";
 import type * as AccountError from "./AccountError.ts";
 import * as detect_ from "./internal/detect.ts";
 import * as owners from "./internal/owners.ts";
@@ -4144,8 +4147,9 @@ export type Passkey = WebAuthnAccount;
  */
 export type Passkeys = Exclude<PasskeyOwners.Owner, WebAuthnAccount>;
 /**
- * An owner as the owner functions take it: a key (an account or its address) or a passkey (a `Passkey`, or any
- * object with its `publicKey`, such as an entry of `getOwners`).
+ * An owner as the owner functions take it: a key (an account or its address), a passkey (a `Passkey`, or any
+ * object with its `publicKey`, such as an entry of `getOwners`), or a leanSPHINCS key (a `LeanSphincs.Owner`, or its
+ * `publicKey` with `type: "leanSphincs"`).
  *
  * @stability experimental
  * @category models
@@ -4153,7 +4157,8 @@ export type Passkeys = Exclude<PasskeyOwners.Owner, WebAuthnAccount>;
  */
 export type OwnerRef = owners.OwnerRef;
 /**
- * One owner validator of an account, as `getOwners` reads it: its key owners or passkeys, and how many must sign.
+ * One owner validator of an account, as `getOwners` reads it: its key owners, passkeys or leanSPHINCS key, and how many
+ * must sign.
  *
  * @stability experimental
  * @category models
@@ -4272,8 +4277,9 @@ export declare function fromAddress(options: fromAddress.Options): Promise<fromA
  */
 export declare namespace fromAddress {
     /**
-     * The client, the account's address, and its owner (or `owners`, for several passkeys). Passkey owners work for
-     * accounts that are not EIP-7702: one passkey, or `{ passkeys, threshold }` when more than one must sign.
+     * The client, the account's address, and its owner (or `owners`, for several passkeys). Passkey and leanSPHINCS
+     * owners work for accounts that are not EIP-7702: one passkey, or `{ passkeys, threshold }` when more than one must
+     * sign, or a `LeanSphincs.Owner`.
      *
      * @stability experimental
      * @category utility types
@@ -4282,7 +4288,7 @@ export declare namespace fromAddress {
     interface Options extends RunOptions {
         readonly client: AccountClient;
         readonly address: Hex;
-        readonly owner?: Owner | Passkey | Passkeys | undefined;
+        readonly owner?: Owner | Passkey | Passkeys | LeanSphincs.Owner | undefined;
         readonly owners?: ReadonlyArray<Owner> | ReadonlyArray<Passkey> | undefined;
     }
     /**
@@ -4881,7 +4887,7 @@ export declare function replaceOwner(client: BundlerClient, options: replaceOwne
  */
 export declare function replaceOwnerSync(client: BundlerClient, options: replaceOwnerCalls.Options): Promise<TransactionReceipt>;
 /**
- * Returns the calls that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, to batch with other calls in one user operation.
+ * Returns the calls that gives the account another kind of owner (passkeys, a key or a post-quantum leanSPHINCS key), to batch with other calls in one user operation.
  *
  * **Details**
  *
@@ -4900,14 +4906,15 @@ export declare function addOwnerValidatorCalls(account: SmartAccount, options: a
  */
 export declare namespace addOwnerValidatorCalls {
     /**
-     * The owner of the new kind: a key for an account owned by passkeys, or passkeys for one owned by a key.
+     * The owner of the new kind: a key, passkeys, or a leanSPHINCS key (`LeanSphincs.Owner`), which the account
+     * doesn't have yet.
      *
      * @stability experimental
      * @category utility types
      * @since 2.0.0
      */
     type Options = {
-        readonly owner: Hex | Owner | Passkey | Passkeys;
+        readonly owner: Hex | Owner | Passkey | Passkeys | LeanSphincs.Owner;
     } & RunOptions;
     /**
      * The errors `SmartAccount.addOwnerValidatorCalls` can fail with.
@@ -4919,7 +4926,7 @@ export declare namespace addOwnerValidatorCalls {
     type ErrorType = AccountError.AccountError | ChainError.ChainError;
 }
 /**
- * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, from the bundler client's account, and returns its hash.
+ * Sends a user operation that gives the account another kind of owner (passkeys, a key or a post-quantum leanSPHINCS key), from the bundler client's account, and returns its hash.
  *
  * @stability experimental
  * @category mutations
@@ -4927,7 +4934,7 @@ export declare namespace addOwnerValidatorCalls {
  */
 export declare function addOwnerValidator(client: BundlerClient, options: addOwnerValidatorCalls.Options): Promise<Hex>;
 /**
- * Sends a user operation that gives the account a second kind of owner: passkeys on an account owned by a key, or a key on one owned by passkeys, and waits for it, returning its transaction receipt.
+ * Sends a user operation that gives the account another kind of owner (passkeys, a key or a post-quantum leanSPHINCS key), and waits for it, returning its transaction receipt.
  *
  * **Gotchas**
  *
@@ -6470,6 +6477,11 @@ export * as KeystoreError from "./keys/KeystoreError.ts";
  * @stability experimental
  * @since 2.0.0
  */
+export * as LeanSphincs from "./keys/LeanSphincs.ts";
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
 export * as SessionKey from "./keys/SessionKey.ts";
 /**
  * @stability experimental
@@ -6891,6 +6903,97 @@ export {};
 export * from "../../keys/KeystoreError.ts";
 ```
 
+## effect/keys/LeanSphincs.d.ts
+
+```ts
+/**
+ * The Effect form of `LeanSphincs`: post-quantum leanSPHINCS keys and the Kernel owners they make, with a stored key's
+ * owner failing in the error channel.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+import type * as Effect from "effect/Effect";
+import type { Store } from "../../internal/keystore.ts";
+import type * as KeystoreError from "../../keys/KeystoreError.ts";
+import * as LeanSphincs_ from "../../keys/LeanSphincs.ts";
+/**
+ * A leanSPHINCS owner of a Kernel account.
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export type Owner = LeanSphincs_.Owner;
+/**
+ * Checks whether a value is a leanSPHINCS `Owner`.
+ *
+ * @stability experimental
+ * @category guards
+ * @since 2.0.0
+ */
+export declare const isOwner: (u: unknown) => u is Owner;
+/**
+ * Returns a new random secret key.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const randomSecretKey: () => `0x${string}`;
+/**
+ * Returns a secret key's public key, `P ‖ root` (36 bytes).
+ *
+ * @stability experimental
+ * @category getters
+ * @since 2.0.0
+ */
+export declare const getPublicKey: (options: {
+    readonly secretKey: `0x${string}`;
+}) => `0x${string}`;
+/**
+ * Signs a 32-byte payload: the 5,646-byte signature of `payload ‖ 0x00000000`.
+ *
+ * @stability experimental
+ * @category signing
+ * @since 2.0.0
+ */
+export declare const sign: (options: {
+    readonly payload: `0x${string}`;
+    readonly secretKey: `0x${string}`;
+}) => `0x${string}`;
+/**
+ * Checks a signature of a 32-byte payload against a public key.
+ *
+ * @stability experimental
+ * @category signing
+ * @since 2.0.0
+ */
+export declare const verify: (options: {
+    readonly payload: `0x${string}`;
+    readonly publicKey: `0x${string}`;
+    readonly signature: `0x${string}`;
+}) => boolean;
+/**
+ * Returns the owner a secret key makes.
+ *
+ * @stability experimental
+ * @category conversions
+ * @since 2.0.0
+ */
+export declare const toOwner: (secretKey: `0x${string}`) => Owner;
+/**
+ * Returns the owner a `lean-sphincs` key in a store makes: the store signs, and the key never leaves it.
+ *
+ * @stability experimental
+ * @category conversions
+ * @since 2.0.0
+ */
+export declare const fromKeystore: (store: Store, options: {
+    readonly id: string;
+}) => Effect.Effect<Owner, KeystoreError.KeystoreError>;
+```
+
 ## effect/keys/SessionKey.d.ts
 
 ```ts
@@ -7027,6 +7130,11 @@ export * as Keystore from "./Keystore.ts";
  * @since 2.0.0
  */
 export * as KeystoreError from "./KeystoreError.ts";
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as LeanSphincs from "./LeanSphincs.ts";
 /**
  * @stability experimental
  * @since 2.0.0
@@ -7206,6 +7314,11 @@ export * as Keystore from "./keys/Keystore.ts";
  * @since 2.0.0
  */
 export * as KeystoreError from "./keys/KeystoreError.ts";
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as LeanSphincs from "./keys/LeanSphincs.ts";
 /**
  * @stability experimental
  * @since 2.0.0
@@ -8467,7 +8580,8 @@ import type { Curve as Curve_ } from "../internal/core/key/key.ts";
 import * as internal from "./internal/key.ts";
 import type * as KeystoreError from "./KeystoreError.ts";
 /**
- * A key's curve: `secp256k1` (EVM, later Tron), `ed25519` (later Solana) or `p256` (passkeys and WebCrypto).
+ * A key's type: the curves `secp256k1` (EVM, later Tron), `ed25519` (later Solana) and `p256` (passkeys and WebCrypto),
+ * or `lean-sphincs`, post-quantum leanSPHINCS keys that own Kernel accounts through `LeanSphincsValidator`.
  *
  * @stability experimental
  * @category models
@@ -8484,7 +8598,7 @@ export type Curve = Curve_;
 export type Namespace = internal.Namespace;
 /**
  * A key a store holds: its id and label, curve, public key (uncompressed for secp256k1 and p256, 32 bytes for
- * ed25519) and creation time in seconds. The private key never leaves the store.
+ * ed25519, 36 for leanSPHINCS) and creation time in seconds. The private key never leaves the store.
  *
  * @stability experimental
  * @category models
@@ -9079,8 +9193,8 @@ declare const CurveUnsupported_base: new <A extends Record<string, any> = {}>(ar
  * @since 2.0.0
  */
 export declare class CurveUnsupported extends CurveUnsupported_base<{
-    readonly curve: "secp256k1" | "ed25519" | "p256";
-    readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256">;
+    readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs";
+    readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256" | "lean-sphincs">;
     readonly detail?: string;
     readonly cause?: unknown;
 }> {
@@ -9157,7 +9271,7 @@ declare const InvalidKey_base: new <A extends Record<string, any> = {}>(args: im
  */
 export declare class InvalidKey extends InvalidKey_base<{
     readonly id: string;
-    readonly curve: "secp256k1" | "ed25519" | "p256";
+    readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs";
     readonly detail?: string;
     readonly cause?: unknown;
 }> {
@@ -9325,8 +9439,8 @@ export declare const locked: (options?: Options) => KeystoreError;
  * @since 2.0.0
  */
 export declare const curveUnsupported: (options: Options & {
-    readonly curve: "secp256k1" | "ed25519" | "p256";
-    readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256"> | undefined;
+    readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs";
+    readonly supported?: ReadonlyArray<"secp256k1" | "ed25519" | "p256" | "lean-sphincs"> | undefined;
 }) => KeystoreError;
 /**
  * Creates a `KeystoreError` for a chain namespace whose addresses are not supported yet.
@@ -9365,7 +9479,7 @@ export declare const unavailable: (options?: Options) => KeystoreError;
  */
 export declare const invalidKey: (options: Options & {
     readonly id: string;
-    readonly curve: "secp256k1" | "ed25519" | "p256";
+    readonly curve: "secp256k1" | "ed25519" | "p256" | "lean-sphincs";
 }) => KeystoreError;
 /**
  * Creates a `KeystoreError` for a signature that is malformed or does not verify against the key.
@@ -9399,6 +9513,186 @@ export declare const approvalRequired: (options?: Options & {
     readonly requestId?: string | undefined;
 }) => KeystoreError;
 export {};
+```
+
+## keys/LeanSphincs.d.ts
+
+```ts
+import { type RunOptions } from "../internal/promise.ts";
+import type * as Keystore from "./Keystore.ts";
+import type * as KeystoreError from "./KeystoreError.ts";
+/**
+ * A leanSPHINCS owner of a Kernel account: its public key, and how it signs a 32-byte hash. `toOwner` makes one from
+ * a secret key, `fromKeystore` from a `lean-sphincs` key in a store; any signer that returns the key's 5,646-byte
+ * signatures of `hash ‖ 0x00000000` can be one.
+ *
+ * @stability experimental
+ * @category models
+ * @since 2.0.0
+ */
+export interface Owner {
+    readonly type: "leanSphincs";
+    /** `P ‖ root`, 36 bytes. */
+    readonly publicKey: `0x${string}`;
+    /** Signs a 32-byte hash: its 5,646-byte signature of `hash ‖ 0x00000000`. */
+    readonly sign: (options: {
+        readonly hash: `0x${string}`;
+    }) => Promise<`0x${string}`>;
+}
+/**
+ * Checks whether a value is a leanSPHINCS `Owner`.
+ *
+ * @stability experimental
+ * @category guards
+ * @since 2.0.0
+ */
+export declare const isOwner: (u: unknown) => u is Owner;
+/**
+ * Returns a new random secret key: a 32-byte seed from the platform's secure random source.
+ *
+ * @stability experimental
+ * @category constructors
+ * @since 2.0.0
+ */
+export declare const randomSecretKey: () => `0x${string}`;
+/**
+ * Returns a secret key's public key, `P ‖ root` (36 bytes).
+ *
+ * **Gotchas**
+ *
+ * Throws `RangeError` for a secret key that is not 32 bytes of hex.
+ *
+ * **Example** (A key's public key)
+ *
+ * ```ts import.meta.vitest
+ * import { LeanSphincs } from "@namera-ai/sdk"
+ *
+ * const secretKey = `0x${"00".repeat(32)}` as const
+ *
+ * LeanSphincs.getPublicKey({ secretKey }) // => "0xbfa620a555fbb192a36d609f2004d659b720b63e4d20df2634c6115701c4ffffa4897b29"
+ * ```
+ *
+ * @stability experimental
+ * @category getters
+ * @since 2.0.0
+ */
+export declare const getPublicKey: (options: {
+    readonly secretKey: `0x${string}`;
+}) => `0x${string}`;
+/**
+ * Signs a 32-byte payload: the 5,646-byte signature of `payload ‖ 0x00000000`, deterministic in the key and the
+ * payload.
+ *
+ * **Gotchas**
+ *
+ * Throws `RangeError` for a secret key or payload that is not 32 bytes of hex.
+ *
+ * @stability experimental
+ * @category signing
+ * @since 2.0.0
+ */
+export declare const sign: (options: {
+    readonly payload: `0x${string}`;
+    readonly secretKey: `0x${string}`;
+}) => `0x${string}`;
+/**
+ * Checks a signature of a 32-byte payload against a public key, as `LeanSphincsValidator` does. Malformed inputs are
+ * not valid.
+ *
+ * **Example** (Signing and verifying)
+ *
+ * ```ts import.meta.vitest
+ * import { LeanSphincs } from "@namera-ai/sdk"
+ *
+ * const secretKey = LeanSphincs.randomSecretKey()
+ * const publicKey = LeanSphincs.getPublicKey({ secretKey })
+ * const payload = `0x${"5a".repeat(32)}` as const
+ * const signature = LeanSphincs.sign({ payload, secretKey })
+ *
+ * LeanSphincs.verify({ payload, publicKey, signature }) // => true
+ * ```
+ *
+ * @stability experimental
+ * @category signing
+ * @since 2.0.0
+ */
+export declare const verify: (options: {
+    readonly payload: `0x${string}`;
+    readonly publicKey: `0x${string}`;
+    readonly signature: `0x${string}`;
+}) => boolean;
+/**
+ * Returns the owner a secret key makes: it signs in this process, building the key's top tree now.
+ *
+ * **Gotchas**
+ *
+ * Throws `RangeError` for a secret key that is not 32 bytes of hex.
+ *
+ * **Example** (A post-quantum Kernel account)
+ *
+ * ```ts
+ * import { KernelAccount, LeanSphincs } from "@namera-ai/sdk"
+ * import { createPublicClient, http } from "viem"
+ * import { baseSepolia } from "viem/chains"
+ *
+ * const client = createPublicClient({ chain: baseSepolia, transport: http() })
+ * const owner = LeanSphincs.toOwner(LeanSphincs.randomSecretKey())
+ * const account = await KernelAccount.from({ client, owner })
+ * ```
+ *
+ * @stability experimental
+ * @category conversions
+ * @since 2.0.0
+ */
+export declare const toOwner: (secretKey: `0x${string}`) => Owner;
+/**
+ * Returns the owner a `lean-sphincs` key in a store makes: the store signs, and the key never leaves it.
+ *
+ * **Example** (A stored post-quantum owner)
+ *
+ * ```ts
+ * import { KernelAccount, Keystore, LeanSphincs } from "@namera-ai/sdk"
+ * import { createPublicClient, http } from "viem"
+ * import { baseSepolia } from "viem/chains"
+ *
+ * const client = createPublicClient({ chain: baseSepolia, transport: http() })
+ * const store = Keystore.memory()
+ * const key = await Keystore.create(store, { curve: "lean-sphincs" })
+ * const owner = await LeanSphincs.fromKeystore(store, { id: key.id })
+ * const account = await KernelAccount.from({ client, owner })
+ * ```
+ *
+ * @stability experimental
+ * @category conversions
+ * @since 2.0.0
+ */
+export declare function fromKeystore(store: Keystore.Keystore, options: fromKeystore.Options): Promise<Owner>;
+/**
+ * Types of `LeanSphincs.fromKeystore`.
+ *
+ * @stability experimental
+ * @since 2.0.0
+ */
+export declare namespace fromKeystore {
+    /**
+     * The key's id.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    interface Options extends RunOptions {
+        readonly id: string;
+    }
+    /**
+     * The errors `LeanSphincs.fromKeystore` can fail with: the key is missing, or not a `lean-sphincs` key.
+     *
+     * @stability experimental
+     * @category utility types
+     * @since 2.0.0
+     */
+    type ErrorType = KeystoreError.KeystoreError;
+}
 ```
 
 ## keys/SessionKey.d.ts
@@ -9847,6 +10141,11 @@ export * as Keystore from "./Keystore.ts";
  * @since 2.0.0
  */
 export * as KeystoreError from "./KeystoreError.ts";
+/**
+ * @stability experimental
+ * @since 2.0.0
+ */
+export * as LeanSphincs from "./LeanSphincs.ts";
 /**
  * @stability experimental
  * @since 2.0.0

@@ -1,0 +1,79 @@
+---
+title: LeanSphincsValidator
+description: "How Namera's LeanSphincsValidator lets a Kernel account's owner sign with leanSPHINCS, Ethereum's hash-based post-quantum signature: keys, user operations, ERC-1271, gas and size limits."
+summary: "A post-quantum owner for Kernel accounts: leanSPHINCS keys, what it checks, and what it costs."
+prompt: "Read https://namera.ai/docs/contracts/lean-sphincs-validator.md. Explain whether LeanSphincsValidator fits this project's accounts: how the owner's key is installed and rotated, what is signed for user operations and ERC-1271, and how its gas and 5,646-byte signatures affect our operations on our chains."
+type: concept
+---
+
+`LeanSphincsValidator` is an ERC-7579 validator (module type 1) for Kernel 3.3 accounts whose owner signs with
+leanSPHINCS, the hash-based signature specified in
+[`ethereum/lean-sphincs`](https://github.com/ethereum/lean-sphincs) (parameters
+`leanSPHINCS:n18:h5.5.18:k16a10w16v36T340`). Its security rests only on Keccak-256, so a quantum computer that breaks
+ECDSA and P-256 doesn't break it. A public key is 36 bytes (`P ‖ root`), a message 36 bytes, and a signature 5,646
+bytes.
+
+It is installed as the account's root validator, in place of the ECDSA owner, or as one more validator.
+
+## The owner's key
+
+- `onInstall(data)` takes the 36-byte public key (`abi.encodePacked(publicKey)`), its first 32 bytes never all zero,
+  and replaces any key an earlier install left.
+- The account calls `setPublicKey(publicKey)` to rotate it, and `onUninstall` forgets it.
+- `publicKeyOf(account)` and `isInitialized(account)` read it. Each change emits `PublicKeySet(account, seed, root)`,
+  with a zero key on uninstall.
+
+An account's key takes two storage slots, `keccak256(account ‖ slot)` and the one after it, which ERC-7562 associates
+with the account, so the validator works with the shared mempool's validation rules.
+
+## What the owner signs
+
+The scheme signs 36-byte messages. The validator signs a 32-byte hash as the message `hash ‖ 0x00000000`.
+
+- **User operations:** the signature is the raw 5,646 bytes, of the `userOpHash`. `validateUserOp` returns 0 or 1.
+- **ERC-1271:** the owner signs `replaySafeHash(account, hash)`, an EIP-712 digest in the validator's domain
+  (`"LeanSphincsValidator"`, version `"1"`) that binds the signature to the account and the chain. The bare hash is
+  accepted only when the account asks for itself. Through Kernel, the hash is first wrapped as `Kernel(bytes32 hash)`
+  in the account's domain.
+- `verify(P, root, m0, m1, signature)` checks any leanSPHINCS signature, with the specification's reference interface:
+  the key and the message as words, left-aligned.
+
+The scheme is stateless: a signature's position in the key's trees comes from the message, so there's no counter to
+keep in step between devices.
+
+## Gas and size
+
+The verification runs inside the validator, from calldata, with no call to a separate verifier. Measured in
+`contracts/test/gas/LeanSphincsGas.t.sol`:
+
+| | Gas |
+| --- | --- |
+| `verify` | 69,116 |
+| `validateUserOp` | 73,371 |
+| `isValidSignatureWithSender` | 73,385 |
+| `setPublicKey` | 34,145 |
+
+Most of the verification is its 812 Keccak calls. The specification's reference verifier costs about 82,000 gas on the
+same signatures. On Ethereum mainnet the signature's calldata costs more than its verification; on rollups it is cheap
+blob data.
+
+An owner's user operation with one call is about 6,300 bytes, within ERC-7562's 8,192-byte limit (LIM-010). An agent's
+operation that enables a session (ENABLE mode) carries the session and the owner's signature, and is over the limit
+even for a small session: the owner installs the session first, in its own operation.
+
+The SDK signs as a leanSPHINCS owner, byte for byte the specification's keys and signatures: see
+[Use a post-quantum owner](/docs/sdk/use-a-post-quantum-owner).
+
+## How it is built
+
+The contract's runtime is generated: `node scripts/bin.ts contracts lean-sphincs` assembles it from a TypeScript
+program (`scripts/leanSphincs/program.ts`), and `ILeanSphincsValidator` is its ABI. It is tested against the
+specification's vectors and its reference verifier `LeanSphincs.sol`, by fuzzing that both give every call the same
+answer, on a real Kernel 3.3 account, and on the devnet's bundler in ERC-7562 safe mode.
+
+## Next steps
+
+- [Use a post-quantum owner](/docs/sdk/use-a-post-quantum-owner): leanSPHINCS owners from the SDK.
+- [WebAuthnValidator](/docs/contracts/webauthn-validator): passkey owners.
+- [Deployments](/docs/contracts/deployments): addresses.
+- [Audits and reviews](/docs/contracts/audits-and-reviews): what has been checked.
