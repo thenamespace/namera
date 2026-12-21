@@ -21,6 +21,16 @@ pnpm add @namera-ai/sdk viem
 OS keychain key store, `@effect/opentelemetry` and `@opentelemetry/api` for `@namera-ai/sdk/otel`. See
 [Installation](https://namera.ai/docs/sdk/installation).
 
+## For coding agents
+
+The package ships its docs for coding agents: `AGENTS.md` (also `CLAUDE.md`) and `ai-docs/`, with every guide, the API
+reference and examples for this version. Point your agent at `node_modules/@namera-ai/sdk/AGENTS.md`, or install the
+skill:
+
+```sh
+npx skills add thenamespace/namera
+```
+
 ## Quickstart
 
 The owner defines a session for the agent's key and signs a grant. The agent turns the grant into a viem smart account
