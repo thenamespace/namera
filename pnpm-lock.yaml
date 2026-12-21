@@ -179,6 +179,9 @@ catalogs:
     '@fontsource/instrument-serif':
       specifier: 5.3.1
       version: 5.3.1
+    '@opentelemetry/api':
+      specifier: 1.10.0
+      version: 1.10.0
     '@paper-design/shaders-react':
       specifier: 0.0.84
       version: 0.0.84
@@ -192,8 +195,8 @@ catalogs:
       specifier: 19.3.0
       version: 19.3.0
     devnet:
-      specifier: 0.0.3
-      version: 0.0.3
+      specifier: 0.0.5
+      version: 0.0.5
     effect:
       specifier: 4.2.1
       version: 4.2.1
@@ -212,6 +215,9 @@ catalogs:
     viem:
       specifier: 2.58.10
       version: 2.58.10
+    vitest:
+      specifier: 5.1.2
+      version: 5.1.2
     zod:
       specifier: 4.6.7
       version: 4.6.7
@@ -297,7 +303,7 @@ importers:
         version: 0.5.0(@babel/core@8.1.5)
       devnet:
         specifier: 'catalog:'
-        version: 0.0.3(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
+        version: 0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
       dprint:
         specifier: 0.66.3
         version: 0.66.3
@@ -326,11 +332,42 @@ importers:
         specifier: 8.4.2
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  ai-docs:
+    dependencies:
+      '@namera-ai/sdk':
+        specifier: workspace:*
+        version: link:../packages/sdk
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.1
+      viem:
+        specifier: 'catalog:'
+        version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+      '@opentelemetry/api':
+        specifier: 'catalog:'
+        version: 1.10.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@wagmi/core':
+        specifier: 3.6.10
+        version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
+      devnet:
+        specifier: 'catalog:'
+        version: 0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   apps/uikit:
     dependencies:
@@ -527,7 +564,7 @@ importers:
         specifier: 2.1.2
         version: 2.1.2
       '@opentelemetry/api':
-        specifier: 1.10.0
+        specifier: 'catalog:'
         version: 1.10.0
       '@opentelemetry/context-async-hooks':
         specifier: 3.1.2
@@ -552,7 +589,7 @@ importers:
         version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       devnet:
         specifier: 'catalog:'
-        version: 0.0.3(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
+        version: 0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
       effect:
         specifier: 'catalog:'
         version: 4.2.1
@@ -5413,8 +5450,8 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
-  devnet@0.0.3:
-    resolution: {integrity: sha512-d0ZdSQoTLvWBphTVoqDbeAutUgQYRR06D/Nj+tcWp1geJI51IPyY0I6mudZGt9CTBvPVvbZ9Zobpy83sX3LuKw==}
+  devnet@0.0.5:
+    resolution: {integrity: sha512-Q6ae2wfxiVG0zer6JOfxHl90uypmu31FFGYQK/QIcup9DUJ6dOoSgz3dfunDvfVs75rO2pIGCjNiiwdrstzwpQ==}
     engines: {node: '>=22.19.0'}
     hasBin: true
     peerDependencies:
@@ -7910,6 +7947,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-fest@4.41.0:
     resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}
@@ -12912,7 +12950,7 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  devnet@0.0.3(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2):
+  devnet@0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2):
     dependencies:
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.3.1(@opentelemetry/api@1.10.0))
       effect: 4.2.1

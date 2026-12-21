@@ -8,7 +8,7 @@
   "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["scratchpad", "scripts"],
+  "ignore": ["ai-docs", "scratchpad", "scripts"],
   "privatePackages": false,
   "snapshot": {
     "useCalculatedVersion": false,

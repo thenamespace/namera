@@ -13,13 +13,17 @@ export class Tools extends Context.Service<
   Tools,
   {
     /**
-     * Runs `command`, failing with its output when it exits non-zero. `inherit` hands it the terminal (its output is
-     * not captured).
+     * Runs `command`, failing with its output when it exits with a code outside `acceptExitCodes` (`[0]` by
+     * default). `inherit` hands it the terminal (its output is not captured).
      */
     readonly run: (
       command: string,
       args: ReadonlyArray<string>,
-      options?: { readonly cwd?: string; readonly inherit?: boolean }
+      options?: {
+        readonly cwd?: string
+        readonly inherit?: boolean
+        readonly acceptExitCodes?: ReadonlyArray<number>
+      }
     ) => Effect.Effect<string, ToolFailed>
   }
 >()("scripts/Tools") {
@@ -31,7 +35,11 @@ export class Tools extends Context.Service<
       const run = Effect.fn("Tools.run")(function*(
         command: string,
         args: ReadonlyArray<string>,
-        options: { readonly cwd?: string; readonly inherit?: boolean } = {}
+        options: {
+          readonly cwd?: string
+          readonly inherit?: boolean
+          readonly acceptExitCodes?: ReadonlyArray<number>
+        } = {}
       ) {
         const tool = Arr.join([command, ...args.slice(0, 2)], " ")
         const failed = (output: string) => ToolFailed.make({ tool, output })
@@ -58,7 +66,7 @@ export class Tools extends Context.Service<
         const exitCode = yield* handle.exitCode.pipe(
           Effect.mapError((cause) => failed(String(cause)))
         )
-        if (exitCode !== ChildProcessSpawner.ExitCode(0)) return yield* failed(output)
+        if (!(options.acceptExitCodes ?? [0]).includes(exitCode)) return yield* failed(output)
         return output
       }, Effect.scoped)
 

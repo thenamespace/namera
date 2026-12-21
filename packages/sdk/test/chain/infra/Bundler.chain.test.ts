@@ -19,7 +19,7 @@ DevnetTest.layer(Namera)("Bundler.from", (it) => {
           account,
           client: chain.client,
           pollingInterval: 50,
-          ...Bundler.from({ url: chain.aa.bundler!.url })
+          ...Bundler.from({ url: chain.aa.bundler.url })
         })
 
         const receipt = yield* Effect.promise(async () =>
@@ -38,7 +38,7 @@ DevnetTest.layer(Namera)("Bundler.from", (it) => {
         const bundler = createBundlerClient({
           account,
           client: chain.client,
-          ...Bundler.from({ url: chain.aa.bundler!.url })
+          ...Bundler.from({ url: chain.aa.bundler.url })
         })
 
         const failure = yield* Effect.flip(

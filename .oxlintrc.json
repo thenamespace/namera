@@ -54,6 +54,7 @@
     {
       "files": [
         "**/{test,typetest,examples,benchmark,typeperf,bundle,scripts,script,scratchpad}/**",
+        "ai-docs/**",
         "**/vitest.*.ts",
         "commitlint.config.ts"
       ],

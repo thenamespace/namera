@@ -7,12 +7,13 @@
   "type": "module",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
+    "ai-docgen": "node scripts/bin.ts ai-docgen",
     "api-snapshot": "node scripts/bin.ts api-snapshot",
     "build": "tsc -b tsconfig.packages.json && pnpm --recursive --parallel --filter \"./packages/*\" --filter \"./apps/*\" run build",
     "build:packages": "tsc -b tsconfig.packages.json && pnpm --recursive --parallel --filter \"./packages/*\" run build",
     "bundle-size": "node scripts/bin.ts bundle-size",
     "changeset": "changeset",
-    "check": "pnpm format:check && pnpm lint && pnpm ox-pin && pnpm docs:check && pnpm typecheck && pnpm circular && pnpm --filter @namera-ai/contracts-sol build && pnpm test && pnpm test:types && pnpm test:docs && pnpm test:contracts && pnpm codegen:check && pnpm build && pnpm check:dist && pnpm api-snapshot --check && pnpm bundle-size && pnpm type-cost && pnpm pack:check",
+    "check": "pnpm format:check && pnpm lint && pnpm ox-pin && pnpm docs:check && pnpm ai-docgen --check && pnpm docs:snippets && pnpm typecheck && pnpm circular && pnpm --filter @namera-ai/contracts-sol build && pnpm test && pnpm test:types && pnpm test:docs && pnpm test:contracts && pnpm codegen:check && pnpm build && pnpm check:dist && pnpm api-snapshot --check && pnpm bundle-size && pnpm type-cost && pnpm pack:check",
     "check:dist": "node scripts/bin.ts dist-types",
     "circular": "node scripts/bin.ts circular",
     "clean": "node scripts/bin.ts clean",
@@ -26,6 +27,7 @@
     "coverage": "vitest run --coverage",
     "docs:check": "effect-kit-jsdocs --check",
     "docs:reference": "node scripts/bin.ts docs-reference",
+    "docs:snippets": "tsc -p ai-docs && node scripts/bin.ts docs-snippets",
     "format": "dprint fmt",
     "format:check": "dprint check",
     "lint": "oxlint --deny-warnings && node scripts/bin.ts lint && pnpm --filter @namera-ai/contracts-sol lint",
@@ -80,7 +82,7 @@
     "tstyche": "7.2.5",
     "typescript": "catalog:",
     "vite": "8.4.2",
-    "vitest": "5.1.2",
+    "vitest": "catalog:",
     "zod": "catalog:"
   },
   "engines": {

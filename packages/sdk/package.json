@@ -25,6 +25,10 @@
     "directory": "packages/sdk"
   },
   "files": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "ai-docs/**/*.md",
+    "ai-docs/src/**/*.ts",
     "src/**/*.ts",
     "dist/**/*.js",
     "dist/**/*.js.map",
@@ -91,7 +95,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -b tsconfig.json && babel dist --plugins annotate-pure-calls --out-dir dist --source-maps",
+    "build": "tsc -b tsconfig.json && babel dist --plugins annotate-pure-calls --out-dir dist --source-maps && cd ../.. && node scripts/bin.ts ai-docgen --pack",
     "codegen": "cd ../.. && node scripts/bin.ts codegen --dir packages/sdk",
     "mutation": "stryker run"
   },
@@ -110,7 +114,7 @@
     "@effect/opentelemetry": "4.2.1",
     "@effect/vitest": "catalog:",
     "@napi-rs/keyring": "2.1.2",
-    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/api": "catalog:",
     "@opentelemetry/context-async-hooks": "3.1.2",
     "@opentelemetry/sdk-trace": "3.1.2",
     "@opentelemetry/semantic-conventions": "1.45.0",
