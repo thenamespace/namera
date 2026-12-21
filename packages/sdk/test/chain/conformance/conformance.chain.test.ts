@@ -57,7 +57,7 @@ DevnetTest.layer(Namera)("the Promise and Effect APIs", (it) => {
           account,
           client: chain.client,
           pollingInterval: 50,
-          transport: http(chain.aa.bundler!.url, {
+          transport: http(chain.aa.bundler.url, {
             onFetchRequest: async (request) => {
               if ((await request.clone().text()).includes("eth_getUserOperationReceipt")) {
                 controller.abort(new Error("cancelled"))

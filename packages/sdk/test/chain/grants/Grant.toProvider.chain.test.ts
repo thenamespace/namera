@@ -60,7 +60,7 @@ const walletFor = Effect.fnUntraced(function*(options: { readonly sponsored?: bo
     grant,
     signer: sessionKey,
     client: chain.client,
-    bundler: Bundler.from({ url: chain.aa.bundler!.url })
+    bundler: Bundler.from({ url: chain.aa.bundler.url })
   })
   const wallet = createWalletClient({ account: account.address, chain: chain.chain, transport: custom(provider) })
   return { address: account.address, grant, provider, sessionKey, wallet }
@@ -156,7 +156,7 @@ DevnetTest.layer(Namera)("Grant.toProvider", (it) => {
               grant,
               signer: sessionKey,
               client: chain.client,
-              bundler: Bundler.from({ url: chain.aa.bundler!.url })
+              bundler: Bundler.from({ url: chain.aa.bundler.url })
             })
           ],
           transports: { [chain.chainId]: http(chain.rpcUrl) },
@@ -171,7 +171,7 @@ DevnetTest.layer(Namera)("Grant.toProvider", (it) => {
         })
 
         // The batch waits in the bundler's mempool until it bundles.
-        yield* chain.aa.bundler!.setBundling("manual")
+        yield* chain.aa.bundler.setBundling("manual")
         const { id } = yield* Effect.promise(() => sendCalls(config, { calls: [transfer(10n), transfer(20n)] }))
         assert.deepInclude(yield* Effect.promise(() => getCallsStatus(config, { id })), {
           status: "pending",
@@ -179,7 +179,7 @@ DevnetTest.layer(Namera)("Grant.toProvider", (it) => {
           atomic: true
         })
 
-        yield* chain.aa.bundler!.flush
+        yield* chain.aa.bundler.flush
         const status = yield* Effect.promise(() => waitForCallsStatus(config, { id, pollingInterval: 50 }))
         assert.deepInclude(status, { status: "success", statusCode: 200, chainId: 31337, version: "2.0.0" })
         assert.deepStrictEqual(status.receipts?.map((receipt) => receipt.status), ["success"])

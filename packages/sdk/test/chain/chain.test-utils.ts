@@ -35,7 +35,7 @@ export const bundlerClient = Effect.fnUntraced(function*(
   options: { readonly on?: ChainName } = {}
 ) {
   const chain = yield* chainOf(options.on)
-  return chain.aa.bundler!.client({ account, bundleOnReceipt: true })
+  return chain.aa.bundler.client({ account, bundleOnReceipt: true })
 })
 
 /** Sends `calls` from `account` and waits for the receipt, failing with what viem or the account threw. */
