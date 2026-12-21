@@ -1,6 +1,6 @@
 # Namera
 
-[![npm](https://img.shields.io/npm/v/@namera-ai/sdk/rc?label=%40namera-ai%2Fsdk)](https://www.npmjs.com/package/@namera-ai/sdk)
+[![npm](https://img.shields.io/npm/v/@namera-ai/sdk/latest?label=%40namera-ai%2Fsdk)](https://www.npmjs.com/package/@namera-ai/sdk)
 [![CI](https://github.com/thenamespace/namera/actions/workflows/ci.yml/badge.svg)](https://github.com/thenamespace/namera/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
 
