@@ -174,8 +174,8 @@ settings:
 catalogs:
   default:
     '@effect/vitest':
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     '@fontsource/instrument-serif':
       specifier: 5.3.1
       version: 5.3.1
@@ -198,8 +198,8 @@ catalogs:
       specifier: 0.0.5
       version: 0.0.5
     effect:
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -275,14 +275,14 @@ importers:
         specifier: 0.1.0
         version: 0.1.0(oxlint@1.97.0)
       '@effect/doctest':
-        specifier: 4.2.1
-        version: 4.2.1(effect@4.2.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+        specifier: 4.2.2
+        version: 4.2.2(effect@4.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
       '@effect/tsgo':
-        specifier: 0.74.2
-        version: 0.74.2
+        specifier: 0.80.0
+        version: 0.80.0
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@interfere/landmines':
         specifier: 0.4.0
         version: 0.4.0(oxlint@1.97.0)
@@ -303,13 +303,13 @@ importers:
         version: 0.5.0(@babel/core@8.1.5)
       devnet:
         specifier: 'catalog:'
-        version: 0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
+        version: 0.0.5(@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
       dprint:
         specifier: 0.66.3
         version: 0.66.3
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       lefthook:
         specifier: 2.3.2
         version: 2.3.2
@@ -345,14 +345,14 @@ importers:
         version: link:../packages/sdk
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       viem:
         specifier: 'catalog:'
         version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0
@@ -364,7 +364,7 @@ importers:
         version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       devnet:
         specifier: 'catalog:'
-        version: 0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
+        version: 0.0.5(@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -534,10 +534,10 @@ importers:
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       tstyche:
         specifier: 7.2.5
         version: 7.2.5(typescript@7.0.2)
@@ -555,11 +555,11 @@ importers:
         version: 0.14.67(typescript@7.0.2)(zod@4.6.7)
     devDependencies:
       '@effect/opentelemetry':
-        specifier: 4.2.1
-        version: 4.2.1(@opentelemetry/api@1.10.0)(@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(effect@4.2.1)
+        specifier: 4.2.2
+        version: 4.2.2(@opentelemetry/api@1.10.0)(@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(effect@4.2.2)
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@napi-rs/keyring':
         specifier: 2.1.2
         version: 2.1.2
@@ -589,10 +589,10 @@ importers:
         version: 3.6.10(@types/react@19.3.3)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       devnet:
         specifier: 'catalog:'
-        version: 0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
+        version: 0.0.5(@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2)
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -695,7 +695,7 @@ importers:
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -713,7 +713,7 @@ importers:
         version: 0.187.0
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       jsdom:
         specifier: 31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
@@ -731,13 +731,13 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
 
   scripts:
     dependencies:
       '@effect/platform-node':
-        specifier: 4.2.1
-        version: 4.2.1(effect@4.2.1)(redis@6.3.1(@opentelemetry/api@1.10.0))
+        specifier: 4.2.2
+        version: 4.2.2(effect@4.2.2)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@namera-ai/contracts':
         specifier: workspace:^
         version: link:../packages/contracts
@@ -746,7 +746,7 @@ importers:
         version: 16.0.3(rollup@4.70.1)
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -771,7 +771,7 @@ importers:
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@oxlint/plugins':
         specifier: 1.97.0
         version: 1.97.0
@@ -1546,15 +1546,15 @@ packages:
     peerDependencies:
       oxlint: ^1.94.0
 
-  '@effect/doctest@4.2.1':
-    resolution: {integrity: sha512-qd1UvAuSC0kq91J7V1hIhjjYjiTng7JwtZ/SUEzxgXzxOH2OnLs2UXP/YcuaozweSVjrcQb7DpTWNNVEkJw0vg==}
+  '@effect/doctest@4.2.2':
+    resolution: {integrity: sha512-3X3mJ3HWI4Z0FRy6UhBFpd8W2KGa7fbaC3nQaINLp+gsSV5WnlQN48ki2oD27Mbo1Z3WBr4ldkVrTY2WdxjDhg==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       vite: '>=8.1.5 <9.0.0'
       vitest: '>=5.0.0 <6.0.0'
 
-  '@effect/opentelemetry@4.2.1':
-    resolution: {integrity: sha512-BGFDMK3qyHrmnWhxMsE/+96ugBVYXHTUCITF5EE2FZgSb6lHMoDN2PNTGJ5EJ6xdVVIi4dIYlxhgeAEZ5RbXdA==}
+  '@effect/opentelemetry@4.2.2':
+    resolution: {integrity: sha512-sF18kfGI5xW5gsLW4Q/344crI9+hlHVdfLQGrlMgLIPCtZW17Rc/iMHem1ubwJZeHsXDkJJsVLipZeVqwmU1ag==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <2.0.0'
@@ -1563,7 +1563,7 @@ packages:
       '@opentelemetry/sdk-metrics': '>=3.0.0 <4.0.0'
       '@opentelemetry/sdk-trace': '>=3.0.0 <4.0.0'
       '@opentelemetry/semantic-conventions': '>=1.33.0 <2.0.0'
-      effect: ^4.2.1
+      effect: ^4.2.2
     peerDependenciesMeta:
       '@opentelemetry/api':
         optional: true
@@ -1576,62 +1576,62 @@ packages:
       '@opentelemetry/sdk-trace':
         optional: true
 
-  '@effect/platform-node-shared@4.2.1':
-    resolution: {integrity: sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ==}
+  '@effect/platform-node-shared@4.2.2':
+    resolution: {integrity: sha512-Q61yhwkWlxfDVQnkl32talb9ZXkeE+Y9TL3l/3iOrpeaSyAz+s2m3HBKlcj9dREdtcaXc4C2IXmWpWkXw3HC5A==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
 
-  '@effect/platform-node@4.2.1':
-    resolution: {integrity: sha512-CnhbuIoM8oxEzgsRznv7cCyaQtN8XBMoDuUtd7z/V759GlJOBZccu6L84Su5LQb+i1ywoZQ+K2laF8ZX9v7rHQ==}
+  '@effect/platform-node@4.2.2':
+    resolution: {integrity: sha512-oZq3tVjlIdZrpBq7ZJs1t/HJwCXRqEWb9p3RI1rfNMiWCmiaohq2hSmXmTo3YxmvfFPfBWteCaJccdRuFJ86mQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/tsgo-darwin-arm64@0.74.2':
-    resolution: {integrity: sha512-N5Bum7S3tOAGOY6mASmOepa1ULoc3Q8QgvWAuYImQMyqGDzruVHVHPMC2gxdG6o9gJ70A92j6LVQ6uIde6Vz/A==}
+  '@effect/tsgo-darwin-arm64@0.80.0':
+    resolution: {integrity: sha512-lMd3ZhtsMOOQ01pn9Nn1Sjzf0muKYaMK49oS3AivjMuuGII3KcMjH6TGDTKw7989ebbTXhZQXhKHBoRmpucajQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@effect/tsgo-darwin-x64@0.74.2':
-    resolution: {integrity: sha512-v9twjfCIb0OkOnEXbVIz+NOIJJ+R0tx4/1RBhWwVEmSUb6NWECBAV0l4kOH719Pa2FxmGCRiEbdDiFWrLO6+mQ==}
+  '@effect/tsgo-darwin-x64@0.80.0':
+    resolution: {integrity: sha512-aJktY9RCx6kwK5AbGillpS2ytMcAvRgszqhKqQAnfFuIZ9MfwkWwJ5ywDhVmpbeM5nRXd2DYNuUJXM2F/lINZA==}
     cpu: [x64]
     os: [darwin]
 
-  '@effect/tsgo-linux-arm64@0.74.2':
-    resolution: {integrity: sha512-q6Tsx8e6iyT53WMVAdE70aKHi0sH4guSjNKHdgBds5wi5GcGb4DuL+NXVwJZ6mQEcR7rVwfQPW7BprWx/LeOvg==}
+  '@effect/tsgo-linux-arm64@0.80.0':
+    resolution: {integrity: sha512-ii3pDdGxDJT9e06sD/VJ90Kzlr9yZD71LGX7x9AlxpUQSfrpfHNtKUw0TRqlx1wI7dwyUJH0MhqzeAbRF8jGRw==}
     cpu: [arm64]
     os: [linux]
 
-  '@effect/tsgo-linux-arm@0.74.2':
-    resolution: {integrity: sha512-Uy4hFJrl7mIBGVeMRCpT3doXeKpbZPBiXCZf2FyQ9pMmbnwrpWcugVH9IcjsmZWHHGy/4JjpIJvNzyQX5rYQIQ==}
+  '@effect/tsgo-linux-arm@0.80.0':
+    resolution: {integrity: sha512-zVjA+Vj5W9hmPlEXGYNpeAAdQFnVQWGAVRZvFmrtL26I9Dhht/KRBMGDWalw/fk+IjPVgDYr8JnSQu9jMezFsQ==}
     cpu: [arm]
     os: [linux]
 
-  '@effect/tsgo-linux-x64@0.74.2':
-    resolution: {integrity: sha512-aWKD9HBhgYEp0gRC6i9CwSL6vi1z04F+x0uMooDVEBPKLQeMcveu8WgNFm6akmWQM9MRb6Ahy7+mbm4Zk04/VQ==}
+  '@effect/tsgo-linux-x64@0.80.0':
+    resolution: {integrity: sha512-lTh06tQHK9COeS8RmDa+Jn5aOdVJQqDDo/GrLkpfcFgcyU2U2D407vepJyLOGXtwFw70LDAK8mdJ36bLHLpKBg==}
     cpu: [x64]
     os: [linux]
 
-  '@effect/tsgo-win32-arm64@0.74.2':
-    resolution: {integrity: sha512-qnR4pcw/sE5eMPUWyfa/eBjId0VTRob7Pii/An3nfvrecWv5IjHsLbLugdSIFYJTb+UP3jJ6IPX693tC3FGNwA==}
+  '@effect/tsgo-win32-arm64@0.80.0':
+    resolution: {integrity: sha512-0c1uqwx9vz8xzYF7y91Mi+i8vhooEYRMPKQZJU1Ho1jl2HJmZYfFglQgfssqPCAGjeYGwyDV+/0xX8bsAvPkGQ==}
     cpu: [arm64]
     os: [win32]
 
-  '@effect/tsgo-win32-x64@0.74.2':
-    resolution: {integrity: sha512-/jCVCK9TWjm79bxRTxEuc0H3s4Hp0jyO809famUFEP0XnZ274lrK8ejUKbYwDcn+EZaVsKTeq+SDpsj+jjqY/A==}
+  '@effect/tsgo-win32-x64@0.80.0':
+    resolution: {integrity: sha512-e6Q3Z9QMoSAUvmrElbyd8hDG234G8KflPZup+p/rm/aJt3PvLWCioWVEr1yTHfZRD1IDgF5JYWRtDB6exNlszw==}
     cpu: [x64]
     os: [win32]
 
-  '@effect/tsgo@0.74.2':
-    resolution: {integrity: sha512-ywb00ksyRWXlWKF0TxCuhZ1eHBGB39eZ+PuJLM7jkORWaWsz5wifo8mtDnMOaURs4i7NtmI++vCe6WOpicUb9w==}
+  '@effect/tsgo@0.80.0':
+    resolution: {integrity: sha512-Daom5OUeRo1ShSkudDJF3kGiJnVqNcr1e13KpvIHkRcobXfLcSUVWpq/zdv/gUbXvG/U06H/Wk7fZaLUz8PtkQ==}
     hasBin: true
 
-  '@effect/vitest@4.2.1':
-    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
+  '@effect/vitest@4.2.2':
+    resolution: {integrity: sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       vitest: '>=5.0.0 <6.0.0'
 
   '@emnapi/core@1.11.2':
@@ -5508,8 +5508,8 @@ packages:
   duplexify@4.1.3:
     resolution: {integrity: sha512-M3BmBhwJRZsSx38lZyhE53Csddgzl5R7xGJNk7CVddZD6CcmwMCH8J+7AprIrQKH7TonKxaCjcv27Qmf+sQ+oA==}
 
-  effect@4.2.1:
-    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
+  effect@4.2.2:
+    resolution: {integrity: sha512-iYBilUlMJY+NaRfUTB9XmljxG4Dm/q7NDTo6CP5qocYvB91+3XzcFtJnVxKHqU09HZ509TxPtQegXad6Uqnrpg==}
 
   electron-to-chromium@1.5.492:
     resolution: {integrity: sha512-4uMs7omhajKiud0GqALLTazS/zyvHLTLmDWVTR+e6BnyJo5bSNrph/JoRWEFJJmY75ct9hCiSGsbFF9fLe5gDw==}
@@ -9337,7 +9337,7 @@ snapshots:
 
   '@effect-kit/jsdocs@0.1.0':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
       glob: 14.0.6
       typescript: 6.0.3
 
@@ -9347,17 +9347,17 @@ snapshots:
       oxlint: 1.97.0
       typescript: 6.0.3
 
-  '@effect/doctest@4.2.1(effect@4.2.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)':
+  '@effect/doctest@4.2.2(effect@4.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
       rolldown: 1.4.0
       vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  '@effect/opentelemetry@4.2.1(@opentelemetry/api@1.10.0)(@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(effect@4.2.1)':
+  '@effect/opentelemetry@4.2.2(@opentelemetry/api@1.10.0)(@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(effect@4.2.2)':
     dependencies:
       '@opentelemetry/semantic-conventions': 1.45.0
-      effect: 4.2.1
+      effect: 4.2.2
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
@@ -9365,59 +9365,59 @@ snapshots:
       '@opentelemetry/sdk-metrics': 3.1.2(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
 
-  '@effect/platform-node-shared@4.2.1(effect@4.2.1)':
+  '@effect/platform-node-shared@4.2.2(effect@4.2.2)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.2.1
+      effect: 4.2.2
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.1(@opentelemetry/api@1.10.0))':
+  '@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.3.1(@opentelemetry/api@1.10.0))':
     dependencies:
-      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      effect: 4.2.1
+      '@effect/platform-node-shared': 4.2.2(effect@4.2.2)
+      effect: 4.2.2
       redis: 6.3.1(@opentelemetry/api@1.10.0)
       undici: 8.14.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/tsgo-darwin-arm64@0.74.2':
+  '@effect/tsgo-darwin-arm64@0.80.0':
     optional: true
 
-  '@effect/tsgo-darwin-x64@0.74.2':
+  '@effect/tsgo-darwin-x64@0.80.0':
     optional: true
 
-  '@effect/tsgo-linux-arm64@0.74.2':
+  '@effect/tsgo-linux-arm64@0.80.0':
     optional: true
 
-  '@effect/tsgo-linux-arm@0.74.2':
+  '@effect/tsgo-linux-arm@0.80.0':
     optional: true
 
-  '@effect/tsgo-linux-x64@0.74.2':
+  '@effect/tsgo-linux-x64@0.80.0':
     optional: true
 
-  '@effect/tsgo-win32-arm64@0.74.2':
+  '@effect/tsgo-win32-arm64@0.80.0':
     optional: true
 
-  '@effect/tsgo-win32-x64@0.74.2':
+  '@effect/tsgo-win32-x64@0.80.0':
     optional: true
 
-  '@effect/tsgo@0.74.2':
+  '@effect/tsgo@0.80.0':
     optionalDependencies:
-      '@effect/tsgo-darwin-arm64': 0.74.2
-      '@effect/tsgo-darwin-x64': 0.74.2
-      '@effect/tsgo-linux-arm': 0.74.2
-      '@effect/tsgo-linux-arm64': 0.74.2
-      '@effect/tsgo-linux-x64': 0.74.2
-      '@effect/tsgo-win32-arm64': 0.74.2
-      '@effect/tsgo-win32-x64': 0.74.2
+      '@effect/tsgo-darwin-arm64': 0.80.0
+      '@effect/tsgo-darwin-x64': 0.80.0
+      '@effect/tsgo-linux-arm': 0.80.0
+      '@effect/tsgo-linux-arm64': 0.80.0
+      '@effect/tsgo-linux-x64': 0.80.0
+      '@effect/tsgo-win32-arm64': 0.80.0
+      '@effect/tsgo-win32-x64': 0.80.0
 
-  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2)':
+  '@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   '@emnapi/core@1.11.2':
@@ -12950,13 +12950,13 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  devnet@0.0.5(@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2):
+  devnet@0.0.5(@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2))(permissionless@0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7)))(redis@6.3.1(@opentelemetry/api@1.10.0))(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))(vitest@5.1.2):
     dependencies:
-      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      effect: 4.2.1
+      '@effect/platform-node': 4.2.2(effect@4.2.2)(redis@6.3.1(@opentelemetry/api@1.10.0))
+      effect: 4.2.2
       viem: 2.58.10(typescript@7.0.2)(zod@4.6.7)
     optionalDependencies:
-      '@effect/vitest': 4.2.1(effect@4.2.1)(vitest@5.1.2)
+      '@effect/vitest': 4.2.2(effect@4.2.2)(vitest@5.1.2)
       permissionless: 0.5.2(typescript@7.0.2)(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -13017,7 +13017,7 @@ snapshots:
       readable-stream: 3.6.2
       stream-shift: 1.0.3
 
-  effect@4.2.1: {}
+  effect@4.2.2: {}
 
   electron-to-chromium@1.5.492: {}
 

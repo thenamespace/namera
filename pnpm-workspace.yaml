@@ -9,7 +9,7 @@ packages:
 # Versions referenced by more than one package.json. A dependency only one package uses is pinned
 # in that package.json instead.
 catalog:
-  "@effect/vitest": "4.2.1"
+  "@effect/vitest": "4.2.2"
   "@fontsource/instrument-serif": "5.3.1"
   "@opentelemetry/api": "1.10.0"
   "@paper-design/shaders-react": "0.0.84"
@@ -17,7 +17,7 @@ catalog:
   "@types/react": "19.3.3"
   "@types/react-dom": "19.3.0"
   devnet: "0.0.5"
-  effect: "4.2.1"
+  effect: "4.2.2"
   react: "19.3.1"
   react-dom: "19.3.1"
   tailwindcss: "4.3.5"
