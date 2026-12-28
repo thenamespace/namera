@@ -111,7 +111,7 @@
     "ox": "0.14.67"
   },
   "devDependencies": {
-    "@effect/opentelemetry": "4.2.1",
+    "@effect/opentelemetry": "4.2.2",
     "@effect/vitest": "catalog:",
     "@napi-rs/keyring": "2.1.2",
     "@opentelemetry/api": "catalog:",
